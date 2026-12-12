@@ -137,10 +137,23 @@ export function spendStarsForReroll(hero: HeroInstance): HeroInstance | null {
 
 // ───────────── Check resolution (DESIGN §1) ─────────────
 
+/** Equipped items whose advantageTags overlap the choice's tags. Shown on the choice button. */
+export function itemsGrantingAdvantage(
+  hero: Pick<HeroInstance, 'equipped'>,
+  choiceTags: readonly string[] = [],
+): ItemDefinition[] {
+  const slots = [hero.equipped.main_hand, hero.equipped.off_hand, hero.equipped.trinket];
+  return slots.filter(
+    (item): item is ItemDefinition => !!item && (item.advantageTags ?? []).some((tag) => choiceTags.includes(tag)),
+  );
+}
+
 export interface CheckInput {
   hero: HeroInstance;
   stat: UniversalStatKey;
   dc: number;
+  /** The choice's `tags` (DESIGN §1): matched against equipped items' advantageTags and world disadvantageTags. */
+  choiceTags?: readonly string[];
   assists?: readonly Assist[];
   /** Hero spent a focus point (caller must already have called spendFocus). */
   focusBoost?: boolean;
@@ -174,14 +187,15 @@ export interface CheckResult extends CheckBreakdown {
 
 /** Everything that feeds a check except the die itself. Needed to show the quiz equation before rolling. */
 export function computeCheckBreakdown(input: CheckInput): CheckBreakdown {
-  const { hero, stat, assists = [], focusBoost = false, worldModifiers = [] } = input;
+  const { hero, stat, assists = [], focusBoost = false, worldModifiers = [], choiceTags = [] } = input;
   const advantageSources: string[] = [];
   const disadvantageSources: string[] = [];
   if (focusBoost) advantageSources.push('focus');
   if (assistGrantsAdvantage(assists)) advantageSources.push('assist');
+  for (const item of itemsGrantingAdvantage(hero, choiceTags)) advantageSources.push(`item:${item.id}`);
   for (const mod of worldModifiers) {
     if (mod.advantageStats?.includes(stat)) advantageSources.push(`world:${mod.id}`);
-    if (mod.disadvantageTags?.some((t) => hero.tags.includes(t))) disadvantageSources.push(`world:${mod.id}`);
+    if (mod.disadvantageTags?.some((t) => choiceTags.includes(t))) disadvantageSources.push(`world:${mod.id}`);
   }
   const mode = combineRollMode(advantageSources.length > 0, disadvantageSources.length > 0);
   const statModifier = abilityModifier(finalStat(hero, stat));

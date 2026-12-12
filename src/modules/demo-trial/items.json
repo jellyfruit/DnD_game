@@ -9,7 +9,10 @@
       "iconId": "item-stick",
       "statBonuses": {
         "might": 1
-      }
+      },
+      "advantageTags": [
+        "shove"
+      ]
     },
     {
       "id": "snack",
@@ -25,6 +28,20 @@
       "category": "clue_item",
       "description": "Opens something.",
       "iconId": "item-key"
+    },
+    {
+      "id": "clue-a",
+      "name": "Muddy Footprint",
+      "category": "clue_item",
+      "description": "Someone passed this way.",
+      "iconId": "item-clue"
+    },
+    {
+      "id": "clue-b",
+      "name": "Torn Ribbon",
+      "category": "clue_item",
+      "description": "Caught on a branch.",
+      "iconId": "item-clue"
     }
   ],
   "stickers": [

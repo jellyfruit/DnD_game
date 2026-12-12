@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addSoloCompanions, adjustBonus, baselineStats, bonusPointsLeft, canAddBonus, createHero, createHeroFromPreset,
-  firstActiveHeroId, importTravelerHero, randomHero, randomName, validateBonus, validateParty,
+  firstActiveHeroId, importTravelerHero, awardXp, canLevelUp, earnedLevel, levelUp, randomHero, randomName, validateBonus, validateParty,
 } from '../src/engine/heroBuilder';
 import { createSeededRng } from '../src/engine/rng';
 import { demoCartridge } from './helpers';
@@ -129,5 +129,34 @@ describe('traveler import', () => {
     expect(out.bonusAllocated).toEqual(src.bonusAllocated);
     expect(out.equipped).toEqual({});
     expect(out.maxVitality).toBe(8 + 4);
+  });
+});
+
+describe('xp and level-up', () => {
+  const hero = () => createHero(cart, { id: 'a', name: 'A', originId: 'north', roleId: 'guard', bonusAllocated: { might: 2 } });
+  it('earns a level per 5 XP, max level 5, and the whole party shares XP', () => {
+    expect([0, 4, 5, 9, 10, 20, 99].map(earnedLevel)).toEqual([1, 1, 2, 2, 3, 5, 5]);
+    const party = awardXp([hero(), { ...hero(), id: 'b' }], 3);
+    expect(party.map((h) => h.xp)).toEqual([3, 3]);
+  });
+  it('level-up adds the point to baseStats (not bonusAllocated), +2 vitality, +1 focus on even levels', () => {
+    const h = { ...hero(), xp: 5 };
+    expect(canLevelUp(h)).toBe(true);
+    const up = levelUp(h, 'logic')!;
+    expect(up.level).toBe(2);
+    expect(up.baseStats.logic).toBe(h.baseStats.logic + 1);
+    expect(up.bonusAllocated).toEqual(h.bonusAllocated);
+    expect(up.maxVitality).toBe(h.maxVitality + 2);
+    expect(up.maxFocusPool).toBe(h.maxFocusPool + 1);
+    expect(canLevelUp(up)).toBe(false); // XP 5 only earns level 2
+    const lvl3 = levelUp({ ...up, xp: 10 }, 'might')!;
+    expect(lvl3.maxFocusPool).toBe(up.maxFocusPool); // odd level: no focus gain
+  });
+  it('refuses without enough XP, at max level, or when the stat is at 18', () => {
+    expect(levelUp(hero(), 'logic')).toBeNull();
+    expect(levelUp({ ...hero(), xp: 50, level: 5 }, 'logic')).toBeNull();
+    const capped = { ...hero(), xp: 5, baseStats: { ...hero().baseStats, might: 16 } }; // 16 + 2 bonus = 18
+    expect(levelUp(capped, 'might')).toBeNull();
+    expect(levelUp(capped, 'logic')).not.toBeNull();
   });
 });

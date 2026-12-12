@@ -258,3 +258,42 @@ export function importTravelerHero(
     visuals: { ...fresh.visuals, primaryColorHex: hero.visuals.primaryColorHex, secondaryColorHex: hero.visuals.secondaryColorHex },
   };
 }
+
+// ───────────── XP and level-up (DESIGN §5) ─────────────
+
+export const XP_PER_LEVEL = 5;
+export const MAX_LEVEL = 5;
+
+/** Level a hero's XP has earned (1 + XP/5, max 5). Leveling itself only happens at a safe hub. */
+export function earnedLevel(xp: number): number {
+  return Math.min(MAX_LEVEL, 1 + Math.floor(Math.max(0, xp) / XP_PER_LEVEL));
+}
+
+export function canLevelUp(hero: Pick<HeroInstance, 'level' | 'xp'>): boolean {
+  return hero.level < MAX_LEVEL && earnedLevel(hero.xp) > hero.level;
+}
+
+/** Whole party gains XP, absent heroes included. */
+export function awardXp(party: readonly HeroInstance[], xp: number): HeroInstance[] {
+  return party.map((h) => ({ ...h, xp: h.xp + Math.max(0, xp) }));
+}
+
+/**
+ * One level: +1 to `stat` in baseStats (cap 18; bonusAllocated is untouched), +2 max vitality (and current),
+ * +1 max focus on even levels. Returns null when not eligible or the stat is already 18.
+ */
+export function levelUp(hero: HeroInstance, stat: UniversalStatKey): HeroInstance | null {
+  if (!canLevelUp(hero)) return null;
+  if (hero.baseStats[stat] + (hero.bonusAllocated[stat] ?? 0) >= STAT_CAP) return null;
+  const level = hero.level + 1;
+  const focusGain = level % 2 === 0 ? 1 : 0;
+  return {
+    ...hero,
+    level,
+    baseStats: { ...hero.baseStats, [stat]: hero.baseStats[stat] + 1 },
+    maxVitality: hero.maxVitality + 2,
+    vitality: hero.vitality + 2,
+    maxFocusPool: hero.maxFocusPool + focusGain,
+    focusPool: hero.focusPool + focusGain,
+  };
+}

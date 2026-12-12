@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   abilityModifier, addAssist, advanceFatigue, answerQuiz, applyQuizReward, applyVitalityCost, assistBonus,
-  combineRollMode, computeCheckBreakdown, difficultyStars, freeReroll, generateMathQuiz, giveItem, passItem,
+  combineRollMode, computeCheckBreakdown, itemsGrantingAdvantage, difficultyStars, freeReroll, generateMathQuiz, giveItem, passItem,
   resolveCheck, rollD20, spendFocus, swapItems, allHeroesAtFloor, clearWinded,
 } from '../src/engine/diceEngine';
 import { createHeroFromPreset } from '../src/engine/heroBuilder';
@@ -106,16 +106,35 @@ describe('checks', () => {
   it('world modifiers change the stat bonus and can give advantage or disadvantage', () => {
     const hero = mkHero(0);
     const b = computeCheckBreakdown({
-      hero, stat: 'might', dc: 11,
-      worldModifiers: [{ id: 'w', title: 'W', summary: '', atmosphereLead: '', statAdjustments: { might: 1 }, advantageStats: ['might'], disadvantageTags: ['protector'] }],
+      hero, stat: 'might', dc: 11, choiceTags: ['dark'],
+      worldModifiers: [{ id: 'w', title: 'W', summary: '', atmosphereLead: '', statAdjustments: { might: 1 }, advantageStats: ['might'], disadvantageTags: ['dark'] }],
     });
     expect(b.worldBonus).toBe(1);
     expect(b.mode).toBe('normal'); // advantage + disadvantage cancel
-    const c = computeCheckBreakdown({
-      hero, stat: 'logic', dc: 11,
-      worldModifiers: [{ id: 'w', title: 'W', summary: '', atmosphereLead: '', disadvantageTags: ['protector'] }],
-    });
+    const mod = { id: 'w', title: 'W', summary: '', atmosphereLead: '', disadvantageTags: ['dark'] };
+    const c = computeCheckBreakdown({ hero, stat: 'logic', dc: 11, choiceTags: ['dark'], worldModifiers: [mod] });
     expect(c.mode).toBe('disadvantage');
+    // matches the choice's tags, never the hero's own tags
+    expect(computeCheckBreakdown({ hero, stat: 'logic', dc: 11, choiceTags: ['other'], worldModifiers: [mod] }).mode).toBe('normal');
+    expect(computeCheckBreakdown({ hero, stat: 'logic', dc: 11, worldModifiers: [{ ...mod, disadvantageTags: ['protector'] }] }).mode).toBe('normal');
+  });
+  it('an equipped item with a matching advantage tag gives advantage and says which item', () => {
+    const hero = mkHero(0, { equipped: { main_hand: stick } });
+    expect(itemsGrantingAdvantage(hero, ['shove', 'x']).map((i) => i.id)).toEqual(['sturdy-stick']);
+    const b = computeCheckBreakdown({ hero, stat: 'might', dc: 11, choiceTags: ['shove'] });
+    expect(b.mode).toBe('advantage');
+    expect(b.advantageSources).toEqual(['item:sturdy-stick']);
+    expect(computeCheckBreakdown({ hero, stat: 'might', dc: 11, choiceTags: ['other'] }).mode).toBe('normal');
+    expect(computeCheckBreakdown({ hero, stat: 'might', dc: 11 }).mode).toBe('normal');
+    // carrying it in a quick slot is not enough: it must be equipped
+    expect(itemsGrantingAdvantage(mkHero(0, { quickSlots: [stick] }), ['shove'])).toEqual([]);
+    const r = resolveCheck(d20Sequence([3, 14]), { hero, stat: 'might', dc: 11, choiceTags: ['shove'] });
+    expect(r.roll.kept).toBe(14);
+  });
+  it('item advantage cancels against world disadvantage', () => {
+    const hero = mkHero(0, { equipped: { main_hand: stick } });
+    const mod = { id: 'w', title: 'W', summary: '', atmosphereLead: '', disadvantageTags: ['shove'] };
+    expect(computeCheckBreakdown({ hero, stat: 'might', dc: 11, choiceTags: ['shove'], worldModifiers: [mod] }).mode).toBe('normal');
   });
 });
 

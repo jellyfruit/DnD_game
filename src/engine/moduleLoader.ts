@@ -202,12 +202,14 @@ export function loadCartridge(input: RawCartridgeFiles): LoadResult {
   const stickers = arr(d, it.stickers, 'stickers', false) as StickerDefinition[];
   const itemIds = uniqueIds(d, items, 'items');
   const stickerIds = uniqueIds(d, stickers, 'stickers');
+  const clueIds = new Set(items.filter((x) => x.category === 'clue_item').map((x) => x.id));
   items.forEach((x, i) => {
     const p = `items[${i}]`;
     if (!isStr(x.name)) d.error(`${p}.name`, 'required string');
     if (!ITEM_CATEGORIES.includes(x.category)) d.error(`${p}.category`, `must be one of ${ITEM_CATEGORIES.join(', ')}`);
     if (x.equipSlot !== undefined && !EQUIP_SLOTS.includes(x.equipSlot)) d.error(`${p}.equipSlot`, 'invalid slot');
     x.description = typeof x.description === 'string' ? x.description : '';
+    x.advantageTags = Array.isArray(x.advantageTags) ? x.advantageTags : undefined;
     for (const k of Object.keys(x.statBonuses ?? {})) {
       if (!(STAT_KEYS as readonly string[]).includes(k)) d.error(`${p}.statBonuses.${k}`, 'not a universal stat key');
     }
@@ -302,6 +304,13 @@ export function loadCartridge(input: RawCartridgeFiles): LoadResult {
       }
       normalizeMotionVfx(d, h as { motion: PuppetMotionId; vfx: VfxSpec }, `${p}.hotspots[${i}]`, fallbackColor);
     });
+    if (s.clueMystery !== undefined) {
+      const cm = s.clueMystery;
+      if (!isNum(cm.cluesNeeded) || cm.cluesNeeded < 1) d.error(`${p}.clueMystery.cluesNeeded`, 'must be a number ≥ 1');
+      else if (cm.cluesNeeded > clueIds.size) d.error(`${p}.clueMystery.cluesNeeded`, `needs ${cm.cluesNeeded} clues but the cartridge only has ${clueIds.size} clue items`);
+      cm.discoveredClueIds = Array.isArray(cm.discoveredClueIds) ? cm.discoveredClueIds : [];
+      for (const id of cm.discoveredClueIds) if (!clueIds.has(id)) d.error(`${p}.clueMystery.discoveredClueIds`, `"${id}" is not a clue_item`);
+    }
     for (const id of s.grantsItemIds ?? []) if (!itemIds.has(id)) d.error(`${p}.grantsItemIds`, `unknown item "${id}"`);
     for (const id of s.grantsStickerIds ?? []) if (!stickerIds.has(id)) d.error(`${p}.grantsStickerIds`, `unknown sticker "${id}"`);
 
@@ -333,6 +342,9 @@ export function loadCartridge(input: RawCartridgeFiles): LoadResult {
         if (!(STAT_KEYS as readonly string[]).includes(c.stat)) d.error(`${cp}.stat`, `"${c.stat}" is not a universal stat key`);
         if (!isNum(c.dc)) d.error(`${cp}.dc`, 'a check needs a numeric dc (suggested 8, 11 or 14)');
       } else if (c.dc !== undefined) d.warn(`${cp}.dc`, 'dc is ignored without a stat');
+      if (c.tags !== undefined && (!Array.isArray(c.tags) || c.tags.some((x) => typeof x !== 'string'))) d.error(`${cp}.tags`, 'must be an array of strings');
+      if (c.grantsClueId !== undefined && !clueIds.has(c.grantsClueId)) d.error(`${cp}.grantsClueId`, `"${c.grantsClueId}" is not a clue_item in items.json`);
+      if (c.requiresClues && !s.clueMystery) d.error(`${cp}.requiresClues`, 'only valid in a scene with clueMystery');
       if (c.damage !== undefined && (!isNum(c.damage) || c.damage < 0)) d.error(`${cp}.damage`, 'must be a number ≥ 0');
       if (c.breaksShieldLayerId !== undefined && !layerIds.has(c.breaksShieldLayerId)) {
         d.error(`${cp}.breaksShieldLayerId`, `scene has no shield layer "${c.breaksShieldLayerId}"`);

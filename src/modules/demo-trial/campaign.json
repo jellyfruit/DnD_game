@@ -69,7 +69,10 @@
           "stat": "might",
           "dc": 11,
           "damage": 1,
-          "failVitalityCost": 1
+          "failVitalityCost": 1,
+          "tags": [
+            "shove"
+          ]
         },
         {
           "id": "look",

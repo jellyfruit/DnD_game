@@ -17,7 +17,7 @@ describe('createSaveSlot', () => {
     const s = newSlot();
     expect(s).toMatchObject({
       schemaVersion: SAVE_SCHEMA_VERSION, cartridgeId: 'demo-trial', cartridgeVersion: '0.1.0', mode: 'campaign',
-      currentSceneId: 'start', lastHubSceneId: 'start', activeHeroId: 'h0', campaignCompleted: false,
+      currentSceneId: 'start', lastHubSceneId: 'start', activeHeroId: 'h0', campaignCompleted: false, discoveredClueIds: [],
     });
   });
   it('activeHeroId skips companions', () => {
@@ -89,7 +89,7 @@ describe('migrateSaveSlot', () => {
     const r = migrateSaveSlot(minimal, cart)!;
     expect(r.slot).toMatchObject({
       schemaVersion: 1, mode: 'campaign', currentSceneId: 'start', lastHubSceneId: 'start', activeHeroId: 'h0',
-      sharedStash: [], unlockedStickerIds: [], supply: 10, maxSupply: 10, relicsRequired: 2,
+      sharedStash: [], unlockedStickerIds: [], discoveredClueIds: [], supply: 10, maxSupply: 10, relicsRequired: 2,
     });
     expect(r.slot.party[0]).toMatchObject({ level: 1, vitality: 12, maxVitality: 12, focusPool: 2, mathMode: 'math_quiz' });
     expect(r.slot.party[0].baseStats.might).toBe(14); // role default
@@ -147,6 +147,20 @@ describe('migrateSaveSlot', () => {
   it('an uncharted slot without a grid falls back to campaign mode', () => {
     const slot: any = { ...JSON.parse(JSON.stringify(newSlot())), mode: 'uncharted' };
     expect(migrateSaveSlot(slot, cart)!.slot.mode).toBe('campaign');
+  });
+
+  it('keeps discovered clues, dropping duplicates and ids that are not clue items', () => {
+    const slot: any = { ...JSON.parse(JSON.stringify(newSlot())), discoveredClueIds: ['clue-a', 'clue-a', 'snack', 'ghost', 7] };
+    expect(migrateSaveSlot(slot, cart)!.slot.discoveredClueIds).toEqual(['clue-a']);
+    delete slot.discoveredClueIds;
+    expect(migrateSaveSlot(slot, cart)!.slot.discoveredClueIds).toEqual([]);
+  });
+
+  it('trims creation bonus points to a total of 5', () => {
+    const slot: any = JSON.parse(JSON.stringify(newSlot()));
+    slot.party[0].bonusAllocated = { might: 4, agility: 4, grit: 4, logic: 0, sense: 0, charm: 0 };
+    const b = migrateSaveSlot(slot, cart)!.slot.party[0].bonusAllocated;
+    expect(Object.values(b).reduce((a, c) => a + c, 0)).toBe(5);
   });
 
   it('rejects non-objects and other cartridges', () => {

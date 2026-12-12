@@ -5,7 +5,7 @@ import type {
   StoryCartridge,
 } from '../types/engine';
 import { QUICK_SLOT_MAX, STAT_KEYS } from './diceEngine';
-import { emptyStatBlock, firstActiveHeroId, STAT_CAP } from './heroBuilder';
+import { BONUS_POINTS, emptyStatBlock, firstActiveHeroId, STAT_CAP } from './heroBuilder';
 import { startSceneId } from './moduleLoader';
 
 export const SAVE_SCHEMA_VERSION = 1;
@@ -63,6 +63,7 @@ export function createSaveSlot(cartridge: StoryCartridge, slotId: string, party:
     currentSceneId: start,
     lastHubSceneId: start,
     unlockedStickerIds: [],
+    discoveredClueIds: [],
   };
 }
 
@@ -129,6 +130,10 @@ export function migrateSaveSlot(
   const unlocked = (Array.isArray(raw.unlockedStickerIds) ? raw.unlockedStickerIds : []).filter(
     (s): s is string => typeof s === 'string' && (stickerIds.has(s) || (notes.push(`removed unknown sticker "${s}"`), false)),
   );
+  const clueIds = new Set(cartridge.items.filter((i) => i.category === 'clue_item').map((i) => i.id));
+  const discovered = [...new Set(Array.isArray(raw.discoveredClueIds) ? raw.discoveredClueIds : [])].filter(
+    (c): c is string => typeof c === 'string' && (clueIds.has(c) || (notes.push(`removed unknown clue "${c}"`), false)),
+  );
   const cfg = cartridge.unchartedConfig;
   const mode = raw.mode === 'uncharted' ? 'uncharted' : 'campaign';
 
@@ -151,6 +156,7 @@ export function migrateSaveSlot(
     currentSceneId,
     lastHubSceneId,
     unlockedStickerIds: unlocked,
+    discoveredClueIds: discovered,
   };
   // Expedition state is only kept if it looks like a grid; Phase 4 owns deeper validation.
   if (mode === 'uncharted' && Array.isArray(raw.expeditionGrid)) {
@@ -189,6 +195,11 @@ function sanitizeHero(
   for (const k of STAT_KEYS) {
     baseStats[k] = clamp(stat(h.baseStats, k, role.recommendedStats[k]), 1, STAT_CAP);
     bonusAllocated[k] = clamp(stat(h.bonusAllocated, k, 0), 0, STAT_CAP);
+  }
+  let budget = BONUS_POINTS; // creation bonus points total at most 5 (DESIGN §5)
+  for (const k of STAT_KEYS) {
+    bonusAllocated[k] = Math.min(bonusAllocated[k], budget);
+    budget -= bonusAllocated[k];
   }
   const id = str(h.id, `hero-${index}`);
   const maxVitality = Math.max(1, num(h.maxVitality, role.baseVitality));

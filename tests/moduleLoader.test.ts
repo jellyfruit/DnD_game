@@ -55,6 +55,12 @@ describe('loadCartridge', () => {
     ['world modifier with a bad stat', (r: any) => (r.uncharted.worldModifiers = [{ id: 'w', title: 't', summary: '', atmosphereLead: '', advantageStats: ['luck'] }]), /not a universal stat key/],
     ['hotspot off the stage', (r: any) => (r.campaign.scenes[0].hotspots = [{ id: 'h', xPercent: 150, yPercent: 10, label: 'x', motion: 'idle', vfx: { preset: 'radial_burst', colorHex: '#ffffff' } }]), /0 to 100/],
     ['no chapters', (r: any) => (r.campaign.chapters = []), /at least|sceneIds|chapters/],
+    ['grantsClueId that is not a clue item', (r: any) => (r.campaign.scenes[1].choices[1].grantsClueId = 'snack'), /not a clue_item/],
+    ['grantsClueId that does not exist', (r: any) => (r.campaign.scenes[1].choices[1].grantsClueId = 'ghost'), /not a clue_item/],
+    ['requiresClues without a clueMystery', (r: any) => (r.campaign.scenes[1].choices[0].requiresClues = true), /clueMystery/],
+    ['clueMystery needing more clues than exist', (r: any) => (r.campaign.scenes[2].clueMystery = { targetName: 'x', cluesNeeded: 4, discoveredClueIds: [] }), /only has 3 clue items/],
+    ['clueMystery with a non-clue starting id', (r: any) => (r.campaign.scenes[2].clueMystery = { targetName: 'x', cluesNeeded: 1, discoveredClueIds: ['snack'] }), /not a clue_item/],
+    ['choice tags that are not strings', (r: any) => (r.campaign.scenes[1].choices[0].tags = [1]), /array of strings/],
     ['campaign is not an object', (r: any) => (r.campaign = 5), /./],
   ])('rejects: %s', (_name, mutate, pattern) => {
     const raw = demoRaw() as any;
@@ -97,6 +103,15 @@ describe('loadCartridge', () => {
     expect(loadCartridge(raw).warnings.some((w) => /asset/.test(w.message))).toBe(false);
     raw.assetIds = ['cover'];
     expect(loadCartridge(raw).warnings.some((w) => /asset "bg-start" not found/.test(w.message))).toBe(true);
+  });
+
+  it('accepts valid clues, tags and a reveal choice', () => {
+    const raw = demoRaw() as any;
+    raw.campaign.scenes[1].choices[1].grantsClueId = 'clue-a';
+    raw.campaign.scenes[2].clueMystery = { targetName: 'Who?', cluesNeeded: 2, discoveredClueIds: [] };
+    raw.campaign.scenes[2].choices[0].requiresClues = true;
+    expect(errorsOf(raw)).toEqual([]);
+    expect(loadCartridge(raw).cartridge!.scenes.blocked.choices[0].tags).toEqual(['shove']);
   });
 
   it('defaults baseFocusPool to 2 when a role omits it', () => {
