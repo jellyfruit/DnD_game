@@ -1170,5 +1170,27 @@
   "A spark jumps from the {monster} and lands on your pile of magic pages. Fwoosh! One page burns up. (-1 📜)"
  ],
  "dlog.resourceCarried.light": "The lantern still holds the light you saved last time. (+{n} 🏮)",
- "camp.carried.light": "🏮 You saved {n} light in the lantern. It will help in the next dark place."
+ "camp.carried.light": "🏮 You saved {n} light in the lantern. It will help in the next dark place.",
+ "event.goblinSock.opt.grab": "Hold your nose and grab it",
+ "event.goblinSock.win.grab": "{hero} holds their breath and shakes the sock. Two coins fall out! Phew!",
+ "event.goblinSock.fail.grab": "{hero} sniffs by mistake. Phew! The smell makes everyone cough, but nobody minds.",
+ "event.goblinSock.text": "A smelly goblin sock lies on the floor. Something clinks inside.",
+ "event.goblinDoodle.opt.laugh": "Laugh!",
+ "event.goblinDoodle.win.laugh": "{hero} laughs so loudly that everyone feels braver. The King is not so scary now!",
+ "event.goblinDoodle.opt.add": "Draw a mustache",
+ "event.goblinDoodle.win.add": "{hero} gives the king a big curly mustache. Perfect! +1 star!",
+ "event.goblinDoodle.text": "A goblin drew a picture of the Goblin King wearing a funny hat.",
+ "event.ratParade.opt.join": "Join the parade",
+ "event.ratParade.win.join": "{hero} marches along. The rats salute. +1 star!",
+ "event.ratParade.opt.stepAside": "Step aside",
+ "event.ratParade.win.stepAside": "{hero} lets the parade pass. The rat captain bows politely.",
+ "event.ratParade.text": "A little rat parade marches by, carrying a giant crumb. Left, right, left, right!",
+ "event.goblinDrum.opt.tap": "Tap a beat",
+ "event.goblinDrum.win.tap": "{hero} taps a beat. The drums far away answer louder from the King's room!",
+ "event.goblinDrum.fail.tap": "{hero} taps with the wrong hand. Boom-ba-doink! The drum is not impressed.",
+ "event.goblinDrum.text": "A goblin drum sits on the floor. Boom boom! Boom boom!",
+ "event.cookieJar.opt.sniff": "Check if they are safe",
+ "event.cookieJar.win.sniff": "The cookies are safe! Behind the jar, {hero} finds two coins the goblin hid.",
+ "event.cookieJar.fail.sniff": "{hero} sniffs the cookies. They smell like old socks. Better leave them.",
+ "event.cookieJar.text": "A jar of goblin cookies sits on a shelf. One is shaped like a dragon!"
 }

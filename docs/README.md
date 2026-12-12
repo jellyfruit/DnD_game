@@ -19,6 +19,7 @@
 | | [05-campaign.md](02-rules/05-campaign.md) | 存檔、回顧、營地、升級、徽章、永久收藏 |
 | | [06-replayability.md](02-rules/06-replayability.md) | 隨機要素、走廊事件、祕密任務、分岔、三種結局、挑戰卡 |
 | | [07-session-and-dm-tools.md](02-rules/07-session-and-dm-tools.md) | 30 分鐘流程、DM 面板、朗讀框、畫面配置 |
+| | [08-fun-pass.md](02-rules/08-fun-pass.md) | 好玩度改版：喘息格與擲骰、勝利慶祝、輪到誰、營地、訓練場 |
 | **03 故事** | [00-main-story.md](03-story/00-main-story.md) | 主線、真相、固定角色、節奏 |
 | | [01](03-story/01-goblin-cave.md) · [02](03-story/02-whispering-wood.md) · [03](03-story/03-dwarf-mine.md) · [04](03-story/04-wizard-tower.md) · [05](03-story/05-nocturna-lair.md) | 第 1–5 章 |
 | **04 內容** | [01-monsters.md](04-content/01-monsters.md) | 怪物卡、個性標籤、圖鑑、各章怪物 |
