@@ -45,6 +45,16 @@
 - 遭遇的即時狀態放在 `EncounterState`（store），不可回寫卡匣資料。
 - 結算寫成純引擎函式（例如 `src/engine/encounterEngine.ts`，含測試），在第 2 階段完成，舞台只負責呼叫和播放。
 
+### 2.1 第 2 階補充（實作時定下的細節）
+
+- **傷害 0 的檢定成功**（調查、說服、潛行）直接走 `successNextSceneId`，視為另一條路線；沒有 `stat` 的純故事選項同理（David 2026-12-12 核准）。
+- 沒有目標的場景裡，有 `stat` 的選項成功也直接離開；若 `successNextSceneId` 指回同一場景（收集線索），不算完成場景，XP 要等真正離開時才給。
+- 護盾層順序：沒有 `breaksShieldLayerId` 時，由第一個「選項 stat 在 `counterStats` 內，或英雄有 `counterTags`」的未破護盾層吸收；全都不符合才「彈開」。護盾的傷害不溢出到格子，天然 20 的 +1 只加在有傷害的選項上。
+- 遭遇狀態不存檔：重新載入會回到場景開頭（存檔記 `currentSceneId`），格子與護盾重置。
+- 新增存檔欄位 `visitedSceneIds`（首次進場才發道具與貼紙）和 `completedSceneIds`（XP 只在第一次完成時給）。舊存檔缺這兩個欄位時補 `[]`。
+- 取得道具：有 `equipSlot` 且該欄位空著就直接裝備，否則進快捷欄，滿了進 `sharedStash`；`clue_item` 進線索板。安全據點（`isHubCheckpoint`）進場時隊伍回滿血與專注。
+- 離開場景要點「Next」才換，讓孩子看完結果；失敗（沒有 `failNextSceneId`）停在原場景可再試。
+
 ## 3. 隊伍、協助與道具（補 SPEC §6.3）
 
 - 擲骰前可以自由切換當前英雄。

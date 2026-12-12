@@ -28,3 +28,13 @@ export function createRegistry(): CartridgeRegistry {
   for (const [id, raw] of Object.entries(discoverCartridges())) registry.register(id, raw);
   return registry;
 }
+
+/** Asset id -> URL for one cartridge's assets/ folder (file name without extension is the id). */
+export function assetUrlsFor(cartridgeId: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [path, url] of Object.entries(assets)) {
+    if (!path.startsWith(`./${cartridgeId}/assets/`)) continue;
+    out[path.replace(/^.*\/([^/]+?)\.[^.]+$/, '$1')] = url;
+  }
+  return out;
+}

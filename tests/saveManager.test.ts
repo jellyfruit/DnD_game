@@ -174,3 +174,14 @@ describe('migrateSaveSlot', () => {
     expect(migrateSaveSlot(JSON.parse(JSON.stringify(slot)), cart)!.slot).toEqual(slot);
   });
 });
+
+describe('phase 2 save fields', () => {
+  it('old slots without visited/completed scenes load with safe defaults and drop unknown ids', () => {
+    const slot = { ...newSlot() } as any;
+    delete slot.visitedSceneIds;
+    slot.completedSceneIds = ['gate', 'ghost', 5];
+    const out = migrateSaveSlot(slot, cart)!.slot;
+    expect(out.visitedSceneIds).toEqual([]);
+    expect(out.completedSceneIds).toEqual(['gate']);
+  });
+});

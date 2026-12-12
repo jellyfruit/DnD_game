@@ -1,6 +1,6 @@
 import { CartridgeSelector } from './components/CartridgeSelector';
 import { PartyBuilder } from './components/PartyBuilder';
-import { PartyReady } from './components/PartyReady';
+import { AdventureScreen } from './components/AdventureScreen';
 import { createMemoryStorage, type StorageLike } from './engine/saveManager';
 import { createRegistry } from './modules';
 import { createGameStore, useGame } from './store/gameStore';
@@ -21,6 +21,6 @@ const store = createGameStore(createRegistry(), browserStorage());
 export function App() {
   const screen = useGame(store, (s) => s.screen);
   if (screen === 'party') return <PartyBuilder store={store} />;
-  if (screen === 'playing') return <PartyReady store={store} />;
+  if (screen === 'playing') return <AdventureScreen store={store} />;
   return <CartridgeSelector store={store} />;
 }

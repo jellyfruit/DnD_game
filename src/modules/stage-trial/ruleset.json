@@ -1,0 +1,159 @@
+{
+  "origins": [
+    {
+      "id": "north",
+      "name": "Northerner",
+      "summary": "Tough and steady.",
+      "statAdjustments": {
+        "grit": 1
+      },
+      "grantedTags": [
+        "hardy"
+      ],
+      "iconId": "origin-north"
+    },
+    {
+      "id": "coast",
+      "name": "Coastal",
+      "summary": "Quick and friendly.",
+      "statAdjustments": {
+        "agility": 1,
+        "charm": 1
+      },
+      "grantedTags": [
+        "friendly"
+      ],
+      "iconId": "origin-coast"
+    }
+  ],
+  "roles": [
+    {
+      "id": "guard",
+      "name": "Guard",
+      "summary": "Strong and protective.",
+      "recommendedStats": {
+        "might": 14,
+        "agility": 10,
+        "grit": 13,
+        "logic": 8,
+        "sense": 10,
+        "charm": 10
+      },
+      "baseVitality": 12,
+      "baseFocusPool": 2,
+      "grantedTags": [
+        "protector"
+      ],
+      "defaultMotion": "shield_up",
+      "iconId": "role-guard"
+    },
+    {
+      "id": "scout",
+      "name": "Scout",
+      "summary": "Fast and observant.",
+      "recommendedStats": {
+        "might": 8,
+        "agility": 14,
+        "grit": 10,
+        "logic": 10,
+        "sense": 14,
+        "charm": 10
+      },
+      "baseVitality": 9,
+      "baseFocusPool": 2,
+      "grantedTags": [
+        "sharp-eyed"
+      ],
+      "defaultMotion": "sneak",
+      "iconId": "role-scout"
+    },
+    {
+      "id": "thinker",
+      "name": "Thinker",
+      "summary": "Clever problem solver.",
+      "recommendedStats": {
+        "might": 8,
+        "agility": 10,
+        "grit": 10,
+        "logic": 14,
+        "sense": 12,
+        "charm": 12
+      },
+      "baseVitality": 8,
+      "baseFocusPool": 2,
+      "grantedTags": [
+        "clever"
+      ],
+      "defaultMotion": "investigate",
+      "iconId": "role-thinker"
+    }
+  ],
+  "presets": [
+    {
+      "id": "p-guard",
+      "name": "Bruno",
+      "originId": "north",
+      "roleId": "guard",
+      "quirk": "Hums when nervous",
+      "bonusAllocated": {
+        "might": 2,
+        "grit": 1
+      },
+      "visuals": {
+        "primaryColorHex": "#a33b2a",
+        "secondaryColorHex": "#e8c37a",
+        "crestId": "crest-1"
+      }
+    },
+    {
+      "id": "p-scout",
+      "name": "Pip",
+      "originId": "coast",
+      "roleId": "scout",
+      "quirk": "Always has a pebble in a pocket",
+      "bonusAllocated": {
+        "agility": 2,
+        "sense": 1
+      },
+      "visuals": {
+        "primaryColorHex": "#2e8b57",
+        "secondaryColorHex": "#f0e68c",
+        "crestId": "crest-2"
+      }
+    },
+    {
+      "id": "p-thinker",
+      "name": "Mira",
+      "originId": "coast",
+      "roleId": "thinker",
+      "quirk": "Talks to her notebook",
+      "bonusAllocated": {
+        "logic": 2,
+        "charm": 1
+      },
+      "visuals": {
+        "primaryColorHex": "#3a6fb0",
+        "secondaryColorHex": "#f4efe2",
+        "crestId": "crest-3"
+      }
+    }
+  ],
+  "namePool": [
+    "Ash",
+    "Birch",
+    "Cleo",
+    "Dax",
+    "Ember",
+    "Finn",
+    "Gus",
+    "Hana",
+    "Iris",
+    "Juno"
+  ],
+  "quirkPool": [
+    "Collects shiny buttons",
+    "Never finishes a sentence",
+    "Naps at odd times",
+    "Names every rock"
+  ]
+}

@@ -11,3 +11,9 @@ export function demoCartridge(): StoryCartridge {
   if (!c) throw new Error('demo-trial failed to load');
   return c;
 }
+
+export function stageCartridge(): StoryCartridge {
+  const c = createRegistry().get('stage-trial');
+  if (!c) throw new Error('stage-trial failed to load');
+  return c;
+}

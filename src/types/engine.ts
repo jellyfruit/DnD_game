@@ -342,6 +342,10 @@ export interface StoryCartridge {
 export interface SaveSlotState {
   /** DESIGN §5.1: clue_item ids found by the party (clue board). Defaults to []. */
   discoveredClueIds: string[];
+  /** Phase 2 (DESIGN §5): scenes entered at least once; item and sticker grants happen only the first time. */
+  visitedSceneIds: string[];
+  /** Phase 2 (DESIGN §5): scenes solved at least once; xpReward is paid only the first time. */
+  completedSceneIds: string[];
 }
 
 /** DESIGN §5.2: traveler keepsake from another cartridge (display only). */
