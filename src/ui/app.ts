@@ -521,7 +521,8 @@ function intentText(b: Battle): string {
   const icon = { attack: '⚔️', charge: '⚡', guard: '🛡️', breath: '🔥' }[i.type];
   const target = i.target ? b.heroes.find((h) => h.id === i.target)?.name ?? '' : '';
   const dmg = `${b.monster.damage}${b.chargeBonus ? `+${b.chargeBonus}` : ''}`;
-  return `${icon} ${t(`battle.intent.${i.type}`, { monster: b.monster.name, hero: esc(target), dmg, row: i.row ?? '' })}`;
+  const copying = b.monster.mimic && b.copying ? `${t('battle.intent.mimic', { hero: esc(b.heroes.find((h) => h.id === b.copying)?.name ?? '') })} ` : '';
+  return `${copying}${icon} ${t(`battle.intent.${i.type}`, { monster: b.monster.name, hero: esc(target), dmg, row: i.row ?? '' })}`;
 }
 
 function actionPanel(b: Battle): string {

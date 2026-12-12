@@ -415,6 +415,8 @@ export const narrationEn: Record<string, Lines> = {
   'friend.log.expose': ["{friend} points right at the {monster}'s weak spot. Hit it now!"],
   'friend.log.courage': ["{friend} cheers loudly, \"You can do it!\" Everyone feels braver!"],
   'log.stunnedSkip': ['The {monster} shakes its head, confused, and does nothing.'],
+  'log.mimic.attack': ['The {monster} copies {hero} exactly, and turns the same strike back toward {hero}!'],
+  'log.mimic.guard': ['The {monster} copies {hero} and pulls back, guarding itself.'],
 
   // d20 rolls and the 5.5e-lite combat
   'log.nat20': ['A NATURAL 20! ✨ {hero} moves like a legend!', 'TWENTY! {hero} could not have done it better!'],

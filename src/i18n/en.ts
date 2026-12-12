@@ -152,6 +152,7 @@ export const en: Record<string, string> = {
   'battle.intent.charge': '{monster} is charging up a big attack…',
   'battle.intent.guard': "{monster} is guarding (AC +2)",
   'battle.intent.breath': "{monster} is taking a deep breath… (fire on the {row} row!)",
+  'battle.intent.mimic': '🪞 Copying {hero}:',
   'battle.hint': 'Hint',
   'battle.leave': 'Leave fight',
   'battle.dizzy': 'Dizzy',

@@ -183,6 +183,10 @@ export interface MonsterDef {
   traits: MonsterTrait[];
   shield?: ShieldDef;
   weaknesses?: WeaknessDef[];
+  /** Elite/boss: right after it does this, its weak spot shows and the next round's hits have advantage (gears after an attack). Needs text "opening.<id>". */
+  opening?: IntentType;
+  /** Elite/boss: instead of its pattern, it copies the last hero who acted (a strike is copied back at that hero; anything else, it guards). */
+  mimic?: boolean;
   /** Finale: friends the party made can each be called once as a free team action. */
   friendCards?: boolean;
   /** A turning point: at half HP (or when the bottle is shown) the fight pauses and the party picks how it ends. */

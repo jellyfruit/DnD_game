@@ -65,3 +65,9 @@
 - **弱點機制（資料驅動）**：`MonsterDef.weaknesses: WeaknessDef[]`（types.ts）。每項有 `cost`（gold／item／resource）、`free`、小怪 `minion`（won/befriended/tricked/scared/expose）、菁英/Boss `elite`（stun/expose/burn）。戰鬥選項自動出現，文字鍵 `weak.<monster>.<id>` 與 `.log`；validate-pack 會檢查。已設定：掃帚僕人（潑水→跑去拖地）、紙龍／熔岩蠑螈（水壺→暈眩＋弱點外露）、小惡魔／狗頭人（給 1 金幣→變朋友）、岩石甲蟲（鈍器）、鬼火／鏡妖（欺騙優勢）。有 shield 的影子怪原本就是「提燈破盾」，沒重複加。新增道具「水壺 💧」（商店 1 金幣；第 2、3、4 章戰利品有）。
 - **朋友卡**：怪物設 `friendCards: true`（Nocturna、Great Fogsby）後，交過的朋友（整個 campaign 的 `friend:*` 旗標）各有一張卡，每場戰鬥可用一次、免費行動。效果六種：heal／strike／guard／stun／expose／courage。NPC 的名字與效果寫在 `pack.json` 的 `friendCards`，沒寫的朋友用怪物本身名字、效果依 id 決定。文字 `friend.log.<effect>`。
 - 仍未做：書頁法術、Shade of Quill 模仿、光不跨章節、發條蜘蛛「攻擊後露出齒輪」。
+
+## 更新 2026-12-12：發條蜘蛛「露出齒輪」+ 奎爾之影「模仿」
+- **`MonsterDef.opening`**（菁英/Boss）：做完這個意圖後，下一回合弱點外露（攻擊有優勢）。文字鍵 `opening.<怪物id>`，validate-pack 會檢查。已設定：發條蜘蛛（攻擊後齒輪外露）。被暈眩時不會觸發。
+- **`MonsterDef.mimic`**（菁英/Boss）：不照意圖表，改成模仿上一位行動的英雄：攻擊類（攻擊、傷害法術、偷襲、吐息）→ 對那位英雄反擊；其他（閃避、幫忙、道具、說話…）→ 防禦（AC +2，對之後行動的英雄也有效）。免費行動不算。畫面意圖列顯示「🪞 Copying 某某:」。已設定：奎爾之影（提示文字已更新）。
+- 測試：`tests/mimic-opening.test.ts`（5 個），全部 153 個通過；瀏覽器實測兩種機制，無 console 錯誤。
+- 仍未做：書頁法術、光不跨章節。

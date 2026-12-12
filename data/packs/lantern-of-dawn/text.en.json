@@ -1158,5 +1158,8 @@
  "weak.paperDragon.water": "Splash it with water 💧",
  "weak.paperDragon.water.log": "{hero} splashes the {monster} with water. Its paper wings droop, and it wobbles, soggy and sad. Now it cannot flap!",
  "weak.lavaSalamander.water": "Cool it with water 💧",
- "weak.lavaSalamander.water.log": "{hero} splashes the {monster} with water. PSSSSSH! Steam billows, and the salamander cools, slow and sleepy. Now it is easy to hit!"
+ "weak.lavaSalamander.water.log": "{hero} splashes the {monster} with water. PSSSSSH! Steam billows, and the salamander cools, slow and sleepy. Now it is easy to hit!",
+ "opening.clockworkSpider": [
+  "After the big bite, the spider's back panel swings open. Its gears are showing! Hit them now!"
+ ]
 }

@@ -99,6 +99,10 @@ export function validateContent(c: Content): Report {
       if (!KNOWN_INTENTS.includes(i)) err(`monster ${m.id}: unknown intent "${i}"`);
       if (i === 'breath' && !m.breath) err(`monster ${m.id}: has a breath intent but no breath data`);
     }
+    if (m.opening && !KNOWN_INTENTS.includes(m.opening)) err(`monster ${m.id}: unknown opening intent "${m.opening}"`);
+    if (m.opening && !(m.intents ?? []).includes(m.opening)) err(`monster ${m.id}: opens after "${m.opening}" but never does it`);
+    if (m.opening && !has(`opening.${m.id}`)) err(`monster ${m.id}: missing text opening.${m.id}`);
+    if ((m.opening || m.mimic) && m.kind === 'minion') err(`monster ${m.id}: opening/mimic only work for elites and bosses`);
     if (m.kind !== 'minion' && !m.intents?.length) warn(`monster ${m.id}: elite/boss without an intent pattern`);
     if (m.kind !== 'minion' && !m.rounds) err(`monster ${m.id}: elite/boss needs "rounds"`);
     if (!m.endings?.defeated?.length) err(`monster ${m.id}: needs at least one "defeated" ending`);

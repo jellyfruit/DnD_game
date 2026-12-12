@@ -96,6 +96,10 @@ export interface Battle {
   stunned: boolean;
   /** A weakness was used: this round's attacks on the monster have advantage. */
   exposed: boolean;
+  /** The monster just did its `opening` move: next round it is exposed. */
+  opening: boolean;
+  /** Mimic monsters: the hero it is copying right now. */
+  copying: string | null;
   /** Friend cards already played this fight. */
   cardsUsed: string[];
   tired: boolean;
@@ -185,6 +189,8 @@ export function startBattle(monster: MonsterDef, heroes: Hero[], rng: Rng, opts:
     burned: false,
     stunned: personality === 'sleepy' && elite,
     exposed: false,
+    opening: false,
+    copying: null,
     cardsUsed: [],
     tired: false,
     chargeBonus: 0,
@@ -266,6 +272,11 @@ function chooseIntent(b: Battle, rng: Rng) {
     b.shield.exposed = false;
     b.shield.tell = rng.pick(b.monster.shield.options).id;
     log(b, `tell.${b.monster.id}.${b.shield.tell}`, { monster: b.monster.name }, 'info');
+  }
+  if (b.monster.mimic && b.copying && b.intent) {
+    // Keeps copying the last hero until someone else acts.
+    if (b.intent.type === 'attack') b.intent.target = isUp(heroById(b, b.copying)) ? b.copying : pickTarget(b, rng);
+    return;
   }
   const pattern = b.monster.intents ?? ['attack'];
   const type = pattern[b.intentStep % pattern.length];
@@ -636,6 +647,7 @@ export function performAction(b: Battle, action: Action, rng: Rng, result?: Chec
     log(b, 'log.retreat', { hero: hero.name }, 'info');
     return;
   }
+  if (b.outcome === 'ongoing' && b.monster.mimic && isElite(b)) mimic(b, hero, action);
   if (b.outcome === 'ongoing') advance(b, rng);
   if (b.outcome !== 'ongoing') writeEnding(b, hero, rng);
 }
@@ -1212,6 +1224,20 @@ function advance(b: Battle, rng: Rng) {
   endRound(b, rng);
 }
 
+/** Striking moves are copied back at the hero; anything calmer is copied as guarding. */
+function isStrike(action: Action): boolean {
+  if (action.type === 'attack' || action.type === 'breath' || action.type === 'sneak') return true;
+  return action.type === 'spell' && !action.target;
+}
+
+/** A mimic copies whoever acted last: the next thing it does is that hero's move. */
+function mimic(b: Battle, hero: Hero, action: Action) {
+  const type: IntentType = isStrike(action) ? 'attack' : 'guard';
+  b.copying = hero.id;
+  b.intent = { type, target: type === 'attack' ? hero.id : null, row: null };
+  log(b, `log.mimic.${type}`, { monster: b.monster.name, hero: hero.name }, 'info');
+}
+
 /** The monster rolls to hit. Returns the damage dealt to the hero (before Rage etc.), or 0 on a miss. */
 function monsterAttack(b: Battle, hero: Hero, rng: Rng) {
   const m = b.monster;
@@ -1237,6 +1263,7 @@ function monsterTurn(b: Battle, rng: Rng) {
     b.stunned = false;
     log(b, 'log.stunnedSkip', { monster: m.name }, 'good');
   } else if (intent) {
+    if (m.opening === intent.type) b.opening = true;
     switch (intent.type) {
       case 'attack': {
         let targetId = intent.target;
@@ -1285,7 +1312,9 @@ function monsterTurn(b: Battle, rng: Rng) {
 
 function endRound(b: Battle, rng: Rng) {
   b.dodging = [];
-  b.exposed = false;
+  b.exposed = b.opening;
+  if (b.opening) log(b, `opening.${b.monster.id}`, { monster: b.monster.name }, 'good');
+  b.opening = false;
   b.acted = [];
   b.effectUsed = [];
   b.round++;

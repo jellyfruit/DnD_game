@@ -793,7 +793,8 @@
    "dodge": [
     "The spider's brass legs click and the attack clangs off its armor."
    ]
-  }
+  },
+  "opening": "attack"
  },
  {
   "id": "stoneWarden",
@@ -1284,7 +1285,7 @@
   ],
   "saveMod": 2,
   "desc": "The shadow of the old wizard, who got loose and soaked up the night from a bottle. It copies everything and hates the light.",
-  "hint": "Bounce the lantern off a magic mirror, or read a binding page, to trap the shadow for a moment. Then strike!",
+  "hint": "It copies whoever moved last: strike, and it strikes back at you; dodge or help, and it guards. Plan who goes last! Bounce the lantern off a magic mirror, or read a binding page, to trap it, then strike.",
   "endings": {
    "defeated": [
     "The Shade shrinks and shrinks until it is only a small, ordinary shadow. It runs across the floor and clings to the old wizard's boots, where it belongs.",
@@ -1305,7 +1306,8 @@
    "dodge": [
     "The Shade copies the move perfectly and the attack misses."
    ]
-  }
+  },
+  "mimic": true
  },
  {
   "id": "shadowGoblin",
