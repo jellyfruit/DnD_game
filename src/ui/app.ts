@@ -17,7 +17,7 @@ import {
   type RerollSource,
 } from '../engine/combat';
 import { BACKGROUNDS, CLASSES, CONTENT, DEFAULT_PACK, MONSTERS, listPacks, usePack, SPECIES, WEAPONS, getClass, getItem, getMonster, getSpecies, getWeapon } from '../engine/data';
-import { buy, campLevelUps, canBuy, deleteSave, exportSave, finishChapter, importSave, isFinished, listSaves, loadGame, newCampaign, saveGame, sell, shopItems, type Campaign } from '../engine/campaign';
+import { backupSave, buy, campLevelUps, canBuy, deleteSave, exportProblem, exportSave, listBackups, listProblemSaves, restoreBackup, finishChapter, importSave, isFinished, listSaves, loadGame, newCampaign, saveGame, sell, shopItems, type Campaign } from '../engine/campaign';
 import type { LevelUpResult } from '../engine/character';
 import { d20Count, evaluateCheck, rollD20, rollKind, type CheckResult, type CheckSpec } from '../engine/dice';
 import { armorClass, awardStar, courageOf, earnCourage, giveCourage, spendCourage, createHero, isUp, rest, slotsUsedByGear, MAX_WEAPONS } from '../engine/character';
@@ -250,11 +250,23 @@ function titleScreen(): string {
         </div></div>`;
     })
     .join('');
+  const problems = listProblemSaves(localStorage)
+    .map((x) => {
+      const backs = x.id ? listBackups(localStorage, x.id) : [];
+      return `<div class="slot"><div class="slot-info"><b>${esc(x.id || '?')}</b>
+        <span class="muted">${t(x.problem === 'newer' ? 'app.slot.problemNewer' : 'app.slot.problemOther')}</span></div>
+        <div class="slot-actions">
+          <button class="btn small ghost" data-act="problem-export" data-v="${esc(x.key)}" title="${t('app.slot.export')}">💾</button>
+          ${backs[0] ? `<button class="btn small" data-act="backup-restore" data-v="${esc(backs[0].key)}">${t('app.slot.restore', { n: backs[0].chapter - 1 })}</button>` : ''}
+        </div></div>`;
+    })
+    .join('');
   return `
   <main class="title-screen">
     <div class="title-art">🐉 🎲 🗡️</div>
     <h1>${t('app.title')}</h1>
     <p class="subtitle">${t('app.subtitle')}</p>
+    ${problems ? `<section class="slots"><p class="info">${t('app.slot.problem')}</p>${problems}</section>` : ''}
     ${saves.length ? `<section class="slots"><h3>${t('app.slot.title')}</h3>${rows}</section>` : ''}
     <button class="btn big ${saves.length ? '' : 'primary'}" data-act="new-campaign">${t(saves.length ? 'app.new' : 'app.start')}</button>
     <label class="btn small ghost import">📂 ${t('app.slot.import')}<input type="file" accept=".json,application/json" data-field="import" hidden></label>
@@ -986,6 +998,11 @@ function handleClick(e: Event): void {
       if (state.campaign && d.outcome === 'won') {
         finishChapter(state.campaign, d, state.seen);
         state.campUps = campLevelUps(state.campaign);
+        try {
+          backupSave(localStorage, state.campaign, rng); // end-of-chapter safety copy, kept on this device
+        } catch {
+          // Storage full: skip the backup, the game goes on.
+        }
         state.screen = 'camp';
         break;
       }
@@ -1003,8 +1020,15 @@ function handleClick(e: Event): void {
       deleteSave(localStorage, v);
       state.confirmDelete = null;
       break;
+    case 'backup-restore': {
+      const id = v.split(':')[0] === 'quest-table-backup' ? v.split(':')[1] : '';
+      const b = listBackups(localStorage, id).find((x) => x.key === v);
+      state.titleMsg = b && restoreBackup(localStorage, b) ? t('app.slot.restored') : t('app.slot.importFail');
+      break;
+    }
+    case 'problem-export':
     case 'slot-export': {
-      const text = exportSave(localStorage, v);
+      const text = act === 'problem-export' ? exportProblem(localStorage, v) : exportSave(localStorage, v);
       const name = listSaves(localStorage).find((x) => x.id === v)?.name ?? 'save';
       if (text) {
         const a = document.createElement('a');

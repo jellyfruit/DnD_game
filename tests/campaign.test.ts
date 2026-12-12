@@ -5,6 +5,12 @@ import {
   deserialize,
   finishChapter,
   isFinished,
+  backupSave,
+  exportProblem,
+  listBackups,
+  listProblemSaves,
+  listSaves,
+  restoreBackup,
   loadGame,
   newCampaign,
   saveGame,
@@ -186,5 +192,73 @@ describe('lantern light carries across chapters', () => {
     c.flags['carry:light'] = 3;
     const back = deserialize(serialize(c, null, new Rng(1)))!;
     expect(back.campaign.flags['carry:light']).toBe(3);
+  });
+});
+
+describe('save protection', () => {
+  const makeSave = () => {
+    const c = newCampaign('lantern-of-dawn', [hero('fighter')]);
+    const d = createDungeon(chapterOf(1), c.party, new Rng(1));
+    return { c, d, text: serialize(c, d, new Rng(5)) };
+  };
+
+  it('upgrades an older v1 save that lacks friends and other fields', () => {
+    const { text } = makeSave();
+    const f = JSON.parse(text);
+    f.version = 1;
+    delete f.dungeon.friends;
+    delete f.dungeon.drawn;
+    delete f.dungeon.plugins;
+    f.dungeon.wick = { left: 2, max: 3, surged: false };
+    delete f.campaign.sessions;
+    delete f.campaign.recap;
+    const loaded = deserialize(JSON.stringify(f))!;
+    expect(loaded).not.toBeNull();
+    expect(loaded.dungeon!.friends).toEqual([]);
+    expect(loaded.dungeon!.plugins.lanternWick).toEqual({ left: 2, max: 3, surged: false });
+    expect(loaded.dungeon!.drawn.length).toBeGreaterThan(0);
+    expect(loaded.campaign.recap).toEqual([]);
+    expect(loaded.campaign.sessions).toBe(0);
+  });
+
+  it('never deletes a save from a newer build or a damaged one; it stays and is reported', () => {
+    const s = mem();
+    const { c, d } = makeSave();
+    saveGame(s, c, d, new Rng(1));
+    const key = 'quest-table-slot:' + c.id;
+    const newer = JSON.parse(s.m.get(key)!);
+    newer.version = 99;
+    s.m.set(key, JSON.stringify(newer));
+    expect(listSaves(s)).toHaveLength(0);
+    expect(listProblemSaves(s)).toEqual([{ key, problem: 'newer', id: c.id }]);
+    expect(JSON.parse(s.m.get(key)!).version).toBe(99);
+    s.m.set(key, '{not json');
+    expect(listProblemSaves(s)[0].problem).toBe('damaged');
+    expect(exportProblem(s, key)).toBe('{not json');
+  });
+
+  it('keeps a damaged legacy single save aside instead of dropping it', () => {
+    const s = mem();
+    s.m.set('quest-table-save', '{oops');
+    expect(listSaves(s)).toHaveLength(0);
+    expect(s.m.has('quest-table-save')).toBe(false);
+    expect(listProblemSaves(s)).toHaveLength(1);
+  });
+
+  it('backs up at chapter end, keeps the last three, and restores without losing the broken slot', () => {
+    const s = mem();
+    const { c, d } = makeSave();
+    saveGame(s, c, d, new Rng(1));
+    for (let i = 1; i <= 4; i++) {
+      c.chapter = i;
+      backupSave(s, c, new Rng(1));
+    }
+    const backs = listBackups(s, c.id);
+    expect(backs).toHaveLength(3);
+    expect(backs[0].chapter).toBe(4);
+    s.m.set('quest-table-slot:' + c.id, '{broken');
+    expect(restoreBackup(s, backs[0])).toBe(true);
+    expect(loadGame(s, c.id)!.campaign.chapter).toBe(4);
+    expect(listProblemSaves(s).some((p) => p.id === '')).toBe(true); // the broken text was kept aside
   });
 });
