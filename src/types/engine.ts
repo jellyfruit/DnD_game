@@ -293,6 +293,10 @@ export interface ChoiceSpec {
   damage?: number;
   /** DESIGN §4: spend 1 focus pool point to roll this check with Advantage. Optional per choice; default true for checks. */
   focusBoostAllowed?: boolean;
+  /** DESIGN §1: cartridge-defined tags; equipped items' advantageTags and world modifiers' disadvantageTags match against these. */
+  tags?: string[];
+  /** DESIGN §5.1: "reveal" choice in a clueMystery scene; enabled only once discoveredClueIds.length >= cluesNeeded. */
+  requiresClues?: boolean;
 }
 
 export interface SceneSpec {
@@ -333,6 +337,16 @@ export interface StoryCartridge {
   presets: ArchetypePreset[];
   namePool: string[];
   quirkPool: string[];
+}
+
+export interface SaveSlotState {
+  /** DESIGN §5.1: clue_item ids found by the party (clue board). Defaults to []. */
+  discoveredClueIds: string[];
+}
+
+/** DESIGN §5.2: traveler keepsake from another cartridge (display only). */
+export interface HeroInstance {
+  souvenirs?: { cartridgeId: string; title: string; iconId: string }[];
 }
 
 /** DESIGN §2: runtime state of the current scene's target; never written back into cartridge data. */
