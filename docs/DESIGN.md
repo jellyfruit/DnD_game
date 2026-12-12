@@ -189,7 +189,7 @@ export interface MapBoard {
 
 - **補給**：只有 grid 模式消耗。這修改 §6「主線不消耗補給」：主線如果有 grid 章節，該章開始時補給設為 `startingSupply`，在營火補滿；route 章節完全不碰補給。補給 0 時仍可翻牌，但檢定劣勢（SPEC §5.3 的 Pitch）。
 - **地區完成**：同一個 `terrainTag`、彼此相連、至少 3 張、全部 `cleared` → 觸發一次。SPEC §7 的 `regionId` 等同 terrainTag。❓ 獎勵預設：全隊專注值 +1（不超過上限），卡匣可以用 `regionBonus` 改成補給或道具。
-- **目標線索 ≠ 線索板**：grid 的 `grantsObjectiveClue` 只在這張地圖內計數（存在 `map.objectiveClues`，對應 SPEC 的 `relicsFound`），離開地圖就歸零；§5.1 的線索板（謎團用、整個戰役累計）不受影響。這也剛好解掉 §11 的 ❓：建議線索板也改成「每個謎題只算本章找到的線索」，需要 David 決定。
+- **目標線索 ≠ 線索板**：grid 的 `grantsObjectiveClue` 只在這張地圖內計數（存在 `map.objectiveClues`，對應 SPEC 的 `relicsFound`），離開地圖就歸零；§5.1 的線索板（謎團用、整個戰役累計）不受影響。線索板維持 §11 已核准的累計計數。
 - **Boss 封印**：Boss 牌在目標線索 < `requiredClues` 時維持 `locked`（即使旁邊已清空），格子上顯示還差幾個。
 
 ### 12.5 畫面狀態機
