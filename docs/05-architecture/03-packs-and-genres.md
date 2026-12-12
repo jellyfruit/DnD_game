@@ -1,3 +1,5 @@
+> ℹ️ 仍有效：§1–§4（三層、內容守則）。§5 的「太奇幻的地方」清單已部分完成，最新狀態看 [../HANDOFF.md](../HANDOFF.md) §5。總規範見 [../ARCHITECTURE.md](../ARCHITECTURE.md)。
+
 # 冒險包（Pack）和類型（Genre）
 
 > **決定日期：** 2026-12-10（David 說明平台願景）

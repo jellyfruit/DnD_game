@@ -6,7 +6,7 @@
 
 > **下一個冒險包大綱（Noir 5 章，待討論）：** [03-story/10-noir-silver-whistle-outline.md](03-story/10-noir-silver-whistle-outline.md)
 
-> **接手請先讀 [HANDOFF.md](HANDOFF.md)**（目前狀態、排隊工作、已決定事項、已知缺口）。
+> **開工先讀 [ARCHITECTURE.md](ARCHITECTURE.md) §0–§1 和 §3 閱讀地圖**，只讀你那一層需要的文件。目前狀態與已知缺口在 [HANDOFF.md](HANDOFF.md)。
 
 | 分類 | 文件 | 內容 |
 |---|---|---|
@@ -25,8 +25,9 @@
 | | [01](03-story/01-goblin-cave.md) · [02](03-story/02-whispering-wood.md) · [03](03-story/03-dwarf-mine.md) · [04](03-story/04-wizard-tower.md) · [05](03-story/05-nocturna-lair.md) | 第 1–5 章 |
 | **04 內容** | [01-monsters.md](04-content/01-monsters.md) | 怪物卡、個性標籤、圖鑑、各章怪物 |
 | | [02-equipment.md](04-content/02-equipment.md) | 武器、護甲、道具、金幣、商店 |
-| **05 架構** | [01-architecture.md](05-architecture/01-architecture.md) | 分層、遊戲事件、模組、畫面、M1 程式的保留 / 重寫 |
-| | [02-data-formats.md](05-architecture/02-data-formats.md) | JSON 資料格式和存檔格式 |
+| **05 架構** | [**ARCHITECTURE.md**](ARCHITECTURE.md) | **平台架構規範**：8 層、合約、每種工作的閱讀地圖、美術槽位清單 |
+| | [01-architecture.md](05-architecture/01-architecture.md) | （已被取代）2026-12-10 的目標架構 |
+| | [02-data-formats.md](05-architecture/02-data-formats.md) | （已過時）以 `types.ts` 和 validate-pack 為準 |
 | | [03-packs-and-genres.md](05-architecture/03-packs-and-genres.md) | 冒險包和類型：怎麼換故事、換 genre（賽博龐克、Noir、科幻…） |
 | | [04-effects-and-extensions.md](05-architecture/04-effects-and-extensions.md) | 效果積木、外掛、內容檢查、M1.5 → M2 搬家順序 |
 | | [05-second-pack-findings.md](05-architecture/05-second-pack-findings.md) | 第二個資料包（Noir 偵探）驗收結果：補了什麼、還剩哪些缺口 |

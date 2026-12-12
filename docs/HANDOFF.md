@@ -1,5 +1,7 @@
 # 交接文件 HANDOFF（給接下來的 task）
 
+> **2026-12-12：** 本檔只記**狀態、已知缺口**。怎麼分層、每種工作讀什麼，看 [ARCHITECTURE.md](ARCHITECTURE.md)。決策紀錄在 [06-roadmap/01-roadmap.md](06-roadmap/01-roadmap.md)。第 1 節是 12-11 的舊狀態，最新狀態看文末的「更新」段落。
+
 更新：2026-12-11。專案：**Quest Table "Roll & Tell"**，第一個冒險包 *The Lantern of Dawn*。
 使用者 David（繁體中文溝通，與 7 歲孩子同玩；每場 30 分鐘、最多 45）。數位端是 DM 輔助，David 負責念故事。
 
@@ -34,7 +36,7 @@
 - 孩子 7 歲：任何場次與戰鬥都以 30 分鐘注意力設計。
 
 ## 4. 重要檔案位置
-- 程式（裝置）：`D:\Claude_project_folder\DnD_game`（TS + Vite + Vitest）；共享副本 `/mnt/project-files/dnd/code/`。
+- 程式：GitHub `jellyfruit/DnD_game` 的 `main` 是唯一正本（推到 main 會自動部署到 GitHub Pages）。`/mnt/project-files/dnd/code/` 的共享副本已過時，不要用。
 - 文件：`docs/README.md` 為索引；`docs/05-architecture/04-effects-and-extensions.md`（效果區塊/外掛）、`03-packs-and-genres.md`、`05-second-pack-findings.md`；`docs/06-roadmap/01-roadmap.md`（含決策紀錄）。
 - 資料：`data/genres/<genre>/`、`data/packs/<id>/`（`pack.json`、`monsters.json`、`text.en.json`、`chapters/*.json`）。
 - 指令：`npx tsc --noEmit`、`npx vitest run`、`npx vite`。
@@ -50,11 +52,11 @@
 
 ## 6. David 需手動處理
 - 刪除舊的 stub 檔：`src/engine/hero.ts`、`battle.ts`（已是空殼），以及 `data/**/races.json`（空陣列）。
-- 沒有 GitHub repo；不要推送或開 PR，除非他要求。
+- （舊）「沒有 GitHub repo」已不成立：現在用 GitHub，工作在 `claude/*` 分支開 PR。
 
 ## 7. 工作約定
 - 只有 David 的話算核准；回覆用繁體中文。
-- 每個里程碑：跑 tsc + vitest → 同步到共享副本 → 先 stage 取得 mtime 再 commit 到裝置（用 `expectedMtimeMs`）→ 更新 checklist 與記憶。
+- 每個里程碑：跑 tsc + vitest → 推到自己的 `claude/*` 分支、開 PR → 更新 checklist 與記憶。
 
 
 ## 更新 2026-12-11：Noir 全 5 章完成

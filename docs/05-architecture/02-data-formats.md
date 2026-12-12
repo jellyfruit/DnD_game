@@ -1,3 +1,5 @@
+> ⚠️ **已過時（2026-12-12）。** 實際格式以 `src/engine/types.ts`（和 `dungeon.ts` 的 `Chapter`、`data.ts` 的 `PackManifest`）為準，並由 `npm run validate-pack` 檢查。新內容請拿現有的 `data/packs/*` 當範本，見 [../ARCHITECTURE.md](../ARCHITECTURE.md) §5。
+
 # 資料格式（JSON）
 
 > **整理日期：** 2026-12-10。例子是「形狀」，欄位之後寫程式時可以微調；改了要同步更新這份文件
