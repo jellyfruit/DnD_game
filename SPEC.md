@@ -115,6 +115,7 @@ Scenes and choices reference standardized motion verbs and VFX presets so any ca
 Completing a cartridge's Main Campaign unlocks its **Replayable Expedition Mode** (with an optional settings override for testing), supporting both **Legend Party** (imported campaign heroes/stickers) and **Fresh Recruits** runs:
 
 * **Mist-Shrouded Tile Grid:** Generates a 6x4 or 7x5 grid from a starting Safe Hub tile with biome edge hints; players collect 2–3 Relic/Clue tiles to unlock the **Realm Guardian** tile.  
+* **Map Rendering:** The grid is drawn by the universal `MapBoard` in `grid` mode (§9.3); main campaign chapters use `route` mode (§9.2).  
 * **Shared Supply & Safe Extraction vs. Emergency Retreat:** Revealing new tiles spends 1 unit of the cartridge's expedition supply (torchlight / supplyLabel); hitting 0 applies **Pitch/Low-Supply Disadvantage**. Players may **Safely Extract** to bank all XP, currency, and loot, or suffer **Emergency Retreat** (keeping XP and stickers while losing unbanked loot).  
 * **Vanguard Fatigue Rotation:** Acting as the lead hero for 2 consecutive tiles applies **Winded** (\-1 to checks) until resting on the bench for 1 tile or using a recovery item.  
 * **Randomized World Modifiers & Two-Layer Shield Bosses:** Each run draws 1–2 world modifiers that shift stat bonuses, advantage/disadvantage rules, and prose atmosphere. Bosses feature **2 shield layers** that deflect mismatched attacks and call for specific attributes/tags or teammate swaps to crack, followed by **3-Part Modular Storyteller Prose** (atmosphereLead \+ encounterDetail \+ storytellerCue).
@@ -445,6 +446,128 @@ Execute in 4 sequential phases, keeping all genre-specific strings and rules ins
 * **Phase 4: Replayable Expedition Mode (uncharted) & Multi-Genre Verification**  
   * Implement src/engine/expeditionEngine.ts (mist grid generation, tile-flip reveal, region completion bonuses, shared supply & safe extraction vs. emergency retreat, vanguard fatigue rotation, world modifiers, two-layer shield bosses, and 3-part Storyteller prose composer).  
   * Author a second sample cartridge (e.g., detective-clocktower or scifi-nebula) without modifying src/engine/ or src/components/stage/ to verify true data-driven portability.
+
+## **9\. Universal Map Engine: Route Map & Tile-Flip Grid (Addendum, 2026-12-12)**
+
+> Merged from David's SPEC addendum. Keep the core engine strictly genre-agnostic: all map visuals, labels and node types come from the active Story Cartridge JSON. Where this section leaves a gap, docs/DESIGN.md §12 fills it.
+
+### **9.1 Design Goals & Architectural Separation**
+
+The Map System is a **single, reusable engine component (`MapBoard`)** that renders one of two layout modes, chosen by the active Story Cartridge:
+
+1. **Chapter Route Mode (`route`):** A storybook journey map for main campaign chapters (nodes connected by paths, footprints/progress markers, subtle mist over locked nodes, explicit camp/hub nodes).
+2. **Tile-Flip Exploration Mode (`grid`):** A fog-shrouded board inspired by *Carac* and *My First Carcassonne*, used by the post-campaign *Uncharted* mode (§5.3) and by optional dungeon/investigation chapters.
+
+**Core Engine Responsibilities:**
+* Render the map canvas, tap interactions optimized for iPad touch (pan/zoom where a board does not fit the screen), party token movement, mist/fog overlays, and flip/unlock animations.
+* Track node/tile states (`locked` | `available` | `revealed` | `cleared`), the party position, and transitions between `MAP_VIEW` and `ENCOUNTER_VIEW` (the face-off stage + Storyteller scroll of §4) or `CAMP_VIEW`.
+* Enforce expedition rules: consuming the shared expedition resource (`supplyLabel`) per revealed tile in `grid` mode, and triggering region-completion bonuses when connected tiles of the same terrain/zone are cleared.
+
+**Story Cartridge Responsibilities (data only):** layout type, background texture/color tokens, node/tile definitions, icons, Storyteller map narration snippets, and the target `encounterId` or `campId` of each node.
+
+### **9.2 Chapter Route Mode (`layoutType: "route"`)**
+
+* **Visual Presentation:** Illustrated parchment / star-chart / sector map defined by the cartridge theme. Nodes are positioned with normalized coordinates (`x`, `y`: 0–100) and linked by `connections: string[]`.
+* **Node States:**
+  * `locked`: covered by soft mist or a dashed silhouette; not tappable.
+  * `available`: gentle pulsing ring; tappable to move the Party Token there.
+  * `cleared`: shows a collectible stamp/checkmark badge; revisitable only when `revisitable: true` (e.g. a Camp/Hub node).
+* **Storyteller Integration:** Tapping a node shows a **Map Preview Banner** at the bottom with a 1–2 sentence hook for the Storyteller to read aloud, plus **Recommended Stat Badges** so kids can see which party member fits the upcoming challenge.
+
+### **9.3 Tile-Flip Exploration Grid (`layoutType: "grid"`)**
+
+* **Grid Dimensions:** configurable per cartridge/tier (default 6 columns × 4 rows for iPad landscape).
+* **Fog & Back-of-Tile Clues:**
+  * The party starts on an already-revealed **Base Camp / Entry Tile**.
+  * Unrevealed tiles (`locked` or `available`) sit face-down. Tiles adjacent to any `cleared` tile become `available` and glow softly.
+  * Face-down tiles show a subtle **back-pattern clue** (`terrainHint`, e.g. `forest`, `ruins`, `crystal`, `sector_bay`, `clue_alley`) so kids and the Storyteller can guess where to explore next.
+* **Flip & Resolve Flow:**
+  1. Tapping an `available` tile consumes 1 unit of the cartridge's shared expedition resource and plays a **2.5D card-flip animation**.
+  2. If the tile holds an encounter, puzzle or hazard, the engine transitions into `ENCOUNTER_VIEW`.
+  3. When the encounter resolves, the engine returns to `MAP_VIEW`, marks the tile `cleared`, makes adjacent tiles `available`, and checks for **Region Completion**.
+* **Connected Region Completion Bonus (Carcassonne-inspired):** tiles share a `regionId` or `terrainTag`. When every tile of a contiguous cluster (minimum 3 tiles) is `cleared`, the engine plays a celebratory wave across those tiles and grants a small party bonus (e.g. +1 secondary resource restore, or a bonus loot/clue draw).
+* **Key / Clue Gate for the Boss Tile:** the Boss / Final Objective tile stays sealed until the party collects `requiredClues` (default 2 or 3) hidden among the grid tiles.
+
+### **9.4 iPad Touch & Child-Friendly Visual Feedback**
+
+* **Large Hit Targets:** every map node or grid tile has a minimum touch target of 64×64 px with clear spacing (stricter than the 48 px rule of §6.5).
+* **Party Token Animation:** moving to a node or newly flipped tile glides the Party Token along the path/grid with a trail (footsteps, thruster particles … supplied by the cartridge) before entering the encounter.
+* **Tactical Preview Icons (no walls of text):** each available node/tile shows up to **2 circular stat/tag icons** indicating the challenge type (Combat/Hazard, Puzzle/Clue, Treasure/Rest, Boss) without spoiling the twist.
+* **Quick Camp / Retreat Button:** a persistent corner button on `MAP_VIEW` returns the party to the nearest unlocked Camp/Hub (`route`) or performs an **Early Retreat with Loot** (`grid`, = Safe Extraction of §5.3) when resources run low.
+
+### **9.5 TypeScript Data Structures (add to src/types/engine.ts section A)**
+
+```typescript
+export type MapLayoutType = 'route' | 'grid';
+
+export type MapNodeStatus = 'locked' | 'available' | 'revealed' | 'cleared';
+
+export type MapNodeKind =
+  | 'start'
+  | 'encounter'
+  | 'puzzle_clue'
+  | 'treasure_boon'
+  | 'camp_hub'
+  | 'boss';
+
+export interface MapNodeDefinition {
+  id: string;
+  kind: MapNodeKind;
+  title: string;
+  storytellerHook: string;        // Short atmospheric prompt read aloud before entering
+  recommendedStats: UniversalStatKey[]; // Circular icon hints on the map
+  iconKey: string;
+  targetEncounterId?: string;     // Links to an encounter/beat definition in the cartridge
+  campId?: string;                // Links to camp/hub configuration if kind === 'camp_hub'
+  revisitable?: boolean;
+
+  // Used when layoutType === 'route'
+  x?: number;                     // Percentage 0-100
+  y?: number;                     // Percentage 0-100
+  connections?: string[];         // IDs of connected next nodes
+
+  // Used when layoutType === 'grid'
+  row?: number;
+  col?: number;
+  terrainTag?: string;            // Used for connected region completion bonuses
+  backHintIconKey?: string;       // Subtle clue shown on the face-down tile back
+  grantsObjectiveClue?: boolean;  // Counts toward unlocking the Boss tile
+}
+
+// MapBoardDefinition / MapBoardState: derived in docs/DESIGN.md §12.1 (the addendum
+// defines the component props below but not the state shape).
+```
+
+### **9.6 MapBoard Component Specification (David, 2026-12-12)**
+
+**Role & Placement:** `MapBoard` is the primary navigation screen (`MAP_VIEW`) between encounters and camp/hub screens. It stays 100% genre-agnostic: all colors, icons, terrain textures and labels come from the active Story Cartridge (`theme` + `MapBoardState`).
+
+**Layout & Viewport (iPad landscape):**
+* **Top Status Bar (10% height):** Campaign/Chapter title, party summary badges (mini avatars + vitality/focus bars), shared expedition resource counter (shown when `layoutType === 'grid'`), Objective Clue counter (e.g. `1 / 3`), and a persistent **Camp / Retreat** button.
+* **Main Interactive Canvas (72% height):**
+  * `route`: an SVG/Canvas path layer connecting nodes (`connections`) over the cartridge map background (`backgroundAssetKey`, or a procedural parchment/grid fallback). Nodes are placed at normalized `(x%, y%)`.
+  * `grid`: a centered, responsive CSS Grid (`cols × rows`, default 6×4) of square/rounded cards (min 72×72 px on iPad) with a 3D CSS `rotateY` flip. `locked`/`available` show the back pattern + `backHintIconKey`; `revealed`/`cleared` show the front icon, terrain border and cleared stamp.
+  * **Party Token:** a distinct animated pawn/badge on `partyCurrentNodeId` that interpolates (300–450 ms ease-out) whenever the party moves.
+* **Bottom Storyteller Preview Banner (18% height):** tapping an `available` (or `revisitable`) node/tile once only **selects** it. The banner shows the node `title`, `storytellerHook`, up to 2 circular `recommendedStats` icons, and a large high-contrast **"Explore / Enter"** button (**"Flip Tile"** in `grid` mode). Confirming moves the token, flips the tile (grid), and transitions to `ENCOUNTER_VIEW` or `CAMP_VIEW`.
+
+```typescript
+export interface MapBoardProps {
+  boardState: MapBoardState;
+  party: CharacterState[];          // = HeroInstance[] in this codebase (DESIGN §12.1)
+  theme: CartridgeThemeConfig;
+  expeditionResource?: {
+    label: string;
+    iconKey: string;
+    current: number;
+    max: number;
+  };
+  selectedNodeId: string | null;
+  onSelectNode: (nodeId: string) => void;      // First tap: focuses node & updates Storyteller banner
+  onConfirmTravel: (nodeId: string) => void;   // Second tap ("Enter / Flip"): moves token & launches encounter/camp
+  onRequestCampOrRetreat: () => void;          // Opens Camp (route) or Early Retreat modal (grid)
+}
+```
+
 
 [image1]: <data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADUAAAAlCAYAAADiMKHrAAABoUlEQVR4Xu3W3ytDYRzH8f0nuzEk5Maf4M4uuGBYS5PZhLVkmbQskR8jRW2jtTZnflwRIxGL+XGDf8HPGyWEiJsPzy50ep4tOxdP7VnPxavW8z17Tu+zndPRrZx9o9Do6IVCIKNEIaNEIaNEIVTU0sknPNPrCGxcMTO1vI9aPHyFd24HzXYvKqqqYSguhT9+yRynJkSUL7CH0XAKbb1+PlHK0RtcwzFEk8/MjDd7/yyfqOXTL7Q6x/7dmAduUQTZ1NzpQ/z4g5nxxDWK/Fpd3nn0ja+mP9NzXjRFRfYfsbB9r0kwcYN6iwtNtkFED56YjWnkXqT3yCa8+5DxYuUcFUu+wOaeQYPVrVmN0Zw+idU1ASX1zmyuRp5g9PezsXSPpC80vUfOUfRCrvzKBWobOxBK3DIzXrhGkb9HnbkHwc1rZsYT1yinLwLP1BqzzhuJKjKUYFI5Z2ZqmqPIDW9qH0Bo646Z8UDueaPJgdKySuj1+j/lv69MLY4h5nhCcxR5KpG3iUxPp3yhOUoEMkoUMkoUMkoUMkoUMkoUMkoUMkoUP1Duqvbo1bbvAAAAAElFTkSuQmCC>
 
