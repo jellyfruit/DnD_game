@@ -11,11 +11,12 @@ import {
   spellAbility,
   spellSaveDc,
   MAX_ITEMS,
+  MAX_RELICS,
   STARS_PER_INSPIRATION,
   weaponDice,
 } from '../engine/character';
 import { ABILITY_ICON } from '../engine/checks';
-import { getArmor, getBackground, getClass, getItem, getSpecies, getSpell, getWeapon } from '../engine/data';
+import { CONTENT, getArmor, getBackground, getClass, getItem, getSpecies, getSpell, getWeapon } from '../engine/data';
 import { ABILITIES, type Hero } from '../engine/types';
 import { t } from '../i18n';
 import { esc, hearts } from './html';
@@ -133,6 +134,12 @@ export function sheetBody(hero: Hero, slots: SheetSlots = {}): string {
         </table>
         ${slots.weapons ?? ''}
         <div class="slots">${itemSlots}</div>
+        <div class="frame-label center">${t('sheet.relics')}</div>
+        <div class="slots">${Array.from({ length: MAX_RELICS }, (_, i) => {
+          const id = hero.relics?.[i];
+          const r = id ? CONTENT.relics.find((x) => x.id === id) : undefined;
+          return r ? `<div class="slot" title="${esc(r.desc)}"><span>${r.emoji}</span>${esc(r.name)}</div>` : `<div class="slot empty">${t('sheet.emptySlot')}</div>`;
+        }).join('')}</div>
         <button class="secret" type="button">
           <span class="secret-cover">🔒 ${t('sheet.secretHold')}</span>
           <span class="secret-text">${t('sheet.secretNone')}</span>
