@@ -455,3 +455,10 @@ label.import { cursor: pointer; }
 .confetti { position: absolute; top: -10%; font-size: 2.2rem; animation: confetti-fall 3.2s linear infinite; pointer-events: none; }
 @keyframes confetti-fall { to { transform: translateY(120vh) rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .confetti, .sparkle, .victory-hero .avatar.big { animation: none; } }
+
+/* ---------- enemy intent badge */
+.monster-big { position: relative; }
+.intent-badge { position: absolute; top: -8px; right: -14px; font-size: 1.8rem; background: #fff; border: 4px solid #e0533f; border-radius: 50%; width: 3.2rem; height: 3.2rem; display: grid; place-items: center; box-shadow: 0 3px 8px #0008; animation: bob 1.2s ease-in-out infinite; }
+.intent-badge.guard { border-color: #4c8dff; }
+.intent-badge.charge { border-color: #f5b301; }
+.intent-badge.breath { border-color: #ff8a3d; }

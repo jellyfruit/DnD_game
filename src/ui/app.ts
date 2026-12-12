@@ -526,7 +526,7 @@ function battleScreen(): string {
   return `
   <main class="battle">
     <section class="monster-zone">
-      <div class="monster-big ${b.outcome === 'ongoing' ? 'bob' : ''}">${emojis}</div>
+      <div class="monster-big ${b.outcome === 'ongoing' ? 'bob' : ''}">${emojis}${b.outcome === 'ongoing' ? intentBadge(b) : ''}</div>
       <div class="monster-info">
         <h2>${m.name} ${elite ? `<span class="round">${t('battle.round', { n: b.round })}</span>` : ''}</h2>
         ${hpBar}
@@ -554,6 +554,14 @@ function shieldBanner(b: Battle): string {
   const res = [...new Set(s.options.map((o) => o.resource))].map((r) => `${t(`resource.${r}.icon`)} ${b.resources![r] ?? 0}`).join(' ');
   const key = b.shield.exposed ? 'battle.shield.open' : isShielded(b) ? `battle.shield.${s.mode}` : 'battle.shield.faded';
   return `<div class="shield ${b.shield.exposed ? 'open' : ''}">${t(key)} <b>${res}</b></div>`;
+}
+
+/** A big icon over every enemy showing what it will do next (small monsters just attack). */
+function intentBadge(b: Battle): string {
+  const type = b.intent?.type ?? 'attack';
+  const icon = { attack: '⚔️', charge: '⚡', guard: '🛡️', breath: '🔥' }[type];
+  const label = b.intent ? t(`battle.intent.${type}`, { monster: b.monster.name, hero: '', dmg: b.monster.damage, row: b.intent.row ?? '' }) : t('battle.intent.attack', { monster: b.monster.name, hero: t('battle.intent.you'), dmg: b.monster.damage });
+  return `<span class="intent-badge ${type}" title="${esc(label)}" aria-label="${esc(label)}">${icon}</span>`;
 }
 
 function intentText(b: Battle): string {

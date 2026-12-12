@@ -149,6 +149,7 @@ export const en: Record<string, string> = {
   'battle.power': "Hit AC {n} to win",
   'battle.count': '×{n}',
   'battle.intent.attack': "{monster} is aiming at {hero}! ({dmg})",
+  'battle.intent.you': 'someone',
   'battle.intent.charge': '{monster} is charging up a big attack…',
   'battle.intent.guard': "{monster} is guarding (AC +2)",
   'battle.intent.breath': "{monster} is taking a deep breath… (fire on the {row} row!)",
