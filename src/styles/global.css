@@ -1,0 +1,15 @@
+/* iPad landscape baseline 1194 x 834 (SPEC §4.1, §6.5). */
+html, body, #root { height: 100%; margin: 0; }
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: #1b1b2a;
+  color: #f4efe2;
+  -webkit-text-size-adjust: 100%;
+}
+button, [role='button'] {
+  touch-action: manipulation;
+  min-height: 48px;
+  min-width: 48px;
+}
+.stage, .stage * { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.app-shell { padding: 32px; }

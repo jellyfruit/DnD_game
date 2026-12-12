@@ -1,0 +1,100 @@
+# v2 設計補充（DESIGN.md）
+
+> SPEC.md 是主規格。本文件只補 SPEC 沒定義或互相矛盾的地方，2026-12-12 由 David 核准（「照建議」）。
+> 兩者衝突時：SPEC 的明文規定優先，本文件補空白。要改這裡任何一條，先停下來回到設計討論（Opus），不要自行決定。
+
+## 0. 已定案的方向
+
+| 題目 | 決定 |
+|---|---|
+| 戰鬥 | 不做 5.5e 回合制。遭遇 = 選項 + d20 檢定，成功敲掉格子（§2） |
+| 第一個卡匣 | `fantasy-starbell`，沿用舊版「黎明燈籠」的世界與劇情，先做 2–3 章 |
+| 第二個卡匣 | `detective-clocktower`，改編舊版「銀哨子」偵探故事 |
+| 舊系統 | 勇氣代幣、燈芯計時、分級規則、營地、遺物、收藏冊全部先放下；之後要再做成卡匣的小模組 |
+| 技術 | React 19 + Zustand + Vite + Vitest + TypeScript，GitHub Pages 部署 |
+| 語言 | 介面先做英文；所有介面字串集中，之後可加中文 |
+| 美術 | 先用佔位圖（色塊 + 文字/emoji），資源解析器負責後備圖（SPEC §6.4） |
+
+舊版程式與文件保存在分支 `archive/legacy-v1`（= 重建前的 main）。改編故事時從那裡取材：
+`data/packs/lantern-of-dawn/`、`data/packs/silver-whistle/`、`docs/03-story/`。
+
+## 1. 檢定公式
+
+- 屬性調整值：`floor((score - 10) / 2)`，即 SPEC §3.3 的表：8–9 → −1、10–11 → 0、12–13 → +1、14–15 → +2、16–17 → +3、18 → +4。
+- 總值 = d20 + 屬性調整值 + 裝備 `statBonuses[stat]`（直接加在調整值上）+ 協助加值（最多 +2）− 1（Winded）+ 世界修正。
+- 成功條件：總值 ≥ DC。
+- 難度星等（選項按鈕顯示）：DC ≤ 9 = ★、10–13 = ★★、≥ 14 = ★★★。建議 DC 只用 8 / 11 / 14。
+- 天然 20 = **Miracle Triumph**：一定成功，傷害 +1。天然 1 = **Silly Mishap**：只播搞笑動畫，成敗仍照總值判定（SPEC §5.1）。
+- 選項沒有 `stat` 時是純故事選項：不擲骰，直接走 `successNextSceneId`（SPEC §6.1）。
+
+## 2. 遭遇與「格子」模型（取代回合制戰鬥）
+
+- 場景有 `targetEntity` 時就是遭遇。目標的 `vitality` 是格子數：小怪 1–2、精英 3、Boss 4–5。
+- 檢定選項成功時，扣目標 `damage` 格（預設 1；`damage: 0` 代表不造成傷害的檢定，例如調查）。
+- 有未破的護盾層時，傷害先打護盾：
+  - 選項的 `stat` 在該層的 `counterStats` 內，或英雄擁有 `counterTags` 的標籤 → 扣護盾 `hp`。
+  - 不符合 → 被「彈開」（`status_float` 問號 + `shield_up` 動作），不扣格子，但會顯示提示：「這層護盾怕 X」。孩子可以換人或換選項。
+  - 選項有 `breaksShieldLayerId` 時只打那一層。
+  - 護盾全破之後才扣目標 vitality。
+- 目標還有格子時，成功後**留在同一場景**；目標歸 0 時才走該選項的 `successNextSceneId`。
+- 失敗：當前英雄扣 `failVitalityCost`（下限 1，SPEC §6.3），有 `failNextSceneId` 就走，沒有就留在原場景再試。
+- 敵人不另外出手。失敗的代價就是敵人的反擊，以文字和 `lunge` 動作呈現。
+- 遭遇的即時狀態放在 `EncounterState`（store），不可回寫卡匣資料。
+
+## 3. 隊伍、協助與道具（補 SPEC §6.3）
+
+- 擲骰前可以自由切換當前英雄。
+- 每位非當前英雄每次檢定最多協助 1 次。一般協助 +1，總和上限 +2。卡匣也可以把某個協助標為「優勢協助」，這時改為給優勢，不再加值。
+- 傳遞道具：把自己快捷欄的一件道具交給當前英雄，不花行動。快捷欄每人最多 2 格，滿了就進 `sharedStash` 或跳出交換提示。
+- 獨自一人玩時，自動加入 1–2 位 NPC 同伴（`isCompanion: true`，用卡匣的 presets）。同伴可以協助，但不能當主角擲骰。
+
+## 4. 專注值（focusPool）與專注星（focusStars）
+
+- **專注值**：每次檢定前可以花 1 點換優勢。在安全據點回滿。角色的 `baseFocusPool` 預設 2。
+- **專注星**：算數小測驗第一次就答對 +1 星；集滿 3 星可換一次免費重擲 d20（SPEC §5.1）。兩者互不相干。
+
+## 5. 經驗值、升級與獎勵
+
+- 場景的 `xpReward`（第一次完成時給），預設：遭遇 2、謎題或線索 1、純故事 0。全隊都拿得到，缺席的英雄也一樣。
+- 只能在安全據點升級：每 5 XP 升 1 級，最高 5 級。每升一級：+1 自由屬性點（上限 18）、最大 vitality +2、每 2 級最大專注值 +1。
+- 場景可以用 `grantsItemIds` / `grantsStickerIds` 發道具和貼紙。
+
+## 6. 補給（supplyLabel）
+
+- 只在 Uncharted 探險模式使用（SPEC §5.3）。主線劇情不消耗補給。
+
+## 7. 卡匣檔案（統一 SPEC §2.1 與 §8 的差異）
+
+```
+src/modules/<id>/
+├── manifest.json   CartridgeManifest
+├── ruleset.json    { origins, roles, presets, namePool, quirkPool }
+├── entities.json   EntityDefinition[]（敵人、NPC、障礙、鎖、謎團物件）
+├── items.json      { items: ItemDefinition[], stickers: StickerDefinition[] }
+├── campaign.json   { chapters, scenes }
+├── uncharted.json  { config, worldModifiers }
+└── assets/
+```
+
+- 不另外拆 `stickers.json`，貼紙放在 `items.json`。
+- `StoryCartridge` 型別加上 `entities`、`presets`、`namePool`、`quirkPool`（見 `src/types/engine.ts` 的 B 區）。
+- 場景的 `targetEntity.id` 必須對應到 `entities.json`，載入器會驗證，數值以 entities 為準。
+
+## 8. 存檔
+
+- localStorage key：`adv:<cartridgeId>:slots`（索引）與 `adv:<cartridgeId>:slot:<slotId>`。`schemaVersion` 從 1 開始。
+- 舊版（Quest Table v1）的存檔不轉移，新版不會讀取也不會刪除。
+
+## 9. 介面文字
+
+- 引擎與舞台元件裡不能出現寫死的英文遊戲名詞。所有標籤都來自 `manifest.theme`、`manifest.stats` 或 `src/ui-text/en.ts`（只放中性的介面字，例如 "Roll"、"Next"、"Switch hero"）。
+
+## 10. 里程碑
+
+| 階段 | 內容 | 交付方式 |
+|---|---|---|
+| 0 | 封存舊版、清空、骨架、SPEC + DESIGN | 本 PR |
+| 1 | moduleLoader、diceEngine、saveManager、卡匣選擇畫面、隊伍建立（SPEC §8 Phase 1） | Sonnet，PR 合進 `rebuild/v2` |
+| 2 | 對峙舞台、說書卷軸、紙偶動作、特效、音效解鎖，外加一個極小的測試卡匣讓 David 在 iPad 上看 | Sonnet |
+| 3 | `fantasy-starbell`（2–3 章）、算數小測驗、安全據點、貼紙冊 → **合回 main，取代舊版** | Sonnet（故事改編先由 Opus 定稿） |
+| 4 | expeditionEngine、Uncharted 模式、`detective-clocktower`（不改引擎） | Sonnet |
