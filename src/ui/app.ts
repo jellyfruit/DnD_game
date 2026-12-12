@@ -8,6 +8,7 @@ import {
   rerollSources,
   spendReroll,
   startBattle,
+  type BattleOptions,
   isShielded,
   pageSpellsOf,
   type Action,
@@ -17,6 +18,8 @@ import {
   type RerollSource,
 } from '../engine/combat';
 import { BACKGROUNDS, CLASSES, CONTENT, DEFAULT_PACK, MONSTERS, listPacks, usePack, SPECIES, WEAPONS, getClass, getItem, getMonster, getSpecies, getWeapon } from '../engine/data';
+import { introduceRuleCard, reminderCard, rulesTier, usesInitiative, initiativeBonus, MONSTER_INIT_BONUS, type RuleCard } from '../engine/rules';
+import { MONSTER_SLOT } from '../engine/combat';
 import { buy, campLevelUps, canBuy, deleteSave, exportSave, finishChapter, importSave, isFinished, listSaves, loadGame, newCampaign, saveGame, sell, shopItems, type Campaign } from '../engine/campaign';
 import type { LevelUpResult } from '../engine/character';
 import { d20Count, evaluateCheck, rollD20, rollKind, type CheckResult, type CheckSpec } from '../engine/dice';
@@ -24,7 +27,7 @@ import { armorClass, awardStar, courageOf, earnCourage, giveCourage, spendCourag
 import { quizChoices } from '../engine/quiz';
 import { Rng } from '../engine/rng';
 import type { DiceMode, Difficulty, Hero, MathMode, MonsterDef } from '../engine/types';
-import { TONES, getTone, has, setScope, setTone, t, type Tone } from '../i18n';
+import { TONES, getTone, has, setScope, setTier, setTone, t, type Tone } from '../i18n';
 import { bonusDieHtml, dieHtml, esc, hearts } from './html';
 import { characterSheet, sheetBody } from './sheet';
 import { dungeonScreen, introOverlay } from './dungeonView';
@@ -107,6 +110,12 @@ interface State {
   editing: number;
   /** The cave's opening narration is showing. */
   dIntro: boolean;
+  /** Setting: heroes act as a team (tier-1 turns) even in tier-2 boss fights. */
+  teamTurns: boolean;
+  /** A new rule card just earned at camp. */
+  campCard: RuleCard | null;
+  /** Physical dice: typing in initiative rolls before an elite or boss fight begins. */
+  initEntry: { monsterId: string; heroes: Hero[]; opts: BattleOptions; entered: Record<string, string> } | null;
 }
 
 const rng = new Rng();
@@ -134,6 +143,9 @@ const state: State = {
   sheet: null,
   editing: 0,
   dIntro: false,
+  teamTurns: localStorage.getItem('dd.teamTurns') === '1',
+  campCard: null,
+  initEntry: null,
 };
 
 const savedTone = localStorage.getItem('dd.tone') as Tone | null;
@@ -165,6 +177,54 @@ export function mount(el: HTMLElement): void {
   render();
 }
 
+/** Start a fight. Tier 2 elite and boss fights roll initiative first (physical dice players type their d20s in). */
+function beginBattle(monsterId: string, heroes: Hero[], opts: BattleOptions): void {
+  const m = getMonster(monsterId);
+  if (usesInitiative(heroes, m.kind, state.teamTurns)) {
+    if (state.diceMode === 'physical') {
+      state.initEntry = { monsterId, heroes, opts, entered: {} };
+      return;
+    }
+    opts = { ...opts, initiative: true };
+  }
+  enterBattle(monsterId, heroes, opts);
+}
+
+function enterBattle(monsterId: string, heroes: Hero[], opts: BattleOptions, auto = false): void {
+  state.battle = startBattle(getMonster(monsterId), heroes, rng, auto || opts.initRolls ? { ...opts, initiative: true } : opts);
+  state.showHint = false;
+  state.screen = 'battle';
+}
+
+function initOverlay(e: NonNullable<State['initEntry']>): string {
+  const m = getMonster(e.monsterId);
+  const rows = [...e.heroes.filter(isUp).map((h) => ({ id: h.id, label: `${getSpecies(h.speciesId).emoji} ${esc(h.name)} (${initiativeBonus(h) >= 0 ? '+' : ''}${initiativeBonus(h)})` })), { id: MONSTER_SLOT, label: `${m.emoji} ${m.name} (+${MONSTER_INIT_BONUS[m.kind === 'boss' ? 'boss' : 'elite']})` }];
+  return `<div class="overlay"><div class="dialog roll-dialog">
+    <h2>${t('battle.initiative.title')}</h2>
+    <p>${t('battle.initiative.enter')}</p>
+    <div class="enter-row">${rows.map((r) => `<label>${r.label} <input class="init-input d20-input" type="number" min="1" max="20" inputmode="numeric" data-id="${r.id}" value="${e.entered[r.id] ?? ''}"></label>`).join('')}</div>
+    <button class="btn big primary" data-act="init-done">OK</button>
+    <button class="btn small ghost" data-act="init-auto">🎲 ${t('battle.initiative.auto')}</button>
+  </div></div>`;
+}
+
+/** The rule card to remind the party of as the chapter opens. */
+function introCard(): string {
+  const c = state.campaign;
+  const card = c ? reminderCard(c.flags, c.chapter) : null;
+  return card ? ruleCardHtml(card, 'remind') : '';
+}
+
+function ruleCardHtml(card: RuleCard, kind: 'new' | 'remind'): string {
+  return `<div class="rule-card ${kind}">
+    <div class="rc-tag">${t(kind === 'new' ? 'rulecard.new' : 'rulecard.remind')}</div>
+    <div class="rc-icon">${t(`rulecard.${card.id}.icon`)}</div>
+    <h3>${t(`rulecard.${card.id}.title`)}</h3>
+    <p class="rc-rule read-aloud">${t(`rulecard.${card.id}.rule`)}</p>
+    <p class="rc-example">💡 ${t(`rulecard.${card.id}.example`)}</p>
+  </div>`;
+}
+
 function sheetOverlay(): string {
   const hero = state.sheet ? state.party.find((h) => h.id === state.sheet) : undefined;
   return hero ? characterSheet(hero, state.screen !== 'battle') : '';
@@ -173,6 +233,7 @@ function sheetOverlay(): string {
 // ---------------------------------------------------------------- rendering
 
 function render(): void {
+  setTier(rulesTier(state.dungeon?.heroes ?? state.campaign?.party ?? state.party));
   setScope(state.dungeon?.chapter.id ?? (state.campaign && !isFinished(state.campaign) ? (chapterOf(state.campaign.chapter)?.id ?? '') : ''));
   switch (state.screen) {
     case 'title':
@@ -191,12 +252,13 @@ function render(): void {
       root.innerHTML = battleScreen();
       break;
     case 'dungeon':
-      root.innerHTML = dungeonScreen(state.dungeon!, (state.dIntro ? introOverlay(state.dungeon!) : '') + (state.roll ? rollOverlay(state.roll) : '') + sheetOverlay(), !!state.roll);
+      root.innerHTML = dungeonScreen(state.dungeon!, (state.dIntro ? introOverlay(state.dungeon!, introCard()) : '') + (state.roll ? rollOverlay(state.roll) : '') + sheetOverlay(), !!state.roll);
       break;
     case 'camp':
       root.innerHTML = campScreen();
       break;
   }
+  if (state.initEntry) root.insertAdjacentHTML('beforeend', initOverlay(state.initEntry));
   autosave();
 }
 
@@ -319,6 +381,14 @@ function setupScreen(): string {
       </div>
     </section>
     <section class="panel">
+      <h3>${t('setup.turnMode')}</h3>
+      <div class="chips">
+        <button class="chip ${state.teamTurns ? '' : 'on'}" data-act="team-turns" data-v="0">${t('setup.turnMode.initiative')}</button>
+        <button class="chip ${state.teamTurns ? 'on' : ''}" data-act="team-turns" data-v="1">${t('setup.turnMode.team')}</button>
+      </div>
+      <p class="tiny muted">${t('setup.turnMode.help')}</p>
+    </section>
+    <section class="panel">
       <h3>${t('setup.campaignName')}</h3>
       <input class="name-input" type="text" maxlength="24" data-field="campaignName" value="${esc(state.campaignName)}" placeholder="${t('setup.campaignNamePlaceholder')}" aria-label="${t('setup.campaignName')}">
     </section>
@@ -413,6 +483,7 @@ function campScreen(): string {
     <p>${t('camp.rested')}</p>
     ${carriedHtml(c)}
     ${ups || ''}
+    ${state.campCard ? ruleCardHtml(state.campCard, 'new') : ''}
     <h2>${t('camp.shop')}</h2>
     ${shop}
     ${forkHtml(c)}
@@ -486,6 +557,21 @@ const itemEmoji = (id: string) => ITEM_EMOJI[id] ?? '?';
 
 // ---- battle
 
+/** Tier 2 elite and boss fights: who goes when, best roll first. */
+function initiativeStrip(b: Battle): string {
+  if (!b.order) return '';
+  const cells = b.order.map((slot, i) => {
+    const isMonster = slot.id === MONSTER_SLOT;
+    const h = isMonster ? null : b.heroes.find((x) => x.id === slot.id)!;
+    const icon = h ? getSpecies(h.speciesId).emoji : b.monster.emoji;
+    const name = h ? esc(h.name) : b.monster.name;
+    const now = b.outcome === 'ongoing' && i === b.slot;
+    const out = h && !isUp(h);
+    return `<div class="init-cell ${now ? 'now' : ''} ${out ? 'out' : ''} ${isMonster ? 'foe' : ''}" title="${t('battle.initiative.roll', { d20: slot.d20, total: slot.total })}"><span class="init-icon">${icon}</span><span class="init-name">${name}</span><small>${slot.total}</small></div>`;
+  });
+  return `<section class="init-strip" aria-label="${t('battle.initiative')}"><b>${t('battle.initiative')}</b>${cells.join('<span class="init-arrow">›</span>')}</section>`;
+}
+
 function battleScreen(): string {
   const b = state.battle!;
   const m = b.monster;
@@ -496,6 +582,7 @@ function battleScreen(): string {
     : `<div class="power">${t('battle.power', { n: monsterAc(b) })}${b.count > 1 ? ` · ${t('battle.count', { n: b.count })}` : ''}</div>`;
   return `
   <main class="battle">
+    ${initiativeStrip(b)}
     <section class="monster-zone">
       <div class="monster-big ${b.outcome === 'ongoing' ? 'bob' : ''}">${emojis}</div>
       <div class="monster-info">
@@ -579,7 +666,8 @@ function reasonBadges(spec: CheckSpec): string {
   const adv = spec.adv.map((k) => `<span class="badge">▲ ${t(k)}</span>`).join('');
   const dis = spec.dis.map((k) => `<span class="badge dis">▼ ${t(k)}</span>`).join('');
   const note = spec.adv.length && spec.dis.length ? `<span class="badge dis">=</span>` : '';
-  return `<div class="m-tags">${kind === 'adv' ? `<b>${t('roll.advantage')}!</b> ` : kind === 'dis' ? `<b>${t('roll.disadvantage')}</b> ` : ''}${adv}${dis}${note}</div>`;
+  const save = spec.save ? `<span class="badge">${t('roll.savingThrow')}</span>` : '';
+  return `<div class="m-tags">${kind === 'adv' ? `<b>${t('roll.advantage')}!</b> ` : kind === 'dis' ? `<b>${t('roll.disadvantage')}</b> ` : ''}${save}${adv}${dis}${note}</div>`;
 }
 
 function rollOverlay(r: RollState): string {
@@ -773,6 +861,25 @@ function handleClick(e: Event): void {
       setTone(v as Tone);
       localStorage.setItem('dd.tone', v);
       break;
+    case 'team-turns':
+      state.teamTurns = v === '1';
+      localStorage.setItem('dd.teamTurns', v);
+      break;
+    case 'init-done': {
+      const e = state.initEntry!;
+      const vals = Object.fromEntries([...root.querySelectorAll<HTMLInputElement>('.init-input')].map((el) => [el.dataset.id!, Number(el.value)]));
+      e.entered = Object.fromEntries(Object.entries(vals).map(([k, n]) => [k, String(n)]));
+      if (Object.values(vals).some((n) => !Number.isInteger(n) || n < 1 || n > 20)) break;
+      state.initEntry = null;
+      enterBattle(e.monsterId, e.heroes, { ...e.opts, initRolls: vals });
+      break;
+    }
+    case 'init-auto': {
+      const e = state.initEntry!;
+      state.initEntry = null;
+      enterBattle(e.monsterId, e.heroes, e.opts, true);
+      break;
+    }
     case 'dice-mode':
       state.diceMode = v as DiceMode;
       break;
@@ -789,11 +896,9 @@ function handleClick(e: Event): void {
       break;
     case 'fight':
       if (state.party.every((h) => !isUp(h))) state.party.forEach(rest);
-      state.battle = startBattle(getMonster(v), state.party, rng);
-      state.showHint = false;
       state.flash = null;
       state.sheet = null;
-      state.screen = 'battle';
+      beginBattle(v, state.party, {});
       break;
     case 'hint':
       state.showHint = !state.showHint;
@@ -908,9 +1013,7 @@ function handleClick(e: Event): void {
       const p = d.pending;
       if (p?.type !== 'fight') break;
       const heroes = p.heroIds.map((id) => d.heroes.find((h) => h.id === id)!);
-      state.battle = startBattle(getMonster(p.monster), heroes, rng, { oneShot: p.oneShot, resources: d.resources, pageSpells: pageSpellsOf(d.chapter.resources), friends: [...Object.keys(state.campaign?.flags ?? {}).filter((k) => k.startsWith('friend:')).map((k) => k.slice(7)), ...d.friends] });
-      state.showHint = false;
-      state.screen = 'battle';
+      beginBattle(p.monster, heroes, { oneShot: p.oneShot, resources: d.resources, pageSpells: pageSpellsOf(d.chapter.resources), friends: [...Object.keys(state.campaign?.flags ?? {}).filter((k) => k.startsWith('friend:')).map((k) => k.slice(7)), ...d.friends] });
       break;
     }
     case 'd-trap': {
@@ -986,6 +1089,7 @@ function handleClick(e: Event): void {
       if (state.campaign && d.outcome === 'won') {
         finishChapter(state.campaign, d, state.seen);
         state.campUps = campLevelUps(state.campaign);
+        state.campCard = introduceRuleCard(state.campaign.flags, state.campaign.party, state.campaign.chapter);
         state.screen = 'camp';
         break;
       }
@@ -1059,6 +1163,7 @@ function handleClick(e: Event): void {
     }
     case 'camp-done':
       state.campUps = [];
+      state.campCard = null;
       state.flash = null;
       state.screen = 'arena';
       break;

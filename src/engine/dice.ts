@@ -28,6 +28,8 @@ export interface CheckSpec {
   lucky?: boolean;
   /** An attack roll: a natural 20 is a critical hit. */
   attack?: boolean;
+  /** A saving throw (shown with its proper name from tier 2). */
+  save?: boolean;
 }
 
 export type RollKind = 'adv' | 'dis' | 'normal';
