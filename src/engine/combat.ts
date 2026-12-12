@@ -21,7 +21,7 @@ import {
 import { MONSTER_INIT_BONUS, initiativeBonus } from './rules';
 import { runEffects } from './effects';
 import { CONTENT, FRIEND_EFFECTS, getClass, getItem, getSpell, getWeapon, type FriendEffect } from './data';
-import { avgDice, newSpec, rollDamage, type CheckResult, type CheckSpec, type Modifier } from './dice';
+import { avgDice, newSpec, parseDice, rollDamage, type CheckResult, type CheckSpec, type Modifier } from './dice';
 import type { Rng } from './rng';
 import type { AttackTag, EndingKind, Hero, IntentType, ItemId, LogEvent, MonsterDef, Row, Skill } from './types';
 
@@ -71,7 +71,38 @@ export interface InitiativeSlot {
 
 export const MONSTER_SLOT = 'monster';
 
+/**
+ * What happened, beat by beat, for the screen to play back. The engine settles a whole action at once;
+ * these events keep the order and the numbers so the stage can show one thing at a time.
+ */
+export type BattleEvent =
+  | { t: 'say'; line: LogEvent }
+  | { t: 'act'; hero: string; kind: Action['type'] }
+  | { t: 'crit' }
+  | { t: 'miss' }
+  | { t: 'mhp'; hp: number; delta: number }
+  | { t: 'hp'; hero: string; hp: number; delta: number }
+  | { t: 'count'; count: number; delta: number }
+  | { t: 'monster'; intent: IntentType; target: string | null }
+  | { t: 'mroll'; d20: number; total: number; ac: number; hit: boolean }
+  | { t: 'monsterMiss'; hero: string }
+  | { t: 'round'; round: number; intent: Intent | null }
+  /** The caption before this waits for a tap ("Next"). */
+  | { t: 'hold' };
+
+/** The numbers on screen as of the last event (so the next change can be told as a difference). */
+export interface ShownState {
+  mhp: number;
+  count: number;
+  hp: Record<string, number>;
+}
+
 export interface Battle {
+  /** Everything that happened, in order, for the stage to play. Only ever appended to. */
+  events: BattleEvent[];
+  shown: ShownState;
+  /** The numbers at the very start, before any event. */
+  start: ShownState;
   monster: MonsterDef;
   heroes: Hero[];
   monsterHp: number;
@@ -198,7 +229,11 @@ export function startBattle(monster: MonsterDef, heroes: Hero[], rng: Rng, opts:
   const elite = monster.kind !== 'minion';
   const hp = elite ? Math.max(6, Math.round((monster.rounds ?? 3) * partyDamagePerRound(monster, heroes.filter(isUp)))) : 1;
   const personality = monster.talk && monster.kind !== 'boss' ? rng.pick(PERSONALITIES) : null;
+  const first: ShownState = { mhp: hp, count: 1, hp: Object.fromEntries(heroes.map((h) => [h.id, h.hp])) };
   const b: Battle = {
+    events: [],
+    shown: { ...first, hp: { ...first.hp } },
+    start: first,
     monster,
     heroes,
     monsterHp: hp,
@@ -307,7 +342,45 @@ export function currentHero(b: Battle): Hero {
 }
 
 function log(b: Battle, key: string, params?: LogEvent['params'], tone?: LogEvent['tone']) {
-  b.log.push({ key, params, tone, v: b.salt + b.log.length * 7 });
+  syncShown(b);
+  if (key === 'log.miss') emit(b, { t: 'miss' });
+  const line: LogEvent = { key, params, tone, v: b.salt + b.log.length * 7 };
+  b.log.push(line);
+  emit(b, { t: 'say', line });
+}
+
+function pushLine(b: Battle, line: LogEvent) {
+  b.log.push(line);
+  emit(b, { t: 'say', line });
+}
+
+function emit(b: Battle, e: BattleEvent) {
+  b.events.push(e);
+}
+
+/** Close the caption so far: the screen waits for a tap before going on. */
+function hold(b: Battle) {
+  const last = b.events[b.events.length - 1];
+  if (last && last.t !== 'hold') emit(b, { t: 'hold' });
+}
+
+/** Tell the stage about any numbers that changed since the last event (hit points, how many are left). */
+function syncShown(b: Battle) {
+  const s = b.shown;
+  if (b.monsterHp !== s.mhp) {
+    emit(b, { t: 'mhp', hp: b.monsterHp, delta: b.monsterHp - s.mhp });
+    s.mhp = b.monsterHp;
+  }
+  if (b.count !== s.count) {
+    emit(b, { t: 'count', count: b.count, delta: b.count - s.count });
+    s.count = b.count;
+  }
+  for (const h of b.heroes) {
+    if (h.hp !== s.hp[h.id]) {
+      emit(b, { t: 'hp', hero: h.id, hp: h.hp, delta: h.hp - (s.hp[h.id] ?? h.hp) });
+      s.hp[h.id] = h.hp;
+    }
+  }
 }
 
 function heroById(b: Battle, id: string): Hero {
@@ -734,34 +807,83 @@ const isFree = (b: Battle, action: Action): boolean => {
  * Apply the current hero's action. `result` is required when buildCheck() returned a check.
  * Moves the turn on and, for elite fights, runs the monster's turn at the end of each round.
  */
-export function performAction(b: Battle, action: Action, rng: Rng, result?: CheckResult): void {
+/** What the player rolled for the main damage dice of a hit (the rest, like Sneak Attack, is rolled for them). */
+export interface PerformOptions {
+  damage?: number[];
+}
+
+/** A hit that lets the player roll their own damage dice: how many of which die, and what is added. */
+export interface DamageRoll {
+  n: number;
+  sides: number;
+  bonus: number;
+  crit: boolean;
+}
+
+/** Will this action, with this attack roll, ask for a damage roll? Only hits on elites and bosses do. */
+export function pendingDamage(b: Battle, action: Action, result?: CheckResult): DamageRoll | null {
+  if (b.outcome !== 'ongoing' || !isElite(b) || !result?.success) return null;
+  const hero = currentHero(b);
+  const crit = result.nat20;
+  if (action.type === 'attack') {
+    const w = getWeapon(action.weapon);
+    const d = parseDice(weaponDice(hero, w));
+    return { n: d.n * (crit ? 2 : 1), sides: d.sides, bonus: d.plus + mod(hero, weaponAbility(hero, w)), crit };
+  }
+  if (action.type === 'spell' && !action.page) {
+    const sp = getSpell(action.spell);
+    if (sp.kind !== 'attack') return null;
+    const d = parseDice(sp.dice!);
+    return { n: d.n * (crit ? 2 : 1), sides: d.sides, bonus: d.plus, crit };
+  }
+  return null;
+}
+
+export function performAction(b: Battle, action: Action, rng: Rng, result?: CheckResult, opts: PerformOptions = {}): void {
   if (b.outcome !== 'ongoing') return;
   const hero = currentHero(b);
   const spec = buildCheck(b, action);
   if (spec && !result) throw new Error(`Action ${action.type} needs a dice result`);
   const ok = result?.success ?? true;
+  given = opts.damage ?? null;
+  emit(b, { t: 'act', hero: hero.id, kind: action.type });
 
   if (result?.nat1) log(b, 'log.nat1', { hero: hero.name }, 'funny');
   if (result?.nat20) log(b, 'log.nat20', { hero: hero.name }, 'good');
   if (spec) consumeTeamEffects(b, hero);
 
   const attempt = !!spec || isSaveAttempt(action);
-  if (isElite(b)) resolveElite(b, hero, action, ok, rng, result);
-  else resolveMinion(b, hero, action, ok, rng, result);
+  try {
+    if (isElite(b)) resolveElite(b, hero, action, ok, rng, result);
+    else resolveMinion(b, hero, action, ok, rng, result);
+  } finally {
+    given = null;
+  }
+  syncShown(b);
 
   if (isFree(b, action)) {
     b.freeUsed.push(hero.id);
-    return;
+    return hold(b);
   }
   if (b.outcome === 'ongoing' && b.oneShot && attempt) {
     b.outcome = 'retreat';
     log(b, 'log.retreat', { hero: hero.name }, 'info');
-    return;
+    return hold(b);
   }
   if (b.outcome === 'ongoing' && b.monster.mimic && isElite(b)) mimic(b, hero, action);
+  const mark = b.events.length;
   if (b.outcome === 'ongoing') advance(b, rng);
   if (b.outcome !== 'ongoing') writeEnding(b, hero, rng);
+  syncShown(b);
+  // The result waits for a tap, unless all that came after it was the new round starting.
+  const tail = b.events.slice(mark);
+  const lastRound = tail.map((e) => e.t).lastIndexOf('round');
+  const lastHold = tail.map((e) => e.t).lastIndexOf('hold');
+  if (b.outcome !== 'ongoing' || lastRound < 0 || lastHold > lastRound) hold(b);
 }
+
+/** The damage dice the player rolled for the hit being settled right now (null = roll them here). */
+let given: number[] | null = null;
 
 const ENDING_BY_LOG: Record<string, EndingKind> = {
   'log.defeated': 'defeated',
@@ -841,6 +963,8 @@ function hurtHero(b: Battle, hero: Hero, dmg: number, rng: Rng, physical = true,
 
 function minionHits(b: Battle, hero: Hero, rng: Rng) {
   const m = b.monster;
+  hold(b);
+  emit(b, { t: 'monster', intent: 'attack', target: hero.id });
   let dmg = rollDamage(m.damage, rng);
   // Venom and the like: extra damage of some type, which the hero's own effects may shrug off.
   for (const x of runEffects(m.effects ?? [], 'monsterHit', {}, undefined, m.name).extraDamage) {
@@ -1071,7 +1195,9 @@ function resolveElite(b: Battle, hero: Hero, action: Action, ok: boolean, rng: R
 
 /** A hit on an elite or boss: dice + modifier, Rage, Hunter's Mark, Sneak Attack; critical hits double the dice. */
 function strike(b: Battle, hero: Hero, dice: string, bonus: number, type: string, melee: boolean, crit: boolean, hadAdvantage: boolean, rng: Rng) {
-  let dmg = rollDamage(dice, rng, crit) + bonus;
+  const own = given;
+  given = null; // only the main dice are the player's; Sneak Attack and friends are rolled for them
+  let dmg = (own ? own.reduce((a, n) => a + n, 0) + parseDice(dice).plus : rollDamage(dice, rng, crit)) + bonus;
   const extras: string[] = [];
   if (melee && b.raging.includes(hero.id) && bonus > 0) {
     dmg += 2;
@@ -1084,7 +1210,10 @@ function strike(b: Battle, hero: Hero, dice: string, bonus: number, type: string
   const friend = b.heroes.some((h) => h.id !== hero.id && isUp(h) && h.row === hero.row);
   const hit = fireEffects(hero, 'attackHit', { advantage: hadAdvantage, ally: friend, crit, rng, used: b.effectUsed });
   for (const dice of hit.addDamage) dmg += rollDamage(dice, rng, crit);
-  if (crit) log(b, 'log.crit', { hero: hero.name }, 'good');
+  if (crit) {
+    emit(b, { t: 'crit' });
+    log(b, 'log.crit', { hero: hero.name }, 'good');
+  }
   for (const e of extras) log(b, `log.extra.${e}`, { hero: hero.name }, 'good');
   for (const l of hit.logs) log(b, l.key, { hero: hero.name }, 'good');
   damageMonster(b, hero, dmg, type);
@@ -1097,9 +1226,9 @@ function react(b: Battle, kind: 'hurt' | 'dodge', hero: Hero) {
   // Half the time use a generic line so even a favourite monster keeps surprising you.
   if (own?.length && (v % 3 !== 0)) {
     const text = own[v % own.length].replace(/\{hero\}/g, hero.name).replace(/\{monster\}/g, b.monster.name);
-    b.log.push({ key: 'log.reaction', params: { text }, tone: kind === 'hurt' ? 'good' : 'bad', v: 0 });
+    pushLine(b, { key: 'log.reaction', params: { text }, tone: kind === 'hurt' ? 'good' : 'bad', v: 0 });
   } else {
-    b.log.push({ key: `react.${kind}`, params: { monster: b.monster.name, hero: hero.name }, tone: kind === 'hurt' ? 'good' : 'bad', v });
+    pushLine(b, { key: `react.${kind}`, params: { monster: b.monster.name, hero: hero.name }, tone: kind === 'hurt' ? 'good' : 'bad', v });
   }
 }
 
@@ -1412,7 +1541,12 @@ function monsterAttack(b: Battle, hero: Hero, rng: Rng) {
   const nat20 = d20 === 20;
   const hit = nat20 || (d20 !== 1 && total >= ac);
   const params = { monster: m.name, hero: hero.name, roll: total, ac };
-  if (!hit) return log(b, 'log.monsterMisses', params, 'good');
+  emit(b, { t: 'monster', intent: 'attack', target: hero.id });
+  emit(b, { t: 'mroll', d20, total, ac, hit });
+  if (!hit) {
+    emit(b, { t: 'monsterMiss', hero: hero.id });
+    return log(b, 'log.monsterMisses', params, 'good');
+  }
   const dmg = rollDamage(m.damage, rng, nat20) + b.chargeBonus + (b.enraged ? 1 : 0);
   log(b, 'log.monsterHits', { ...params, dmg }, 'bad');
   hurtHero(b, hero, dmg, rng);
@@ -1421,6 +1555,8 @@ function monsterAttack(b: Battle, hero: Hero, rng: Rng) {
 function monsterTurn(b: Battle, rng: Rng) {
   const m = b.monster;
   const intent = b.intent;
+  hold(b);
+  if (intent && intent.type !== 'attack' && !b.stunned) emit(b, { t: 'monster', intent: intent.type, target: null });
   if (b.stunned) {
     b.stunned = false;
     log(b, 'log.stunnedSkip', { monster: m.name }, 'good');
@@ -1470,6 +1606,8 @@ function monsterTurn(b: Battle, rng: Rng) {
     b.outcome = 'lost';
     log(b, 'log.allDizzy', {}, 'bad');
   }
+  syncShown(b);
+  hold(b);
 }
 
 function endRound(b: Battle, rng: Rng) {
@@ -1493,5 +1631,6 @@ function endRound(b: Battle, rng: Rng) {
   }
   chooseIntent(b, rng);
   b.turn = firstUpIndex(b, 0);
+  emit(b, { t: 'round', round: b.round, intent: b.intent ? { ...b.intent } : null });
   log(b, 'log.newRound', { round: b.round }, 'info');
 }

@@ -2,8 +2,6 @@ import {
   actionOptions,
   buildCheck,
   currentHero,
-  isElite,
-  monsterAc,
   performAction,
   rerollSources,
   spendReroll,
@@ -15,21 +13,26 @@ import {
   type ActionGroup,
   type ActionOption,
   type Battle,
+  pendingDamage,
+  type DamageRoll,
+  type Intent,
   type RerollSource,
 } from '../engine/combat';
-import { BACKGROUNDS, CLASSES, CONTENT, DEFAULT_PACK, listPacks, usePack, SPECIES, WEAPONS, getClass, getMonster, getSpecies, getWeapon } from '../engine/data';
+import { BACKGROUNDS, CLASSES, CONTENT, DEFAULT_PACK, listPacks, usePack, SPECIES, WEAPONS, getClass, getMonster, getSpecies } from '../engine/data';
 import { introduceRuleCard, reminderCard, rulesTier, usesInitiative, initiativeBonus, MONSTER_INIT_BONUS, type RuleCard } from '../engine/rules';
 import { MONSTER_SLOT } from '../engine/combat';
 import { backupSave, equipRelic, recordWin, unequipRelic, buy, campLevelUps, deleteSave, exportProblem, exportSave, listBackups, listProblemSaves, restoreBackup, finishChapter, importSave, isFinished, listSaves, loadGame, newCampaign, saveGame, sell, shopItems, type Campaign } from '../engine/campaign';
 import type { LevelUpResult } from '../engine/character';
 import { d20Count, evaluateCheck, rollD20, rollKind, type CheckResult, type CheckSpec } from '../engine/dice';
-import { armorClass, awardStar, courageOf, earnCourage, giveCourage, spendCourage, createHero, isUp, rest, slotsUsedByGear, MAX_WEAPONS } from '../engine/character';
+import { awardStar, courageOf, earnCourage, giveCourage, spendCourage, createHero, isUp, rest, slotsUsedByGear, MAX_WEAPONS } from '../engine/character';
 import { pickName } from '../engine/names';
 import { quizChoices } from '../engine/quiz';
 import { Rng } from '../engine/rng';
-import type { DiceMode, Difficulty, Hero, MathMode } from '../engine/types';
+import type { DiceMode, Difficulty, Hero, LogEvent, MathMode } from '../engine/types';
 import { TONES, getTone, setScope, setTier, setTone, t, type Tone } from '../i18n';
 import { bonusDieHtml, colorNames, dieHtml, esc, heroColor, hearts, turnStrip } from './html';
+import { applyBeat, buildBeats, diceShowHtml, liveView, sdie, slideBars, stageHtml, viewBefore, type Beat, type Cue, type DiceShow, type View } from './stage';
+import { buzz, isMuted, setMuted, sfx } from './sound';
 import { characterSheet, sheetBody } from './sheet';
 import { bookView, campMain, shopView, trainingView, unboxOverlay, type BookPage, type CampUi, type CampView, type HeroTab } from './camp';
 import { addToLibrary, loadLibrary } from '../engine/library';
@@ -107,6 +110,14 @@ interface State {
   party: Hero[];
   battle: Battle | null;
   roll: RollState | null;
+  /** A fight being played back, one beat at a time. */
+  play: Play | null;
+  /** The child is rolling the damage dice for a hit. */
+  dmg: DmgState | null;
+  logOpen: boolean;
+  /** Does the story go on by a tap on Next, or by itself? */
+  pace: 'tap' | 'auto';
+  reduceMotion: boolean;
   picking: ActionOption | null;
   showHint: boolean;
   /** Title screen: which save slot is asking "really delete?", and the name typed for the next campaign. */
@@ -155,6 +166,11 @@ const state: State = {
   party: [],
   battle: null,
   roll: null,
+  play: null,
+  dmg: null,
+  logOpen: false,
+  pace: localStorage.getItem('dd.pace') === 'auto' ? 'auto' : 'tap',
+  reduceMotion: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
   picking: null,
   showHint: false,
   confirmDelete: null,
@@ -187,7 +203,20 @@ let root: HTMLElement;
 export function mount(el: HTMLElement): void {
   root = el;
   // Dev server only: lets tests and debugging poke at the game state from the browser console.
-  if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__dd = { state, render };
+  if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__dd = {
+    state,
+    render,
+    /** Dev only: jump straight into a practice fight. */
+    fight: (id: string, opts: BattleOptions = {}) => {
+      const copies = state.party.map((h) => {
+        const c = structuredClone(h);
+        rest(c);
+        return c;
+      });
+      beginBattle(id, copies, opts);
+      render();
+    },
+  };
   root.addEventListener('click', onClick);
   root.addEventListener('change', onChange);
   root.addEventListener('input', onInput);
@@ -225,6 +254,12 @@ function enterBattle(monsterId: string, heroes: Hero[], opts: BattleOptions, aut
   state.battle = startBattle(getMonster(monsterId), heroes, rng, auto || opts.initRolls ? { ...opts, initiative: true } : opts);
   state.showHint = false;
   state.screen = 'battle';
+  stopPlay();
+  state.logOpen = false;
+  // A monster that goes first (initiative) acts before anyone chooses: show that, but skip the plain "appears" line.
+  const b = state.battle;
+  const beats = buildBeats(b.events);
+  if (beats.some((x) => x.ev)) startPlay(b, 0, viewBefore(b, 0, -1, null, true));
 }
 
 function initOverlay(e: NonNullable<State['initEntry']>): string {
@@ -290,6 +325,7 @@ function render(): void {
       break;
   }
   if (state.initEntry) root.insertAdjacentHTML('beforeend', initOverlay(state.initEntry));
+  if (state.screen === 'battle') slideBars(root);
   autosave();
   scheduleVictoryClose();
 }
@@ -317,7 +353,7 @@ function backFromFight(): void {
 /** Save at calm moments only (not mid-battle or mid-roll), so a reload never lands in a half-finished fight. */
 function autosave(): void {
   const c = state.campaign;
-  if (!c || state.battle || state.roll || state.screen === 'title' || state.screen === 'setup') return;
+  if (!c || state.battle || state.roll || state.play || state.dmg || state.screen === 'title' || state.screen === 'setup') return;
   try {
     saveGame(localStorage, c, state.screen === 'dungeon' ? state.dungeon : null, rng);
   } catch {
@@ -453,6 +489,14 @@ function setupScreen(): string {
       <p class="tiny muted">${t('setup.turnMode.help')}</p>
     </section>
     <section class="panel">
+      <h3>${t('setup.pace')}</h3>
+      <div class="chips">
+        <button class="chip ${state.pace === 'tap' ? 'on' : ''}" data-act="set-pace" data-v="tap">${t('setup.pace.tap')}</button>
+        <button class="chip ${state.pace === 'auto' ? 'on' : ''}" data-act="set-pace" data-v="auto">${t('setup.pace.auto')}</button>
+      </div>
+      <p class="tiny muted">${t('setup.pace.help')}</p>
+    </section>
+    <section class="panel">
       <h3>${t('setup.campaignName')}</h3>
       <input class="name-input" type="text" maxlength="24" data-field="campaignName" value="${esc(state.campaignName)}" placeholder="${t('setup.campaignNamePlaceholder')}" aria-label="${t('setup.campaignName')}">
     </section>
@@ -538,39 +582,6 @@ function arenaScreen(): string {
   return `<main class="camp-hub training">${trainingView(campUi())}</main>`;
 }
 
-function heroCard(h: Hero, b: Battle | null): string {
-  const species = getSpecies(h.speciesId);
-  const cls = getClass(h.classId);
-  const active = b && b.outcome === 'ongoing' && currentHero(b).id === h.id;
-  const tags: string[] = [];
-  if (!isUp(h)) tags.push(`💫 ${t('battle.dizzy')}`);
-  if (courageOf(h) > 0) tags.push(`💪×${courageOf(h)}`);
-  if (b) {
-    if (b.dodging.includes(h.id)) tags.push(`💨 ${t('battle.dodging')}`);
-    if (b.warded.includes(h.id)) tags.push(`🫧 ${t('battle.bubble')}`);
-    if (b.raging.includes(h.id)) tags.push(`😡 ${t('battle.rage')}`);
-    if (b.blessed.includes(h.id)) tags.push(`🙏 ${t('battle.blessed')}`);
-    if (b.helped.includes(h.id)) tags.push(`🤝 ${t('battle.helped')}`);
-    if (b.inspired[h.id]) tags.push(`🎶 ${t('battle.inspired')}`);
-    if (b.markedBy === h.id) tags.push(`🎯 ${t('battle.marked')}`);
-    tags.push(`${h.row === 'front' ? '⬆️' : '⬇️'} ${t(`battle.row.${h.row}`)}`);
-  }
-  return `
-  <div class="hero-card ${active ? 'active' : ''} ${isUp(h) ? '' : 'down'}" style="--hero:${colorOf(h.id)}" data-act="open-sheet" data-v="${h.id}" role="button" tabindex="0" title="${t('sheet.open')}">
-    <div class="avatar">${species.emoji}${cls.emoji}</div>
-    <div class="hero-info">
-      <div class="hero-name">${esc(h.name)}</div>
-      <div class="hero-sub">${species.name} ${cls.name} · 🛡️ ${armorClass(h)}</div>
-      ${hearts(h)}
-      <div class="hero-meta">${h.inspiration ? '✨ ' : ''}⭐ ${h.stars} · 🪙 ${h.gold}${cls.slots ? ` · 🔮 ${h.slots}` : ''}</div>
-      <div class="hero-items">${h.weapons.map((w) => getWeapon(w).emoji).join(' ')} | ${h.items.map((i) => itemEmoji(i)).join(' ') || '—'}</div>
-      ${tags.length ? `<div class="tags">${tags.map((x) => `<span class="tag">${x}</span>`).join('')}</div>` : ''}
-    </div>
-  </div>`;
-}
-
-const ITEM_EMOJI: Record<string, string> = { potion: '🧪', smokeBomb: '💨', torch: '🕯️', rope: '🪢', key: '🗝️', snack: '🍪', clover: '🍀', thievesTools: '🧰', waterFlask: '💧' };
-const itemEmoji = (id: string) => ITEM_EMOJI[id] ?? '?';
 
 // ---- battle
 
@@ -579,15 +590,15 @@ const colorOf = (id: string): string => heroColor(Math.max(0, state.party.findIn
 const heroNames = (b: Battle) => b.heroes.map((h) => ({ name: h.name, color: colorOf(h.id) }));
 
 /** Tier 2 elite and boss fights: who goes when, best roll first. */
-function initiativeStrip(b: Battle): string {
+function initiativeStrip(b: Battle, slotNow: number, over: boolean): string {
   if (!b.order) return '';
   const cells = b.order.map((slot, i) => {
     const isMonster = slot.id === MONSTER_SLOT;
     const h = isMonster ? null : b.heroes.find((x) => x.id === slot.id)!;
     const icon = h ? getSpecies(h.speciesId).emoji : b.monster.emoji;
     const name = h ? esc(h.name) : b.monster.name;
-    const now = b.outcome === 'ongoing' && i === b.slot;
-    const out = h && !isUp(h);
+    const now = !over && i === slotNow;
+    const out = !!h && (state.play?.view.hp[h.id] ?? h.hp) <= 0;
     return `<div class="init-cell ${now ? 'now' : ''} ${out ? 'out' : ''} ${isMonster ? 'foe' : ''}" style="${h ? `--hero:${colorOf(h.id)}` : ''}" title="${t('battle.initiative.roll', { d20: slot.d20, total: slot.total })}"><span class="init-icon">${icon}</span><span class="init-name">${name}</span><small>${slot.total}</small></div>`;
   });
   return `<section class="init-strip" aria-label="${t('battle.initiative')}"><b>${t('battle.initiative')}</b>${cells.join('<span class="init-arrow">›</span>')}</section>`;
@@ -595,37 +606,287 @@ function initiativeStrip(b: Battle): string {
 
 function battleScreen(): string {
   const b = state.battle!;
-  const m = b.monster;
-  const elite = isElite(b);
-  const emojis = Array.from({ length: Math.max(1, b.count) }, () => m.emoji).join('');
-  const hpBar = elite
-    ? `<div class="hpbar"><div style="width:${(100 * b.monsterHp) / b.monsterMaxHp}%"></div><span>${b.monsterHp} / ${b.monsterMaxHp}</span></div>`
-    : `<div class="power">${t('battle.power', { n: monsterAc(b) })}${b.count > 1 ? ` · ${t('battle.count', { n: b.count })}` : ''}</div>`;
+  const play = state.play;
+  const view = play?.view ?? liveView(b);
+  const busy = !!(play || state.roll || state.dmg);
+  const over = !play && b.outcome !== 'ongoing';
+  const hero = b.heroes[view.turn] ?? currentHero(b);
   return `
-  <main class="battle hero-frame" style="--hero:${colorOf(currentHero(b).id)}">
-    ${initiativeStrip(b)}
-    <section class="monster-zone">
-      <div class="monster-big ${b.outcome === 'ongoing' ? 'bob' : ''}">${emojis}${b.outcome === 'ongoing' ? intentBadge(b) : ''}</div>
-      <div class="monster-info">
-        <h2>${m.name} ${elite ? `<span class="round">${t('battle.round', { n: b.round })}</span>` : ''}</h2>
-        ${hpBar}
-        <div class="m-tags"><span class="badge">🛡️ ${t('battle.monsterAc', { n: monsterAc(b) })}</span>${b.personality ? `<span class="badge">${t(`tag.${b.personality}`)}</span>` : ''}${b.tired ? `<span class="badge dis">${t('battle.tired')}</span>` : ''}</div>
-        ${shieldBanner(b)}
-        ${elite && b.intent && b.outcome === 'ongoing' ? `<div class="intent">${intentText(b)}</div>` : ''}
-        <button class="btn small ghost" data-act="hint">💡 ${t('battle.hint')}</button>
-        ${b.outcome === 'ongoing' ? `<button class="btn small ghost" data-act="leave">🏳️ ${t('battle.leave')}</button>` : ''}
-        ${state.showHint ? `<p class="hint">${m.hint}</p>` : ''}
-      </div>
-    </section>
-    <section class="log log-top" aria-live="polite">${b.log.slice(-8).reverse().map((e, i) => `<p class="${e.tone ?? ''} ${i === 0 ? 'latest' : ''}">${colorNames(t(e.key, e.params, e.v), heroNames(b))}</p>`).join('')}</section>
-    ${b.outcome === 'ongoing' && !b.order ? turnStrip(b.heroes, b.turn, (h) => getSpecies(h.speciesId).emoji + getClass(h.classId).emoji, t) : ''}
-    <section class="party">${b.heroes.map((h) => heroCard(h, b)).join('')}</section>
-    ${b.outcome === 'ongoing' ? actionPanel(b) : ''}
-    ${state.roll ? rollOverlay(state.roll) : ''}
-    ${b.outcome === 'won' ? victoryOverlay(b) : b.outcome !== 'ongoing' ? resultOverlay(b) : ''}
+  <main class="battle hero-frame stage-page" style="--hero:${colorOf(view.actor && view.actor !== 'monster' ? view.actor : hero.id)}">
+    ${initiativeStrip(b, view.slot, over)}
+    ${!b.order && !over ? turnStrip(b.heroes, view.turn, (h) => getSpecies(h.speciesId).emoji + getClass(h.classId).emoji, t) : ''}
+    ${shieldBanner(b)}
+    ${stageHtml({
+      b,
+      view,
+      cue: play?.cue ?? null,
+      busy,
+      colorOf,
+      dice: stageDiceHtml(),
+      intentText: (i) => intentText(b, i),
+      banner: '',
+      muted: isMuted(),
+      pace: state.pace,
+      hint: state.showHint ? b.monster.hint : null,
+      canLeave: b.outcome === 'ongoing',
+    })}
+    ${state.showHint ? `<p class="hint stage-hint">${b.monster.hint}</p>` : ''}
+    <div class="caption" style="--tc:${play?.cue && view.actor === 'monster' ? '#d9483b' : colorOf(hero.id)}" aria-live="polite"><span>${captionHtml()}</span></div>
+    <div id="stage-controls" class="stage-controls">${controlsHtml()}</div>
+    ${state.logOpen ? logOverlay(b) : ''}
+    ${!play && !state.dmg && b.outcome === 'won' ? victoryOverlay(b) : !play && b.outcome !== 'ongoing' ? resultOverlay(b) : ''}
     ${sheetOverlay()}
   </main>`;
 }
+
+function logOverlay(b: Battle): string {
+  return `<div class="overlay"><div class="dialog">
+    <h2>${t('stage.log')}</h2>
+    <section class="log">${b.log.slice(-30).reverse().map((e, i) => `<p class="${e.tone ?? ''} ${i === 0 ? 'latest' : ''}">${colorNames(t(e.key, e.params, e.v), heroNames(b))}</p>`).join('')}</section>
+    <button class="btn big primary" data-act="log">${t('stage.close')}</button>
+  </div></div>`;
+}
+
+// ---- the stage: dice in the middle, words under it, one button at a time
+
+function captionHtml(): string {
+  const b = state.battle!;
+  const names = heroNames(b);
+  if (state.play) return colorNames(state.play.caption, names);
+  const hero = currentHero(b);
+  if (state.dmg) return colorNames(state.dmg.need.crit ? t('stage.critCaption') : t('stage.hitCaption'), names);
+  if (state.roll) {
+    const r = state.roll;
+    return colorNames(`${t('roll.need', { action: t(r.spec.actionKey), target: r.spec.target })}`, names) + reasonBadges(r.spec);
+  }
+  if (b.outcome !== 'ongoing') return '';
+  return colorNames(t('stage.choose', { hero: esc(hero.name) }), names);
+}
+
+/** The d20 or damage dice in the middle of the table while someone is rolling (empty = show the last roll, if any). */
+function stageDiceHtml(): string {
+  if (state.dmg) return dmgDiceHtml(state.dmg);
+  const r = state.roll;
+  if (!r) return '';
+  const count = d20Count(r.spec);
+  if (r.phase === 'ready') return `<div class="dice-show"><div class="sdice">${Array.from({ length: count }, () => sdie('20')).join('')}</div></div>`;
+  if (r.phase === 'rolling') return `<div class="dice-show"><div class="sdice rolling" id="rolling-dice">${Array.from({ length: count }, () => sdie(1, 'shake')).join('')}</div></div>`;
+  if (r.phase === 'enter') {
+    const at = Math.max(0, r.entered.slice(0, count).findIndex((x) => x === null));
+    return numberPad(20, t(count === 2 ? 'stage.padRoll2' : 'stage.padRoll', { sides: 20 }) + (count === 2 ? ` (${at + 1}/2)` : ''), 'pad');
+  }
+  if (r.phase === 'lucky') return `<div class="dice-show"><div class="sdice">${sdie(1, 'nat1')}</div><div class="roll-line bad">${t('roll.lucky')}</div></div>`;
+  return diceShowHtml(d20Show(r.spec, r.result!, r.hero, r.answer !== undefined || r.phase === 'result'));
+}
+
+function numberPad(sides: number, title: string, act: string): string {
+  return `<div class="pad"><div class="pad-title">${title}</div><div class="pad-grid ${sides > 12 ? 'wide' : ''}">${Array.from({ length: sides }, (_, i) => `<button type="button" class="pad-btn" data-act="${act}" data-v="${i + 1}">${i + 1}</button>`).join('')}</div></div>`;
+}
+
+/** The d20 and its sum, as shown on the stage. */
+function d20Show(spec: CheckSpec, res: CheckResult, hero: Hero, showTotal: boolean): DiceShow {
+  const kept = res.rolls.length > 1 ? res.rolls.indexOf(res.d20) : undefined;
+  const parts = [...spec.mods.map((m) => `${m.value < 0 ? '−' : '+'} ${Math.abs(m.value)}`), ...res.bonus.map((x) => `+ ${x.value}`)];
+  const total = hero.mathMode === 'show' || showTotal ? `${res.total}` : '?';
+  const verdict = res.nat20 ? '20!' : res.success ? (spec.attack ? t('stage.hit') : t('stage.ok')) : spec.attack ? t('stage.missed') : t('stage.nope');
+  const line = `${res.d20} ${parts.join(' ')} = ${total}${total === '?' ? '' : `  ${verdict}`}`;
+  return { sides: 20, values: res.rolls, kept, line, tone: res.nat20 ? 'gold' : res.success ? 'good' : 'bad', gold: res.nat20 };
+}
+
+function dmgDiceHtml(d: DmgState): string {
+  const { need } = d;
+  if (d.phase === 'pad') {
+    return numberPad(need.sides, t('stage.padDamage', { sides: need.sides, n: d.vals.length + 1, total: need.n }), 'dmg-pad');
+  }
+  if (d.phase === 'rolling') return `<div class="dice-show"><div class="sdice rolling" id="rolling-dice">${Array.from({ length: need.n }, () => sdie(1, 'shake', need.sides)).join('')}</div></div>`;
+  if (d.phase === 'landed') {
+    const sum = d.vals.reduce((a, n) => a + n, 0);
+    return diceShowHtml({ sides: need.sides, values: d.vals, line: t('stage.dmgLine', { sum, bonus: need.bonus, total: sum + need.bonus }), tone: 'gold', gold: need.crit });
+  }
+  return `<div class="dice-show"><div class="sdice">${Array.from({ length: need.n }, () => sdie(need.sides, '', need.sides)).join('')}</div></div>`;
+}
+
+/** The one place the child's finger goes: the action buttons, or Roll, or Next. */
+function controlsHtml(): string {
+  const b = state.battle!;
+  const big = (cls: string, label: string, small = '', act = '', extra = '') => `<button class="btn big-action stage-btn ${cls}" data-act="${act}" ${extra}><b>${label}</b>${small ? `<small>${small}</small>` : ''}</button>`;
+  if (state.play) {
+    return state.play.waiting
+      ? big('next', t('stage.next'), t('stage.nextHelp'), 'next')
+      : `<div class="watching">${t('stage.watch')}</div>`;
+  }
+  if (state.dmg) {
+    const d = state.dmg;
+    if (d.phase === 'ready') return big('dmg pulse', t(d.need.crit ? 'stage.rollDamageCrit' : 'stage.rollDamage'), `${d.need.n > 1 ? `${d.need.n}× ` : ''}d${d.need.sides}`, 'dmg-roll');
+    return '';
+  }
+  if (state.roll) return rollControlsHtml(state.roll);
+  return b.outcome === 'ongoing' ? actionPanel(b) : '';
+}
+
+function rollControlsHtml(r: RollState): string {
+  const big = (label: string, act: string, cls = 'primary') => `<button class="btn big-action stage-btn ${cls}" data-act="${act}"><b>${label}</b></button>`;
+  const kind = rollKind(r.spec);
+  if (r.phase === 'ready') return `${courageButtons(r)}${big(`🎲 ${t(kind === 'adv' ? 'roll.rollAdv' : kind === 'dis' ? 'roll.rollDis' : 'roll.roll')}`, 'roll', 'roll')}`;
+  if (r.phase === 'rolling') return `<div class="watching">${t('stage.watch')}</div>`;
+  if (r.phase === 'enter') return courageButtons(r);
+  if (r.phase === 'lucky') return big(`🎲 ${t('roll.roll')}`, 'lucky-reroll', 'roll');
+  if (r.phase === 'quiz') return `<p class="question">${t('roll.whatTotal')}</p><div class="choices">${r.choices!.map((c) => `<button class="btn big choice" data-act="answer" data-v="${c}">${c}</button>`).join('')}</div>`;
+  const rerolls = r.result!.success ? [] : rerollSources(r.hero);
+  const quiz = r.answer === undefined ? '' : r.answer === r.result!.total ? `<p class="good">${t('roll.correct')}${r.gotInspiration ? ' ✨ Heroic Inspiration!' : ''}</p>` : `<p class="info">${t('roll.wrong', { total: r.result!.total })}</p>`;
+  return `${quiz}<div class="choices">${rerolls.map((s) => `<button class="btn" data-act="reroll" data-v="${s}">🔄 ${t('roll.rerollWith', { source: t(`reroll.${s}`) })}</button>`).join('')}${big(t('roll.continue') + ' ▶', 'roll-continue')}</div>`;
+}
+
+// ---- playing a fight back, one beat at a time
+
+interface Play {
+  beats: Beat[];
+  i: number;
+  view: View;
+  cue: Cue | null;
+  caption: string;
+  tone: string;
+  waiting: boolean;
+  timer: number;
+}
+
+interface DmgState {
+  hero: Hero;
+  action: Action;
+  result: CheckResult | undefined;
+  need: DamageRoll;
+  phase: 'ready' | 'rolling' | 'pad' | 'landed';
+  vals: number[];
+}
+
+const textOf = (e: LogEvent) => t(e.key, e.params, e.v);
+
+function beatCaption(b: Battle, beat: Beat): string {
+  const ev = beat.ev;
+  const lines: string[] = [];
+  if (ev?.t === 'act') {
+    const h = b.heroes.find((x) => x.id === ev.hero)!;
+    const key = `stage.act.${ev.kind}`;
+    if (t(key) !== key) lines.push(t(key, { hero: esc(h.name) }));
+  }
+  const says = beat.says.map((e) => textOf(e));
+  lines.push(...says);
+  if (ev?.t === 'monster' && !says.length) lines.push(t('stage.monsterTurn', { monster: b.monster.name }));
+  return lines.join(' ');
+}
+
+function stopPlay(): void {
+  if (state.play) window.clearTimeout(state.play.timer);
+  state.play = null;
+  state.dmg = null;
+}
+
+/** Play what the engine just did, one beat at a time. */
+function startPlay(b: Battle, from: number, view: View): void {
+  const beats = buildBeats(b.events.slice(from));
+  if (!beats.length) {
+    afterBattleStep();
+    return;
+  }
+  state.play = { beats, i: 0, view, cue: null, caption: '', tone: '', waiting: false, timer: 0 };
+  playNext();
+}
+
+function playNext(): void {
+  const p = state.play;
+  const b = state.battle;
+  if (!p || !b) return;
+  window.clearTimeout(p.timer);
+  p.waiting = false;
+  if (p.i >= p.beats.length) {
+    state.play = null;
+    afterBattleStep();
+    if (b.outcome === 'won' || b.outcome === 'befriended') sfx('win');
+    render();
+    return;
+  }
+  const beat = p.beats[p.i++];
+  const cue = applyBeat(p.view, beat);
+  p.cue = state.reduceMotion ? { ...cue, quake: false } : cue;
+  const text = beatCaption(b, beat);
+  if (text) p.caption = text;
+  p.tone = beat.says[beat.says.length - 1]?.tone ?? '';
+  if (cue.sfx) sfx(cue.sfx);
+  if (cue.buzz) buzz(cue.buzz);
+  render();
+  const chars = text.replace(/<[^>]*>/g, '').length;
+  if (beat.hold) {
+    const show = () => {
+      if (state.play !== p) return;
+      p.waiting = true;
+      refreshControls();
+      if (state.pace === 'auto') p.timer = window.setTimeout(playNext, 1400 + 45 * chars);
+    };
+    p.timer = window.setTimeout(show, cue.ms);
+    return;
+  }
+  const ms = Math.max(cue.ms, text ? 800 + 28 * chars : 0);
+  p.timer = window.setTimeout(playNext, ms);
+}
+
+/** Change just the button area (no redraw, so nothing that is animating starts over). */
+function refreshControls(): void {
+  const el = document.getElementById('stage-controls');
+  if (el && state.screen === 'battle') el.innerHTML = controlsHtml();
+}
+
+/** Settle an action in the engine, then play it back. */
+function commitAction(action: Action, result: CheckResult | undefined, damage: number[] | undefined, show: DiceShow | null): void {
+  const b = state.battle!;
+  const view = viewBefore(b, b.turn, b.slot, b.intent, false);
+  view.dice = show;
+  const from = b.events.length;
+  performAction(b, action, rng, result, { damage });
+  startPlay(b, from, view);
+}
+
+/** The d20 is in: a hit on an elite lets the child roll the damage dice themselves. */
+function afterAttackRoll(action: Action, result: CheckResult, show: DiceShow): void {
+  const b = state.battle!;
+  const need = pendingDamage(b, action, result);
+  if (!need) return commitAction(action, result, undefined, show);
+  state.dmg = { hero: currentHero(b), action, result, need, phase: state.diceMode === 'virtual' ? 'ready' : 'pad', vals: [] };
+}
+
+function rollDamageDice(): void {
+  const d = state.dmg;
+  if (!d || d.phase !== 'ready') return;
+  d.phase = 'rolling';
+  render();
+  const final = Array.from({ length: d.need.n }, () => rng.int(1, d.need.sides));
+  let ticks = 0;
+  const timer = window.setInterval(() => {
+    ticks++;
+    const box = document.getElementById('rolling-dice');
+    if (state.dmg === d && box && ticks < 10) {
+      sfx('tick');
+      box.innerHTML = final.map(() => sdie(rng.int(1, d.need.sides), 'shake', d.need.sides)).join('');
+      return;
+    }
+    window.clearInterval(timer);
+    if (state.dmg === d) landDamage(final);
+  }, 80);
+}
+
+function landDamage(vals: number[]): void {
+  const d = state.dmg!;
+  d.vals = vals;
+  d.phase = 'landed';
+  sfx('land');
+  render();
+  window.setTimeout(() => {
+    if (state.dmg !== d) return;
+    state.dmg = null;
+    const sum = vals.reduce((a, n) => a + n, 0);
+    commitAction(d.action, d.result, vals, { sides: d.need.sides, values: vals, line: t('stage.dmgLine', { sum, bonus: d.need.bonus, total: sum + d.need.bonus }), tone: 'gold', gold: d.need.crit });
+  }, 1000);
+}
+
 
 function shieldBanner(b: Battle): string {
   if (b.parley === 'open' && b.outcome === 'ongoing') return `<div class="shield open">${t('battle.parley')}</div>`;
@@ -636,16 +897,7 @@ function shieldBanner(b: Battle): string {
   return `<div class="shield ${b.shield.exposed ? 'open' : ''}">${t(key)} <b>${res}</b></div>`;
 }
 
-/** A big icon over every enemy showing what it will do next (small monsters just attack). */
-function intentBadge(b: Battle): string {
-  const type = b.intent?.type ?? 'attack';
-  const icon = { attack: '⚔️', charge: '⚡', guard: '🛡️', breath: '🔥' }[type];
-  const label = b.intent ? t(`battle.intent.${type}`, { monster: b.monster.name, hero: '', dmg: b.monster.damage, row: b.intent.row ?? '' }) : t('battle.intent.attack', { monster: b.monster.name, hero: t('battle.intent.you'), dmg: b.monster.damage });
-  return `<span class="intent-badge ${type}" title="${esc(label)}" aria-label="${esc(label)}">${icon}</span>`;
-}
-
-function intentText(b: Battle): string {
-  const i = b.intent!;
+function intentText(b: Battle, i: Intent = b.intent!): string {
   const icon = { attack: '⚔️', charge: '⚡', guard: '🛡️', breath: '🔥' }[i.type];
   const target = i.target ? b.heroes.find((h) => h.id === i.target)?.name ?? '' : '';
   const dmg = `${b.monster.damage}${b.chargeBonus ? `+${b.chargeBonus}` : ''}`;
@@ -904,8 +1156,13 @@ function handleClick(e: Event): void {
   const i = Number(btn.dataset.i ?? -1);
 
   // While the dice are on screen, only the dice buttons count.
-  const ROLL_ACTS = ['use-courage', 'give-courage', 'roll', 'enter-done', 'lucky-reroll', 'answer', 'reroll', 'roll-continue'];
-  if (state.roll && !ROLL_ACTS.includes(act)) return;
+  const ROLL_ACTS = ['use-courage', 'give-courage', 'roll', 'enter-done', 'pad', 'lucky-reroll', 'answer', 'reroll', 'roll-continue'];
+  // On the battle stage a few small buttons always work; everything else waits for the dice or the story.
+  const STAGE_ACTS = ['open-sheet', 'close-sheet', 'mute', 'pace', 'log', 'hint', 'leave', 'skip', 'next', 'dmg-roll', 'dmg-pad'];
+  if (state.screen === 'battle' && (state.play || state.dmg)) {
+    if (!STAGE_ACTS.includes(act)) return;
+  } else if (state.roll && state.screen === 'battle' && !ROLL_ACTS.includes(act) && !STAGE_ACTS.includes(act)) return;
+  else if (state.roll && !ROLL_ACTS.includes(act)) return;
   if (!state.roll && ROLL_ACTS.includes(act) && act !== 'roll-continue') return;
   if (!state.roll && act === 'roll-continue') return;
 
@@ -1024,6 +1281,49 @@ function handleClick(e: Event): void {
     case 'roll':
       startRolling();
       return;
+    case 'pad': {
+      const r = state.roll!;
+      const need = d20Count(r.spec);
+      const at = r.entered.slice(0, need).findIndex((x) => x === null);
+      if (at < 0) return;
+      r.entered[at] = Number(v);
+      sfx('land');
+      if (r.entered.slice(0, need).every((x) => x !== null)) showDice(r.entered.slice(0, need) as number[]);
+      break;
+    }
+    case 'next':
+      sfx('tap');
+      playNext();
+      return;
+    case 'skip':
+      if (state.play && !state.play.waiting) playNext();
+      return;
+    case 'dmg-roll':
+      rollDamageDice();
+      return;
+    case 'dmg-pad': {
+      const d = state.dmg;
+      if (!d || d.phase !== 'pad') return;
+      d.vals.push(Number(v));
+      sfx('land');
+      if (d.vals.length >= d.need.n) landDamage(d.vals);
+      else render();
+      return;
+    }
+    case 'mute':
+      setMuted(!isMuted());
+      break;
+    case 'pace':
+      state.pace = state.pace === 'tap' ? 'auto' : 'tap';
+      localStorage.setItem('dd.pace', state.pace);
+      break;
+    case 'set-pace':
+      state.pace = v === 'auto' ? 'auto' : 'tap';
+      localStorage.setItem('dd.pace', state.pace);
+      break;
+    case 'log':
+      state.logOpen = !state.logOpen;
+      break;
     case 'enter-done': {
       const r = state.roll!;
       const vals = [...root.querySelectorAll<HTMLInputElement>('.d20-input')].map((el) => Number(el.value));
@@ -1048,6 +1348,7 @@ function handleClick(e: Event): void {
       r.answer = Number(v);
       if (r.answer === r.result!.total) r.gotInspiration = awardStar(r.hero);
       r.phase = 'result';
+      autoContinue(r);
       break;
     }
     case 'reroll': {
@@ -1069,13 +1370,9 @@ function handleClick(e: Event): void {
       if (to) giveCourage(state.roll!.hero, to);
       break;
     }
-    case 'roll-continue': {
-      const r = state.roll!;
-      state.roll = null;
-      if (!r.result!.success && earnCourage(r.hero)) state.dungeon?.log.push({ key: 'dlog.courage', params: { hero: r.hero.name }, tone: 'good' });
-      r.onDone(r.result!);
-      break;
-    }
+    case 'roll-continue':
+      finishRoll();
+      return;
     case 'open-sheet':
       state.sheet = v;
       break;
@@ -1083,6 +1380,8 @@ function handleClick(e: Event): void {
       state.sheet = null;
       break;
     case 'leave':
+      stopPlay();
+      state.logOpen = false;
       state.roll = null;
       state.picking = null;
       if (state.dungeon && state.battle) {
@@ -1404,14 +1703,13 @@ function doAction(action: Action): void {
   const b = state.battle!;
   const spec = buildCheck(b, action);
   if (!spec) {
-    performAction(b, action, rng);
-    afterBattleStep();
+    state.more = false;
+    state.talkOpen = false;
+    commitAction(action, undefined, undefined, null);
     return;
   }
-  startRoll(currentHero(b), spec, (result) => {
-    performAction(b, action, rng, result);
-    afterBattleStep();
-  });
+  const hero = currentHero(b);
+  startRoll(hero, spec, (result) => afterAttackRoll(action, result, d20Show(spec, result, hero, true)));
 }
 
 function startRoll(hero: Hero, spec: CheckSpec, onDone: (result: CheckResult) => void): void {
@@ -1445,7 +1743,8 @@ function startRolling(): void {
     const box = document.getElementById('rolling-dice');
     ticks++;
     if (box && ticks < 10) {
-      box.innerHTML = final.map(() => dieHtml(rng.int(1, 20), 'shake')).join('');
+      sfx('tick');
+      box.innerHTML = final.map(() => (state.screen === 'battle' ? sdie(rng.int(1, 20), 'shake') : dieHtml(rng.int(1, 20), 'shake'))).join('');
       return;
     }
     clearInterval(timer);
@@ -1467,5 +1766,27 @@ function showDice(rolls: number[]): void {
     r.phase = 'quiz';
   } else {
     r.phase = 'result';
+    sfx('land');
+    autoContinue(r);
   }
+}
+
+/** One continue for every finished roll (the button, or by itself on the stage when there is nothing to decide). */
+function finishRoll(): void {
+  const r = state.roll;
+  if (!r || !r.result) return;
+  state.roll = null;
+  if (!r.result.success && earnCourage(r.hero)) state.dungeon?.log.push({ key: 'dlog.courage', params: { hero: r.hero.name }, tone: 'good' });
+  r.onDone(r.result);
+  render();
+}
+
+/** On the battle stage a roll with nothing left to decide moves on by itself after a moment. */
+function autoContinue(r: RollState): void {
+  if (state.screen !== 'battle' || r.phase !== 'result') return;
+  const res = r.result!;
+  if (!res.success && rerollSources(r.hero).length) return;
+  window.setTimeout(() => {
+    if (state.roll === r) finishRoll();
+  }, 1300);
 }

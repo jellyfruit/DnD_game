@@ -124,3 +124,11 @@ David 的決定（2026-12-12）：
 - 正式美術（目前仍用 emoji 佔位）。
 - 背景音樂。
 - 新規則或數值調整：這次只改「怎麼呈現」，不改「怎麼算」（唯一例外是傷害骰改成由玩家擲，數值分布不變）。
+
+## 8. 實作紀錄（2026-12-12）
+
+- 引擎：`Battle.events`（`BattleEvent[]`，只增不減）。`log()` 之外，血量／數量變化由 `syncShown()` 自動補成 `mhp` / `hp` / `count` 事件，另有 `act`、`miss`、`crit`、`monster`、`mroll`、`monsterMiss`、`round`、`hold`。`hold` = 前一句字幕要等「Next ▶」。
+- 傷害骰：`pendingDamage(b, action, result)` 回傳要擲幾顆幾面；`performAction(..., { damage: number[] })` 把玩家擲的主傷害骰送回。小怪、頁面法術、豁免類法術仍由引擎擲。
+- 畫面：`src/ui/stage.ts`（節拍切分 `buildBeats`、`applyBeat`、舞台繪製）、`src/ui/sound.ts`（Web Audio 合成、`dd.muted`）。播放中畫面數字用「事件當下的值」，不是引擎最終值。
+- 設定：`dd.pace`（`tap` / `auto`）在隊伍設定與舞台角落都能切換；靜音在舞台角落。
+- 戰鬥中不自動存檔（含播放中、擲傷害骰中）。
