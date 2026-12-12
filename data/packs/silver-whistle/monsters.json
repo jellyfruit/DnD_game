@@ -1,0 +1,1008 @@
+[
+ {
+  "id": "mrMagpie",
+  "name": "Mr. Magpie",
+  "emoji": "🕴️",
+  "kind": "boss",
+  "ac": 15,
+  "attack": 5,
+  "damage": "1d8+3",
+  "talk": {
+   "dc": 17
+  },
+  "tags": [],
+  "traits": [
+   "greedy",
+   "enrage",
+   "befriend"
+  ],
+  "desc": "The famous gentleman thief in the gray suit. He steals only shiny things, and he never stays long.",
+  "hint": "He cannot resist shiny things: toss him 3 gold and he skips a turn to grab it. He gets flustered at half HP!",
+  "rounds": 5,
+  "intents": [
+   "attack",
+   "guard",
+   "attack",
+   "charge",
+   "attack"
+  ],
+  "saveMod": 2,
+  "endings": {
+   "defeated": [
+    "Mr. Magpie's hat falls off. \"All right, all right, you caught me. Here's the whistle!\"",
+    "Mr. Magpie sits down on the penthouse sofa. \"A fair cop. Take the whistle.\""
+   ],
+   "befriended": [
+    "Mr. Magpie takes off his hat. \"Nobody ever asked me why I steal. I only wanted something shiny to look at.\" He hands over the whistle."
+   ],
+   "tricked": [
+    "Mr. Magpie scratches its head, forgets what it was doing, and wanders off."
+   ],
+   "scared": [
+    "Mr. Magpie hides behind a curtain. \"Take it, take it!\""
+   ],
+   "bribed": [
+    "Mr. Magpie dives for the coins. \"Mine!\" The whistle is left behind."
+   ],
+   "fled": [
+    "{hero} slips past while Mr. Magpie is looking the other way."
+   ],
+   "surrender": [
+    "Mr. Magpie flops on the sofa, out of breath. \"Too tired for this. Take the whistle.\""
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "\"Not the suit!\" yelps Mr. Magpie, brushing off his sleeve.",
+    "Mr. Magpie stumbles. \"Careful, that was a clean tie!\""
+   ],
+   "dodge": [
+    "Mr. Magpie tips his hat and steps neatly aside.",
+    "Mr. Magpie vanishes behind a curtain, then pops out somewhere else."
+   ]
+  }
+ },
+ {
+  "id": "alarmGremlin",
+  "name": "Alarm Clock Gremlin",
+  "emoji": "⏰",
+  "kind": "minion",
+  "ac": 11,
+  "attack": 3,
+  "damage": "1d4",
+  "talk": {
+   "dc": 10
+  },
+  "tags": [
+   "construct"
+  ],
+  "traits": [],
+  "desc": "A tiny gremlin with an alarm clock for a head. It rings whenever it is nervous, which is always.",
+  "hint": "It only rings when it is scared. Speak softly, or give it a cup of cocoa, and it quiets down.",
+  "endings": {
+   "defeated": [
+    "The gremlin rings itself dizzy and flops over. \"Brrrring… five more minutes…\"",
+    "DING-A-LING! The gremlin spins in a circle and rolls under a shelf."
+   ],
+   "befriended": [
+    "The gremlin stops ringing and gives {hero} a shy little tick. \"You are nice. I will remember you.\""
+   ],
+   "tricked": [
+    "The gremlin snoozes itself and falls asleep."
+   ],
+   "scared": [
+    "The gremlin rings in panic and runs off, bell-first."
+   ],
+   "fled": [
+    "{hero} tiptoes past, one finger on their lips."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The gremlin's bell goes bonk, bonk, bonk."
+   ],
+   "dodge": [
+    "The gremlin ducks, ringing, and the attack misses."
+   ]
+  }
+ },
+ {
+  "id": "breadCat",
+  "name": "Croissant Cat",
+  "emoji": "🥐",
+  "kind": "minion",
+  "ac": 11,
+  "attack": 3,
+  "damage": "1d4",
+  "talk": {
+   "dc": 9
+  },
+  "tags": [
+   "beast"
+  ],
+  "traits": [
+   "befriend"
+  ],
+  "desc": "A fluffy cat with flour on its whiskers. It steals warm croissants from the bakery window, then pretends it did not.",
+  "hint": "Cats love a snack. Offer something yummy and it will be your friend.",
+  "endings": {
+   "defeated": [
+    "The cat scrambles up a drainpipe with a croissant in its mouth, pretending nothing happened.",
+    "The croissant cat sneezes flour and darts away."
+   ],
+   "befriended": [
+    "The cat curls around {hero}'s ankles. \"Meow.\" It leads you to a puddle of clues it saw earlier.",
+    "The cat purrs and drops a crumb of croissant at {hero}'s feet. A gift!"
+   ],
+   "tricked": [
+    "The cat chases a flicking shoelace down the alley."
+   ],
+   "scared": [
+    "The cat yowls and hides behind a barrel."
+   ],
+   "fled": [
+    "{hero} slips by while the cat washes its face."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The cat hisses and puffs up like a feather duster."
+   ],
+   "dodge": [
+    "The cat hops onto a barrel and the attack misses."
+   ]
+  }
+ },
+ {
+  "id": "springRat",
+  "name": "Spring-Loaded Rat",
+  "emoji": "🐀",
+  "kind": "minion",
+  "ac": 12,
+  "attack": 3,
+  "damage": "1d4",
+  "talk": {
+   "dc": 11
+  },
+  "tags": [
+   "construct"
+  ],
+  "traits": [],
+  "desc": "A rat made of watch springs and gears. It boings from place to place and ticks when it is happy.",
+  "hint": "It is fast, but it loves a good conversation. Ask it nicely about the watch parts it has been collecting.",
+  "endings": {
+   "defeated": [
+    "The rat goes BOING, BOING, boing… and lies still, gears whirring softly.",
+    "The spring rat unwinds with a long, tired tick."
+   ],
+   "befriended": [
+    "The rat ticks happily. \"Friend!\" It gives {hero} a tiny brass gear for luck."
+   ],
+   "tricked": [
+    "The rat boings after a wind-up toy."
+   ],
+   "scared": [
+    "The rat boings away in a panic, bouncing off three walls."
+   ],
+   "fled": [
+    "{hero} steps past while the rat is winding itself."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "A spring pings off the rat and rolls away."
+   ],
+   "dodge": [
+    "The rat boings up to the ceiling and the attack hits nothing."
+   ]
+  }
+ },
+ {
+  "id": "coatRackDummy",
+  "name": "Coat Rack Dummy",
+  "emoji": "🧥",
+  "kind": "minion",
+  "ac": 10,
+  "attack": 2,
+  "damage": "1d4",
+  "talk": {
+   "dc": 8
+  },
+  "tags": [
+   "construct"
+  ],
+  "traits": [
+   "befriend"
+  ],
+  "desc": "A coat rack in a long coat and a hat. It stands very still until you turn around, then it follows you. It is really very shy.",
+  "hint": "It is afraid of strangers. Say hello gently, and it relaxes.",
+  "endings": {
+   "defeated": [
+    "The coat rack topples over with a clatter. \"Oh dear, oh dear!\" It stands itself back up and hides in a corner."
+   ],
+   "befriended": [
+    "The coat rack bows and lifts its hat. \"Pleased to meet you.\" It hangs a clue on a hook for {hero}."
+   ],
+   "tricked": [
+    "The coat rack stares at its own reflection and forgets about you."
+   ],
+   "scared": [
+    "The coat rack tips over and rolls away."
+   ],
+   "fled": [
+    "{hero} moves while it is not looking, like a game of statues."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The coat rack's hat falls off. \"Oh, my hat!\""
+   ],
+   "dodge": [
+    "The coat rack sways, and the attack passes through the long coat."
+   ]
+  }
+ },
+ {
+  "id": "madameMimic",
+  "name": "Madame Mimic",
+  "emoji": "🎭",
+  "kind": "boss",
+  "ac": 13,
+  "attack": 4,
+  "damage": "1d6+2",
+  "rounds": 4,
+  "talk": {
+   "dc": 14
+  },
+  "tags": [],
+  "traits": [
+   "befriend"
+  ],
+  "shield": {
+   "mode": "tell",
+   "options": [
+    {
+     "id": "hat",
+     "icon": "🎩",
+     "resource": "clues"
+    },
+    {
+     "id": "coat",
+     "icon": "🧥",
+     "resource": "clues"
+    },
+    {
+     "id": "shoes",
+     "icon": "👞",
+     "resource": "clues"
+    }
+   ]
+  },
+  "intents": [
+   "attack",
+   "guard",
+   "attack"
+  ],
+  "saveMod": 1,
+  "desc": "A shy owl actress who loves disguises. Today she is wearing six hats, three coats and two left shoes, and nobody can tell who she is.",
+  "hint": "Her disguise always has one slip: a hat, a coat or a pair of shoes that does not match. Point it out with a clue and her disguise falls off.",
+  "endings": {
+   "defeated": [
+    "The last disguise slips off, and a small, shy owl stands there in a pile of hats. \"You saw through it! Nobody ever sees through it!\" She hands over the great clock.",
+    "Madame Mimic's wig falls off. \"Oh, bother. Take the clock. I only wanted somebody to notice me.\""
+   ],
+   "befriended": [
+    "\"You noticed ME, not the hats?\" Madame Mimic sniffs and smiles. \"Take the clock. And thank you.\""
+   ],
+   "surrender": [
+    "Madame Mimic flops onto a trunk of costumes. \"I am too tired to pretend. Take the clock.\""
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "A hat flies off Madame Mimic. \"My best fedora!\"",
+    "Madame Mimic squawks, and feathers drift down."
+   ],
+   "dodge": [
+    "Madame Mimic slips behind a curtain and the attack hits a hat stand."
+   ]
+  }
+ },
+ {
+  "id": "fogShadow",
+  "name": "Fog Shadow",
+  "emoji": "🌫️",
+  "kind": "minion",
+  "ac": 12,
+  "attack": 4,
+  "damage": "1d4",
+  "talk": null,
+  "tags": [
+   "shadow"
+  ],
+  "traits": [],
+  "desc": "A swirl of fog shaped like a very tall person. You cannot hit what you cannot see.",
+  "hint": "Shine your flashlight on it and it turns solid, so you can strike.",
+  "endings": {
+   "defeated": [
+    "The fog puffs apart like a sneeze and drifts away over the water.",
+    "Light floods the fog shadow and it thins to a wisp, which floats off with a sigh."
+   ],
+   "scared": [
+    "The fog shadow shrinks back into the mist."
+   ],
+   "tricked": [
+    "The fog follows a lamp the wrong way."
+   ],
+   "fled": [
+    "{hero} walks through the fog like a ghost."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The fog swirls and ripples."
+   ],
+   "dodge": [
+    "The fog thins out and the attack passes right through."
+   ]
+  },
+  "shield": {
+   "mode": "lit",
+   "options": [
+    {
+     "id": "shine",
+     "icon": "🔦",
+     "resource": "battery"
+    }
+   ]
+  }
+ },
+ {
+  "id": "crabGuard",
+  "name": "Crab Bodyguard",
+  "emoji": "🦀",
+  "kind": "minion",
+  "ac": 13,
+  "attack": 3,
+  "damage": "1d4",
+  "talk": {
+   "dc": 9
+  },
+  "tags": [],
+  "traits": [
+   "befriend"
+  ],
+  "desc": "A big crab in a tiny bow tie, snapping its claws at everyone. It takes its job very seriously.",
+  "hint": "Its shell is hard, but it is a softie. Say something polite and it will let you pass.",
+  "endings": {
+   "defeated": [
+    "The crab clacks its claws, sits down sideways, and sulks.",
+    "Snip-snap! The crab scuttles away, grumbling, to find a smaller bodyguard job."
+   ],
+   "befriended": [
+    "The crab bows. \"Pardon my manners. Do come in.\" It gives {hero} a pearl."
+   ],
+   "scared": [
+    "The crab scuttles sideways into the water."
+   ],
+   "tricked": [
+    "The crab guards the wrong rock."
+   ],
+   "fled": [
+    "{hero} walks by on the crab's blind side."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The crab's bow tie goes crooked."
+   ],
+   "dodge": [
+    "The crab's hard shell turns the attack aside. Clink!"
+   ]
+  }
+ },
+ {
+  "id": "bucketDuck",
+  "name": "Bucket Duck",
+  "emoji": "🦆",
+  "kind": "minion",
+  "ac": 11,
+  "attack": 3,
+  "damage": "1d4",
+  "talk": {
+   "dc": 8
+  },
+  "tags": [],
+  "traits": [
+   "befriend"
+  ],
+  "desc": "A rubber duck with a bucket stuck on its head. It paddles around in circles, quacking sadly.",
+  "hint": "It cannot see! Help it get the bucket off and it will be your friend.",
+  "endings": {
+   "defeated": [
+    "The duck bonks into a post, quacks, and floats away in the other direction.",
+    "The bucket falls off, the duck blinks, and paddles away, embarrassed."
+   ],
+   "befriended": [
+    "{hero} lifts the bucket off. The duck blinks and quacks. \"Thank you! I owe you a quack!\""
+   ],
+   "scared": [
+    "The duck quacks once, loudly, and paddles off."
+   ],
+   "tricked": [
+    "The duck follows a bread crust the wrong way."
+   ],
+   "fled": [
+    "{hero} tiptoes past the quacking."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The bucket goes bonk."
+   ],
+   "dodge": [
+    "The duck paddles in a circle and the attack misses."
+   ]
+  }
+ },
+ {
+  "id": "gullKid",
+  "name": "Seagull Lookout",
+  "emoji": "🐦",
+  "kind": "minion",
+  "ac": 12,
+  "attack": 4,
+  "damage": "1d4",
+  "talk": {
+   "dc": 10
+  },
+  "tags": [],
+  "traits": [],
+  "desc": "A young seagull with a spyglass, shouting \"Intruders! Intruders!\" in a high squeaky voice.",
+  "hint": "It is a lookout, not a fighter. Ask it politely, or be loud and it flaps away.",
+  "endings": {
+   "defeated": [
+    "The seagull squawks, drops its spyglass, and flies off.",
+    "The lookout flaps in circles and bumps into a mast."
+   ],
+   "befriended": [
+    "The seagull salutes. \"Fine, fine, you seem alright.\" It points toward the lighthouse."
+   ],
+   "scared": [
+    "The seagull screeches and flaps away."
+   ],
+   "tricked": [
+    "The seagull sees something shiny and forgets everything."
+   ],
+   "fled": [
+    "{hero} slips under the nets."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The seagull squawks and drops a feather."
+   ],
+   "dodge": [
+    "The seagull flaps up and the attack hits the rail."
+   ]
+  }
+ },
+ {
+  "id": "captainGus",
+  "name": "Captain Gus the Gull",
+  "emoji": "⚓",
+  "kind": "boss",
+  "ac": 13,
+  "attack": 4,
+  "damage": "1d6+2",
+  "talk": {
+   "dc": 14
+  },
+  "tags": [],
+  "traits": [
+   "befriend"
+  ],
+  "desc": "A big old seagull in a captain's hat, holding the lighthouse lamp under his wing. He lost his way once in the fog, and he never wants to again.",
+  "hint": "He hates loud noises. Honk, whistle, bang a pan, and his grip loosens. Then you can reach the lamp!",
+  "endings": {
+   "defeated": [
+    "Gus drops the lamp with a squawk. \"All right, all right! I only wanted a light to get home by!\" He tips his hat and gives it back.",
+    "Captain Gus flaps off the lighthouse, grumbling. The lamp is left shining on the rocks."
+   ],
+   "befriended": [
+    "Gus lifts his hat. \"I only wanted never to be lost again.\" He hands over the lamp. \"Come visit me, will you?\""
+   ],
+   "surrender": [
+    "Gus sits down, ruffled and tired. \"Fine. Take the lamp. My wings ache.\""
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "Gus squawks and flaps his wings. \"Not the hat!\""
+   ],
+   "dodge": [
+    "Gus hops up on the rail and the attack goes beneath him."
+   ]
+  },
+  "shield": {
+   "mode": "lit",
+   "options": [
+    {
+     "id": "racket",
+     "icon": "📣",
+     "resource": "racket"
+    }
+   ]
+  },
+  "rounds": 4,
+  "intents": [
+   "attack",
+   "guard",
+   "attack"
+  ],
+  "saveMod": 1
+ },
+ {
+  "id": "sourSax",
+  "name": "Sour Saxophone",
+  "emoji": "🎷",
+  "kind": "minion",
+  "ac": 11,
+  "attack": 3,
+  "damage": "1d4",
+  "talk": {
+   "dc": 10
+  },
+  "tags": [],
+  "traits": [
+   "befriend"
+  ],
+  "desc": "A saxophone that plays a sour note whenever it is angry. It blows bubbles.",
+  "hint": "It is out of tune. Tune it, or talk to it nicely, and it plays a nice song.",
+  "endings": {
+   "defeated": [
+    "The saxophone toots one sour note and flops over.",
+    "Pop! The last bubble bursts, and the sax rolls under a table."
+   ],
+   "befriended": [
+    "The saxophone plays a smooth little tune for {hero}."
+   ],
+   "scared": [
+    "The sax squeaks and rolls behind a curtain."
+   ],
+   "tricked": [
+    "The sax tries to play a tune and forgets how."
+   ],
+   "fled": [
+    "{hero} tiptoes past the bubbling sax."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The saxophone toots, offended."
+   ],
+   "dodge": [
+    "The sax rolls away and the attack misses."
+   ]
+  }
+ },
+ {
+  "id": "jazzRat",
+  "name": "Jazz Rat",
+  "emoji": "🐀",
+  "kind": "minion",
+  "ac": 12,
+  "attack": 4,
+  "damage": "1d4",
+  "talk": {
+   "dc": 11
+  },
+  "tags": [],
+  "traits": [],
+  "desc": "A rat in a tiny beret, snapping its fingers. Everything is \"cool\" and \"daddy-o\".",
+  "hint": "It loves a good beat. Join the groove and it becomes your friend.",
+  "endings": {
+   "defeated": [
+    "The rat snaps its fingers one last time and scats off.",
+    "The jazz rat spins its beret and slides under a stage board."
+   ],
+   "befriended": [
+    "The rat grins. \"You got rhythm, cat!\" It snaps along."
+   ],
+   "scared": [
+    "The rat drops its beret and bolts."
+   ],
+   "tricked": [
+    "The rat follows the wrong beat."
+   ],
+   "fled": [
+    "{hero} slides by on the beat."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The rat's beret goes crooked."
+   ],
+   "dodge": [
+    "The rat shimmies sideways and the attack whiffs."
+   ]
+  }
+ },
+ {
+  "id": "bowtieSpider",
+  "name": "Bow-Tie Spider",
+  "emoji": "🕷️",
+  "kind": "minion",
+  "ac": 12,
+  "attack": 4,
+  "damage": "1d4",
+  "talk": {
+   "dc": 9
+  },
+  "tags": [],
+  "traits": [
+   "befriend"
+  ],
+  "desc": "A spider in a little bow tie, with eight legs and eight tiny gloves. It spins a web across the dance floor.",
+  "hint": "It spins webs of ribbon, not sticky ones. Easy to talk to, as long as you admire the bow tie.",
+  "endings": {
+   "defeated": [
+    "The spider tucks its legs in and rolls away.",
+    "The bow-tie spider scuttles up its ribbon and out of sight."
+   ],
+   "befriended": [
+    "The spider ties a perfect bow around {hero}'s hat. \"A gift.\""
+   ],
+   "scared": [
+    "The spider drops on a ribbon and disappears."
+   ],
+   "tricked": [
+    "The spider gets tangled in its own ribbon."
+   ],
+   "fled": [
+    "{hero} limbo-ducks under the ribbons."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The spider straightens its bow tie."
+   ],
+   "dodge": [
+    "The spider swings out of the way on a ribbon."
+   ]
+  }
+ },
+ {
+  "id": "mutedCat",
+  "name": "Muted Cat",
+  "emoji": "🐈",
+  "kind": "minion",
+  "ac": 11,
+  "attack": 3,
+  "damage": "1d4",
+  "talk": {
+   "dc": 8
+  },
+  "tags": [],
+  "traits": [
+   "befriend"
+  ],
+  "desc": "A black cat in a big hat. It opens its mouth to sing, but no sound comes out.",
+  "hint": "It wants to sing! Be kind and it will help.",
+  "endings": {
+   "defeated": [
+    "The cat shrugs and walks away, tail swaying.",
+    "The cat bats the air, silently, and wanders off."
+   ],
+   "befriended": [
+    "The cat nuzzles {hero}'s hand and mouths \"thank you.\" It leads you toward the stage."
+   ],
+   "scared": [
+    "The cat arches its back and vanishes."
+   ],
+   "tricked": [
+    "The cat chases a spotlight beam."
+   ],
+   "fled": [
+    "{hero} tiptoes past the silent cat."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The cat's silent meow is very rude."
+   ],
+   "dodge": [
+    "The cat leaps behind a speaker and the attack misses."
+   ]
+  }
+ },
+ {
+  "id": "mrMetronome",
+  "name": "Mr. Metronome",
+  "emoji": "🎼",
+  "kind": "boss",
+  "ac": 14,
+  "attack": 5,
+  "damage": "1d8+1",
+  "talk": {
+   "dc": 15
+  },
+  "tags": [],
+  "traits": [
+   "befriend"
+  ],
+  "desc": "A tall, stiff gentleman with a ticking pendulum for a heart. He never changes his beat, and he cannot stand surprises.",
+  "hint": "He follows a fixed beat. Clap OFF the beat and he stumbles. Then you can strike!",
+  "endings": {
+   "defeated": [
+    "Mr. Metronome wobbles, loses the beat, and starts to sway. \"Oh! Oh my! This is… rather nice.\" He lets the music go.",
+    "The pendulum swings crooked, and the whole band bursts out laughing. Mr. Metronome blushes and releases the music."
+   ],
+   "befriended": [
+    "\"Perhaps,\" says Mr. Metronome, \"a little swing wouldn't hurt.\" He taps his foot off the beat, and the music pours back into the club."
+   ],
+   "surrender": [
+    "Mr. Metronome slows down, and down, and stops. \"Take the music. I am too tired for rules.\""
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The pendulum clacks and wobbles."
+   ],
+   "dodge": [
+    "Mr. Metronome sways exactly one beat aside and the attack misses."
+   ]
+  },
+  "shield": {
+   "mode": "lit",
+   "options": [
+    {
+     "id": "offbeat",
+     "icon": "🎵",
+     "resource": "notes"
+    }
+   ]
+  },
+  "rounds": 4,
+  "intents": [
+   "attack",
+   "attack",
+   "charge",
+   "guard"
+  ],
+  "saveMod": 2
+ },
+ {
+  "id": "dummyDouble",
+  "name": "Dummy Double",
+  "emoji": "🧍",
+  "kind": "minion",
+  "ac": 11,
+  "attack": 3,
+  "damage": "1d4",
+  "talk": {
+   "dc": 9
+  },
+  "tags": [],
+  "traits": [
+   "befriend"
+  ],
+  "desc": "A shop-window dummy in a costume. It copies everything you do, one beat late.",
+  "hint": "It copies you, so do something silly. It is easy to talk to if you make it giggle.",
+  "endings": {
+   "defeated": [
+    "The dummy falls over in a heap of arms, then stands itself back up and waves.",
+    "The dummy copies a flop and flops all the way to the wings."
+   ],
+   "befriended": [
+    "The dummy waves, then bows. It copies {hero}'s grin."
+   ],
+   "scared": [
+    "The dummy topples into the dark."
+   ],
+   "tricked": [
+    "The dummy copies a wiggle and cannot stop."
+   ],
+   "fled": [
+    "{hero} walks backward and the dummy copies it."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The dummy's arm pops off. \"Whoops!\""
+   ],
+   "dodge": [
+    "The dummy folds sideways and the attack hits a curtain."
+   ]
+  }
+ },
+ {
+  "id": "setShadow",
+  "name": "Set Shadow",
+  "emoji": "🌑",
+  "kind": "minion",
+  "ac": 12,
+  "attack": 4,
+  "damage": "1d4",
+  "talk": null,
+  "tags": [
+   "shadow"
+  ],
+  "traits": [],
+  "desc": "The shadow of a theater set that stepped off the wall and started walking.",
+  "hint": "A bit of light and it shrinks to a plain shadow. Shine a clue on it!",
+  "endings": {
+   "defeated": [
+    "The shadow sinks back into the scenery.",
+    "The shadow thins out and flattens back onto the wall like a painting."
+   ],
+   "scared": [
+    "The shadow slips under a door."
+   ],
+   "tricked": [
+    "The shadow follows a prop moon."
+   ],
+   "fled": [
+    "{hero} walks right through a doorway shadow."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The shadow wobbles."
+   ],
+   "dodge": [
+    "The shadow folds away and the attack hits the wall."
+   ]
+  },
+  "shield": {
+   "mode": "lit",
+   "options": [
+    {
+     "id": "spot",
+     "icon": "🔎",
+     "resource": "clues"
+    }
+   ]
+  }
+ },
+ {
+  "id": "spotlightSprite",
+  "name": "Spotlight Sprite",
+  "emoji": "🔦",
+  "kind": "minion",
+  "ac": 13,
+  "attack": 3,
+  "damage": "1d4",
+  "talk": {
+   "dc": 11
+  },
+  "tags": [],
+  "traits": [
+   "befriend"
+  ],
+  "desc": "A little spirit with a lamp for a head, who loves to shine on whoever is talking.",
+  "hint": "It loves attention. Give it a bit of applause, and it is yours.",
+  "endings": {
+   "defeated": [
+    "The sprite flickers and zips away.",
+    "The sprite's light goes out with a little pop, and it floats off."
+   ],
+   "befriended": [
+    "The sprite beams. \"You like me!\" It shines brightly on {hero}."
+   ],
+   "scared": [
+    "The sprite dims and ducks behind a curtain."
+   ],
+   "tricked": [
+    "The sprite follows a mirror ball."
+   ],
+   "fled": [
+    "{hero} steps out of the spotlight."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The sprite's beam wobbles."
+   ],
+   "dodge": [
+    "The sprite zips up to the rafters and the attack misses."
+   ]
+  }
+ },
+ {
+  "id": "greatFogsby",
+  "name": "The Great Fogsby",
+  "emoji": "🎩",
+  "kind": "boss",
+  "ac": 14,
+  "attack": 5,
+  "damage": "1d8+2",
+  "talk": {
+   "dc": 16
+  },
+  "tags": [],
+  "traits": [
+   "befriend"
+  ],
+  "desc": "A tall, thin magician in a top hat and a long cape that looks like fog. He is the director of everything, and he is very, very lonely.",
+  "hint": "He does tricks: doves, vanishing chairs, thick fog. Spot how each trick works, and it falls apart. When the show pauses, show him he is not alone.",
+  "endings": {
+   "defeated": [
+    "The last trick falls apart. Fogsby takes off his hat, and a very surprised dove walks out. \"You saw through every one!\" He laughs, a little teary. \"Nobody ever looked that closely at my work.\" He gives back everything he took."
+   ],
+   "befriended": [
+    "Fogsby lowers his cape. \"I only wanted somebody to clap.\" He hands back every sound and light he took."
+   ],
+   "surrender": [
+    "Fogsby sits on the edge of the stage. \"I do not have any more tricks.\" He lets the sounds and lights go."
+   ],
+   "shared": [
+    "Madame Mimic, Mr. Metronome and Captain Gus step into the light, one by one. \"He is just lonely,\" says the owl. Fogsby looks at the friends he scared, and they wave. He takes off his hat, and the fog thins to nothing. \"I would like to start again,\" he says. \"As a friend.\""
+   ],
+   "together": [
+    "Everyone you met steps onto the stage: the baker, the dockworker, the bandleader, and more. The whole city applauds, loudly. Fogsby stands still in the spotlight, his eyes shining. \"For… me?\" The fog drifts up into the rafters and clears. \"Thank you,\" he whispers."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "Fogsby's hat tips. A dove flutters out. \"Hey!\""
+   ],
+   "dodge": [
+    "Fogsby vanishes in a puff of fog and reappears two steps away."
+   ]
+  },
+  "shield": {
+   "mode": "tell",
+   "options": [
+    {
+     "id": "dove",
+     "icon": "🕊️",
+     "resource": "clues"
+    },
+    {
+     "id": "chair",
+     "icon": "🪑",
+     "resource": "clues"
+    },
+    {
+     "id": "fog",
+     "icon": "🌫️",
+     "resource": "clues"
+    }
+   ]
+  },
+  "rounds": 5,
+  "intents": [
+   "attack",
+   "guard",
+   "attack",
+   "charge"
+  ],
+  "saveMod": 2,
+  "parley": {
+   "options": [
+    {
+     "id": "together",
+     "icon": "🎉",
+     "ending": "together",
+     "needs": {
+      "friends": 3
+     }
+    },
+    {
+     "id": "share",
+     "icon": "🎭",
+     "ending": "shared",
+     "needs": {
+      "anyFriend": [
+       "madameMimic",
+       "mrMetronome",
+       "captainGus"
+      ]
+     }
+    }
+   ]
+  },
+  "friendCards": true
+ }
+]

@@ -1,0 +1,14 @@
+[
+  { "id": "dagger", "name": "Dagger", "emoji": "🔪", "dice": "1d4", "damageType": "piercing", "finesse": true, "light": true },
+  { "id": "club", "name": "Club", "emoji": "🏏", "dice": "1d4", "damageType": "bludgeoning", "light": true },
+  { "id": "quarterstaff", "name": "Quarterstaff", "emoji": "🪄", "dice": "1d6", "versatile": "1d8", "damageType": "bludgeoning" },
+  { "id": "mace", "name": "Mace", "emoji": "🔨", "dice": "1d6", "damageType": "bludgeoning" },
+  { "id": "handaxe", "name": "Handaxe", "emoji": "🪓", "dice": "1d6", "damageType": "slashing", "light": true },
+  { "id": "shortsword", "name": "Shortsword", "emoji": "🗡️", "dice": "1d6", "damageType": "piercing", "finesse": true, "light": true, "martial": true },
+  { "id": "longsword", "name": "Longsword", "emoji": "⚔️", "dice": "1d8", "versatile": "1d10", "damageType": "slashing", "martial": true },
+  { "id": "warhammer", "name": "War Hammer", "emoji": "⚒️", "dice": "1d8", "versatile": "1d10", "damageType": "bludgeoning", "martial": true },
+  { "id": "greataxe", "name": "Great Axe", "emoji": "🪓", "dice": "1d12", "damageType": "slashing", "martial": true, "twoHanded": true },
+  { "id": "greatsword", "name": "Great Sword", "emoji": "🗡️", "dice": "2d6", "damageType": "slashing", "martial": true, "twoHanded": true },
+  { "id": "shortbow", "name": "Shortbow", "emoji": "🏹", "dice": "1d6", "damageType": "piercing", "ranged": true, "twoHanded": true },
+  { "id": "longbow", "name": "Longbow", "emoji": "🏹", "dice": "1d8", "damageType": "piercing", "ranged": true, "martial": true, "twoHanded": true }
+]

@@ -1,0 +1,324 @@
+{
+ "id": "blueNote",
+ "name": "The Blue Note",
+ "emoji": "🎷",
+ "intro": "chapter.blueNote.intro",
+ "boss": "mrMetronome",
+ "bossDistance": [
+  4,
+  5
+ ],
+ "mimicChance": 0,
+ "zones": {
+  "mouth": {
+   "tiles": {
+    "corridor": 3,
+    "monster": 2,
+    "treasure": 1,
+    "mystery": 1,
+    "campfire": 1
+   },
+   "monsters": [
+    "sourSax",
+    "mutedCat",
+    "jazzRat",
+    "bowtieSpider"
+   ]
+  },
+  "warren": {
+   "tiles": {
+    "corridor": 4,
+    "monster": 4,
+    "treasure": 2,
+    "trap": 2,
+    "campfire": 1,
+    "mystery": 1
+   },
+   "monsters": [
+    "sourSax",
+    "jazzRat",
+    "bowtieSpider",
+    "mutedCat",
+    "janitor",
+    "pigeon"
+   ]
+  },
+  "throne": {
+   "tiles": {
+    "monster": 3,
+    "trap": 1,
+    "corridor": 1
+   },
+   "monsters": [
+    "jazzRat",
+    "bowtieSpider",
+    "sourSax",
+    "doorman"
+   ]
+  }
+ },
+ "story": [
+  {
+   "id": "lostSax",
+   "emoji": "🎷",
+   "zone": "mouth",
+   "options": [
+    {
+     "id": "ask",
+     "ability": "cha",
+     "skill": "persuasion",
+     "dc": 11
+    },
+    {
+     "id": "search",
+     "ability": "int",
+     "skill": "investigation",
+     "dc": 12
+    },
+    {
+     "id": "snack",
+     "item": "snack"
+    }
+   ],
+   "success": [
+    "clue",
+    "star",
+    "loot"
+   ],
+   "fail": [
+    "hurt"
+   ],
+   "friend": "bandleader",
+   "always": true
+  },
+  {
+   "id": "sodaTower",
+   "emoji": "🥤",
+   "zone": "warren",
+   "options": [
+    {
+     "id": "balance",
+     "ability": "dex",
+     "skill": "acrobatics",
+     "dc": 12
+    },
+    {
+     "id": "catch",
+     "ability": "dex",
+     "skill": "sleightOfHand",
+     "dc": 12
+    },
+    {
+     "id": "plan",
+     "ability": "int",
+     "skill": "investigation",
+     "dc": 11
+    }
+   ],
+   "success": [
+    "loot",
+    "star"
+   ],
+   "fail": [
+    "hurt"
+   ]
+  },
+  {
+   "id": "drumBeat",
+   "emoji": "🥁",
+   "zone": "warren",
+   "options": [],
+   "success": [],
+   "fail": [],
+   "puzzle": "echo"
+  },
+  {
+   "id": "sourNote",
+   "emoji": "🎹",
+   "zone": "mouth",
+   "options": [],
+   "success": [],
+   "fail": [],
+   "puzzle": "pattern"
+  },
+  {
+   "id": "velvetRope",
+   "emoji": "🎟️",
+   "zone": "mouth",
+   "options": [
+    {
+     "id": "charm",
+     "ability": "cha",
+     "skill": "persuasion",
+     "dc": 11
+    },
+    {
+     "id": "slip",
+     "ability": "dex",
+     "skill": "stealth",
+     "dc": 11
+    },
+    {
+     "id": "read",
+     "ability": "int",
+     "skill": "investigation",
+     "dc": 11
+    }
+   ],
+   "success": [
+    "loot",
+    "star"
+   ],
+   "fail": [],
+   "ifFlag": {
+    "key": "bluePath",
+    "value": "front"
+   }
+  },
+  {
+   "id": "backDoorCrates",
+   "emoji": "📦",
+   "zone": "warren",
+   "options": [
+    {
+     "id": "lift",
+     "ability": "str",
+     "skill": "athletics",
+     "dc": 11
+    },
+    {
+     "id": "search",
+     "ability": "int",
+     "skill": "investigation",
+     "dc": 11
+    },
+    {
+     "id": "torch",
+     "item": "torch"
+    }
+   ],
+   "success": [
+    "loot",
+    "clue"
+   ],
+   "fail": [
+    "hurt"
+   ],
+   "ifFlag": {
+    "key": "bluePath",
+    "value": "alley"
+   }
+  }
+ ],
+ "loot": [
+  {
+   "type": "weapon",
+   "id": "umbrella"
+  },
+  {
+   "type": "weapon",
+   "id": "frypan"
+  },
+  {
+   "type": "weapon",
+   "id": "waterPistol"
+  },
+  {
+   "type": "weapon",
+   "id": "cane"
+  },
+  {
+   "type": "armor",
+   "id": "tweedSuit"
+  },
+  {
+   "type": "item",
+   "id": "potion"
+  },
+  {
+   "type": "item",
+   "id": "potion"
+  },
+  {
+   "type": "item",
+   "id": "smokeBomb"
+  },
+  {
+   "type": "item",
+   "id": "torch"
+  },
+  {
+   "type": "item",
+   "id": "clover"
+  },
+  {
+   "type": "item",
+   "id": "snack"
+  },
+  {
+   "type": "item",
+   "id": "snack"
+  },
+  {
+   "type": "item",
+   "id": "key"
+  },
+  {
+   "type": "item",
+   "id": "rope"
+  },
+  {
+   "type": "resource",
+   "id": "notes",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "notes",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "notes",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "notes",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "notes",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "notes",
+   "amount": 1
+  },
+  {
+   "type": "gold",
+   "amount": 3
+  },
+  {
+   "type": "gold",
+   "amount": 4
+  }
+ ],
+ "storyDraw": 4,
+ "resources": {
+  "notes": {
+   "start": 2,
+   "max": 6,
+   "campfire": 1
+  }
+ },
+ "fork": {
+  "id": "theatrePath",
+  "options": [
+   "balcony",
+   "backstage"
+  ]
+ }
+}

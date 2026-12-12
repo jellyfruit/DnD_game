@@ -1,0 +1,10 @@
+[
+  { "id": "potion", "name": "Healing Potion", "emoji": "🧪", "desc": "Heal 2d4+2 HP (you or a friend)." },
+  { "id": "smokeBomb", "name": "Smoke Bomb", "emoji": "💨", "desc": "Enemies have disadvantage to hit you this round, or slip away from a small monster." },
+  { "id": "torch", "name": "Torch", "emoji": "🕯️", "desc": "Scares rats and bats. Sets things on fire." },
+  { "id": "rope", "name": "Rope", "emoji": "🪢", "desc": "Advantage on climbing and jumping rooms." },
+  { "id": "key", "name": "Key", "emoji": "🗝️", "desc": "Opens locked doors and chests." },
+  { "id": "snack", "name": "Monster Snack", "emoji": "🍪", "desc": "Hungry monsters become friends." },
+  { "id": "clover", "name": "Lucky Clover", "emoji": "🍀", "desc": "Gives you Heroic Inspiration (reroll one die)." },
+  { "id": "thievesTools", "name": "Thieves' Tools", "emoji": "🧰", "desc": "Advantage when picking locks and disarming traps." }
+]

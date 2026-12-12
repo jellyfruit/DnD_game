@@ -1,0 +1,129 @@
+[
+ {
+  "id": "streetKid",
+  "name": "Street Kid",
+  "emoji": "🧒",
+  "effects": [
+   {
+    "id": "stealthy",
+    "on": "check",
+    "when": {
+     "action": "sneak"
+    },
+    "do": [
+     {
+      "adv": "adv.stealthy"
+     }
+    ]
+   },
+   {
+    "id": "quick",
+    "on": "check",
+    "do": [
+     {
+      "lucky": true
+     }
+    ]
+   }
+  ],
+  "desc": "Grew up in the alleys. Lucky: when you roll a 1 on the d20, roll again. Naturally sneaky."
+ },
+ {
+  "id": "retiredCop",
+  "name": "Retired Cop",
+  "emoji": "👮",
+  "effects": [
+   {
+    "id": "tough",
+    "on": "passive",
+    "do": [
+     {
+      "hp": 1
+     }
+    ]
+   },
+   {
+    "id": "watchful",
+    "on": "passive",
+    "do": [
+     {
+      "skill": "perception"
+     }
+    ]
+   }
+  ],
+  "desc": "Seen it all. Tough: +1 HP, and trained in Perception."
+ },
+ {
+  "id": "performer",
+  "name": "Night-Club Performer",
+  "emoji": "🎤",
+  "effects": [
+   {
+    "id": "extraSkill",
+    "on": "passive",
+    "do": [
+     {
+      "skill": "performance"
+     }
+    ]
+   },
+   {
+    "id": "encore",
+    "on": "rest",
+    "do": [
+     {
+      "inspiration": 1
+     }
+    ]
+   }
+  ],
+  "desc": "Loves an audience. Starts every case with Heroic Inspiration, and gets it back after each break."
+ },
+ {
+  "id": "alleyCat",
+  "name": "Alley Cat",
+  "emoji": "🐈",
+  "effects": [
+   {
+    "id": "talkToBeasts",
+    "on": "check",
+    "when": {
+     "action": "persuade",
+     "targetTag": "beast"
+    },
+    "do": [
+     {
+      "adv": "adv.beasts"
+     }
+    ]
+   },
+   {
+    "id": "nineLives",
+    "on": "rest",
+    "do": [
+     {
+      "resource": {
+       "id": "relentless",
+       "amount": 1
+      }
+     }
+    ]
+   },
+   {
+    "id": "landOnFeet",
+    "on": "dropToZero",
+    "uses": "relentless",
+    "do": [
+     {
+      "setHp": 1
+     },
+     {
+      "log": "log.relentless"
+     }
+    ]
+   }
+  ],
+  "desc": "Talks to animals, and lands on its feet: once per break, when you'd fall down you stand up with 1 HP instead."
+ }
+]

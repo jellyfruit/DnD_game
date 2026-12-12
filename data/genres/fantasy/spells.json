@@ -1,0 +1,10 @@
+[
+  { "id": "fireBolt", "name": "Fire Bolt", "emoji": "🔥", "kind": "attack", "dice": "1d10", "damageType": "fire", "cantrip": true, "desc": "Throw a bolt of fire. Spell attack, 1d10 fire." },
+  { "id": "produceFlame", "name": "Produce Flame", "emoji": "🔥", "kind": "attack", "dice": "1d8", "damageType": "fire", "cantrip": true, "desc": "Hurl a flame from your hand. Spell attack, 1d8 fire." },
+  { "id": "sacredFlame", "name": "Sacred Flame", "emoji": "☀️", "kind": "save", "dice": "1d8", "damageType": "radiant", "cantrip": true, "desc": "Holy light falls on the monster (it must save). 1d8 radiant." },
+  { "id": "viciousMockery", "name": "Vicious Mockery", "emoji": "🤪", "kind": "save", "dice": "1d6", "damageType": "psychic", "cantrip": true, "desc": "A rude song that really hurts the monster's feelings. 1d6 psychic." },
+  { "id": "magicMissile", "name": "Magic Missile", "emoji": "✨", "kind": "auto", "dice": "3d4+3", "damageType": "force", "desc": "Three glowing darts that never miss. Uses 1 spell slot." },
+  { "id": "bless", "name": "Bless", "emoji": "🙏", "kind": "buff", "desc": "Up to 3 friends add a d4 to their attacks for the whole fight. Uses 1 spell slot." },
+  { "id": "healingWord", "name": "Healing Word", "emoji": "💖", "kind": "heal", "dice": "1d4", "free": true, "desc": "Free action: heal a friend 1d4 + your spell bonus. Uses 1 spell slot." },
+  { "id": "cureWounds", "name": "Cure Wounds", "emoji": "💗", "kind": "heal", "dice": "1d8", "desc": "Heal a friend 1d8 + your spell bonus. Uses 1 spell slot." }
+]

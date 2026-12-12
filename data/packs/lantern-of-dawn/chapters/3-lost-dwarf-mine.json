@@ -1,0 +1,358 @@
+{
+ "id": "lostDwarfMine",
+ "name": "The Lost Dwarf Mine",
+ "emoji": "⛏️",
+ "intro": "chapter.lostDwarfMine.intro",
+ "boss": "stoneWarden",
+ "bossDistance": [
+  5,
+  6
+ ],
+ "mimicChance": 0.15,
+ "zones": {
+  "mouth": {
+   "tiles": {
+    "corridor": 3,
+    "monster": 2,
+    "treasure": 1,
+    "mystery": 1,
+    "campfire": 1
+   },
+   "monsters": [
+    "bats",
+    "rockBeetle",
+    "kobold",
+    "crystalSlime"
+   ]
+  },
+  "warren": {
+   "tiles": {
+    "corridor": 4,
+    "monster": 5,
+    "treasure": 2,
+    "trap": 3,
+    "campfire": 1,
+    "mystery": 1
+   },
+   "monsters": [
+    "kobold",
+    "sootImp",
+    "crystalSlime",
+    "shadowMiner",
+    "shadowMiner",
+    "rockBeetle",
+    "lavaSalamander",
+    "clockworkSpider"
+   ]
+  },
+  "throne": {
+   "tiles": {
+    "monster": 3,
+    "trap": 1,
+    "corridor": 1
+   },
+   "monsters": [
+    "shadowMiner",
+    "rockBeetle",
+    "lavaSalamander",
+    "clockworkSpider"
+   ]
+  }
+ },
+ "story": [
+  {
+   "id": "runawayCart",
+   "emoji": "🛒",
+   "zone": "mouth",
+   "options": [
+    {
+     "id": "brake",
+     "ability": "str",
+     "skill": "athletics",
+     "dc": 11
+    },
+    {
+     "id": "jump",
+     "ability": "dex",
+     "skill": "acrobatics",
+     "dc": 11
+    },
+    {
+     "id": "switch",
+     "ability": "int",
+     "skill": "investigation",
+     "dc": 12
+    }
+   ],
+   "success": [
+    "star",
+    "loot"
+   ],
+   "fail": [
+    "hurt"
+   ]
+  },
+  {
+   "id": "koboldMarket",
+   "emoji": "🏪",
+   "zone": "warren",
+   "options": [
+    {
+     "id": "haggle",
+     "ability": "cha",
+     "skill": "persuasion",
+     "dc": 10
+    },
+    {
+     "id": "sneak",
+     "ability": "dex",
+     "skill": "sleightOfHand",
+     "dc": 12
+    },
+    {
+     "id": "snack",
+     "item": "snack"
+    }
+   ],
+   "success": [
+    "gold:2",
+    "loot"
+   ],
+   "fail": []
+  },
+  {
+   "id": "dwarfScale",
+   "emoji": "⚖️",
+   "zone": "warren",
+   "options": [],
+   "success": [],
+   "fail": [],
+   "puzzle": "scale"
+  },
+  {
+   "id": "echoCrystals",
+   "emoji": "🔔",
+   "zone": "mouth",
+   "options": [],
+   "success": [],
+   "fail": [],
+   "puzzle": "echo"
+  },
+  {
+   "id": "waterWheel",
+   "emoji": "🎡",
+   "zone": "mouth",
+   "options": [
+    {
+     "id": "turn",
+     "ability": "str",
+     "skill": "athletics",
+     "dc": 11
+    },
+    {
+     "id": "fix",
+     "ability": "int",
+     "skill": "investigation",
+     "dc": 11
+    },
+    {
+     "id": "rope",
+     "item": "rope"
+    }
+   ],
+   "success": [
+    "loot",
+    "star"
+   ],
+   "fail": [
+    "hurt"
+   ],
+   "ifFlag": {
+    "key": "woodPath",
+    "value": "stream"
+   }
+  },
+  {
+   "id": "goatLedge",
+   "emoji": "🐐",
+   "zone": "warren",
+   "options": [
+    {
+     "id": "climb",
+     "ability": "dex",
+     "skill": "acrobatics",
+     "dc": 11
+    },
+    {
+     "id": "call",
+     "ability": "cha",
+     "skill": "performance",
+     "dc": 11
+    },
+    {
+     "id": "snack",
+     "item": "snack"
+    }
+   ],
+   "success": [
+    "clue",
+    "loot"
+   ],
+   "fail": [
+    "hurt"
+   ],
+   "ifFlag": {
+    "key": "woodPath",
+    "value": "hills"
+   }
+  }
+ ],
+ "loot": [
+  {
+   "type": "weapon",
+   "id": "warhammer"
+  },
+  {
+   "type": "weapon",
+   "id": "handaxe"
+  },
+  {
+   "type": "weapon",
+   "id": "greatsword"
+  },
+  {
+   "type": "armor",
+   "id": "chainShirt"
+  },
+  {
+   "type": "item",
+   "id": "potion"
+  },
+  {
+   "type": "item",
+   "id": "potion"
+  },
+  {
+   "type": "item",
+   "id": "torch"
+  },
+  {
+   "type": "item",
+   "id": "rope"
+  },
+  {
+   "type": "item",
+   "id": "key"
+  },
+  {
+   "type": "item",
+   "id": "clover"
+  },
+  {
+   "type": "item",
+   "id": "smokeBomb"
+  },
+  {
+   "type": "item",
+   "id": "snack"
+  },
+  {
+   "type": "resource",
+   "id": "gemRed",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "gemRed",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "gemRed",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "gemBlue",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "gemBlue",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "gemBlue",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "gemGreen",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "gemGreen",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "gemGreen",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "light",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "light",
+   "amount": 1
+  },
+  {
+   "type": "gold",
+   "amount": 3
+  },
+  {
+   "type": "gold",
+   "amount": 4
+  },
+  {
+   "type": "item",
+   "id": "waterFlask"
+  },
+  {
+   "type": "item",
+   "id": "waterFlask"
+  }
+ ],
+ "storyDraw": 4,
+ "resources": {
+  "light": {
+   "start": 3,
+   "max": 6,
+   "campfire": 1
+  },
+  "gemRed": {
+   "start": 1,
+   "max": 9
+  },
+  "gemBlue": {
+   "start": 1,
+   "max": 9
+  },
+  "gemGreen": {
+   "start": 1,
+   "max": 9
+  }
+ },
+ "fork": {
+  "id": "mineExit",
+  "options": [
+   "lift",
+   "stairs"
+  ]
+ }
+}

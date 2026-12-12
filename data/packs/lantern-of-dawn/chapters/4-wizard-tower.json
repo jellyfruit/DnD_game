@@ -1,0 +1,323 @@
+{
+ "id": "wizardTower",
+ "name": "The Wizard's Tower",
+ "emoji": "🗼",
+ "intro": "chapter.wizardTower.intro",
+ "boss": "shadeOfQuill",
+ "bossDistance": [
+  5,
+  6
+ ],
+ "mimicChance": 0.2,
+ "zones": {
+  "mouth": {
+   "tiles": {
+    "corridor": 3,
+    "monster": 2,
+    "treasure": 1,
+    "mystery": 1,
+    "campfire": 1
+   },
+   "monsters": [
+    "flyingBook",
+    "broomServant",
+    "inkSlime",
+    "gargoylePup"
+   ]
+  },
+  "warren": {
+   "tiles": {
+    "corridor": 4,
+    "monster": 5,
+    "treasure": 2,
+    "trap": 3,
+    "campfire": 1,
+    "mystery": 1
+   },
+   "monsters": [
+    "inkSlime",
+    "gargoylePup",
+    "mirrorImp",
+    "broomServant",
+    "flyingBook",
+    "animatedArmor",
+    "paperDragon"
+   ]
+  },
+  "throne": {
+   "tiles": {
+    "monster": 3,
+    "trap": 1,
+    "corridor": 1
+   },
+   "monsters": [
+    "mirrorImp",
+    "animatedArmor",
+    "paperDragon",
+    "gargoylePup"
+   ]
+  }
+ },
+ "story": [
+  {
+   "id": "owlLibrarian",
+   "emoji": "🦉",
+   "zone": "mouth",
+   "options": [
+    {
+     "id": "tiptoe",
+     "ability": "dex",
+     "skill": "stealth",
+     "dc": 12
+    },
+    {
+     "id": "answer",
+     "ability": "int",
+     "skill": "history",
+     "dc": 12
+    },
+    {
+     "id": "flatter",
+     "ability": "cha",
+     "skill": "persuasion",
+     "dc": 11
+    }
+   ],
+   "success": [
+    "clue",
+    "loot"
+   ],
+   "fail": [
+    "hurt"
+   ],
+   "always": true
+  },
+  {
+   "id": "wildBrooms",
+   "emoji": "🧹",
+   "zone": "warren",
+   "options": [
+    {
+     "id": "grab",
+     "ability": "str",
+     "skill": "athletics",
+     "dc": 12
+    },
+    {
+     "id": "dodge",
+     "ability": "dex",
+     "skill": "acrobatics",
+     "dc": 11
+    },
+    {
+     "id": "spell",
+     "ability": "int",
+     "skill": "arcana",
+     "dc": 12
+    }
+   ],
+   "success": [
+    "star",
+    "loot"
+   ],
+   "fail": [
+    "hurt"
+   ]
+  },
+  {
+   "id": "mirrorBeams",
+   "emoji": "🔦",
+   "zone": "warren",
+   "options": [],
+   "success": [],
+   "fail": [],
+   "puzzle": "mirrors"
+  },
+  {
+   "id": "alchemyMix",
+   "emoji": "🧪",
+   "zone": "mouth",
+   "options": [],
+   "success": [],
+   "fail": [],
+   "puzzle": "alchemy"
+  },
+  {
+   "id": "rainbowStairs",
+   "emoji": "🌈",
+   "zone": "mouth",
+   "options": [],
+   "success": [],
+   "fail": [],
+   "puzzle": "pattern",
+   "ifFlag": {
+    "key": "mineExit",
+    "value": "lift"
+   }
+  },
+  {
+   "id": "secretPassage",
+   "emoji": "🕳️",
+   "zone": "warren",
+   "options": [
+    {
+     "id": "search",
+     "ability": "int",
+     "skill": "investigation",
+     "dc": 11
+    },
+    {
+     "id": "squeeze",
+     "ability": "dex",
+     "skill": "acrobatics",
+     "dc": 11
+    },
+    {
+     "id": "torch",
+     "item": "torch"
+    }
+   ],
+   "success": [
+    "loot",
+    "star"
+   ],
+   "fail": [
+    "hurt"
+   ],
+   "ifFlag": {
+    "key": "mineExit",
+    "value": "stairs"
+   }
+  }
+ ],
+ "loot": [
+  {
+   "type": "weapon",
+   "id": "longsword"
+  },
+  {
+   "type": "weapon",
+   "id": "handaxe"
+  },
+  {
+   "type": "weapon",
+   "id": "longbow"
+  },
+  {
+   "type": "armor",
+   "id": "chainShirt"
+  },
+  {
+   "type": "item",
+   "id": "potion"
+  },
+  {
+   "type": "item",
+   "id": "potion"
+  },
+  {
+   "type": "item",
+   "id": "torch"
+  },
+  {
+   "type": "item",
+   "id": "key"
+  },
+  {
+   "type": "item",
+   "id": "clover"
+  },
+  {
+   "type": "item",
+   "id": "smokeBomb"
+  },
+  {
+   "type": "item",
+   "id": "snack"
+  },
+  {
+   "type": "item",
+   "id": "rope"
+  },
+  {
+   "type": "resource",
+   "id": "pages",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "pages",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "pages",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "pages",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "pages",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "pages",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "light",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "light",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "light",
+   "amount": 1
+  },
+  {
+   "type": "gold",
+   "amount": 3
+  },
+  {
+   "type": "gold",
+   "amount": 4
+  },
+  {
+   "type": "item",
+   "id": "waterFlask"
+  },
+  {
+   "type": "item",
+   "id": "waterFlask"
+  }
+ ],
+ "storyDraw": 4,
+ "resources": {
+  "light": {
+   "start": 3,
+   "max": 6,
+   "campfire": 1
+  },
+  "pages": {
+   "start": 2,
+   "max": 6
+  }
+ },
+ "fork": {
+  "id": "towerPath",
+  "options": [
+   "balcony",
+   "cellar"
+  ]
+ }
+}

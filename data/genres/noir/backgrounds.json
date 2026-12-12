@@ -1,0 +1,47 @@
+[
+ {
+  "id": "newsboy",
+  "name": "Newsboy",
+  "emoji": "📰",
+  "abilities": [
+   "dex",
+   "con",
+   "cha"
+  ],
+  "skills": [
+   "investigation",
+   "persuasion"
+  ],
+  "desc": "You know every street and every rumor."
+ },
+ {
+  "id": "dinerCook",
+  "name": "Diner Cook",
+  "emoji": "🍳",
+  "abilities": [
+   "con",
+   "wis",
+   "int"
+  ],
+  "skills": [
+   "insight",
+   "survival"
+  ],
+  "desc": "You feed the whole neighborhood and hear everything."
+ },
+ {
+  "id": "lampLighter",
+  "name": "Lamplighter",
+  "emoji": "🏮",
+  "abilities": [
+   "dex",
+   "wis",
+   "int"
+  ],
+  "skills": [
+   "acrobatics",
+   "perception"
+  ],
+  "desc": "You light the street lamps every evening."
+ }
+]

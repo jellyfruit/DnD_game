@@ -1,0 +1,10 @@
+[
+  { "id": "human", "name": "Human", "emoji": "🧑", "traits": ["resourceful"], "desc": "Starts every adventure with Heroic Inspiration, and gets it back after each camp. Skilled at one extra thing: Perception." },
+  { "id": "elf", "name": "Elf", "emoji": "🧝", "traits": ["keenSenses"], "desc": "Keen Senses: good at Perception, so traps are easy to spot." },
+  { "id": "dwarf", "name": "Dwarf", "emoji": "🧔", "traits": ["dwarvenToughness", "poisonResist"], "desc": "Tough: +1 HP. Poison can't hurt you." },
+  { "id": "halfling", "name": "Halfling", "emoji": "🧒", "traits": ["lucky", "stealthy"], "desc": "Lucky: when you roll a 1 on the d20, roll again. Naturally sneaky." },
+  { "id": "dragonborn", "name": "Dragonborn", "emoji": "🐲", "traits": ["breath", "fireResist"], "desc": "Breathe fire! Twice per camp. Fire can't hurt you as much." },
+  { "id": "gnome", "name": "Gnome", "emoji": "🧙", "traits": ["gnomeCunning", "talkToBeasts"], "desc": "Gnome Cunning and the gift of talking to animals (advantage when you talk to beasts)." },
+  { "id": "goliath", "name": "Goliath", "emoji": "⛰️", "traits": ["stoneEndurance"], "desc": "Stone's Endurance: once per camp, shrug off a big hit." },
+  { "id": "orc", "name": "Orc", "emoji": "💪", "traits": ["relentless"], "desc": "Relentless Endurance: once per camp, when you'd fall down you stand up with 1 HP instead." }
+]

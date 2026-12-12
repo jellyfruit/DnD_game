@@ -1,0 +1,67 @@
+{
+ "id": "lantern-of-dawn",
+ "name": "The Lantern of Dawn",
+ "genre": "fantasy",
+ "chapters": 5,
+ "chaptersPlanned": 5,
+ "ageHint": "6-10",
+ "languages": [
+  "en"
+ ],
+ "tones": [
+  "cozy",
+  "adventurous",
+  "spooky"
+ ],
+ "startLevel": 1,
+ "levelCap": 5,
+ "engine": "^1",
+ "version": "1.0.0",
+ "friendCards": {
+  "bram": {
+   "name": "Old Bram",
+   "emoji": "\ud83c\udfee",
+   "effect": "guard"
+  },
+  "hermit": {
+   "name": "The Hermit",
+   "emoji": "\ud83e\uddd9",
+   "effect": "heal"
+  },
+  "dragonKobold": {
+   "name": "Dragon Kobold",
+   "emoji": "\ud83e\udd8e",
+   "effect": "strike"
+  },
+  "babyDragon": {
+   "name": "The Baby Dragon",
+   "emoji": "\ud83d\udc09",
+   "effect": "courage"
+  },
+  "oakheart": {
+   "name": "Old Oakheart",
+   "emoji": "\ud83c\udf33",
+   "effect": "heal"
+  },
+  "stoneWarden": {
+   "name": "The Stone Warden",
+   "emoji": "\ud83d\uddff",
+   "effect": "guard"
+  },
+  "shadeOfQuill": {
+   "name": "Quill",
+   "emoji": "\ud83e\uddd9",
+   "effect": "expose"
+  },
+  "lostWolf": {
+   "name": "The Wolf",
+   "emoji": "\ud83d\udc3a",
+   "effect": "strike"
+  },
+  "shadowMiner": {
+   "name": "The Dwarf Miner",
+   "emoji": "\u26cf\ufe0f",
+   "effect": "stun"
+  }
+ }
+}

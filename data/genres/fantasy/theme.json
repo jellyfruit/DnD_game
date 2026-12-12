@@ -1,0 +1,12 @@
+{
+ "id": "fantasy",
+ "name": "Fantasy",
+ "terms": {
+  "hp": "Hit points",
+  "ac": "Armor Class",
+  "place": "cave"
+ },
+ "colors": {
+  "accent": "#f2b134"
+ }
+}

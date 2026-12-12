@@ -1,0 +1,26 @@
+[
+ {
+  "id": "trenchCoat",
+  "name": "Trench Coat",
+  "emoji": "🧥",
+  "kind": "light",
+  "ac": 11,
+  "dex": "full"
+ },
+ {
+  "id": "tweedSuit",
+  "name": "Tweed Suit",
+  "emoji": "🥼",
+  "kind": "medium",
+  "ac": 13,
+  "dex": "max2"
+ },
+ {
+  "id": "heavyRaincoat",
+  "name": "Heavy Raincoat",
+  "emoji": "🧥",
+  "kind": "heavy",
+  "ac": 15,
+  "dex": "none"
+ }
+]

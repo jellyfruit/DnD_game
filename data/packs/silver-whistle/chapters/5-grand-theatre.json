@@ -1,0 +1,318 @@
+{
+ "id": "grandTheatre",
+ "name": "The Grand Theatre",
+ "emoji": "🎭",
+ "intro": "chapter.grandTheatre.intro",
+ "boss": "greatFogsby",
+ "bossDistance": [
+  5,
+  6
+ ],
+ "mimicChance": 0,
+ "zones": {
+  "mouth": {
+   "tiles": {
+    "corridor": 3,
+    "monster": 2,
+    "treasure": 1,
+    "mystery": 1,
+    "campfire": 1
+   },
+   "monsters": [
+    "dummyDouble",
+    "setShadow",
+    "spotlightSprite"
+   ]
+  },
+  "warren": {
+   "tiles": {
+    "corridor": 4,
+    "monster": 4,
+    "treasure": 2,
+    "trap": 2,
+    "campfire": 1,
+    "mystery": 1
+   },
+   "monsters": [
+    "setShadow",
+    "dummyDouble",
+    "spotlightSprite",
+    "guardDog",
+    "pigeon"
+   ]
+  },
+  "throne": {
+   "tiles": {
+    "monster": 3,
+    "trap": 1,
+    "corridor": 1
+   },
+   "monsters": [
+    "setShadow",
+    "dummyDouble",
+    "spotlightSprite",
+    "doorman"
+   ]
+  }
+ },
+ "story": [
+  {
+   "id": "propRoom",
+   "emoji": "🎩",
+   "zone": "mouth",
+   "options": [
+    {
+     "id": "search",
+     "ability": "int",
+     "skill": "investigation",
+     "dc": 12
+    },
+    {
+     "id": "sort",
+     "ability": "dex",
+     "skill": "sleightOfHand",
+     "dc": 12
+    },
+    {
+     "id": "key",
+     "item": "key"
+    }
+   ],
+   "success": [
+    "clue",
+    "star",
+    "loot"
+   ],
+   "fail": [
+    "hurt"
+   ],
+   "always": true
+  },
+  {
+   "id": "prompterBox",
+   "emoji": "🤫",
+   "zone": "warren",
+   "options": [
+    {
+     "id": "hush",
+     "ability": "cha",
+     "skill": "persuasion",
+     "dc": 12
+    },
+    {
+     "id": "tiptoe",
+     "ability": "dex",
+     "skill": "stealth",
+     "dc": 12
+    },
+    {
+     "id": "listen",
+     "ability": "wis",
+     "skill": "perception",
+     "dc": 12
+    }
+   ],
+   "success": [
+    "clue",
+    "loot"
+   ],
+   "fail": [
+    "hurt"
+   ]
+  },
+  {
+   "id": "magicWords",
+   "emoji": "✨",
+   "zone": "warren",
+   "options": [],
+   "success": [],
+   "fail": [],
+   "puzzle": "echo"
+  },
+  {
+   "id": "spotlightBeams",
+   "emoji": "🔦",
+   "zone": "mouth",
+   "options": [],
+   "success": [],
+   "fail": [],
+   "puzzle": "mirrors"
+  },
+  {
+   "id": "balconyView",
+   "emoji": "🪟",
+   "zone": "mouth",
+   "options": [
+    {
+     "id": "climb",
+     "ability": "dex",
+     "skill": "acrobatics",
+     "dc": 12
+    },
+    {
+     "id": "look",
+     "ability": "wis",
+     "skill": "perception",
+     "dc": 11
+    },
+    {
+     "id": "call",
+     "ability": "cha",
+     "skill": "performance",
+     "dc": 11
+    }
+   ],
+   "success": [
+    "clue",
+    "star"
+   ],
+   "fail": [
+    "hurt"
+   ],
+   "ifFlag": {
+    "key": "theatrePath",
+    "value": "balcony"
+   }
+  },
+  {
+   "id": "backstageMaze",
+   "emoji": "🪢",
+   "zone": "warren",
+   "options": [
+    {
+     "id": "rope",
+     "ability": "dex",
+     "skill": "acrobatics",
+     "dc": 12
+    },
+    {
+     "id": "map",
+     "ability": "int",
+     "skill": "investigation",
+     "dc": 11
+    },
+    {
+     "id": "ask",
+     "ability": "cha",
+     "skill": "persuasion",
+     "dc": 11
+    }
+   ],
+   "success": [
+    "loot",
+    "star"
+   ],
+   "fail": [
+    "hurt"
+   ],
+   "ifFlag": {
+    "key": "theatrePath",
+    "value": "backstage"
+   }
+  }
+ ],
+ "loot": [
+  {
+   "type": "weapon",
+   "id": "umbrella"
+  },
+  {
+   "type": "weapon",
+   "id": "frypan"
+  },
+  {
+   "type": "weapon",
+   "id": "waterPistol"
+  },
+  {
+   "type": "weapon",
+   "id": "cane"
+  },
+  {
+   "type": "armor",
+   "id": "tweedSuit"
+  },
+  {
+   "type": "item",
+   "id": "potion"
+  },
+  {
+   "type": "item",
+   "id": "potion"
+  },
+  {
+   "type": "item",
+   "id": "smokeBomb"
+  },
+  {
+   "type": "item",
+   "id": "torch"
+  },
+  {
+   "type": "item",
+   "id": "clover"
+  },
+  {
+   "type": "item",
+   "id": "snack"
+  },
+  {
+   "type": "item",
+   "id": "snack"
+  },
+  {
+   "type": "item",
+   "id": "key"
+  },
+  {
+   "type": "item",
+   "id": "rope"
+  },
+  {
+   "type": "resource",
+   "id": "clues",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "clues",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "clues",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "clues",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "clues",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "clues",
+   "amount": 1
+  },
+  {
+   "type": "gold",
+   "amount": 3
+  },
+  {
+   "type": "gold",
+   "amount": 4
+  }
+ ],
+ "storyDraw": 4,
+ "resources": {
+  "clues": {
+   "start": 3,
+   "max": 6,
+   "campfire": 1
+  }
+ }
+}

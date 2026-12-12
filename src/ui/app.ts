@@ -1,0 +1,1144 @@
+import {
+  actionOptions,
+  buildCheck,
+  currentHero,
+  isElite,
+  monsterAc,
+  performAction,
+  rerollSources,
+  spendReroll,
+  startBattle,
+  isShielded,
+  type Action,
+  type ActionGroup,
+  type ActionOption,
+  type Battle,
+  type RerollSource,
+} from '../engine/combat';
+import { BACKGROUNDS, CLASSES, CONTENT, DEFAULT_PACK, MONSTERS, listPacks, usePack, SPECIES, WEAPONS, getClass, getItem, getMonster, getSpecies, getWeapon } from '../engine/data';
+import { buy, campLevelUps, canBuy, deleteSave, exportSave, finishChapter, importSave, isFinished, listSaves, loadGame, newCampaign, saveGame, sell, shopItems, type Campaign } from '../engine/campaign';
+import type { LevelUpResult } from '../engine/character';
+import { d20Count, evaluateCheck, rollD20, rollKind, type CheckResult, type CheckSpec } from '../engine/dice';
+import { armorClass, awardStar, courageOf, earnCourage, giveCourage, spendCourage, createHero, isUp, rest, slotsUsedByGear, MAX_WEAPONS } from '../engine/character';
+import { quizChoices } from '../engine/quiz';
+import { Rng } from '../engine/rng';
+import type { DiceMode, Difficulty, Hero, MathMode, MonsterDef } from '../engine/types';
+import { TONES, getTone, setScope, setTone, t, type Tone } from '../i18n';
+import { bonusDieHtml, dieHtml, esc, hearts } from './html';
+import { characterSheet, sheetBody } from './sheet';
+import { dungeonScreen, introOverlay } from './dungeonView';
+import {
+  chapterOf,
+  createDungeon,
+  endTurn,
+  helpUp,
+  leaveDungeon,
+  lootChoices,
+  move,
+  moveTargets,
+  resolveFight,
+  resolveStory,
+  resolveTrap,
+  skipStory,
+  storyCheck,
+  puzzleAction,
+  puzzleForceCheck,
+  puzzleForceResolve,
+  puzzleSkip,
+  takeLoot,
+  trapCheck,
+  usePotion,
+  type Dir,
+  type Dungeon,
+} from '../engine/dungeon';
+
+// ---------------------------------------------------------------- state
+
+interface HeroDraft {
+  name: string;
+  speciesId: string;
+  classId: string;
+  backgroundId: string;
+  extraWeaponId: string;
+  difficulty: Difficulty;
+  mathMode: MathMode;
+}
+
+interface RollState {
+  /** Who is rolling (gets the stars, uses the rerolls). */
+  hero: Hero;
+  spec: CheckSpec;
+  /** What to do with the final result. */
+  onDone: (result: CheckResult) => void;
+  phase: 'ready' | 'rolling' | 'enter' | 'lucky' | 'quiz' | 'result';
+  entered: (number | null)[];
+  /** Halfling Lucky already used on this roll. */
+  luckyUsed?: boolean;
+  gotInspiration?: boolean;
+  result?: CheckResult;
+  choices?: number[];
+  answer?: number;
+}
+
+interface State {
+  screen: 'title' | 'packs' | 'setup' | 'arena' | 'battle' | 'dungeon' | 'camp';
+  campaign: Campaign | null;
+  /** Level-ups just earned at camp, shown once. */
+  campUps: { hero: Hero; result: LevelUpResult }[];
+  /** The cave being explored; fights from it return here. */
+  dungeon: Dungeon | null;
+  drafts: HeroDraft[];
+  diceMode: DiceMode;
+  party: Hero[];
+  battle: Battle | null;
+  roll: RollState | null;
+  picking: ActionOption | null;
+  showHint: boolean;
+  /** Title screen: which save slot is asking "really delete?", and the name typed for the next campaign. */
+  confirmDelete: string | null;
+  campaignName: string;
+  titleMsg: string | null;
+  seen: Set<string>;
+  flash: string | null;
+  /** Hero id whose character sheet is open. */
+  sheet: string | null;
+  /** Which hero tab is open in the party builder. */
+  editing: number;
+  /** The cave's opening narration is showing. */
+  dIntro: boolean;
+}
+
+const rng = new Rng();
+const DEFAULT_DRAFTS: HeroDraft[] = [
+  { name: '', speciesId: 'human', classId: 'fighter', backgroundId: 'soldier', extraWeaponId: '', difficulty: 'story', mathMode: 'quiz' },
+];
+
+const state: State = {
+  screen: 'title',
+  campaign: null,
+  campUps: [],
+  dungeon: null,
+  drafts: DEFAULT_DRAFTS.map((d) => ({ ...d })),
+  diceMode: 'virtual',
+  party: [],
+  battle: null,
+  roll: null,
+  picking: null,
+  showHint: false,
+  confirmDelete: null,
+  campaignName: '',
+  titleMsg: null,
+  seen: new Set(),
+  flash: null,
+  sheet: null,
+  editing: 0,
+  dIntro: false,
+};
+
+const savedTone = localStorage.getItem('dd.tone') as Tone | null;
+if (savedTone && TONES.includes(savedTone)) setTone(savedTone);
+
+let root: HTMLElement;
+
+export function mount(el: HTMLElement): void {
+  root = el;
+  // Dev server only: lets tests and debugging poke at the game state from the browser console.
+  if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__dd = { state, render };
+  root.addEventListener('click', onClick);
+  root.addEventListener('change', onChange);
+  root.addEventListener('input', onInput);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.sheet) {
+      state.sheet = null;
+      render();
+      return;
+    }
+    const dir = ({ ArrowUp: 'N', ArrowRight: 'E', ArrowDown: 'S', ArrowLeft: 'W' } as Record<string, Dir>)[e.key];
+    const d = state.dungeon;
+    if (dir && state.screen === 'dungeon' && d && !state.roll && !state.sheet && !state.dIntro && moveTargets(d).some((m) => m.dir === dir)) {
+      e.preventDefault();
+      move(d, dir, rng);
+      render();
+    }
+  });
+  render();
+}
+
+function sheetOverlay(): string {
+  const hero = state.sheet ? state.party.find((h) => h.id === state.sheet) : undefined;
+  return hero ? characterSheet(hero, state.screen !== 'battle') : '';
+}
+
+// ---------------------------------------------------------------- rendering
+
+function render(): void {
+  setScope(state.dungeon?.chapter.id ?? (state.campaign && !isFinished(state.campaign) ? (chapterOf(state.campaign.chapter)?.id ?? '') : ''));
+  switch (state.screen) {
+    case 'title':
+      root.innerHTML = titleScreen();
+      break;
+    case 'packs':
+      root.innerHTML = packsScreen();
+      break;
+    case 'setup':
+      root.innerHTML = setupScreen();
+      break;
+    case 'arena':
+      root.innerHTML = arenaScreen();
+      break;
+    case 'battle':
+      root.innerHTML = battleScreen();
+      break;
+    case 'dungeon':
+      root.innerHTML = dungeonScreen(state.dungeon!, (state.dIntro ? introOverlay(state.dungeon!) : '') + (state.roll ? rollOverlay(state.roll) : '') + sheetOverlay(), !!state.roll);
+      break;
+    case 'camp':
+      root.innerHTML = campScreen();
+      break;
+  }
+  autosave();
+}
+
+/** Save at calm moments only (not mid-battle or mid-roll), so a reload never lands in a half-finished fight. */
+function autosave(): void {
+  const c = state.campaign;
+  if (!c || state.battle || state.roll || state.screen === 'title' || state.screen === 'setup') return;
+  try {
+    saveGame(localStorage, c, state.screen === 'dungeon' ? state.dungeon : null, rng);
+  } catch {
+    // Storage full or blocked: the game still works, it just won't be remembered.
+  }
+}
+
+/** Switch to an adventure pack and start a fresh party builder with that pack's own species and classes. */
+function startSetup(packId: string): void {
+  usePack(packId);
+  state.drafts = [{ name: '', speciesId: SPECIES[0].id, classId: CLASSES[0].id, backgroundId: BACKGROUNDS[0].id, extraWeaponId: '', difficulty: 'story', mathMode: 'quiz' }];
+  state.editing = 0;
+  state.screen = 'setup';
+}
+
+function packsScreen(): string {
+  const cards = listPacks()
+    .map((p) => `<button class="pack-card" data-act="pick-pack" data-v="${esc(p.id)}">
+      <b>${esc(p.name)}</b>
+      <span class="muted">${esc(p.genre)} · ${p.chapters} ${p.chapters === 1 ? 'chapter' : 'chapters'}${p.chaptersPlanned && p.chaptersPlanned > p.chapters ? ` (of ${p.chaptersPlanned} planned)` : ''}</span>
+    </button>`)
+    .join('');
+  return `<main class="title-screen"><h1>${t('packs.title')}</h1><div class="pack-list">${cards}</div>
+    <button class="btn ghost" data-act="to-title-keep">${t('arena.back')}</button></main>`;
+}
+
+function titleScreen(): string {
+  const saves = listSaves(localStorage);
+  const rows = saves
+    .map((x) => {
+      const done = x.chapters > 0 && x.chapter > x.chapters;
+      const when = new Date(x.savedAt).toLocaleString();
+      const confirming = state.confirmDelete === x.id;
+      return `<div class="slot ${confirming ? 'confirm' : ''}">
+        <div class="slot-info"><b>${esc(x.name)}</b>
+          <span class="muted">${esc(x.packName)} · ${done ? t('app.slot.done') : t('app.slot.chapter', { n: x.chapter })}</span>
+          <span class="muted">${x.party.map(esc).join(', ')} · ${esc(when)}</span></div>
+        <div class="slot-actions">
+          ${confirming
+            ? `<span>${t('app.slot.sure')}</span><button class="btn small danger" data-act="slot-delete-yes" data-v="${esc(x.id)}">${t('app.slot.yes')}</button><button class="btn small ghost" data-act="slot-delete-no">${t('app.slot.no')}</button>`
+            : `<button class="btn primary" data-act="continue" data-v="${esc(x.id)}">▶ ${t('app.slot.play')}</button>
+               <button class="btn small ghost" data-act="slot-export" data-v="${esc(x.id)}" title="${t('app.slot.export')}">💾</button>
+               <button class="btn small ghost" data-act="slot-delete" data-v="${esc(x.id)}" title="${t('app.slot.delete')}">🗑️</button>`}
+        </div></div>`;
+    })
+    .join('');
+  return `
+  <main class="title-screen">
+    <div class="title-art">🐉 🎲 🗡️</div>
+    <h1>${t('app.title')}</h1>
+    <p class="subtitle">${t('app.subtitle')}</p>
+    ${saves.length ? `<section class="slots"><h3>${t('app.slot.title')}</h3>${rows}</section>` : ''}
+    <button class="btn big ${saves.length ? '' : 'primary'}" data-act="new-campaign">${t(saves.length ? 'app.new' : 'app.start')}</button>
+    <label class="btn small ghost import">📂 ${t('app.slot.import')}<input type="file" accept=".json,application/json" data-field="import" hidden></label>
+    ${state.titleMsg ? `<p class="info">${esc(state.titleMsg)}</p>` : ''}
+    <p class="tiny muted">${t('app.prototype')}</p>
+  </main>`;
+}
+
+// ---- setup
+
+function setupScreen(): string {
+  const i = Math.min(state.editing, state.drafts.length - 1);
+  const d = state.drafts[i];
+  const tabs = state.drafts
+    .map((x, n) => {
+      const r = getSpecies(x.speciesId);
+      const c = getClass(x.classId);
+      return `<button class="hero-tab ${n === i ? 'on' : ''}" data-act="edit-hero" data-i="${n}">${r.emoji}${c.emoji} <span data-tab-name="${n}">${esc(x.name) || t('setup.hero', { n: n + 1 })}</span></button>`;
+    })
+    .join('');
+  return `
+  <main class="setup">
+    <h1>${t('setup.title')}</h1>
+    <nav class="hero-tabs">
+      ${tabs}
+      ${state.drafts.length < 4 ? `<button class="hero-tab add" data-act="add-hero">${t('setup.addHero')}</button>` : ''}
+    </nav>
+    <div class="sheet-card">${draftSheet(d, i)}</div>
+    <section class="panel player-settings">
+      <h3>${t('setup.playerSettings', { hero: esc(d.name) || t('setup.hero', { n: i + 1 }) })}</h3>
+      <div class="row">
+        <label class="field">${t('setup.difficulty')}
+          <select data-field="difficulty" data-i="${i}">
+            ${(['story', 'standard', 'hero'] as Difficulty[]).map((v) => `<option value="${v}" ${d.difficulty === v ? 'selected' : ''}>${t(`difficulty.${v}`)}</option>`).join('')}
+          </select>
+        </label>
+        <label class="field">${t('setup.math')}
+          <select data-field="mathMode" data-i="${i}">
+            ${(['quiz', 'show'] as MathMode[]).map((v) => `<option value="${v}" ${d.mathMode === v ? 'selected' : ''}>${t(`math.${v}`)}</option>`).join('')}
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <button class="btn small" data-act="random-hero" data-i="${i}">🎲 ${t('setup.randomHero')}</button>
+        <button class="btn small" data-act="random-party">🎲 ${t('setup.randomParty')}</button>
+        ${state.drafts.length > 1 ? `<button class="btn small ghost" data-act="remove-hero" data-i="${i}">🗑️ ${t('setup.remove')}</button>` : ''}
+      </div>
+    </section>
+    <section class="panel">
+      <h3>${t('setup.tone')}</h3>
+      <div class="chips">
+        ${TONES.map((m) => `<button class="chip ${getTone() === m ? 'on' : ''}" data-act="tone" data-v="${m}">${t(`tone.${m}`)}</button>`).join('')}
+      </div>
+      <p class="tiny muted">${t('tone.help')}</p>
+    </section>
+    <section class="panel">
+      <h3>${t('setup.diceMode')}</h3>
+      <div class="chips">
+        ${(['virtual', 'physical'] as DiceMode[])
+          .map((m) => `<button class="chip ${state.diceMode === m ? 'on' : ''}" data-act="dice-mode" data-v="${m}">${t(`dice.${m}`)}</button>`)
+          .join('')}
+      </div>
+    </section>
+    <section class="panel">
+      <h3>${t('setup.campaignName')}</h3>
+      <input class="name-input" type="text" maxlength="24" data-field="campaignName" value="${esc(state.campaignName)}" placeholder="${t('setup.campaignNamePlaceholder')}" aria-label="${t('setup.campaignName')}">
+    </section>
+    <button class="btn big primary" data-act="start-party">${t('setup.go')}</button>
+  </main>`;
+}
+
+/** The hero being built, shown as a live character sheet with pickers in place. */
+function draftSheet(d: HeroDraft, i: number): string {
+  const preview = createHero({ ...d, extraWeaponId: d.extraWeaponId || undefined });
+  const cls = getClass(d.classId);
+  const free = slotsUsedByGear(preview) < MAX_WEAPONS;
+  const weaponOpts = WEAPONS.filter((w) => !cls.kit.weapons.includes(w.id))
+    .map((w) => `<option value="${w.id}" ${d.extraWeaponId === w.id ? 'selected' : ''}>${w.emoji} ${w.name} (${w.dice})</option>`)
+    .join('');
+  const picker = (label: string, act: string, list: { id: string; emoji: string; name: string }[], current: string) => `
+    <div class="picker">
+      <div class="frame-label">${label}</div>
+      <div class="chips">
+        ${list.map((x) => `<button class="chip ${current === x.id ? 'on' : ''}" data-act="${act}" data-i="${i}" data-v="${x.id}">${x.emoji} ${x.name}</button>`).join('')}
+      </div>
+    </div>`;
+  return sheetBody(preview, {
+    portrait:
+      picker(t('setup.race'), 'pick-species', SPECIES, d.speciesId) +
+      picker(t('setup.class'), 'pick-class', CLASSES, d.classId) +
+      picker(t('setup.background'), 'pick-bg', BACKGROUNDS, d.backgroundId),
+    name: `<input class="name-input" type="text" maxlength="16" data-field="name" data-i="${i}" value="${esc(d.name)}" placeholder="${t('setup.namePlaceholder')}" aria-label="${t('setup.name')}">`,
+    weapons: free
+      ? `<label class="weapon-pick">${t('setup.extraWeapon')}
+        <select data-field="extraWeaponId" data-i="${i}">
+          <option value="">${t('setup.none')}</option>${weaponOpts}
+        </select>
+      </label>`
+      : '',
+  });
+}
+
+// ---- arena
+
+function chapterCard(): string {
+  const c = state.campaign;
+  if (c && isFinished(c))
+    return `<section class="chapter-card"><div class="chapter-emoji">🏮</div><div><h2>${t('camp.finishedTitle')}</h2><p>${t('camp.finished')}</p></div><button class="btn big primary" data-act="to-title">${t('camp.toTitle')}</button></section>`;
+  const ch = chapterOf(c?.chapter ?? 1);
+  const recap = c && c.recap.length ? `<div class="recap"><b>${t('camp.lastTime')}</b><ul>${c.recap.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></div>` : '';
+  return `<section class="chapter-card">
+      <div class="chapter-emoji">${ch.emoji}</div>
+      <div>
+        <h2>${t('arena.chapter', { n: c?.chapter ?? 1, name: ch.name })}</h2>
+        <p>${t(`chapter.${ch.id}.short`)}</p>
+        ${recap}
+      </div>
+      <button class="btn big primary" data-act="enter-cave">${t('arena.enterCave')}</button>
+    </section>`;
+}
+
+function forkHtml(c: Campaign): string {
+  const fork = chapterOf(c.chapter - 1)?.fork;
+  if (!fork) return '';
+  const chosen = c.flags[fork.id];
+  return `<section class="panel"><h3>${t('camp.fork')}</h3><div class="chips">${fork.options.map((o) => `<button class="chip ${chosen === o ? 'on' : ''}" data-act="camp-fork" data-v="${o}">${t(`fork.${fork.id}.${o}`)}</button>`).join('')}</div></section>`;
+}
+
+function campScreen(): string {
+  const c = state.campaign!;
+  const ups = state.campUps
+    .map(({ hero, result: r }) => {
+      const bits = [`❤️ +${r.hpGain} HP`, r.profUp ? `⭐ ${t('camp.profUp')}` : '', r.abilityUp ? `💪 ${r.abilityUp.ability.toUpperCase()} +${r.abilityUp.amount}` : '', r.newSlots ? `✨ +${r.newSlots} ${t('camp.slot')}` : '', ...r.newFeatures.map((f) => `🆕 ${t(`feature.${f.id}`, { n: f.uses })}`)].filter(Boolean);
+      return `<div class="levelup"><b>${esc(hero.name)}</b> → ${t('camp.level', { n: r.level })}<br>${bits.join(' · ')}</div>`;
+    })
+    .join('');
+  const shop = c.party
+    .map((h, i) => {
+      const buys = shopItems()
+        .map((s) => `<button class="chip" data-act="camp-buy" data-i="${i}" data-v="${s.id}" ${canBuy(h, s) ? '' : 'disabled'}>${getItem(s.id).emoji} ${getItem(s.id).name} · ${s.price}💰</button>`)
+        .join('');
+      const sells = h.items.map((id) => `<button class="chip ghost" data-act="camp-sell" data-i="${i}" data-v="${id}">${getItem(id).emoji} ${t('camp.sell')}</button>`).join('');
+      return `<div class="panel"><h3>${getSpecies(h.speciesId).emoji}${getClass(h.classId).emoji} ${esc(h.name)} · 💰 ${h.gold} · 🎒 ${h.items.length}/4</h3><div class="chips">${buys}</div><div class="chips">${sells}</div></div>`;
+    })
+    .join('');
+  return `<main class="arena camp">
+    <h1>🔥 ${t('camp.title')}</h1>
+    <p>${t('camp.rested')}</p>
+    ${ups || ''}
+    <h2>${t('camp.shop')}</h2>
+    ${shop}
+    ${forkHtml(c)}
+    <div class="recap"><b>${t('camp.lastTime')}</b><ul>${c.recap.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></div>
+    <button class="btn big primary" data-act="camp-done">${t(isFinished(c) ? 'camp.finish' : 'camp.next')}</button>
+    <button class="btn small ghost" data-act="to-title-keep">${t('camp.switch')}</button>
+  </main>`;
+}
+
+function arenaScreen(): string {
+  const monsterCard = (m: MonsterDef) => `
+    <button class="monster-card" data-act="fight" data-v="${m.id}">
+      <span class="m-emoji">${m.emoji}</span>
+      <span class="m-name">${m.name}${state.seen.has(m.id) ? ' 📖' : ''}</span>
+      <span class="m-stat">${t('arena.power', { n: m.ac })}</span>
+      <span class="m-desc">${m.desc}</span>
+    </button>`;
+  return `
+  <main class="arena">
+    <div class="topbar">
+      <button class="btn small ghost" data-act="goto-setup">${t('arena.back')}</button>
+      <button class="btn small ghost" data-act="to-title-keep">${t('camp.switch')}</button>
+      <h1>${t('arena.title')}</h1>
+      <button class="btn small" data-act="rest">${t('arena.rest')}</button>
+    </div>
+    ${state.flash ? `<p class="flash">${state.flash}</p>` : ''}
+    <div class="party">${state.party.map((h) => heroCard(h, null)).join('')}</div>
+    ${chapterCard()}
+    <h2>${t('arena.pick')}</h2>
+    <h3>${t('arena.minions')}</h3>
+    <div class="monster-grid">${MONSTERS.filter((m) => m.kind === 'minion').map(monsterCard).join('')}</div>
+    <h3>${t('arena.elites')}</h3>
+    <div class="monster-grid">${MONSTERS.filter((m) => m.kind === 'elite').map(monsterCard).join('')}</div>
+    ${sheetOverlay()}
+  </main>`;
+}
+
+function heroCard(h: Hero, b: Battle | null): string {
+  const species = getSpecies(h.speciesId);
+  const cls = getClass(h.classId);
+  const active = b && b.outcome === 'ongoing' && currentHero(b).id === h.id;
+  const tags: string[] = [];
+  if (!isUp(h)) tags.push(`💫 ${t('battle.dizzy')}`);
+  if (courageOf(h) > 0) tags.push(`💪×${courageOf(h)}`);
+  if (b) {
+    if (b.dodging.includes(h.id)) tags.push(`💨 ${t('battle.dodging')}`);
+    if (b.raging.includes(h.id)) tags.push(`😡 ${t('battle.rage')}`);
+    if (b.blessed.includes(h.id)) tags.push(`🙏 ${t('battle.blessed')}`);
+    if (b.helped.includes(h.id)) tags.push(`🤝 ${t('battle.helped')}`);
+    if (b.inspired[h.id]) tags.push(`🎶 ${t('battle.inspired')}`);
+    if (b.markedBy === h.id) tags.push(`🎯 ${t('battle.marked')}`);
+    tags.push(`${h.row === 'front' ? '⬆️' : '⬇️'} ${t(`battle.row.${h.row}`)}`);
+  }
+  return `
+  <div class="hero-card ${active ? 'active' : ''} ${isUp(h) ? '' : 'down'}" data-act="open-sheet" data-v="${h.id}" role="button" tabindex="0" title="${t('sheet.open')}">
+    <div class="avatar">${species.emoji}${cls.emoji}</div>
+    <div class="hero-info">
+      <div class="hero-name">${esc(h.name)}</div>
+      <div class="hero-sub">${species.name} ${cls.name} · 🛡️ ${armorClass(h)}</div>
+      ${hearts(h)}
+      <div class="hero-meta">${h.inspiration ? '✨ ' : ''}⭐ ${h.stars} · 🪙 ${h.gold}${cls.slots ? ` · 🔮 ${h.slots}` : ''}</div>
+      <div class="hero-items">${h.weapons.map((w) => getWeapon(w).emoji).join(' ')} | ${h.items.map((i) => itemEmoji(i)).join(' ') || '—'}</div>
+      ${tags.length ? `<div class="tags">${tags.map((x) => `<span class="tag">${x}</span>`).join('')}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+const ITEM_EMOJI: Record<string, string> = { potion: '🧪', smokeBomb: '💨', torch: '🕯️', rope: '🪢', key: '🗝️', snack: '🍪', clover: '🍀', thievesTools: '🧰', waterFlask: '💧' };
+const itemEmoji = (id: string) => ITEM_EMOJI[id] ?? '?';
+
+// ---- battle
+
+function battleScreen(): string {
+  const b = state.battle!;
+  const m = b.monster;
+  const elite = isElite(b);
+  const emojis = Array.from({ length: Math.max(1, b.count) }, () => m.emoji).join('');
+  const hpBar = elite
+    ? `<div class="hpbar"><div style="width:${(100 * b.monsterHp) / b.monsterMaxHp}%"></div><span>${b.monsterHp} / ${b.monsterMaxHp}</span></div>`
+    : `<div class="power">${t('battle.power', { n: monsterAc(b) })}${b.count > 1 ? ` · ${t('battle.count', { n: b.count })}` : ''}</div>`;
+  return `
+  <main class="battle">
+    <section class="monster-zone">
+      <div class="monster-big ${b.outcome === 'ongoing' ? 'bob' : ''}">${emojis}</div>
+      <div class="monster-info">
+        <h2>${m.name} ${elite ? `<span class="round">${t('battle.round', { n: b.round })}</span>` : ''}</h2>
+        ${hpBar}
+        <div class="m-tags"><span class="badge">🛡️ ${t('battle.monsterAc', { n: monsterAc(b) })}</span>${b.personality ? `<span class="badge">${t(`tag.${b.personality}`)}</span>` : ''}${b.tired ? `<span class="badge dis">${t('battle.tired')}</span>` : ''}</div>
+        ${shieldBanner(b)}
+        ${elite && b.intent && b.outcome === 'ongoing' ? `<div class="intent">${intentText(b)}</div>` : ''}
+        <button class="btn small ghost" data-act="hint">💡 ${t('battle.hint')}</button>
+        ${b.outcome === 'ongoing' ? `<button class="btn small ghost" data-act="leave">🏳️ ${t('battle.leave')}</button>` : ''}
+        ${state.showHint ? `<p class="hint">${m.hint}</p>` : ''}
+      </div>
+    </section>
+    <section class="log log-top" aria-live="polite">${b.log.slice(-8).reverse().map((e, i) => `<p class="${e.tone ?? ''} ${i === 0 ? 'latest' : ''}">${t(e.key, e.params, e.v)}</p>`).join('')}</section>
+    <section class="party">${b.heroes.map((h) => heroCard(h, b)).join('')}</section>
+    ${b.outcome === 'ongoing' ? actionPanel(b) : ''}
+    ${state.roll ? rollOverlay(state.roll) : ''}
+    ${b.outcome !== 'ongoing' ? resultOverlay(b) : ''}
+    ${sheetOverlay()}
+  </main>`;
+}
+
+function shieldBanner(b: Battle): string {
+  if (b.parley === 'open' && b.outcome === 'ongoing') return `<div class="shield open">${t('battle.parley')}</div>`;
+  if (!b.shield || !b.resources || b.outcome !== 'ongoing') return '';
+  const s = b.monster.shield!;
+  const res = [...new Set(s.options.map((o) => o.resource))].map((r) => `${t(`resource.${r}.icon`)} ${b.resources![r] ?? 0}`).join(' ');
+  const key = b.shield.exposed ? 'battle.shield.open' : isShielded(b) ? `battle.shield.${s.mode}` : 'battle.shield.faded';
+  return `<div class="shield ${b.shield.exposed ? 'open' : ''}">${t(key)} <b>${res}</b></div>`;
+}
+
+function intentText(b: Battle): string {
+  const i = b.intent!;
+  const icon = { attack: '⚔️', charge: '⚡', guard: '🛡️', breath: '🔥' }[i.type];
+  const target = i.target ? b.heroes.find((h) => h.id === i.target)?.name ?? '' : '';
+  const dmg = `${b.monster.damage}${b.chargeBonus ? `+${b.chargeBonus}` : ''}`;
+  return `${icon} ${t(`battle.intent.${i.type}`, { monster: b.monster.name, hero: esc(target), dmg, row: i.row ?? '' })}`;
+}
+
+function actionPanel(b: Battle): string {
+  const hero = currentHero(b);
+  if (state.picking) {
+    const opt = state.picking;
+    return `
+    <section class="panel actions">
+      <h3>${t('battle.chooseTarget')}</h3>
+      <div class="action-grid">
+        ${(opt.targets ?? []).map((id) => {
+          const h = b.heroes.find((x) => x.id === id)!;
+          return `<button class="btn" data-act="target" data-v="${id}">${getSpecies(h.speciesId).emoji} ${esc(h.name)} ${hearts(h)}</button>`;
+        }).join('')}
+        <button class="btn ghost" data-act="cancel-target">${t('battle.cancel')}</button>
+      </div>
+    </section>`;
+  }
+  const opts = actionOptions(b);
+  const groups: ActionGroup[] = ['attack', 'magic', 'team', 'talk', 'item'];
+  const html = groups
+    .map((g) => {
+      const items = opts.map((o, i) => ({ o, i })).filter((x) => x.o.group === g);
+      if (!items.length) return '';
+      return `<div class="action-group"><h4>${t(`group.${g}`)}</h4><div class="action-grid">${items
+        .map(({ o, i }) => `
+        <button class="btn action ${o.enabled ? '' : 'disabled'}" data-act="action" data-i="${i}" ${o.enabled ? '' : 'aria-disabled="true"'}>
+          <span class="a-icon">${o.icon}</span>
+          <span class="a-label">${t(o.labelKey, o.labelParams)}${o.free ? ` <small>(${t('battle.freeAction')})</small>` : ''}</span>
+          ${!o.enabled && o.reasonKey ? `<span class="a-reason">${t(o.reasonKey)}</span>` : ''}
+        </button>`).join('')}</div></div>`;
+    })
+    .join('');
+  return `
+  <section class="panel actions">
+    <h3>${getSpecies(hero.speciesId).emoji}${getClass(hero.classId).emoji} ${t('battle.turn', { hero: esc(hero.name) })} — ${t('battle.choose')}</h3>
+    ${html}
+  </section>`;
+}
+
+function reasonBadges(spec: CheckSpec): string {
+  const kind = rollKind(spec);
+  const adv = spec.adv.map((k) => `<span class="badge">▲ ${t(k)}</span>`).join('');
+  const dis = spec.dis.map((k) => `<span class="badge dis">▼ ${t(k)}</span>`).join('');
+  const note = spec.adv.length && spec.dis.length ? `<span class="badge dis">=</span>` : '';
+  return `<div class="m-tags">${kind === 'adv' ? `<b>${t('roll.advantage')}!</b> ` : kind === 'dis' ? `<b>${t('roll.disadvantage')}</b> ` : ''}${adv}${dis}${note}</div>`;
+}
+
+function rollOverlay(r: RollState): string {
+  const hero = r.hero;
+  const count = d20Count(r.spec);
+  const header = `<h2>${t('roll.need', { action: t(r.spec.actionKey), target: r.spec.target })}</h2>${reasonBadges(r.spec)}`;
+  let body = '';
+  if (r.phase === 'ready') {
+    const kind = rollKind(r.spec);
+    body = `<div class="dice-row">${Array.from({ length: count }, () => dieHtml('20')).join('')}</div>
+      ${courageButtons(r)}
+      <button class="btn big primary" data-act="roll">🎲 ${t(kind === 'adv' ? 'roll.rollAdv' : kind === 'dis' ? 'roll.rollDis' : 'roll.roll')}</button>`;
+  } else if (r.phase === 'rolling') {
+    body = `<div class="dice-row rolling" id="rolling-dice">${Array.from({ length: count }, () => dieHtml(1, 'shake')).join('')}</div>`;
+  } else if (r.phase === 'enter') {
+    body = `<p>${t(count === 2 ? 'roll.enterDice2' : 'roll.enterDice')}</p>
+      <div class="enter-row">${Array.from({ length: count }, (_, d) => `<label>${t('roll.die', { n: d + 1 })} <input class="d20-input" type="number" min="1" max="20" inputmode="numeric" data-d="${d}" value="${r.entered[d] ?? ''}"></label>`).join('')}</div>
+      ${courageButtons(r)}
+      <button class="btn big primary" data-act="enter-done">OK</button>`;
+  } else if (r.phase === 'lucky') {
+    body = `<div class="dice-row">${dieHtml(1, 'nat1')}</div><p class="funny">${t('roll.lucky')}</p>
+      <button class="btn big primary" data-act="lucky-reroll">🎲 ${t('roll.roll')}</button>`;
+  } else {
+    const res = r.result!;
+    const showTotal = hero.mathMode === 'show' || r.answer !== undefined;
+    const kept = res.rolls.indexOf(res.d20);
+    const dice = res.rolls.map((n, i) => dieHtml(n, `${res.rolls.length > 1 && i !== kept ? 'dim' : ''} ${i === kept && res.nat20 ? 'nat20' : ''} ${i === kept && res.nat1 ? 'nat1' : ''}`)).join('');
+    const eq = `
+      <div class="equation">
+        ${dice}
+        ${r.spec.mods.map((m) => `<span class="op">${m.value < 0 ? '−' : '+'}</span><span class="mod" title="${t(m.key)}">${m.icon} ${Math.abs(m.value)}<small>${t(m.key)}</small></span>`).join('')}
+        ${res.bonus.map((b) => `<span class="op">+</span><span class="mod">${bonusDieHtml(b.sides, b.value)}<small>${t(b.key)}</small></span>`).join('')}
+        <span class="op">=</span><span class="total">${showTotal ? res.total : '?'}</span>
+      </div>`;
+    if (r.phase === 'quiz') {
+      body = `${eq}<p class="question">${t('roll.whatTotal')}</p>
+        <div class="choices">${r.choices!.map((c) => `<button class="btn big choice" data-act="answer" data-v="${c}">${c}</button>`).join('')}</div>`;
+    } else {
+      const quizMsg = r.answer === undefined ? '' : r.answer === res.total ? `<p class="good">${t('roll.correct')}${r.gotInspiration ? ' ✨ Heroic Inspiration!' : ''}</p>` : `<p class="info">${t('roll.wrong', { total: res.total })}</p>`;
+      let special = '';
+      if (res.nat1) special = `<p class="funny">${t('roll.nat1')}</p>`;
+      else if (res.nat20) special = `<p class="good">${t('roll.nat20')}${r.spec.attack ? ' ' + t('roll.crit') : ''}</p>`;
+      const verdict = res.success
+        ? `<p class="verdict good">✅ ${t('roll.success', { total: res.total, target: r.spec.target })}</p>`
+        : `<p class="verdict bad">❌ ${t('roll.fail', { total: res.total, target: r.spec.target })}</p>`;
+      const rerolls = res.success ? [] : rerollSources(hero);
+      body = `${eq}${quizMsg}${special}${verdict}
+        <div class="choices">
+          ${rerolls.map((s) => `<button class="btn" data-act="reroll" data-v="${s}">🔄 ${t('roll.rerollWith', { source: t(`reroll.${s}`) })}</button>`).join('')}
+          <button class="btn big primary" data-act="roll-continue">${t('roll.continue')}</button>
+        </div>`;
+    }
+  }
+  return `<div class="overlay"><div class="dialog roll-dialog">${header}${body}</div></div>`;
+}
+
+function courageButtons(r: RollState): string {
+  const hero = r.hero;
+  const have = courageOf(hero);
+  if (have < 1) return '';
+  const spend = r.spec.adv.length ? '' : `<button class="btn small" data-act="use-courage">💪 ${t('roll.useCourage', { n: have })}</button>`;
+  const give = state.party
+    .filter((h) => h !== hero && courageOf(h) < 3)
+    .map((h) => `<button class="btn small ghost" data-act="give-courage" data-v="${h.id}">🎁 ${t('roll.giveCourage', { hero: esc(h.name) })}</button>`)
+    .join('');
+  return `<div class="courage-row">${spend}${give}</div>`;
+}
+
+function resultOverlay(b: Battle): string {
+  const icon = b.ending ? b.monster.emoji : { won: '🏆', befriended: '💛', fled: '💨', lost: '💫', retreat: '👣', ongoing: '' }[b.outcome];
+  return `
+  <div class="overlay"><div class="dialog result">
+    <div class="result-icon">${icon}</div>
+    <h1>${t(`result.${b.outcome}`)}</h1>
+    ${b.ending ? `<div class="read-aloud ending">${esc(b.ending.text)}</div>` : ''}
+    ${b.outcome === 'lost' ? `<p>${t(state.dungeon ? 'result.lostDungeon' : 'result.lostSub')}</p>` : ''}
+    ${b.outcome === 'retreat' ? `<p>${t('result.retreatSub')}</p>` : ''}
+    <section class="log result-log" aria-label="${t('result.whatHappened')}"><h4>${t('result.whatHappened')}</h4>${b.log.filter((e) => e.key !== 'log.ending').slice(-10).reverse().map((e, i) => `<p class="${e.tone ?? ''} ${i === 0 ? 'latest' : ''}">${t(e.key, e.params, e.v)}</p>`).join('')}</section>
+    ${state.dungeon
+      ? `<button class="btn big primary" data-act="back-dungeon">${t('result.backCave')}</button>`
+      : `<button class="btn big primary" data-act="back-arena">${t('result.back')}</button>`}
+  </div></div>`;
+}
+
+// ---------------------------------------------------------------- events
+
+function onInput(e: Event): void {
+  const el = e.target as HTMLInputElement;
+  if (el.dataset.field === 'campaignName') {
+    state.campaignName = el.value;
+    return;
+  }
+  if (el.dataset.field !== 'name') return;
+  const i = Number(el.dataset.i);
+  state.drafts[i].name = el.value;
+  // Update the tab label without re-rendering, so the text box keeps focus.
+  const tab = root.querySelector(`[data-tab-name="${i}"]`);
+  if (tab) tab.textContent = el.value || t('setup.hero', { n: i + 1 });
+}
+
+function onChange(e: Event): void {
+  const el = e.target as HTMLSelectElement;
+  const field = el.dataset.field;
+  if (field === 'import') {
+    const file = (el as unknown as HTMLInputElement).files?.[0];
+    if (!file) return;
+    void file.text().then((text) => {
+      const id = importSave(localStorage, text);
+      state.titleMsg = id ? t('app.slot.imported') : t('app.slot.importFail');
+      render();
+    });
+    return;
+  }
+  if (!field || field === 'name' || field === 'campaignName') return;
+  const d = state.drafts[Number(el.dataset.i)];
+  (d as unknown as Record<string, string>)[field] = el.value;
+  render();
+}
+
+/** A mistake inside a button press must never freeze the screen: show the game as it is, with a note. */
+function onClick(e: Event): void {
+  try {
+    handleClick(e);
+  } catch (err) {
+    console.error(err);
+    state.roll = null;
+    state.picking = null;
+    if (state.dungeon && state.screen === 'dungeon') state.dungeon.log.push({ key: 'app.hiccup', params: {}, tone: 'bad' });
+    else state.flash = t('app.hiccup');
+    try {
+      render();
+    } catch (err2) {
+      console.error(err2);
+    }
+  }
+}
+
+function handleClick(e: Event): void {
+  const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-act]');
+  if (!btn || btn.hasAttribute('disabled')) return;
+  const act = btn.dataset.act!;
+  const v = btn.dataset.v ?? '';
+  const i = Number(btn.dataset.i ?? -1);
+
+  // While the dice are on screen, only the dice buttons count.
+  const ROLL_ACTS = ['use-courage', 'give-courage', 'roll', 'enter-done', 'lucky-reroll', 'answer', 'reroll', 'roll-continue'];
+  if (state.roll && !ROLL_ACTS.includes(act)) return;
+  if (!state.roll && ROLL_ACTS.includes(act) && act !== 'roll-continue') return;
+  if (!state.roll && act === 'roll-continue') return;
+
+  switch (act) {
+    case 'goto-setup':
+      state.screen = 'setup';
+      break;
+    case 'new-campaign':
+      // One pack: straight to the party builder. Several: choose the adventure first.
+      if (listPacks().length > 1) state.screen = 'packs';
+      else startSetup(listPacks()[0]?.id ?? DEFAULT_PACK);
+      break;
+    case 'pick-pack':
+      startSetup(v);
+      break;
+    case 'add-hero':
+      state.drafts.push({ name: '', speciesId: rng.pick(SPECIES).id, classId: rng.pick(CLASSES).id, backgroundId: rng.pick(BACKGROUNDS).id, extraWeaponId: '', difficulty: 'standard', mathMode: 'show' });
+      state.editing = state.drafts.length - 1;
+      break;
+    case 'edit-hero':
+      state.editing = i;
+      break;
+    case 'remove-hero':
+      state.drafts.splice(i, 1);
+      state.editing = Math.max(0, Math.min(state.editing, state.drafts.length - 1));
+      break;
+    case 'random-hero':
+      randomizeDraft(state.drafts[i]);
+      break;
+    case 'random-party':
+      state.drafts.forEach(randomizeDraft);
+      break;
+    case 'pick-species':
+      state.drafts[i].speciesId = v;
+      break;
+    case 'pick-bg':
+      state.drafts[i].backgroundId = v;
+      break;
+    case 'pick-class':
+      state.drafts[i].classId = v;
+      state.drafts[i].extraWeaponId = '';
+      break;
+    case 'tone':
+      setTone(v as Tone);
+      localStorage.setItem('dd.tone', v);
+      break;
+    case 'dice-mode':
+      state.diceMode = v as DiceMode;
+      break;
+    case 'start-party':
+      state.party = state.drafts.map((d) => createHero({ ...d, extraWeaponId: d.extraWeaponId || undefined }));
+      state.campaign = newCampaign(CONTENT.pack.id, state.party, state.campaignName.trim() || state.party.map((h) => h.name).join(' & '));
+      state.campaignName = '';
+      state.flash = null;
+      state.screen = 'arena';
+      break;
+    case 'rest':
+      state.party.forEach(rest);
+      state.flash = t('arena.rested');
+      break;
+    case 'fight':
+      if (state.party.every((h) => !isUp(h))) state.party.forEach(rest);
+      state.battle = startBattle(getMonster(v), state.party, rng);
+      state.showHint = false;
+      state.flash = null;
+      state.sheet = null;
+      state.screen = 'battle';
+      break;
+    case 'hint':
+      state.showHint = !state.showHint;
+      break;
+    case 'action':
+      chooseAction(i);
+      break;
+    case 'target':
+      if (state.picking) doAction(withTarget(state.picking.action, v));
+      state.picking = null;
+      break;
+    case 'cancel-target':
+      state.picking = null;
+      break;
+    case 'roll':
+      startRolling();
+      return;
+    case 'enter-done': {
+      const r = state.roll!;
+      const vals = [...root.querySelectorAll<HTMLInputElement>('.d20-input')].map((el) => Number(el.value));
+      r.entered = vals;
+      if (vals.some((n) => !Number.isInteger(n) || n < 1 || n > 20)) break;
+      showDice(vals);
+      break;
+    }
+    case 'lucky-reroll': {
+      const r = state.roll!;
+      r.luckyUsed = true;
+      r.entered = [null, null];
+      if (state.diceMode === 'virtual') {
+        startRolling();
+        return;
+      }
+      r.phase = 'enter';
+      break;
+    }
+    case 'answer': {
+      const r = state.roll!;
+      r.answer = Number(v);
+      if (r.answer === r.result!.total) r.gotInspiration = awardStar(r.hero);
+      r.phase = 'result';
+      break;
+    }
+    case 'reroll': {
+      spendReroll(state.roll!.hero, v as RerollSource);
+      const r = state.roll!;
+      r.result = undefined;
+      r.answer = undefined;
+      r.gotInspiration = false;
+      r.luckyUsed = false;
+      r.entered = [null, null];
+      r.phase = state.diceMode === 'virtual' ? 'ready' : 'enter';
+      break;
+    }
+    case 'use-courage':
+      spendCourage(state.roll!.hero, state.roll!.spec);
+      break;
+    case 'give-courage': {
+      const to = state.party.find((h) => h.id === v);
+      if (to) giveCourage(state.roll!.hero, to);
+      break;
+    }
+    case 'roll-continue': {
+      const r = state.roll!;
+      state.roll = null;
+      if (!r.result!.success && earnCourage(r.hero)) state.dungeon?.log.push({ key: 'dlog.courage', params: { hero: r.hero.name }, tone: 'good' });
+      r.onDone(r.result!);
+      break;
+    }
+    case 'open-sheet':
+      state.sheet = v;
+      break;
+    case 'close-sheet':
+      state.sheet = null;
+      break;
+    case 'leave':
+      state.roll = null;
+      state.picking = null;
+      if (state.dungeon && state.battle) {
+        resolveFight(state.dungeon, state.battle);
+        state.screen = 'dungeon';
+      } else state.screen = 'arena';
+      state.battle = null;
+      break;
+    case 'back-dungeon':
+      resolveFight(state.dungeon!, state.battle!);
+      state.battle = null;
+      state.screen = 'dungeon';
+      break;
+    case 'enter-cave':
+      state.party.forEach(rest);
+      state.dungeon = createDungeon(chapterOf(state.campaign?.chapter ?? 1), state.party, rng, state.campaign?.flags ?? {});
+      state.dIntro = true;
+      state.flash = null;
+      state.sheet = null;
+      state.screen = 'dungeon';
+      break;
+    case 'move':
+      move(state.dungeon!, v as Dir, rng);
+      break;
+    case 'end-turn':
+      endTurn(state.dungeon!);
+      break;
+    case 'd-helpup':
+      helpUp(state.dungeon!, v, rng);
+      break;
+    case 'd-potion':
+      usePotion(state.dungeon!, v, rng);
+      break;
+    case 'd-fight': {
+      const d = state.dungeon!;
+      const p = d.pending;
+      if (p?.type !== 'fight') break;
+      const heroes = p.heroIds.map((id) => d.heroes.find((h) => h.id === id)!);
+      state.battle = startBattle(getMonster(p.monster), heroes, rng, { oneShot: p.oneShot, resources: d.resources, friends: [...Object.keys(state.campaign?.flags ?? {}).filter((k) => k.startsWith('friend:')).map((k) => k.slice(7)), ...d.friends] });
+      state.showHint = false;
+      state.screen = 'battle';
+      break;
+    }
+    case 'd-trap': {
+      const d = state.dungeon!;
+      const p = d.pending;
+      if (p?.type !== 'trap') break;
+      const hero = d.heroes.find((h) => h.id === p.heroId)!;
+      startRoll(hero, trapCheck(d), (result) => resolveTrap(d, result.success, rng));
+      break;
+    }
+    case 'd-take': {
+      const d = state.dungeon!;
+      const p = d.pending;
+      if (p?.type !== 'loot') break;
+      const hero = d.heroes.find((h) => h.id === p.heroId)!;
+      takeLoot(d, lootChoices(hero, p.loot)[i] ?? null);
+      break;
+    }
+    case 'd-intro':
+      state.dIntro = false;
+      break;
+    case 'd-story': {
+      const d = state.dungeon!;
+      const p = d.pending;
+      if (p?.type !== 'story') break;
+      const hero = d.heroes.find((h) => h.id === p.heroId)!;
+      const spec = storyCheck(d, v);
+      if (spec) startRoll(hero, spec, (result) => resolveStory(d, v, result.success, rng));
+      else resolveStory(d, v, true, rng);
+      break;
+    }
+    case 'pz-hint':
+      puzzleAction(state.dungeon!, { type: 'hint' });
+      break;
+    case 'pz-pick':
+      puzzleAction(state.dungeon!, { type: 'pick', i: Number(v) });
+      break;
+    case 'pz-add':
+      puzzleAction(state.dungeon!, { type: 'add', v });
+      break;
+    case 'pz-clear':
+      puzzleAction(state.dungeon!, { type: 'clear' });
+      break;
+    case 'pz-serve':
+      puzzleAction(state.dungeon!, { type: 'serve' });
+      break;
+    case 'pz-symbol':
+      puzzleAction(state.dungeon!, { type: 'symbol', v });
+      break;
+    case 'pz-skip':
+      puzzleSkip(state.dungeon!);
+      break;
+    case 'pz-force': {
+      const d = state.dungeon!;
+      const p = d.pending;
+      const spec = puzzleForceCheck(d);
+      if (p?.type !== 'puzzle' || !spec) break;
+      const hero = d.heroes.find((h) => h.id === p.heroId)!;
+      startRoll(hero, spec, (result) => puzzleForceResolve(d, result.success));
+      break;
+    }
+    case 'd-story-skip':
+      skipStory(state.dungeon!);
+      break;
+    case 'd-leave-loot':
+      takeLoot(state.dungeon!, null);
+      break;
+    case 'd-exit':
+    case 'd-quit': {
+      const d = state.dungeon!;
+      leaveDungeon(d);
+      state.dungeon = null;
+      if (state.campaign && d.outcome === 'won') {
+        finishChapter(state.campaign, d, state.seen);
+        state.campUps = campLevelUps(state.campaign);
+        state.screen = 'camp';
+        break;
+      }
+      state.flash = t('arena.backFromCave');
+      state.screen = 'arena';
+      break;
+    }
+    case 'slot-delete':
+      state.confirmDelete = v;
+      break;
+    case 'slot-delete-no':
+      state.confirmDelete = null;
+      break;
+    case 'slot-delete-yes':
+      deleteSave(localStorage, v);
+      state.confirmDelete = null;
+      break;
+    case 'slot-export': {
+      const text = exportSave(localStorage, v);
+      const name = listSaves(localStorage).find((x) => x.id === v)?.name ?? 'save';
+      if (text) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+        a.download = `quest-table-${name.replace(/[^\w\u4e00-\u9fff-]+/g, '_')}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        state.titleMsg = t('app.slot.exported');
+      }
+      break;
+    }
+    case 'continue': {
+      const saved = loadGame(localStorage, v || undefined);
+      if (!saved) break;
+      state.campaign = saved.campaign;
+      state.party = saved.campaign.party;
+      rng.setState(saved.rng.getState());
+      state.seen = new Set(saved.campaign.collection);
+      state.dungeon = saved.dungeon;
+      state.battle = null;
+      state.roll = null;
+      state.flash = null;
+      state.dIntro = false;
+      state.screen = saved.dungeon ? 'dungeon' : 'arena';
+      break;
+    }
+    case 'to-title-keep':
+      state.confirmDelete = null;
+      state.titleMsg = null;
+      state.screen = 'title';
+      break;
+    case 'to-title':
+      if (state.campaign) deleteSave(localStorage, state.campaign.id);
+      state.campaign = null;
+      state.screen = 'title';
+      break;
+    case 'camp-buy': {
+      const h = state.campaign!.party[i];
+      const item = shopItems().find((x) => x.id === v);
+      if (h && item) buy(h, item);
+      break;
+    }
+    case 'camp-sell': {
+      const h = state.campaign!.party[i];
+      if (h) sell(h, v as never);
+      break;
+    }
+    case 'camp-fork': {
+      const fork = chapterOf((state.campaign?.chapter ?? 2) - 1)?.fork;
+      if (fork && fork.options.includes(v)) state.campaign!.flags[fork.id] = v;
+      break;
+    }
+    case 'camp-done':
+      state.campUps = [];
+      state.flash = null;
+      state.screen = 'arena';
+      break;
+    case 'back-arena':
+      if (state.battle?.outcome === 'lost') state.party.forEach(rest);
+      state.battle = null;
+      state.screen = 'arena';
+      break;
+    default:
+      return;
+  }
+  render();
+}
+
+/** Random species, class and background (the hero's name and settings stay). */
+function randomizeDraft(d: HeroDraft): void {
+  d.speciesId = rng.pick(SPECIES).id;
+  d.classId = rng.pick(CLASSES).id;
+  d.backgroundId = rng.pick(BACKGROUNDS).id;
+  d.extraWeaponId = '';
+}
+
+function chooseAction(index: number): void {
+  const opt = actionOptions(state.battle!)[index];
+  if (!opt?.enabled) return;
+  if (opt.targets && opt.targets.length > 1) {
+    state.picking = opt;
+    return;
+  }
+  doAction(opt.action);
+}
+
+function withTarget(action: Action, target: string): Action {
+  return 'target' in action ? { ...action, target } : action;
+}
+
+function doAction(action: Action): void {
+  const b = state.battle!;
+  const spec = buildCheck(b, action);
+  if (!spec) {
+    performAction(b, action, rng);
+    afterBattleStep();
+    return;
+  }
+  startRoll(currentHero(b), spec, (result) => {
+    performAction(b, action, rng, result);
+    afterBattleStep();
+  });
+}
+
+function startRoll(hero: Hero, spec: CheckSpec, onDone: (result: CheckResult) => void): void {
+  state.roll = { hero, spec, onDone, phase: state.diceMode === 'virtual' ? 'ready' : 'enter', entered: [null, null] };
+}
+
+function afterBattleStep(): void {
+  const b = state.battle!;
+  if (b.outcome === 'won' || b.outcome === 'befriended') state.seen.add(b.monster.id);
+}
+
+/** Shake the dice for a moment, then show the real roll. */
+function startRolling(): void {
+  const r = state.roll!;
+  r.phase = 'rolling';
+  render();
+  const count = d20Count(r.spec);
+  const final = Array.from({ length: count }, () => rollD20(rng));
+  let ticks = 0;
+  const timer = setInterval(() => {
+    const box = document.getElementById('rolling-dice');
+    ticks++;
+    if (box && ticks < 10) {
+      box.innerHTML = final.map(() => dieHtml(rng.int(1, 20), 'shake')).join('');
+      return;
+    }
+    clearInterval(timer);
+    showDice(final);
+    render();
+  }, 80);
+}
+
+function showDice(rolls: number[]): void {
+  const r = state.roll!;
+  const hero = r.hero;
+  r.result = evaluateCheck(r.spec, rolls, rng);
+  if (r.result.luckyPending && !r.luckyUsed) {
+    r.phase = 'lucky';
+    return;
+  }
+  if (hero.mathMode === 'quiz') {
+    r.choices = quizChoices(r.result.total, rng);
+    r.phase = 'quiz';
+  } else {
+    r.phase = 'result';
+  }
+}

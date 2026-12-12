@@ -1,0 +1,344 @@
+{
+ "id": "foggyPier",
+ "name": "Foggy Pier",
+ "emoji": "⚓",
+ "intro": "chapter.foggyPier.intro",
+ "boss": "captainGus",
+ "bossDistance": [
+  4,
+  5
+ ],
+ "mimicChance": 0,
+ "zones": {
+  "mouth": {
+   "tiles": {
+    "corridor": 3,
+    "monster": 2,
+    "treasure": 1,
+    "mystery": 1,
+    "campfire": 1
+   },
+   "monsters": [
+    "fogShadow",
+    "bucketDuck",
+    "gullKid",
+    "crabGuard"
+   ]
+  },
+  "warren": {
+   "tiles": {
+    "corridor": 4,
+    "monster": 4,
+    "treasure": 2,
+    "trap": 2,
+    "campfire": 1,
+    "mystery": 1
+   },
+   "monsters": [
+    "fogShadow",
+    "crabGuard",
+    "bucketDuck",
+    "gullKid",
+    "pigeon",
+    "alleyCat"
+   ]
+  },
+  "throne": {
+   "tiles": {
+    "monster": 3,
+    "trap": 1,
+    "corridor": 1
+   },
+   "monsters": [
+    "fogShadow",
+    "crabGuard",
+    "gullKid",
+    "guardDog"
+   ]
+  }
+ },
+ "story": [
+  {
+   "id": "runawayBoat",
+   "emoji": "🚤",
+   "zone": "mouth",
+   "options": [
+    {
+     "id": "row",
+     "ability": "str",
+     "skill": "athletics",
+     "dc": 11
+    },
+    {
+     "id": "steer",
+     "ability": "dex",
+     "skill": "acrobatics",
+     "dc": 11
+    },
+    {
+     "id": "anchor",
+     "ability": "int",
+     "skill": "investigation",
+     "dc": 12
+    }
+   ],
+   "success": [
+    "star",
+    "loot"
+   ],
+   "fail": [
+    "hurt"
+   ],
+   "always": true
+  },
+  {
+   "id": "oldBoot",
+   "emoji": "🥾",
+   "zone": "mouth",
+   "options": [
+    {
+     "id": "reel",
+     "ability": "str",
+     "skill": "athletics",
+     "dc": 11
+    },
+    {
+     "id": "look",
+     "ability": "wis",
+     "skill": "perception",
+     "dc": 12
+    },
+    {
+     "id": "rope",
+     "item": "rope"
+    }
+   ],
+   "success": [
+    "loot",
+    "clue"
+   ],
+   "fail": [
+    "hurt"
+   ]
+  },
+  {
+   "id": "harborMap",
+   "emoji": "🗺️",
+   "zone": "warren",
+   "options": [],
+   "success": [],
+   "fail": [],
+   "puzzle": "mirrors"
+  },
+  {
+   "id": "signalFlags",
+   "emoji": "🚩",
+   "zone": "warren",
+   "options": [],
+   "success": [],
+   "fail": [],
+   "puzzle": "pattern"
+  },
+  {
+   "id": "chimneyPath",
+   "emoji": "🏠",
+   "zone": "mouth",
+   "options": [
+    {
+     "id": "climb",
+     "ability": "dex",
+     "skill": "acrobatics",
+     "dc": 12
+    },
+    {
+     "id": "balance",
+     "ability": "dex",
+     "skill": "acrobatics",
+     "dc": 11
+    },
+    {
+     "id": "look",
+     "ability": "wis",
+     "skill": "perception",
+     "dc": 12
+    }
+   ],
+   "success": [
+    "loot",
+    "star"
+   ],
+   "fail": [
+    "hurt"
+   ],
+   "ifFlag": {
+    "key": "tickPath",
+    "value": "rooftops"
+   }
+  },
+  {
+   "id": "dockCrane",
+   "emoji": "🏗️",
+   "zone": "warren",
+   "options": [
+    {
+     "id": "turn",
+     "ability": "str",
+     "skill": "athletics",
+     "dc": 11
+    },
+    {
+     "id": "talk",
+     "ability": "cha",
+     "skill": "persuasion",
+     "dc": 11
+    },
+    {
+     "id": "snack",
+     "item": "snack"
+    }
+   ],
+   "success": [
+    "star",
+    "loot"
+   ],
+   "fail": [
+    "hurt"
+   ],
+   "ifFlag": {
+    "key": "tickPath",
+    "value": "docks"
+   },
+   "friend": "dockworker"
+  }
+ ],
+ "loot": [
+  {
+   "type": "weapon",
+   "id": "umbrella"
+  },
+  {
+   "type": "weapon",
+   "id": "frypan"
+  },
+  {
+   "type": "weapon",
+   "id": "waterPistol"
+  },
+  {
+   "type": "weapon",
+   "id": "cane"
+  },
+  {
+   "type": "armor",
+   "id": "tweedSuit"
+  },
+  {
+   "type": "item",
+   "id": "potion"
+  },
+  {
+   "type": "item",
+   "id": "potion"
+  },
+  {
+   "type": "item",
+   "id": "smokeBomb"
+  },
+  {
+   "type": "item",
+   "id": "torch"
+  },
+  {
+   "type": "item",
+   "id": "clover"
+  },
+  {
+   "type": "item",
+   "id": "snack"
+  },
+  {
+   "type": "item",
+   "id": "snack"
+  },
+  {
+   "type": "item",
+   "id": "key"
+  },
+  {
+   "type": "item",
+   "id": "rope"
+  },
+  {
+   "type": "resource",
+   "id": "battery",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "battery",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "battery",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "battery",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "battery",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "racket",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "racket",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "racket",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "racket",
+   "amount": 1
+  },
+  {
+   "type": "gold",
+   "amount": 3
+  },
+  {
+   "type": "gold",
+   "amount": 4
+  }
+ ],
+ "storyDraw": 4,
+ "resources": {
+  "battery": {
+   "start": 4,
+   "max": 6,
+   "campfire": 2
+  },
+  "racket": {
+   "start": 2,
+   "max": 5
+  }
+ },
+ "fork": {
+  "id": "bluePath",
+  "options": [
+   "front",
+   "alley"
+  ]
+ }
+}

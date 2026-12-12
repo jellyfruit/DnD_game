@@ -1,0 +1,1162 @@
+{
+ "resource.light.label": "Lantern light",
+ "resource.light.icon": "🏮",
+ "counter.shine": "Shine the lantern ({n} light)",
+ "counter.left": "Shine LEFT ⬅️ ({n} light)",
+ "counter.middle": "Shine MIDDLE ⬆️ ({n} light)",
+ "counter.right": "Shine RIGHT ➡️ ({n} light)",
+ "tell.oakheart.left": [
+  "Old Oakheart's LEFT branch trembles, and a shadow oozes out of it.",
+  "The shadow clings to Oakheart's LEFT side. A leaf drops from there."
+ ],
+ "tell.oakheart.middle": [
+  "The shadow bulges in the MIDDLE of Oakheart's trunk, right over his face.",
+  "Oakheart's MIDDLE trunk creaks, and the shadow squirms there."
+ ],
+ "tell.oakheart.right": [
+  "Old Oakheart's RIGHT branch twitches, and shadow drips from it.",
+  "The shadow tugs at Oakheart's RIGHT side. Dark mist leaks out."
+ ],
+ "fork.woodPath.stream": "🌊 Follow the stream",
+ "fork.woodPath.hills": "⛰️ Climb the hills",
+ "appear.lostWolf": [
+  "A tiny whimper comes from a bush. A grey wolf pup pokes out its nose, ears flat, tail between its legs. It looks lost.",
+  "Something small rustles in the ferns. A wolf pup stares at you with big, scared eyes and growls its tiniest growl."
+ ],
+ "appear.mushroomFolk": [
+  "A spotty red mushroom hops onto the path on two tiny feet. \"Halt!\" it squeaks. \"Who goes there?\"",
+  "A little mushroom in a red hat steps out from behind a log and puts its hands on its hips."
+ ],
+ "appear.willOWisp": [
+  "A pale blue flame drifts between the trees, bobbing, giggling. It wants you to follow it. Probably not a good idea.",
+  "A glowing blue light floats ahead and blinks at you, like it is playing a game."
+ ],
+ "appear.shadowSprite": [
+  "One of the shadows between the trees peels away from the dark and sits up. Two white eyes blink at you.",
+  "The shadow of a tree moves on its own. It leaps off the ground, a wiggly black shape with big white eyes."
+ ],
+ "appear.thornvine": [
+  "The bushes beside the path creak. Long thorny vines unroll like lazy snakes and reach for your boots.",
+  "A tangle of thorny green vines drops from a branch and sweeps across the path. It does not look friendly."
+ ],
+ "appear.shadowWolf": [
+  "A wolf made of night steps out of the dark, silent as fog. Only its glowing eyes show where its face is.",
+  "A shape slips between the trees, a wolf-shaped hole in the evening. Its eyes burn like two cold stars."
+ ],
+ "appear.oakheart": [
+  "Before you stands the oldest tree you have ever seen, wide as a house, with a face in the bark. A black shadow is wrapped around his branches, and his eyes glow a sleepy, grumpy red. \"WHO… WAKES… OLD OAKHEART?\""
+ ],
+ "chapter.whisperingWood.short": "The Lantern of Dawn flickers. Its light shows a path through the Whispering Wood, where an old shadow has trapped the guardian tree, Old Oakheart.",
+ "chapter.whisperingWood.intro": {
+  "cozy": [
+   "The Lantern of Dawn is warm in your hands. Its golden light falls on the forest path, and the path begins to glow, like a ribbon unrolling through the trees. The Whispering Wood is waiting. The trees whisper to each other, and you hear one word again and again: Oakheart. The old oak is grumpy and sleepy, and he needs your help."
+  ],
+  "adventurous": [
+   "With the Lantern of Dawn in your hand, you step into the Whispering Wood. The trees lean in close and murmur to each other. Between their trunks, shadows move that are not shadows of anything. Your lantern shows a faint golden path winding deep into the forest, toward Old Oakheart, the oldest tree in the world. Somewhere ahead, something is wrapped around him. The light of your lantern is precious here. Use it wisely."
+  ],
+  "spooky": [
+   "The forest does not like being looked at. Every tree whispers as you pass, and between them the shadows crawl in the wrong direction. The Lantern of Dawn throws a thin golden path through the dark, and where its light does not reach, something watches. Deep in the wood, Old Oakheart has not spoken in a hundred years. Tonight, he is awake."
+  ]
+ },
+ "chapter.whisperingWood.wonTitle": "Oakheart is free!",
+ "chapter.whisperingWood.won": {
+  "cozy": [
+   "Old Oakheart stretches his branches and yawns a huge, happy yawn. A tiny golden spark drifts into your lantern, and the whole wood sighs with relief. As you leave, the lantern glows on the trunk of a hill-side stone: a little pickaxe ⛏️, pointing north. Someone, somewhere, needs light."
+  ],
+  "adventurous": [
+   "The shadow breaks and scatters through the trees. Old Oakheart stands tall, glowing with morning color, and bows his great crown to you. A golden spark floats into your lantern, and it burns brighter. In its light, a symbol appears on a nearby stone: a pickaxe ⛏️, pointing north, toward the mountains. Something is waiting in the deep dark."
+  ],
+  "spooky": [
+   "The shadow tears free and flees into the trunks with a long, thin wail. Old Oakheart sighs, and the whole wood sighs with him. A golden spark rises from his bark and settles in your lantern. Then the lantern flickers, and a symbol burns itself into a nearby stone: a pickaxe ⛏️, pointing north. Far away, in the mountains, something answers the light."
+  ]
+ },
+ "chapter.whisperingWood.failTitle": "The wood goes quiet… for now",
+ "chapter.whisperingWood.fail": {
+  "cozy": [
+   "Your legs are tired and your eyes are heavy. Gentle roots curl around you and carry you to the forest edge, where a fox waits with a blanket in its mouth. Rest up. The wood will still be here, and so will Oakheart."
+  ],
+  "adventurous": [
+   "The shadows crowd closer, and the last of your strength fades. A friendly will-o'-wisp leads you out of the wood to a safe, mossy clearing. Rest, heal, and come back. Old Oakheart is still waiting."
+  ],
+  "spooky": [
+   "The dark pours over you like cold water. You wake in the clearing at the edge of the wood, lantern still glowing, though barely. Something kind carried you out. The trees are watching you quietly. They still hope."
+  ]
+ },
+ "whisperingWood:tile.start": "🌲 The forest edge",
+ "whisperingWood:tile.corridor": "A mossy path",
+ "whisperingWood:tile.monster": "A shady glade",
+ "whisperingWood:tile.treasure": "🧰 A hollow with something shiny",
+ "whisperingWood:tile.trap": "A tangle of roots",
+ "whisperingWood:tile.campfire": "🔥 A cozy clearing",
+ "whisperingWood:tile.mystery": "✨ A ring of glowing flowers",
+ "whisperingWood:tile.boss": "🌳 The Heart of the Oak",
+ "whisperingWood:zone.mouth": "The Forest Edge",
+ "whisperingWood:zone.warren": "The Misty Hollow",
+ "whisperingWood:zone.throne": "Near the Old Oak",
+ "whisperingWood:room.kind.start": "Behind you is the way home. Ahead, the trees whisper.",
+ "whisperingWood:room.kind.treasure": [
+  "A hollow tree trunk glints with something shiny.",
+  "A little nest of leaves holds something that sparkles."
+ ],
+ "whisperingWood:room.kind.trap": "The path here is a tangle of roots and creeping vines.",
+ "whisperingWood:room.kind.trapDone": "The roots lie flat and harmless.",
+ "whisperingWood:room.kind.campfire": {
+  "adventurous": [
+   "A small campfire burns in a clearing, all by itself. Its warmth soaks into your bones, and the shadows keep their distance."
+  ],
+  "cozy": [
+   "A crackly campfire glows in a mossy clearing. A perfect place for a rest and a snack."
+  ],
+  "spooky": [
+   "A little fire burns in a clearing. Nobody is tending it. The shadows stay just outside the light, waiting."
+  ]
+ },
+ "whisperingWood:room.kind.boss": "A huge old tree stands in a ring of silent, bowing trees. This is the Heart of the Oak.",
+ "whisperingWood:room.mouth.sight": [
+  "Sunlight pours through the leaves in golden stripes, and ferns wave like green hands.",
+  "A fallen tree lies across the path, covered in moss and tiny white flowers.",
+  "Mushrooms grow in a neat ring, as if someone planted them on purpose.",
+  "Fireflies drift between the trunks, even though it is daytime."
+ ],
+ "whisperingWood:room.mouth.sound": [
+  "Birds chirp, and then stop at once. Then they start again, a little quieter.",
+  "Leaves whisper above, like a thousand tiny voices.",
+  "A stream burbles somewhere nearby."
+ ],
+ "whisperingWood:room.mouth.smell": [
+  "It smells of moss and warm pine.",
+  "It smells like rain on leaves.",
+  "The air is green and fresh."
+ ],
+ "whisperingWood:room.warren.sight": [
+  "Mist curls around the trunks, and the light turns silvery and strange.",
+  "Twisted roots arch over the path like a hundred small bridges.",
+  "Spiderwebs stretch between the trees, glittering with dew.",
+  "Shadows lie on the ground, but some of them point the wrong way.",
+  "Ghostly white flowers glow in the fog."
+ ],
+ "whisperingWood:room.warren.sound": [
+  "A twig snaps, behind you. Nothing is there.",
+  "Somewhere, a very small voice giggles.",
+  "The trees creak and sigh, as if talking in their sleep."
+ ],
+ "whisperingWood:room.warren.smell": [
+  "It smells of damp earth and mushrooms.",
+  "The air tastes of mist and old leaves.",
+  "There is a sweet, sleepy smell of honey and bark."
+ ],
+ "whisperingWood:room.throne.sight": [
+  "The trees here are enormous, with trunks wide as houses and roots like sleeping dragons.",
+  "The air is dark and heavy. Black mist drips from the branches.",
+  "A ring of bowing trees surrounds a great clearing, just ahead."
+ ],
+ "whisperingWood:room.throne.sound": [
+  "A slow, deep creak, like a very big door opening, rolls through the wood.",
+  "The leaves above have gone silent.",
+  "Somewhere ahead, a huge voice mutters in its sleep."
+ ],
+ "whisperingWood:room.throne.smell": [
+  "It smells of old bark and dark, damp earth.",
+  "There is a heavy smell of smoke and fog.",
+  "The air is thick and sleepy."
+ ],
+ "whisperingWood:sense.far": {
+  "adventurous": [
+   "🌳 Far away, something huge creaks, slow and deep. The wood is hiding it from you."
+  ],
+  "cozy": [
+   "🌳 Far away, very softly, a big old tree is humming."
+  ],
+  "spooky": [
+   "🌳 Somewhere deep in the forest, a huge thing breathes, slow as the tide."
+  ]
+ },
+ "whisperingWood:sense.mid": {
+  "adventurous": [
+   "🌳 The creaking comes from the {dir}. The old tree is somewhere that way."
+  ],
+  "cozy": [
+   "🌳 The big humming comes from the {dir}."
+  ],
+  "spooky": [
+   "🌳 The deep creaking comes from the {dir}, and it is getting louder."
+  ]
+ },
+ "whisperingWood:sense.near": {
+  "adventurous": [
+   "🌳 The creaking is loud now, from the {dir}. The air is cooler and the trees are huge."
+  ],
+  "cozy": [
+   "🌳 The old tree is humming loudly now, from the {dir}!"
+  ],
+  "spooky": [
+   "🌳 The wood groans from the {dir}. The shadows are thick as soup. Something big is very close."
+  ]
+ },
+ "whisperingWood:sense.close": {
+  "adventurous": [
+   "🌳 CREAK. The Old Oak towers over everything, right there, to the {dir}!"
+  ],
+  "cozy": [
+   "🌳 The Old Oak is right there, to the {dir}!"
+  ],
+  "spooky": [
+   "🌳 The giant tree is right behind the next trunk to the {dir}. And then everything goes silent."
+  ]
+ },
+ "whisperingWood:dlog.enter": {
+  "adventurous": [
+   "You step off the road and into the Whispering Wood."
+  ],
+  "cozy": [
+   "Lantern lit, you walk together into the Whispering Wood."
+  ],
+  "spooky": [
+   "You step into the wood. Behind you, the road seems to fade away."
+  ]
+ },
+ "whisperingWood:dlog.bossRoom": "A ring of bowing trees opens before you, and in the middle stands a tree as big as a house, wrapped in shadow. The Heart of the Oak: {monster}!",
+ "whisperingWood:dlog.clue": "🧭 Now you know: Old Oakheart stands to the {dir}, about {distance} rooms away.",
+ "whisperingWood:dlog.friendlyClue": "Before it leaves, the {monster} points its nose toward the Old Oak.",
+ "whisperingWood:dlog.trap": [
+  "A root lifts under {hero}'s boot with a soft crackle. Vines begin to move all around…",
+  "Snap. {hero} freezes. A thorny vine just brushed their ankle."
+ ],
+ "whisperingWood:dlog.trapSpotted": "{hero}'s sharp eyes catch a thin vine stretched across the path. Everyone steps over it carefully.",
+ "whisperingWood:dlog.trapDodged": [
+  "{hero} hops aside just as a thorny vine whips across the path!"
+ ],
+ "whisperingWood:dlog.trapHit": [
+  "A thorny vine whips out of the bushes! It scratches {hero}. (-{dmg} ❤️)"
+ ],
+ "story.foxThorns.title": "The Fox in the Thorns",
+ "story.foxThorns.text": "A little red fox is stuck in a thornbush. It yips softly, looking right at you with big, shiny eyes. It cannot get out alone.",
+ "story.foxThorns.opt.free": "Carefully pull the thorns free",
+ "story.foxThorns.win.free": "{hero} unhooks the thorns one by one, gently. The fox tumbles out, shakes itself, and licks {hero}'s nose. Then it points toward the Old Oak with its tail.",
+ "story.foxThorns.fail.free": "A thorn pricks {hero}'s finger, and the fox yelps. Not so fast! Try again later.",
+ "story.foxThorns.opt.soothe": "Whisper to the fox until it calms down",
+ "story.foxThorns.win.soothe": "{hero} hums a quiet tune. The fox stops wiggling, and the thorns slide free. The fox bows, then trots off, glancing back to show the way.",
+ "story.foxThorns.fail.soothe": "The fox is too scared to listen. It nips at {hero}'s sleeve. Maybe later.",
+ "story.foxThorns.opt.snack": "Offer a snack",
+ "story.foxThorns.win.snack": "The fox sniffs the snack, chews happily, and wriggles free on its own. It trots ahead, tail pointing the way to the Old Oak.",
+ "story.foxThorns.fail.snack": "The fox is not hungry. Maybe another way.",
+ "story.mushroomVillage.title": "The Mushroom Village",
+ "story.mushroomVillage.text": "A tiny village of mushroom houses sits in a circle of flowers. Little mushroom folk peek out of their round windows. Nobody comes out.",
+ "story.mushroomVillage.opt.knock": "Knock on the biggest door and say hello",
+ "story.mushroomVillage.win.knock": "The door creaks open. \"A polite guest! How rare!\" The mushroom folk give {hero} a handful of coins and a gift.",
+ "story.mushroomVillage.fail.knock": "The door stays shut. A small voice shouts, \"Go away, tall stranger!\" Maybe more politely next time.",
+ "story.mushroomVillage.opt.peek": "Look through the windows",
+ "story.mushroomVillage.win.peek": "{hero} spots a loose trunk with treasure beside it, and the mushroom folk wave in thanks when they see you are friendly.",
+ "story.mushroomVillage.fail.peek": "{hero} peeks into the wrong window. A tiny shriek, and a flower pot flies out! Nothing is hurt but pride.",
+ "story.mushroomVillage.opt.snack": "Share a snack",
+ "story.mushroomVillage.win.snack": "The mushroom folk crowd out, delighted, and share their treasure in return.",
+ "story.mushroomVillage.fail.snack": "The mushroom folk do not like this snack. They hide.",
+ "story.hollowLog.title": "The Hollow Log",
+ "story.hollowLog.text": "A huge hollow log lies across the path. Something glints from inside, far in the back. The log is dark, long, and a bit creaky.",
+ "story.hollowLog.opt.crawl": "Crawl through the log",
+ "story.hollowLog.win.crawl": "{hero} wriggles through the hollow log, grabs the shiny thing, and pops out the other end covered in bark dust but happy!",
+ "story.hollowLog.fail.crawl": "Bonk! {hero} bumps a head on the log. Sore, but not stuck.",
+ "story.hollowLog.opt.tap": "Tap along the log to find a secret",
+ "story.hollowLog.win.tap": "Knock, knock, clunk. A hidden panel pops open, and a little treasure rolls out.",
+ "story.hollowLog.fail.tap": "Knock, knock, nothing. {hero} hits a thick knot and rubs a sore knuckle.",
+ "story.hollowLog.opt.rope": "Use a rope to hook the shiny thing",
+ "story.hollowLog.win.rope": "The rope loops the shiny thing neatly, and {hero} reels it out. Nice cast!",
+ "story.hollowLog.fail.rope": "The rope slips and flops back empty.",
+ "story.steppingStones.title": "The Glowing Stepping Stones",
+ "story.steppingStones.text": "Across a mossy stream lie a line of flat, glowing stones, each a different color. The pattern keeps going, and the last stone is missing. Only one color fits. Which one is next?",
+ "story.steppingStones.solved": "CLICK! The right stone floats up and fits into place, and the whole path glows. A shiny treasure rises from the stream. {hero} is a pattern master!",
+ "story.steppingStones.wrong": "Plop! The wrong stone sinks and the stream gurgles. Try again!",
+ "story.steppingStones.forced": "{hero} hops across, guessing, and somehow lands on the right stones. A tiny treasure floats up. (A little treasure instead of a big one.)",
+ "story.steppingStones.forceFail": "{hero} slips and splashes into the stream! Think again, or try later.",
+ "story.footprints.title": "The Mysterious Footprints",
+ "story.footprints.text": "Fresh footprints cross the soft mud. Whoever made them left a trail. The ranger's notebook says only one animal could leave tracks like these. Read the clue and find out which!",
+ "story.footprints.solved": "Exactly right! The animal waves from a bush, and a hidden stash of treasure lies right where the tracks end. {hero} is a wonderful tracker!",
+ "story.footprints.wrong": "Hmm, the tracks do not match that animal. Look at the clue again!",
+ "story.footprints.forced": "{hero} follows the trail by gut feeling and finds a small stash. (A little treasure instead of a big one.)",
+ "story.footprints.forceFail": "{hero} loses the trail in a puddle. Try again, or come back later!",
+ "story.otterFerry.title": "The Otter Ferry",
+ "story.otterFerry.text": "A river otter in a tiny hat floats on a log raft beside the path. \"Ferry! Ferry across the stream!\" she calls. \"Pay with a song or a push, I am not picky.\"",
+ "story.otterFerry.opt.paddle": "Help paddle the raft",
+ "story.otterFerry.win.paddle": "{hero} paddles hard, and the raft zips across the stream. The otter cheers and gives {hero} a shiny shell from her hat.",
+ "story.otterFerry.fail.paddle": "The raft spins in a circle. {hero} falls in with a splash, and the otter laughs until she hiccups.",
+ "story.otterFerry.opt.sing": "Sing the otter a song",
+ "story.otterFerry.win.sing": "The otter claps her paws and dances. \"Best song of the day!\" She rewards {hero} with a pearl.",
+ "story.otterFerry.fail.sing": "{hero} sings a bit off-key. The otter holds her ears. \"Next, please!\"",
+ "story.otterFerry.opt.snack": "Pay with a snack",
+ "story.otterFerry.win.snack": "The otter happily munches the snack and floats ahead, paying you back with a pearl.",
+ "story.otterFerry.fail.snack": "The otter sniffs the snack and shakes her head.",
+ "story.hunterTrail.title": "The Old Hunter's Trail",
+ "story.hunterTrail.text": "Notches on the trees mark a trail, and an old carved sign says: \"Safe path.\" But the notches lead three different ways, and one of them climbs up a rocky ledge.",
+ "story.hunterTrail.opt.follow": "Follow the oldest notches",
+ "story.hunterTrail.win.follow": "{hero} follows the oldest notches and finds an old camp with a cache of supplies, plus a hint of where the Old Oak stands.",
+ "story.hunterTrail.fail.follow": "The notches loop back to where {hero} started. Round and round! A thorn scratches a knee.",
+ "story.hunterTrail.opt.climb": "Climb the rocky ledge to see farther",
+ "story.hunterTrail.win.climb": "From the ledge, {hero} spots the Old Oak above the treetops and a cache of supplies tucked in the rocks.",
+ "story.hunterTrail.fail.climb": "{hero} loses their grip and slides down on their bottom. Ouch!",
+ "story.hunterTrail.opt.search": "Study the markings",
+ "story.hunterTrail.win.search": "{hero} reads the notches like a map, finds the cache, and spots the way to the Old Oak.",
+ "story.hunterTrail.fail.search": "The markings are too faded. A mosquito bites {hero}.",
+ "whisperingWood:dungeon.quit": "🏕️ Leave the wood",
+ "whisperingWood:dungeon.noClue": "Follow the creaking. Wise owls, foxes and friendly creatures may know more.",
+ "whisperingWood:dungeon.into": "Into the wood",
+ "dlog.resourceFound.light": "{hero} finds a glowing drop of light! (+{n} 🏮)",
+ "dlog.resourceCampfire.light": "The warm fire makes the lantern glow brighter. (+{n} 🏮)",
+ "resource.gemRed.label": "Red gems",
+ "resource.gemRed.icon": "🔴",
+ "dlog.resourceFound.gemRed": "{hero} finds a sparkling gem! (+{n} 🔴)",
+ "resource.gemBlue.label": "Blue gems",
+ "resource.gemBlue.icon": "🔵",
+ "dlog.resourceFound.gemBlue": "{hero} finds a sparkling gem! (+{n} 🔵)",
+ "resource.gemGreen.label": "Green gems",
+ "resource.gemGreen.icon": "🟢",
+ "dlog.resourceFound.gemGreen": "{hero} finds a sparkling gem! (+{n} 🟢)",
+ "counter.red": "Place a 🔴 gem ({n} left)",
+ "counter.blue": "Place a 🔵 gem ({n} left)",
+ "counter.green": "Place a 🟢 gem ({n} left)",
+ "tell.stoneWarden.red": [
+  "A RED rune on the Warden's chest begins to glow. 🔴",
+  "The Warden's chest rumbles, and a RED rune lights up. 🔴"
+ ],
+ "tell.stoneWarden.blue": [
+  "A BLUE rune on the Warden's chest begins to glow. 🔵",
+  "The Warden's chest rumbles, and a BLUE rune lights up. 🔵"
+ ],
+ "tell.stoneWarden.green": [
+  "A GREEN rune on the Warden's chest begins to glow. 🟢",
+  "The Warden's chest rumbles, and a GREEN rune lights up. 🟢"
+ ],
+ "fork.mineExit.lift": "🛗 Ride the old dwarf lift",
+ "fork.mineExit.stairs": "🪜 Climb the spiral stairs",
+ "appear.rockBeetle": [
+  "Click-clack, click-clack. Something with a very hard back scuttles out of a crack, waving its feelers.",
+  "A rock on the wall unfolds six legs. It is a beetle, and it does not look happy about visitors."
+ ],
+ "appear.kobold": [
+  "A tiny scaly creature in a huge dwarf helmet peeks out from behind a mine cart. The helmet slides down over its eyes. \"Halt! Who goes… who goes there?\"",
+  "\"Hello, tall folk!\" squeaks a kobold, pushing its helmet back up. It is not sure whether to be scared or curious."
+ ],
+ "appear.crystalSlime": [
+  "A glittering blue blob oozes across the floor, with crystals bobbing inside it like candy.",
+  "Something wobbles out of the wall, shiny and blue, humming like a wind chime. It is a Crystal Slime!"
+ ],
+ "appear.sootImp": [
+  "A little sooty imp drops from the ceiling, giggling, and holds out two black hands. \"Shinies! Give me your shinies!\"",
+  "Black footprints lead up the wall. A small imp grins at you from the dark, juggling a stolen button."
+ ],
+ "appear.shadowMiner": [
+  "A dwarf-shaped shadow rises from the tracks, pickaxe in hand. Its eyes are sad and glowing. It swings, and the pick whistles through the air.",
+  "A ghostly miner drifts out of the wall, trapped inside a cloak of darkness."
+ ],
+ "appear.lavaSalamander": [
+  "The air gets hot. Something orange and glowing slides out of the lava ditch. It is a salamander the size of a canoe, and it has noticed you.",
+  "A huge, glowing lizard lifts its head from the lava, tongue flicking. Heat shimmers all around it."
+ ],
+ "appear.clockworkSpider": [
+  "Tick-tick-tick-tick. Brass legs click across the stone, and a spider made of gears and springs drops down in front of you, its eyes glowing red.",
+  "Something whirrs in the dark. A clockwork spider unfolds from the wall, its gears turning, still faithfully guarding an empty mine."
+ ],
+ "appear.stoneWarden": [
+  "The ground trembles. A stone giant rises from its seat, as tall as the cavern, with glowing runes cracked across its chest. \"THIEVES,\" it booms. \"NO ONE TAKES THE SPARK!\""
+ ],
+ "chapter.lostDwarfMine.short": "The lantern shows a dwarf symbol that leads to an old dwarf mine, where the Stone Warden guards the second spark of dawn.",
+ "chapter.lostDwarfMine.intro": {
+  "cozy": [
+   "The lantern is a little brighter now, with one golden spark inside. Following the pickaxe symbol north, you find a mountain with a door in it, an old dwarf mine. A stone sign says: \"The second spark is kept by the Stone Warden.\" Pip tucks himself deep into a hood and whispers, \"It's dark in there.\" Lantern lit, you go in together."
+  ],
+  "adventurous": [
+   "One spark glows inside the Lantern of Dawn, but it is not enough. The pickaxe symbol led you north to a mountain, and in the mountain a great stone door stands open: an abandoned dwarf mine. The sign says: \"The second spark is kept by the Stone Warden.\" Rusty tracks lead down into the dark. Somewhere below, hammers are clanging, and gems glitter in the walls. Pip dives into somebody's hood. \"I am NOT going first,\" he says."
+  ],
+  "spooky": [
+   "The pickaxe symbol burned itself into the stone, and the stone led you here: a mine in the mountain, abandoned for a hundred years. The sign over the door reads: \"The second spark is kept by the Stone Warden.\" Cold air breathes out of the tunnel, smelling of iron and dust. Far below, something heavy takes a step. And another."
+  ]
+ },
+ "chapter.lostDwarfMine.wonTitle": "The Stone Warden is mended!",
+ "chapter.lostDwarfMine.won": {
+  "cozy": [
+   "The Warden's runes shine gold, and it bows so low that the cavern floor rumbles. \"Thank you, little ones.\" A second spark floats into your lantern. Then the runes on its chest glow, and a picture appears: a tall tower, a wizard at the top, holding a bottle full of night. \"The one who made the lantern,\" says the Warden, \"made it to stand against him.\""
+  ],
+  "adventurous": [
+   "The last rune clicks into place, and the Stone Warden stops like a clock that has just been wound. It kneels, and a second golden spark floats out of its chest and into your lantern, which blazes brighter. The runes cast a picture on the wall: a tall tower, and a wizard at the top, holding a glass bottle full of swirling night. \"The lantern was made to stand against him,\" says the Warden. \"Go. The tower is north.\""
+  ],
+  "spooky": [
+   "The Warden's fists open. The shadow in the runes tears free with a long thin scream and is gone. A second spark settles into your lantern. On the wall, the runes light up and show a picture: a tower, and at the top a wizard, and in his hands a bottle full of something that moves like night. \"He holds a piece of the dark,\" the Warden says. \"The lantern was made to answer it.\""
+  ]
+ },
+ "chapter.lostDwarfMine.failTitle": "The mine goes quiet… for now",
+ "chapter.lostDwarfMine.fail": {
+  "cozy": [
+   "Your legs are tired and the tunnels are long. A friendly kobold in a too-big helmet finds you and leads you back to the mine door, where it has laid out blankets and warm soup. Rest up. The Warden will wait."
+  ],
+  "adventurous": [
+   "The dark is heavy and the stone is heavier. A kobold in an oversized helmet drags you out of the mine, huffing and puffing. You wake in the sunshine at the mine door. The Warden will wait for you."
+  ],
+  "spooky": [
+   "The tunnels swallow the light. You wake on the mountainside with dust in your hair and the mine door ajar behind you. Something below is still stomping. It is not angry now, only sad."
+  ]
+ },
+ "lostDwarfMine:tile.start": "⛏️ The mine entrance",
+ "lostDwarfMine:tile.corridor": "A rusty rail tunnel",
+ "lostDwarfMine:tile.monster": "A cavern",
+ "lostDwarfMine:tile.treasure": "🧰 A mining chest",
+ "lostDwarfMine:tile.trap": "A crumbly tunnel",
+ "lostDwarfMine:tile.campfire": "🔥 A miner's fire",
+ "lostDwarfMine:tile.mystery": "✨ A crystal nook",
+ "lostDwarfMine:tile.boss": "🗿 The Warden's Hall",
+ "lostDwarfMine:zone.mouth": "The Mine Entrance",
+ "lostDwarfMine:zone.warren": "The Crystal Caverns",
+ "lostDwarfMine:zone.throne": "Near the Forge Hall",
+ "lostDwarfMine:room.kind.start": "Behind you is the mountain door and daylight. Ahead, rusty rails lead down into the dark.",
+ "lostDwarfMine:room.kind.treasure": [
+  "A battered mining chest sits beside an overturned cart.",
+  "A dwarf-made chest, covered with dust, sits against the wall."
+ ],
+ "lostDwarfMine:room.kind.trap": "The tunnel floor here is loose gravel, and the roof looks creaky.",
+ "lostDwarfMine:room.kind.trapDone": "The loose rocks have all rolled aside.",
+ "lostDwarfMine:room.kind.campfire": {
+  "adventurous": [
+   "A miner's lantern burns on a crate beside a pile of blankets. Someone kept it lit all this time."
+  ],
+  "cozy": [
+   "A little stove glows in an alcove, warm and safe. A perfect place to rest."
+  ],
+  "spooky": [
+   "A forge-fire burns in the wall, all on its own, and the tunnel seems to lean in toward the warmth."
+  ]
+ },
+ "lostDwarfMine:room.kind.boss": "A huge round hall with a stone throne in the middle, cracked and glowing. This is the Warden's Hall.",
+ "lostDwarfMine:room.mouth.sight": [
+  "Rusty rails run along the floor, and an overturned mine cart lies on its side.",
+  "Old picks and shovels lean against the wall, as if the miners just went to lunch.",
+  "Wooden beams hold up the ceiling, and bits of glittering quartz shine through the stone.",
+  "A faded sign says: \"Watch your head!\" Someone has added: \"And your feet!\""
+ ],
+ "lostDwarfMine:room.mouth.sound": [
+  "Drip… drip… drip… in the dark.",
+  "A far-off clang, like a hammer on an anvil.",
+  "Your footsteps echo down the tunnel."
+ ],
+ "lostDwarfMine:room.mouth.smell": [
+  "It smells of damp stone and old iron.",
+  "The air is cool and dusty.",
+  "It smells a little like rust."
+ ],
+ "lostDwarfMine:room.warren.sight": [
+  "Crystals grow out of the walls in blue and violet, glowing softly.",
+  "A pool of water mirrors a ceiling full of shining crystals.",
+  "Lanterns hang from hooks, all of them dark, and the crystals glitter like stars.",
+  "Gems sparkle in the walls, red, blue and green, just out of reach."
+ ],
+ "lostDwarfMine:room.warren.sound": [
+  "Whenever someone speaks, the crystals sing back a soft echo.",
+  "A tiny chime rings, then another, like the walls are whispering.",
+  "Somewhere, a pebble drops, and the echo goes on for a long time."
+ ],
+ "lostDwarfMine:room.warren.smell": [
+  "It smells of cold stone and clean water.",
+  "There is a sharp, bright smell, like after a thunderstorm.",
+  "The air smells of wet metal."
+ ],
+ "lostDwarfMine:room.throne.sight": [
+  "The tunnel glows red ahead, and thick iron pipes run along the walls.",
+  "Little rivers of lava glow in ditches along the floor.",
+  "A giant anvil sits beneath a huge, dark hammer."
+ ],
+ "lostDwarfMine:room.throne.sound": [
+  "BOOM. CLANG. A giant hammer is pounding somewhere ahead.",
+  "Hot steam hisses from a pipe.",
+  "Lava bubbles and pops in the ditch."
+ ],
+ "lostDwarfMine:room.throne.smell": [
+  "It smells of hot metal and smoke.",
+  "The air is dry and hot.",
+  "It smells like a campfire made of iron."
+ ],
+ "lostDwarfMine:sense.far": {
+  "adventurous": [
+   "🔨 Somewhere far below, a hammer clangs. Too faint to tell which way."
+  ],
+  "cozy": [
+   "🔨 Far away, very softly, something goes clang… clang…"
+  ],
+  "spooky": [
+   "🔨 A slow, heavy clang from deep in the mountain, like a giant's heartbeat."
+  ]
+ },
+ "lostDwarfMine:sense.mid": {
+  "adventurous": [
+   "🔨 The clanging comes from the {dir}."
+  ],
+  "cozy": [
+   "🔨 The clangs are coming from the {dir}."
+  ],
+  "spooky": [
+   "🔨 The heavy clang comes from the {dir}, closer each time."
+  ]
+ },
+ "lostDwarfMine:sense.near": {
+  "adventurous": [
+   "🔨 The clanging is loud now, from the {dir}. The tunnel is getting warmer."
+  ],
+  "cozy": [
+   "🔨 The clanging is loud now, from the {dir}!"
+  ],
+  "spooky": [
+   "🔨 The mountain shakes with every clang from the {dir}. Dust falls from the roof."
+  ]
+ },
+ "lostDwarfMine:sense.close": {
+  "adventurous": [
+   "🔨 CLANG! CLANG! The floor shakes. The Warden's Hall must be right there, to the {dir}!"
+  ],
+  "cozy": [
+   "🔨 CLANG! CLANG! The Warden's Hall is right there, to the {dir}!"
+  ],
+  "spooky": [
+   "🔨 The clanging stops. Somebody very big is breathing, right behind the wall to the {dir}."
+  ]
+ },
+ "lostDwarfMine:dlog.enter": {
+  "adventurous": [
+   "You step through the stone door and into the Lost Dwarf Mine."
+  ],
+  "cozy": [
+   "Lantern lit, you walk into the old dwarf mine together."
+  ],
+  "spooky": [
+   "You step into the mine. Behind you, the door groans like it wants to close."
+  ]
+ },
+ "lostDwarfMine:dlog.bossRoom": "A huge round hall opens in front of you, lit red by the forge. A stone giant sits in the middle: the {monster}!",
+ "lostDwarfMine:dlog.clue": "🧭 Now you know: the Warden's Hall lies to the {dir}, about {distance} rooms away.",
+ "lostDwarfMine:dlog.friendlyClue": "Before it leaves, the {monster} points toward the Warden's Hall.",
+ "lostDwarfMine:dlog.trap": [
+  "A beam creaks above {hero}. Pebbles begin to fall…",
+  "Click. {hero} freezes. A rusty old trap is waking up."
+ ],
+ "lostDwarfMine:dlog.trapSpotted": "{hero} notices a thin wire across the rails. Everyone steps over it carefully.",
+ "lostDwarfMine:dlog.trapDodged": [
+  "{hero} jumps clear just as rocks tumble down the tunnel!"
+ ],
+ "lostDwarfMine:dlog.trapHit": [
+  "Rocks rattle down from the ceiling! One bonks {hero}. (-{dmg} ❤️)"
+ ],
+ "story.runawayCart.title": "The Runaway Mine Cart",
+ "story.runawayCart.text": "You hop into an old mine cart to look inside, and it starts to roll! Faster and faster down the rails, everyone screaming. A sharp bend is coming, and there is a lever, a brake and a gap in the track!",
+ "story.runawayCart.opt.brake": "Pull the big brake lever",
+ "story.runawayCart.win.brake": "{hero} yanks the lever with all their might. SCREEEECH! The cart stops in a shower of sparks, right beside a glittering gem pile.",
+ "story.runawayCart.fail.brake": "The lever snaps off in {hero}'s hand! The cart crashes into a heap of old crates. Everyone is okay, just bumped.",
+ "story.runawayCart.opt.jump": "Leap out of the cart",
+ "story.runawayCart.win.jump": "{hero} jumps clear and rolls to a stop on soft sand. The cart rolls on without them, and they find a gem in the sand.",
+ "story.runawayCart.fail.jump": "{hero} jumps and lands in a puddle with a SPLAT. Wet, but fine.",
+ "story.runawayCart.opt.switch": "Flip the track switch",
+ "story.runawayCart.win.switch": "Click! {hero} flips the switch, the cart swerves onto a side track and slows to a stop beside a pile of treasure.",
+ "story.runawayCart.fail.switch": "{hero} flips the wrong switch. The cart hits a pile of sacks and everyone tumbles out, giggling.",
+ "story.koboldMarket.title": "The Kobold Market",
+ "story.koboldMarket.text": "A line of tiny stalls sits under a string of glowing crystals. Kobolds in oversized helmets sell shiny pebbles, old buttons and one very suspicious sandwich. \"Buy! Trade! Best prices in the mountain!\"",
+ "story.koboldMarket.opt.haggle": "Bargain with the kobolds",
+ "story.koboldMarket.win.haggle": "{hero} haggles like a champion. The kobolds sigh, bow, and hand over a bag of coins and a treat.",
+ "story.koboldMarket.fail.haggle": "The kobolds laugh. \"Nice try!\" They will not lower their prices.",
+ "story.koboldMarket.opt.sneak": "Quietly swap a trinket",
+ "story.koboldMarket.win.sneak": "{hero} swaps a shiny pebble for a gem so quickly that nobody notices.",
+ "story.koboldMarket.fail.sneak": "A kobold spots {hero}'s fingers and gasps. \"Thief!\" They are chased out of the market.",
+ "story.koboldMarket.opt.snack": "Trade a snack",
+ "story.koboldMarket.win.snack": "The kobolds cheer for the snack and give back a gem and some coins.",
+ "story.koboldMarket.fail.snack": "The kobolds sniff the snack and shake their helmets. \"Not hungry, thanks.\"",
+ "story.dwarfScale.title": "The Dwarf Scale",
+ "story.dwarfScale.text": "A great stone door has a golden scale carved in it. On one side sits an iron weight. The other side is empty, with a little tray for gems. 🔴 weighs 3, 🔵 weighs 2, 🟢 weighs 1. Make both sides balance exactly!",
+ "story.dwarfScale.solved": "CLUNK! The scale balances, the stone door swings open, and a hidden chest slides out. The gems are given back too. {hero} is a balance master!",
+ "story.dwarfScale.wrong": "The scale tips, rattles and swings back. Not balanced yet! Take the gems out and try again.",
+ "story.dwarfScale.forced": "{hero} puts a shoulder to the door and shoves. It grinds open a crack, and a few coins spill out. (A little treasure instead of a big one.)",
+ "story.dwarfScale.forceFail": "The door will not budge. {hero} bounces off it. Think again, or try later!",
+ "story.echoCrystals.title": "The Echo Crystals",
+ "story.echoCrystals.text": "Four big crystals stand in a ring: 🔴🔵🟢🟡. One by one they glow and sing a note in a secret order. Watch, listen, and then tap them back in the same order!",
+ "story.echoCrystals.solved": "Ding-ding-DING! The crystals all light up together and a hidden panel slides open with a treasure inside. {hero} has a wonderful memory!",
+ "story.echoCrystals.wrong": "Bong! The crystals buzz and go dark, then start their song again. Try once more!",
+ "story.echoCrystals.forced": "{hero} thumps the crystals and, by luck, the right ones ring. A small treasure rolls out. (A little treasure instead of a big one.)",
+ "story.echoCrystals.forceFail": "The crystals buzz grumpily. {hero} could not remember it. Try again later!",
+ "story.waterWheel.title": "The Stuck Water Wheel",
+ "story.waterWheel.text": "A huge wooden wheel hangs over an underground stream, stuck and creaking. If it turned, the old mine lamps might light up. A gem glints between two spokes.",
+ "story.waterWheel.opt.turn": "Push the wheel with all your might",
+ "story.waterWheel.win.turn": "CREAK, CREAK, SPLASH! The wheel starts to turn. A gem falls loose, and the lamps flicker on all through the cavern.",
+ "story.waterWheel.fail.turn": "The wheel will not budge, and {hero} slips into the cold stream. Brr!",
+ "story.waterWheel.opt.fix": "Find the jammed part",
+ "story.waterWheel.win.fix": "{hero} spots a stuck pebble in the gears and pulls it out. The wheel spins, and the gem pops loose.",
+ "story.waterWheel.fail.fix": "{hero} sticks a hand in the gears and gets a pinch. Ouch!",
+ "story.waterWheel.opt.rope": "Tie a rope and pull",
+ "story.waterWheel.win.rope": "Heave-ho! The rope pulls the wheel free, and the gem tumbles down.",
+ "story.waterWheel.fail.rope": "The rope slips off and flops into the water.",
+ "story.goatLedge.title": "The Mountain Goat Ledge",
+ "story.goatLedge.text": "A shaggy mountain goat stands on a rocky ledge high above, chewing. Behind her, something glitters, a crack in the rock full of gems and a tiny dwarf sign pointing down the mine.",
+ "story.goatLedge.opt.climb": "Climb the ledge",
+ "story.goatLedge.win.climb": "{hero} scrambles up. The goat lets them pass and nibbles their sleeve. Beyond the ledge, they find a stash of gems and spot the way to the Warden's Hall.",
+ "story.goatLedge.fail.climb": "{hero} slips on the gravel and slides down. The goat looks very unimpressed.",
+ "story.goatLedge.opt.call": "Sing a song to charm the goat",
+ "story.goatLedge.win.call": "The goat bleats along. She leads {hero} up the path to the glittering crack, and shows the way to the Warden's Hall.",
+ "story.goatLedge.fail.call": "The goat covers her ears with her hooves. Maybe a different song.",
+ "story.goatLedge.opt.snack": "Offer a snack",
+ "story.goatLedge.win.snack": "The goat gobbles the snack and happily leads the way up the rocks to the shiny crack.",
+ "story.goatLedge.fail.snack": "The goat sniffs the snack and wanders away.",
+ "lostDwarfMine:dungeon.quit": "🏕️ Leave the mine",
+ "lostDwarfMine:dungeon.noClue": "Follow the clanging. Kobolds, friendly miners and a goat or two may know more.",
+ "lostDwarfMine:dungeon.into": "Into the mine",
+ "resource.pages.label": "Magic pages",
+ "resource.pages.icon": "📜",
+ "dlog.resourceFound.pages": "{hero} catches a glowing magic page! (+{n} 📜)",
+ "counter.mirror": "Bounce the light off a mirror ({n} light)",
+ "counter.page": "Read a binding page ({n} pages)",
+ "counter.rune": "Read a page at the rune ({n} pages)",
+ "fork.towerPath.balcony": "🌙 Climb to the balcony",
+ "fork.towerPath.cellar": "🕳️ Go through the cellar",
+ "appear.flyingBook": [
+  "Flap, flap. A fat red book swoops off a shelf and hovers in front of you, covers flapping. \"Riddle me this!\"",
+  "A book snaps open mid-air, and a voice whispers from its pages. \"A visitor! Do you like riddles?\""
+ ],
+ "appear.broomServant": [
+  "Swish, swish. A broom in a tiny hat sweeps right up to your boots and starts sweeping them.",
+  "A broom bustles around the corner, sweeping and humming. It has spotted you, and you are very dusty."
+ ],
+ "appear.inkSlime": [
+  "Drip. A black puddle on the floor wobbles up and sits there, a blob of ink with two shiny dots for eyes.",
+  "Something black and shiny slides off a shelf and plops on the floor. It is an Ink Slime!"
+ ],
+ "appear.gargoylePup": [
+  "A stone pup with bat wings drops off a ledge and lands in front of you with a CLUNK. Its ears are floppy, but it is trying very hard to look fierce.",
+  "Grrr! A little gargoyle crouches on a bookshelf, wings spread, stony teeth bared. It wags its stone tail a bit."
+ ],
+ "appear.mirrorImp": [
+  "A tiny imp in a mirror frame waves at you. When you wave back, it waves too. When you stop, it stops, a heartbeat late.",
+  "Out of a mirror steps an imp that looks exactly like you, only very small and very pointy."
+ ],
+ "appear.animatedArmor": [
+  "CLANK. CLANK. A suit of armor steps out of a niche, helmet empty, sword raised. There is nobody inside.",
+  "The armor in the hall turns its head, creaking. A pair of red lights gleam in its empty helmet."
+ ],
+ "appear.paperDragon": [
+  "Rustle, rustle. A dragon made of old book pages swoops down from the rafters, wings crackling like autumn leaves.",
+  "A great paper dragon unfolds itself from a pile of old books, flapping, with ink for eyes."
+ ],
+ "appear.shadeOfQuill": [
+  "The room goes cold, and the stars in the dome flicker. In the middle of the floor, a huge shadow rises that does not belong to anyone: it is shaped like a wizard, and when you move, it moves. \"Who is the thief?\" it whispers, copying your mouth."
+ ],
+ "chapter.wizardTower.short": "The stone Warden showed a tower in the clouds. A wizard's runaway shadow guards the third spark and a bottle full of night.",
+ "chapter.wizardTower.intro": {
+  "cozy": [
+   "The Warden's picture led you to a tall, tall tower that pokes through the clouds. The door says: \"Afraid of the dark? Come in.\" Pip, tucked into a hood, squeaks, \"Auntie Owl lives here. She is very strict.\" The door opens, and you go in together, lantern lit, to the sound of books whispering."
+  ],
+  "adventurous": [
+   "A tall tower pokes through the clouds ahead, wrapped in mist. Carved over the door: \"Afraid of the dark? Come in.\" Pip huddles deeper into somebody's hood. \"Nobody has been down these stairs for ages,\" he whispers. Inside, the shelves reach beyond sight, and the books murmur to each other as you pass. The third spark is somewhere at the top, along with a bottle of night."
+  ],
+  "spooky": [
+   "The tower leans out of the fog like a finger pointing at the sky. Over the door, in tiny letters: \"Afraid of the dark? Come in.\" The door opens by itself. Inside, a thousand books whisper in the dark, all in the same voice, all saying one word: Quill. Far above, a piece of the night sky is missing, and the stars around the hole look away."
+  ]
+ },
+ "chapter.wizardTower.wonTitle": "The shadow goes home!",
+ "chapter.wizardTower.won": {
+  "cozy": [
+   "The little shadow tiptoes back to Old Quill's feet, and the tower lights up. Quill, thin and tired, shuffles out of the corner. \"I was only afraid of the dark,\" he says. \"I never meant to take the night from anyone.\" He gives you the third spark and a glass bottle of swirling night. \"Please give it back to her. And tell her I'm sorry.\" Far above, in the missing piece of sky, a huge golden eye opens and looks at the tower."
+  ],
+  "adventurous": [
+   "The Shade shrinks until it is just a small, ordinary shadow, and it slips back to the feet of an old man who steps out of the corner of the Observatory. Quill, very thin and very tired, says: \"I was afraid of the dark when I was little, so I put the night in a bottle. I never thought it belonged to a dragon's sky.\" He hands you the third spark and the bottle of night. \"Take it back to her, and tell her I am sorry.\" Overhead, in the gap in the stars, an enormous golden eye opens and looks at you."
+  ],
+  "spooky": [
+   "The Shade lets go, and the stars in the dome blaze up again. A thin old wizard steps out of the shadows. \"I was afraid of the dark,\" Quill says. \"So I caught some.\" He presses the third spark and a bottle of swirling night into your hands. \"Take it back to her. She has been looking for it for a very long time.\" Above you, where the sky has a hole, something vast moves, and an enormous golden eye opens, looking straight at the tower."
+  ]
+ },
+ "chapter.wizardTower.failTitle": "The tower goes quiet… for now",
+ "chapter.wizardTower.fail": {
+  "cozy": [
+   "You are so tired that your eyes won't open. Auntie Owl flaps in, tuts, and carries everyone down to a cozy cushion by the door with a cup of warm milk. Rest up. The tower will wait for you."
+  ],
+  "adventurous": [
+   "The dark and the whispering overwhelm you. Auntie Owl drags you out of the tower, grumbling about messy heroes. You wake at the foot of the tower, sore but safe. The shadow will wait."
+  ],
+  "spooky": [
+   "The books stop whispering all at once, and the dark rushes in. You wake on the tower steps with ink on your hands and a feather in your hair. The tower is quiet. It is waiting."
+  ]
+ },
+ "wizardTower:tile.start": "🗼 The tower door",
+ "wizardTower:tile.corridor": "A winding stair",
+ "wizardTower:tile.monster": "A cluttered study",
+ "wizardTower:tile.treasure": "🧰 A wizard's chest",
+ "wizardTower:tile.trap": "A curious floor",
+ "wizardTower:tile.campfire": "🔥 A cozy hearth",
+ "wizardTower:tile.mystery": "✨ A glowing alcove",
+ "wizardTower:tile.boss": "🌑 The Observatory",
+ "wizardTower:zone.mouth": "The Library",
+ "wizardTower:zone.warren": "The Alchemy Lab",
+ "wizardTower:zone.throne": "Near the Observatory",
+ "wizardTower:room.kind.start": "Behind you is the tower door and the mist. Ahead, endless shelves.",
+ "wizardTower:room.kind.treasure": [
+  "A little chest with a sign: \"Please do not open. Thank you, Q.\"",
+  "A chest covered in stars and moons sits behind a pile of books."
+ ],
+ "wizardTower:room.kind.trap": "The floor tiles here have strange symbols, and some of them are glowing.",
+ "wizardTower:room.kind.trapDone": "The glowing tiles have gone dark.",
+ "wizardTower:room.kind.campfire": {
+  "adventurous": [
+   "A fireplace crackles in a cozy nook, with a soft armchair, a blanket and a plate of biscuits. Somebody is looking after you."
+  ],
+  "cozy": [
+   "A crackly hearth glows with a soft chair beside it. A perfect place for a rest and a snack."
+  ],
+  "spooky": [
+   "A fire burns in a hearth that has no chimney. The shadows of the chairs move, though the chairs do not."
+  ]
+ },
+ "wizardTower:room.kind.boss": "A round room under an open dome. Overhead, the sky has a missing piece. This is the Observatory.",
+ "wizardTower:room.mouth.sight": [
+  "Bookshelves rise so high you cannot see the top. Little ladders lean everywhere.",
+  "Books flutter between the shelves like birds, some squabbling over a perch.",
+  "A reading table has a candle, a cup of cold tea and a half-finished sentence on a page.",
+  "A sign says: \"QUIET, PLEASE.\" Someone has added: \"(Pip, that means you.)\""
+ ],
+ "wizardTower:room.mouth.sound": [
+  "Pages whisper to each other in tiny voices.",
+  "Somewhere, a book giggles.",
+  "Shhhh… shhhh… the shelves seem to say."
+ ],
+ "wizardTower:room.mouth.smell": [
+  "It smells of old paper and dust.",
+  "It smells like warm ink and tea.",
+  "The air smells of leather and candle smoke."
+ ],
+ "wizardTower:room.warren.sight": [
+  "Bubbling bottles of every color line the shelves, and purple smoke drifts across the ceiling.",
+  "A cauldron burbles by itself, stirring itself with a wooden spoon.",
+  "Rainbow puddles on the floor are shaped like little animals.",
+  "A shelf of labels says: \"DON'T DRINK\", \"REALLY DON'T\" and \"OKAY, MAYBE\"."
+ ],
+ "wizardTower:room.warren.sound": [
+  "Blup. Blup. Something is bubbling in a cauldron.",
+  "A bottle pops its cork, and a small green cloud floats out and hums a tune.",
+  "Fizzzzz…"
+ ],
+ "wizardTower:room.warren.smell": [
+  "It smells of lemons and cinnamon, with a hint of burnt socks.",
+  "The air is sweet and strange, like candy and rain.",
+  "A mysterious smell of peppermint wafts by."
+ ],
+ "wizardTower:room.throne.sight": [
+  "The stairs spiral up into a round chamber. Overhead, stars twinkle through an open dome.",
+  "A great brass telescope points at a patch of sky that is simply dark, with no stars at all.",
+  "Three huge round mirrors stand around the room, reflecting each other forever."
+ ],
+ "wizardTower:room.throne.sound": [
+  "Tick. Tock. A huge clock somewhere is ticking backwards.",
+  "The wind whistles through the dome, and the stars hum faintly.",
+  "A low whisper repeats everything you say."
+ ],
+ "wizardTower:room.throne.smell": [
+  "It smells of cold air and starlight.",
+  "The air feels thin and quiet.",
+  "It smells like the night after rain."
+ ],
+ "wizardTower:sense.far": {
+  "adventurous": [
+   "🔭 Far above, something taps a brass telescope. The stars here are bright, except for one dark patch."
+  ],
+  "cozy": [
+   "🔭 Far above, softly, someone is humming a lullaby."
+  ],
+  "spooky": [
+   "🔭 From high in the tower, something whispers the same word over and over."
+  ]
+ },
+ "wizardTower:sense.mid": {
+  "adventurous": [
+   "🔭 The faint starlight comes from the {dir}. The Observatory is that way."
+  ],
+  "cozy": [
+   "🔭 The starlight is coming from the {dir}."
+  ],
+  "spooky": [
+   "🔭 A cold draft blows from the {dir}, and it smells of night."
+  ]
+ },
+ "wizardTower:sense.near": {
+  "adventurous": [
+   "🔭 The starlight is brighter now, from the {dir}. The air is cool and thin."
+  ],
+  "cozy": [
+   "🔭 The starlight is bright now, from the {dir}!"
+  ],
+  "spooky": [
+   "🔭 The cold is thick from the {dir}, and your shadow stretches toward it."
+  ]
+ },
+ "wizardTower:sense.close": {
+  "adventurous": [
+   "🔭 The Observatory is right there, to the {dir}. Your shadow is pulling that way!"
+  ],
+  "cozy": [
+   "🔭 The Observatory is right there, to the {dir}!"
+  ],
+  "spooky": [
+   "🔭 Everything goes silent. The Observatory is right behind the wall to the {dir}, and your shadow has started to copy you a little late."
+  ]
+ },
+ "wizardTower:dlog.enter": {
+  "adventurous": [
+   "You push open the tower door and step into the Wizard's Tower."
+  ],
+  "cozy": [
+   "Lantern lit, you walk together into the tall, whispering tower."
+  ],
+  "spooky": [
+   "You step into the tower. The door closes softly behind you, and all the books go quiet."
+  ]
+ },
+ "wizardTower:dlog.bossRoom": "A round room opens above you, with an open dome and a hole in the stars. In the middle stands a shadow shaped like a wizard: the {monster}!",
+ "wizardTower:dlog.clue": "🧭 Now you know: the Observatory lies to the {dir}, about {distance} rooms away.",
+ "wizardTower:dlog.friendlyClue": "Before it leaves, the {monster} points up the stairs toward the Observatory.",
+ "wizardTower:dlog.trap": [
+  "A glowing tile lights under {hero}'s boot. The air hums…",
+  "Click. {hero} freezes. The floor is full of tiny sparks."
+ ],
+ "wizardTower:dlog.trapSpotted": "{hero} notices that some tiles glow. Everyone steps over them carefully.",
+ "wizardTower:dlog.trapDodged": [
+  "{hero} leaps aside just as a spell fizzes out of the floor!"
+ ],
+ "wizardTower:dlog.trapHit": [
+  "A spell fizzes out of the floor! A shower of sparks bonks {hero}. (-{dmg} ❤️)"
+ ],
+ "wizardTower:dungeon.quit": "🏕️ Leave the tower",
+ "wizardTower:dungeon.noClue": "Follow the starlight. Owls, friendly books and curious creatures may know more.",
+ "wizardTower:dungeon.into": "Into the tower",
+ "story.owlLibrarian.title": "The Talking Librarian",
+ "story.owlLibrarian.text": "An old owl with big round glasses perches on a ladder. \"Shhh!\" she hisses. \"This is a LIBRARY.\" She is Pip's aunt, and she is very strict. She narrows her eyes at you. \"If you want to pass, you must be quiet, clever, or polite.\"",
+ "story.owlLibrarian.opt.tiptoe": "Tiptoe past, very quietly",
+ "story.owlLibrarian.win.tiptoe": "{hero} tiptoes like a mouse. The owl blinks. \"Hm. Very nice.\" She whispers a clue and hands over a glowing page.",
+ "story.owlLibrarian.fail.tiptoe": "Creak! {hero}'s boot squeaks. \"SHHHHH!\" The owl flaps and a heavy book bonks them on the head.",
+ "story.owlLibrarian.opt.answer": "Answer her question",
+ "story.owlLibrarian.win.answer": "\"What do wizards read at bedtime?\" \"Spell books!\" The owl beams. \"Correct.\" She gives {hero} a page and a hint.",
+ "story.owlLibrarian.fail.answer": "\"Wrong,\" says the owl, and gently pats {hero}'s head with a book. \"Read more.\"",
+ "story.owlLibrarian.opt.flatter": "Say what a lovely library it is",
+ "story.owlLibrarian.win.flatter": "The owl blushes through her feathers. \"Oh, you are too kind!\" She presses a page and a clue into {hero}'s hand.",
+ "story.owlLibrarian.fail.flatter": "\"Flattery will get you nowhere,\" says the owl, and taps {hero} with a quill.",
+ "story.wildBrooms.title": "The Wild Brooms",
+ "story.wildBrooms.text": "A whole closet of enchanted brooms has burst open! They zoom around the room, sweeping the ceiling, the chairs and your hats. One of them is carrying a glowing page.",
+ "story.wildBrooms.opt.grab": "Grab a broom as it zooms by",
+ "story.wildBrooms.win.grab": "{hero} seizes a broom and holds on tight. It zooms up, loops, and sets them down with a glowing page in their hand.",
+ "story.wildBrooms.fail.grab": "The broom bucks, and {hero} lands on the floor with a thump.",
+ "story.wildBrooms.opt.dodge": "Dodge and dive",
+ "story.wildBrooms.win.dodge": "{hero} ducks and rolls between the brooms and snatches a glowing page right out of the air.",
+ "story.wildBrooms.fail.dodge": "{hero} tumbles into a pile of feather dusters. Achoo!",
+ "story.wildBrooms.opt.spell": "Shout the stop-sweeping spell",
+ "story.wildBrooms.win.spell": "\"Stop, brooms, and sweep no more!\" The brooms freeze in the air, then politely hand over a page.",
+ "story.wildBrooms.fail.spell": "The brooms ignore {hero} completely, and a few sweep their boots, just to be mean.",
+ "story.mirrorBeams.title": "The Beam of Light",
+ "story.mirrorBeams.text": "A narrow beam of light shoots through a hole in the wall. In its path hang magic mirrors, each one tilted ╱ or ╲. At the end of the line is a crystal on a door. Which way does the light go when it comes out?",
+ "story.mirrorBeams.solved": "ZING! The light flashes from mirror to mirror and hits the crystal. The door swings open, and a treasure rolls out. {hero} is a light wizard!",
+ "story.mirrorBeams.wrong": "Zzzt! The light fizzles out and wiggles back to the start. Try again!",
+ "story.mirrorBeams.forced": "{hero} bonks the mirrors until the light finally hits the crystal. A small treasure falls out. (A little treasure instead of a big one.)",
+ "story.mirrorBeams.forceFail": "The mirrors spin and shine in {hero}'s eyes. Think again, or try later!",
+ "story.alchemyMix.title": "The Color Potion",
+ "story.alchemyMix.text": "A door has a round purple, green or orange window, and a sign: \"Pour me a potion of this color to open.\" On the table are bottles of red, blue and yellow. Mix two to get the right color!",
+ "story.alchemyMix.solved": "Poof! A cloud of the right color puffs out and the door slides open, with a treasure behind. {hero} is a color wizard!",
+ "story.alchemyMix.wrong": "Bloop! The mix goes the wrong color and a funny cloud puffs out. Everyone's nose turns rainbow-colored for a second. Try again!",
+ "story.alchemyMix.forced": "{hero} pours bottles at random and the door opens, thanks to a lucky splash. A small treasure falls out. (A little treasure instead of a big one.)",
+ "story.alchemyMix.forceFail": "The potion fizzes, spits and turns {hero}'s hair green. Think again, or try later!",
+ "story.rainbowStairs.title": "The Rainbow Staircase",
+ "story.rainbowStairs.text": "A staircase made of glowing steps climbs up a wall. The colors form a pattern, and the last step is missing! Only one color fits. Which one is next?",
+ "story.rainbowStairs.solved": "CLICK! The step floats into place and the whole staircase glows. A treasure drops from the top. {hero} spotted the pattern!",
+ "story.rainbowStairs.wrong": "Fizz! The wrong step pops back out. Try again!",
+ "story.rainbowStairs.forced": "{hero} hops up the stairs by guessing and somehow lands on the right steps. A tiny treasure floats down. (A little treasure instead of a big one.)",
+ "story.rainbowStairs.forceFail": "{hero} slips on the glowing steps and slides down. Think again, or try later!",
+ "story.secretPassage.title": "The Secret Passage",
+ "story.secretPassage.text": "Behind a loose bookshelf, a narrow passage leads into the tower's cellar. Little glowing pages are stuck in the cobwebs, like a trail of crumbs. The passage is tight and dark.",
+ "story.secretPassage.opt.search": "Search the shelf for the latch",
+ "story.secretPassage.win.search": "{hero} finds the latch behind a heavy book. The passage opens wide, and glowing pages float out.",
+ "story.secretPassage.fail.search": "{hero} pulls the wrong book, and a pile of them tumbles down. Oof!",
+ "story.secretPassage.opt.squeeze": "Squeeze through the gap",
+ "story.secretPassage.win.squeeze": "{hero} wriggles through the gap and comes out with a handful of glowing pages.",
+ "story.secretPassage.fail.squeeze": "{hero} gets stuck for a moment, then pops free with a scraped elbow.",
+ "story.secretPassage.opt.torch": "Light the way with a torch",
+ "story.secretPassage.win.torch": "The torchlight shows a hidden latch, and the passage swings open with a pile of glowing pages.",
+ "story.secretPassage.fail.torch": "The torch smokes and sputters. The passage stays shut.",
+ "parley.share": "🌅 Share the light (the baby dragon helps!)",
+ "parley.together": "🤝 All friends together",
+ "log.parleyBottle": "{hero} holds up the bottle of night. {monster} stops and stares, eyes wide, full of fear and a little hope.",
+ "log.parleyHalf": "{monster} sways, tired and sad, and her eyes drift to the bottle of night on your belt. The fight pauses.",
+ "log.parleyFight": "You choose to fight on. {monster} roars, faster and angrier, her scales blazing with dark starlight!",
+ "log.parley.share": "The baby dragon flies up to {monster} and nuzzles her cheek. The fight is over.",
+ "log.parley.together": "Your friends gather behind you, one by one. {monster} lowers her great head. The fight is over.",
+ "appear.shadowGoblin": [
+  "A goblin made of night steps out of the rock, grinning the same silly grin. You know this one!",
+  "The shadow of a goblin peels off the cliff and waves a shadowy knife. \"Shinies!\" it whispers."
+ ],
+ "appear.shadowRat": [
+  "A midnight-black rat scurries across the obsidian, with eyes like tiny white stars.",
+  "A rat made of shadow sits up on a rock and sniffs the air."
+ ],
+ "appear.shadowSpider": [
+  "A spider made of night drops down on a silver thread, legs like dark brushstrokes.",
+  "A shadow spider crawls out of a crack, its web glittering with fallen stars."
+ ],
+ "appear.dragonKobold": [
+  "A small kobold in a paper dragon mask leaps onto a rock. \"Halt! Who goes there? Are you here to see the Great Dragon?\"",
+  "A kobold in button scales is bowing to the dark sky. It looks up and gasps at you."
+ ],
+ "appear.shadowTroll": [
+  "The ground rumbles. A huge troll made of shadow rises from the dark, growing taller in the dim places.",
+  "A troll of pure night steps out of a cave, scratching its shadowy head."
+ ],
+ "appear.drakeGuard": [
+  "A small red-eyed drake drops from the ledge and blocks the path, puffing little curls of smoke. \"Nobody enters the lair!\"",
+  "A guard drake lands in front of you with a thump and sniffs. It smells the lantern light and growls."
+ ],
+ "appear.nocturna": [
+  "The mountain shakes, and the sky above turns black. A dragon as big as a hill rises over the nest, scales sparkling with faint starlight. Her eyes are huge and golden and very, very sad. \"WHO… TOOK… MY NIGHT?\" she says, and the cave echoes."
+ ],
+ "chapter.nocturnaLair.short": "The Lantern of Dawn is fully lit. On top of an obsidian mountain, a night dragon is missing her night.",
+ "chapter.nocturnaLair.intro": {
+  "cozy": [
+   "The Lantern of Dawn is shining brightly now, and the whole sky seems to lean closer to see. The bottle of night swirls in your pack. High above, the night sky has a big, empty hole where the stars should be. You climb the obsidian mountain together, and from the top comes a long, low sigh, very sad, like a lullaby that lost its tune."
+  ],
+  "adventurous": [
+   "The lantern is blazing now, three sparks bright, and its warm light reaches farther than ever. In your pack, the bottle of night swirls, restless. You climb a mountain of black glass toward the hole in the sky, where not even stars shine. From the peak comes a long, low sigh that shakes the stones. Somebody up there has been waiting a very long time."
+  ],
+  "spooky": [
+   "The lantern burns three sparks bright, and the shadows flee from it in long thin lines. The bottle of night pulls in your pack like a kite on a string, straight toward the mountain of black glass ahead. Above it, the sky has a hole in it, and the hole is breathing. Slowly. Sadly. Something up there is waiting for what you carry."
+  ]
+ },
+ "chapter.nocturnaLair.wonTitle": "The night goes home!",
+ "chapter.nocturnaLair.won": {
+  "cozy": [
+   "The night flows home, and the stars come back one by one, twinkling like they never left. Nocturna curls up in the sky, humming a lullaby. The shadows slide back to be ordinary shadows, and the Lantern glows soft and golden. When you walk back into Millbrook, Old Bram lights every lamp in the village, and everyone cheers. Pip flies right way up for the first time, and says, \"I'm not scared of the dark any more.\" Goodnight, heroes."
+  ],
+  "adventurous": [
+   "The night pours back into the sky, and the stars flicker on, one after another, across the whole mountain. Nocturna rises on her great wings, no longer sad, singing a song you can feel in your bones. On the road home, your shadows become ordinary shadows again. In Millbrook, Old Bram lights the lamps one by one, and the whole village looks up. Pip, for the first time, flies the right way up, and he says, \"I'm not afraid of the dark any more.\" The Lantern of Dawn glows warm in your hands. Well done, heroes."
+  ],
+  "spooky": [
+   "The night flows back into the sky like water into a bowl, and the hole closes. Stars appear, thousands of them. Nocturna lifts into the sky with a long, soft sound that is almost a song. Behind you, the shadows are only shadows now, small and quiet. In Millbrook, Old Bram lights a lamp in every window, and the whole village looks up at a sky full of stars. Pip flies the right way up, grinning. \"I'm not afraid of the dark any more,\" he says. The lantern glows, and somewhere far above, a golden eye winks. Goodnight, heroes."
+  ]
+ },
+ "chapter.nocturnaLair.failTitle": "The sky waits… for now",
+ "chapter.nocturnaLair.fail": {
+  "cozy": [
+   "Your legs are tired and the mountain is steep. Little kobolds in paper masks carry you down to a soft pile of blankets and bring you warm cocoa. Rest up. The dragon will wait, and so will the night."
+  ],
+  "adventurous": [
+   "The black glass is slippery and the shadows are heavy. A dragon kobold in a paper mask helps you down the mountain, patting your shoulder. \"You were brave,\" he says. Rest up. The sky will wait for you."
+  ],
+  "spooky": [
+   "The mountain sighs, and the dark presses down. You wake at the foot of the obsidian path, with the lantern still glowing faintly. Somewhere above, a great sad shape watches. It is not angry. It is waiting."
+  ]
+ },
+ "nocturnaLair:tile.start": "⛰️ The mountain path",
+ "nocturnaLair:tile.corridor": "A glassy trail",
+ "nocturnaLair:tile.monster": "A dark hollow",
+ "nocturnaLair:tile.treasure": "🧰 A shiny hoard",
+ "nocturnaLair:tile.trap": "A slippery slope",
+ "nocturnaLair:tile.campfire": "🔥 A starlit fire",
+ "nocturnaLair:tile.mystery": "✨ A star pool",
+ "nocturnaLair:tile.boss": "🐉 The Dragon's Nest",
+ "nocturnaLair:zone.mouth": "The Obsidian Path",
+ "nocturnaLair:zone.warren": "The Starlight Cave",
+ "nocturnaLair:zone.throne": "Near the Nest",
+ "nocturnaLair:room.kind.start": "Behind you is the valley, and the lights of home. Ahead, a path of black glass climbs the mountain.",
+ "nocturnaLair:room.kind.treasure": [
+  "A pile of shiny pebbles and old coins sparkles beside a rock.",
+  "A chest half-buried in black sand glints under the starlight."
+ ],
+ "nocturnaLair:room.kind.trap": "The black glass here is slick, and the slope is steep.",
+ "nocturnaLair:room.kind.trapDone": "The slippery patch is dry and safe now.",
+ "nocturnaLair:room.kind.campfire": {
+  "adventurous": [
+   "A little fire burns in a ring of stones, and a fallen star glows beside it. It is warm and safe."
+  ],
+  "cozy": [
+   "A crackly campfire glows among the stones, with a blanket waiting. A perfect place for a rest."
+  ],
+  "spooky": [
+   "A small fire burns beside a fallen star. Their lights flicker together, and the shadows stay at a respectful distance."
+  ]
+ },
+ "nocturnaLair:room.kind.boss": "A huge round nest of black stones, empty and cold. This is the Dragon's Nest.",
+ "nocturnaLair:room.mouth.sight": [
+  "The obsidian path shines like a dark mirror, and your lantern light dances on it.",
+  "Black glass cliffs rise on both sides, and fallen stars wink in the cracks.",
+  "A faded sign says: \"THE GREAT DRAGON IS BEST.\" The kobolds have drawn a lot of hearts around it.",
+  "Your shadow looks bigger here, and it follows you a bit too closely."
+ ],
+ "nocturnaLair:room.mouth.sound": [
+  "The mountain is very quiet. It almost hums.",
+  "Far above, a deep, sad sigh rolls across the sky.",
+  "Your boots click on the glassy stones."
+ ],
+ "nocturnaLair:room.mouth.smell": [
+  "It smells of cold stone and night air.",
+  "The air tastes like rain that has not fallen yet.",
+  "There is a faint smell of smoke."
+ ],
+ "nocturnaLair:room.warren.sight": [
+  "Little fallen stars lie everywhere on the cave ceiling and floor, shining silver.",
+  "The cave walls sparkle like the night sky, and every crystal winks.",
+  "Stalactites of black glass hang down like icicles, with tiny stars dripping off them.",
+  "A pool of starlight sits in a hollow, shimmering with colors."
+ ],
+ "nocturnaLair:room.warren.sound": [
+  "Tink. A star falls from the ceiling and rolls across the floor.",
+  "The cave hums a very low, sad note.",
+  "Somewhere, a pebble clinks and a kobold giggles."
+ ],
+ "nocturnaLair:room.warren.smell": [
+  "It smells like a snuffed candle.",
+  "The air smells of moonlight and old stone.",
+  "A faint, sweet smell like warm dust."
+ ],
+ "nocturnaLair:room.throne.sight": [
+  "The path opens onto a ledge high above the clouds, with a huge hole in the sky above.",
+  "Huge, round scorch marks and scratches in the stone show where a big dragon lies and thinks.",
+  "Empty dragon eggs, each as big as a barrel, sit in a ring."
+ ],
+ "nocturnaLair:room.throne.sound": [
+  "A huge, slow breath. In and out.",
+  "The stones creak under something very big.",
+  "The wind whistles through the hole in the sky."
+ ],
+ "nocturnaLair:room.throne.smell": [
+  "It smells of warm smoke and old stone.",
+  "The air smells like thunder.",
+  "It smells like a cave full of embers."
+ ],
+ "nocturnaLair:sense.far": {
+  "adventurous": [
+   "🌌 Far above, something huge breathes. The sky hums sadly."
+  ],
+  "cozy": [
+   "🌌 Far above, very softly, someone is sighing a sad lullaby."
+  ],
+  "spooky": [
+   "🌌 A great slow breath rolls over the mountain, and the stars flicker."
+  ]
+ },
+ "nocturnaLair:sense.mid": {
+  "adventurous": [
+   "🌌 The sad sighing comes from the {dir}."
+  ],
+  "cozy": [
+   "🌌 The lullaby comes from the {dir}."
+  ],
+  "spooky": [
+   "🌌 The breath comes from the {dir}. The air is warm."
+  ]
+ },
+ "nocturnaLair:sense.near": {
+  "adventurous": [
+   "🌌 The sighs are loud now, from the {dir}. The air shimmers with heat and starlight."
+  ],
+  "cozy": [
+   "🌌 The lullaby is loud now, from the {dir}!"
+  ],
+  "spooky": [
+   "🌌 The mountain shudders with every breath from the {dir}. Something huge is awake."
+  ]
+ },
+ "nocturnaLair:sense.close": {
+  "adventurous": [
+   "🌌 The Nest is right there, to the {dir}. You can feel the dragon's breath on your face!"
+  ],
+  "cozy": [
+   "🌌 The Nest is right there, to the {dir}!"
+  ],
+  "spooky": [
+   "🌌 The breathing stops. The Nest is right behind the next rock to the {dir}, and something is listening."
+  ]
+ },
+ "nocturnaLair:dlog.enter": {
+  "adventurous": [
+   "You step onto the obsidian path and begin the climb toward Nocturna's Lair."
+  ],
+  "cozy": [
+   "Lantern lit, you climb the glassy mountain path together."
+  ],
+  "spooky": [
+   "You step onto the black path. Behind you, the valley lights go out one by one."
+  ]
+ },
+ "nocturnaLair:dlog.bossRoom": "The path opens onto a huge, empty nest under a hole in the sky. Something very big is curled around it: {monster}!",
+ "nocturnaLair:dlog.clue": "🧭 Now you know: the Dragon's Nest lies to the {dir}, about {distance} rooms away.",
+ "nocturnaLair:dlog.friendlyClue": "Before it leaves, the {monster} points toward the Dragon's Nest.",
+ "nocturnaLair:dlog.trap": [
+  "The black glass slips under {hero}'s boots. Down they go…",
+  "Click. {hero} freezes. The stones start to slide."
+ ],
+ "nocturnaLair:dlog.trapSpotted": "{hero} notices that the black glass here is slick. Everyone steps carefully.",
+ "nocturnaLair:dlog.trapDodged": [
+  "{hero} leaps aside as a stone slides down the slope!"
+ ],
+ "nocturnaLair:dlog.trapHit": [
+  "The slope slips, and {hero} slides on their bottom, bump-bump-bump. (-{dmg} ❤️)"
+ ],
+ "nocturnaLair:dungeon.quit": "🏕️ Leave the mountain",
+ "nocturnaLair:dungeon.noClue": "Follow the sighing. Kobolds, drakes and a lost star or two may know more.",
+ "nocturnaLair:dungeon.into": "Up the mountain",
+ "story.koboldFestival.title": "The Dragon Festival",
+ "story.koboldFestival.text": "A crowd of kobolds in paper dragon masks is dancing around a bonfire, singing, \"OH GREAT DRAGON, WE LOVE YOU!\" Their dance steps are very silly, and they keep bumping into each other.",
+ "story.koboldFestival.opt.dance": "Join the dance",
+ "story.koboldFestival.win.dance": "{hero} jumps in and dances like a dragon. The kobolds go wild with joy. \"A friend!\" They share a clue and a very proud hug.",
+ "story.koboldFestival.fail.dance": "{hero} steps on a kobold's tail. \"OUCH!\" The dance falls apart in a heap, and everyone giggles.",
+ "story.koboldFestival.opt.envoy": "Pretend to be a messenger of the dragon",
+ "story.koboldFestival.win.envoy": "\"I come from the Great Dragon!\" says {hero}. The kobolds gasp and bow so low that their masks fall off. They share a clue and a button.",
+ "story.koboldFestival.fail.envoy": "The kobolds squint. \"Nope. The Great Dragon has never heard of you.\" They giggle and send {hero} off.",
+ "story.koboldFestival.opt.understand": "Figure out what the festival means",
+ "story.koboldFestival.win.understand": "{hero} realizes the kobolds are worried about Nocturna. They want to help her, just like you. They happily join your side.",
+ "story.koboldFestival.fail.understand": "{hero} guesses wrong and the kobolds laugh, but gently.",
+ "story.dragonEgg.title": "The Rolling Dragon Egg",
+ "story.dragonEgg.text": "A big blue egg wobbles on the edge of a cliff! It is as big as a barrel, and it hiccups every time it rolls. If it falls, it will smash!",
+ "story.dragonEgg.opt.catch": "Catch the egg",
+ "story.dragonEgg.win.catch": "{hero} dives and catches the egg with both arms. It hiccups gratefully. Something falls out of its nest: a treasure.",
+ "story.dragonEgg.fail.catch": "{hero} fumbles and the egg bumps to a halt just before the edge. Phew! A bruised elbow, but the egg is safe.",
+ "story.dragonEgg.opt.rope": "Loop a rope around it",
+ "story.dragonEgg.win.rope": "{hero} throws a loop around the egg and pulls it back, step by careful step. The egg hiccups happily.",
+ "story.dragonEgg.fail.rope": "The rope slips off and the egg rolls farther. {hero} grabs it at the last second, and gets a scratch.",
+ "story.dragonEgg.opt.coax": "Whisper, \"Roll back, please!\"",
+ "story.dragonEgg.win.coax": "The egg hiccups, thinks about it, and rolls back by itself. It does a happy little wobble.",
+ "story.dragonEgg.fail.coax": "The egg ignores {hero}. It is only an egg, after all.",
+ "story.constellations.title": "The Fallen Constellation",
+ "story.constellations.text": "The ceiling of the cave has dropped a pile of stars on the floor. In the dust, glowing dots trace the shape of a constellation, but the last star is missing. Which star comes next?",
+ "story.constellations.solved": "Twinkle! The star floats up and clicks into place, and the whole constellation lights up. A little treasure drops from the ceiling. {hero} knows the stars!",
+ "story.constellations.wrong": "Fizz! The wrong star flickers out. Try again!",
+ "story.constellations.forced": "{hero} tosses stars around until one sticks, and a little treasure falls out. (A little treasure instead of a big one.)",
+ "story.constellations.forceFail": "The stars scatter and giggle. Think again, or try later!",
+ "story.dragonRiddle.title": "The Dragon Riddle Door",
+ "story.dragonRiddle.text": "A door shaped like a dragon's head blocks the way, and it speaks in a deep, slow voice: \"Answer my riddle, small traveler, and I will open.\" Read the riddle, then pick the right picture!",
+ "story.dragonRiddle.solved": "The dragon-head door smiles, yawns open, and out rolls a shiny treasure. \"Wise one,\" it rumbles. {hero} is a riddle master!",
+ "story.dragonRiddle.wrong": "The door rumbles and shakes its head. \"No, no, no. Think again!\"",
+ "story.dragonRiddle.forced": "{hero} pushes the door until it creaks open. \"Hmph,\" says the dragon head. A small treasure rolls out. (A little treasure instead of a big one.)",
+ "story.dragonRiddle.forceFail": "The door will not budge. \"Riddles first, pushing later!\" Think again, or try later!",
+ "story.cloudBroom.title": "The Cloud Broom Ride",
+ "story.cloudBroom.text": "A broom floats by on a bank of mist, and a shortcut winds through the clouds. A little wobbly, but fast! The broom waggles its bristles, ready to go.",
+ "story.cloudBroom.opt.ride": "Hop on and ride",
+ "story.cloudBroom.win.ride": "{hero} swoops through the clouds like a bird and lands right next to a shiny treasure and a view of the Nest.",
+ "story.cloudBroom.fail.ride": "{hero} wobbles, falls off, and lands in a soft cloud with a bump. The broom comes back to say sorry.",
+ "story.cloudBroom.opt.steer": "Read the wind and steer",
+ "story.cloudBroom.win.steer": "{hero} reads the wind and steers around every cloud. They spot the Nest in the distance and a stash of loot.",
+ "story.cloudBroom.fail.steer": "{hero} steers into a cloud and gets a very wet face.",
+ "story.cloudBroom.opt.hold": "Hold on tight and hang on",
+ "story.cloudBroom.win.hold": "{hero} holds on for dear life and rides all the way across, laughing, with a treasure at the end.",
+ "story.cloudBroom.fail.hold": "{hero} slides off the broom and thumps on a ledge.",
+ "story.hermitDwarf.title": "The Hermit Dwarf",
+ "story.hermitDwarf.text": "In a quiet valley, an old dwarf with a very long beard sits on a rock, carving a tiny wooden dragon. \"Hello,\" he says. \"I have lived here for a hundred years. Nobody comes to see me.\"",
+ "story.hermitDwarf.opt.greet": "Say hello and sit down to chat",
+ "story.hermitDwarf.win.greet": "The old dwarf beams. \"What a lovely visit!\" He gives {hero} a gift and says, \"Call me if you need a friend.\"",
+ "story.hermitDwarf.fail.greet": "The dwarf is shy and says nothing. {hero} waves and moves on.",
+ "story.hermitDwarf.opt.help": "Help him fix his woodpile",
+ "story.hermitDwarf.win.help": "{hero} stacks all the logs. The dwarf claps. \"A strong friend!\" He hands over a treasure and promises to help later.",
+ "story.hermitDwarf.fail.help": "{hero} drops a log on their foot. The dwarf chuckles kindly.",
+ "story.hermitDwarf.opt.snack": "Share a snack with him",
+ "story.hermitDwarf.win.snack": "The old dwarf nibbles the snack, delighted. \"I haven't had a snack in ages!\" He hands over a treasure and promises to help later.",
+ "story.hermitDwarf.fail.snack": "The dwarf politely shakes his head. \"Not hungry, thanks.\"",
+ "weak.sootImp.shiny": "Give it something shiny ({cost} gold) ✨",
+ "weak.sootImp.shiny.log": "{hero} flips a gold coin. The {monster} catches it in both hands and grins. \"Ooh! Shiny! Now we are friends!\"",
+ "weak.kobold.shiny": "Give it something shiny ({cost} gold) ✨",
+ "weak.kobold.shiny.log": "{hero} holds up a shiny coin. The {monster} stares, wide-eyed, then bows. \"For me? I will show you around!\"",
+ "weak.broomServant.mess": "Spill a flask of water 💧",
+ "weak.broomServant.mess.log": "{hero} tips out a flask of water on the floor. The {monster} gasps, \"A MESS!\" and sweeps off to mop it up, forgetting all about you.",
+ "weak.paperDragon.water": "Splash it with water 💧",
+ "weak.paperDragon.water.log": "{hero} splashes the {monster} with water. Its paper wings droop, and it wobbles, soggy and sad. Now it cannot flap!",
+ "weak.lavaSalamander.water": "Cool it with water 💧",
+ "weak.lavaSalamander.water.log": "{hero} splashes the {monster} with water. PSSSSSH! Steam billows, and the salamander cools, slow and sleepy. Now it is easy to hit!"
+}

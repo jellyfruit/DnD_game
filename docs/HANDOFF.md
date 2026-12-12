@@ -1,0 +1,67 @@
+# 交接文件 HANDOFF（給接下來的 task）
+
+更新：2026-12-11。專案：**Quest Table "Roll & Tell"**，第一個冒險包 *The Lantern of Dawn*。
+使用者 David（繁體中文溝通，與 7 歲孩子同玩；每場 30 分鐘、最多 45）。數位端是 DM 輔助，David 負責念故事。
+
+## 1. 目前狀態
+- **M1.5 / M2 已完成**：d20 版第 1 章、存檔與營地、燭芯計時、勇氣代幣、房間池與分支、三種謎題（影子、哥布林湯、密碼門）、效果區塊與外掛、第二個包 Noir（Silver Whistle）、試玩修正（勝利彈窗內含「What happened」紀錄）。
+- **第 2 章 低語森林（本次進行中）**：
+  - 已寫：`data/packs/lantern-of-dawn/chapters/2-whispering-wood.json`、新怪物（lostWolf、mushroomFolk、willOWisp、shadowSprite、thornvine、shadowWolf、boss oakheart）、`text.en.json`（章節文字、房間、章內專屬文字）、`pack.json`（chapters 2、v0.3.0）。
+  - 已寫引擎：**護盾/反制機制**（`MonsterDef.shield`，lit 與 tell 兩種；資源 `light`）、章節資源（`Chapter.resources`、戰利品 `resource`）、新謎題 `pattern`（踏石排列）與 `tracks`（腳印辨認）、章節範圍文字 `setScope`（鍵名 `<chapterId>:<key>`）、UI 顯示資源與護盾提示。
+  - 測試：111 個通過（含兩個包的驗證與整章自動遊玩）。
+  - 已做：瀏覽器實測進入第 2 章（顯示正常、無 console 錯誤）、章 2 專屬測試、已 commit。
+  - **尚未做**：護盾戰與兩個新謎題的畫面實測、文件更新（roadmap、design docs 實作狀態）。
+
+## 2. 已完成（2026-12-11）
+- ✅ 多存檔欄位、第 2–5 章全部做完（`data/packs/lantern-of-dawn/chapters/1~5`，pack v1.0.0）。測試 134 個通過，全章自動遊玩（40 局）無卡關。
+- 新機制（引擎通用，已資料化）：護盾/反制（lit、tell）、章節資源（光、寶石、書頁）、轉折選擇 parley（第 5 章 Boss：半血或亮出夜之瓶 → 選分享光明 / 大家一起 / 繼續戰鬥）、朋友紀錄（`campaign.flags["friend:<id>"]`，由戰鬥交友與劇情房 `friend` 欄位寫入）。
+- 新謎題：pattern、tracks、scale、echo、mirrors、alchemy、stars、riddle。
+- 章節專屬文字用 `<chapterId>:<key>`（`setScope`）。
+
+## 2b. 下一步建議
+1. **整套試玩**（David 與孩子）：資源數量、難度、每章長度（目標 30 分鐘）。
+2. 補上與設計文件的差距（見第 5 節）：朋友卡、書頁法術、模仿 Boss、燈光跨章、分級規則卡。
+3. 戰鬥畫面（護盾提示、轉折選擇）尚未做畫面截圖實測，只有單元測試與自動遊玩。
+4. 中文顯示選項、美術風格討論、第三個冒險包。
+
+## 3. David 已決定的事
+- UI 先英文，之後加中文顯示選項（保留 i18n 鍵）。
+- 美術全用 emoji 示意，風格之後討論。
+- 目前最多 4 位玩家；建角畫面有刪除與隨機種族/職業按鈕（已做）。
+- 第二個包 = Noir 偵探（已做）。
+- 資源數量待試玩後再調；難度分級（story / standard / hero）維持。
+- 規則：5.5e-lite d20。每章升 1 級。怪物不會死、一律有溫和結局。
+- 孩子 7 歲：任何場次與戰鬥都以 30 分鐘注意力設計。
+
+## 4. 重要檔案位置
+- 程式（裝置）：`D:\Claude_project_folder\DnD_game`（TS + Vite + Vitest）；共享副本 `/mnt/project-files/dnd/code/`。
+- 文件：`docs/README.md` 為索引；`docs/05-architecture/04-effects-and-extensions.md`（效果區塊/外掛）、`03-packs-and-genres.md`、`05-second-pack-findings.md`；`docs/06-roadmap/01-roadmap.md`（含決策紀錄）。
+- 資料：`data/genres/<genre>/`、`data/packs/<id>/`（`pack.json`、`monsters.json`、`text.en.json`、`chapters/*.json`）。
+- 指令：`npx tsc --noEmit`、`npx vitest run`、`npx vite`。
+
+## 5. 已知缺口
+- 第 5 章朋友卡（每章一次的幫手）未做，只用朋友紀錄決定結局；「大家一起」結局沒有全隊說服擲骰，直接成功。
+- 第 3 章：符文孔簡化成「放對一次寶石就能攻擊」；第 4 章：書頁只是破護盾用，沒有各自的法術；Boss 不會模仿上一位英雄。
+- 第 2–4 章怪物的許多特殊弱點（甲蟲翻面、紙龍怕水、煤灰小鬼偷道具等）只寫在提示文字，沒有機制。
+- 光線的「照亮探索」未做；燈光資源不跨章保留（每章重設）。
+- 分級規則卡/先攻（tier 2）未做；密碼門強行破門沒有 Boss 先手。
+- 仍寫死在程式裡：狂暴、獵人印記、吟遊靈感、回氣、行動奔騰、靈巧動作；怪物的 fearsTorch/fireKills/splits/regen/enrage/greedy/armWrestle；道具與法術。
+- 第 2 章 `oakheart` 的 tell 護盾會在光用完時自動消失（防卡關）；難度待試玩。
+
+## 6. David 需手動處理
+- 刪除舊的 stub 檔：`src/engine/hero.ts`、`battle.ts`（已是空殼），以及 `data/**/races.json`（空陣列）。
+- 沒有 GitHub repo；不要推送或開 PR，除非他要求。
+
+## 7. 工作約定
+- 只有 David 的話算核准；回覆用繁體中文。
+- 每個里程碑：跑 tsc + vitest → 同步到共享副本 → 先 stage 取得 mtime 再 commit 到裝置（用 `expectedMtimeMs`）→ 更新 checklist 與記憶。
+
+
+## 更新 2026-12-11：Noir 全 5 章完成
+- 《The Case of the Silver Whistle》第 3–5 章已做完（pack v1.0.0）。測試 139 個通過。
+- 排隊中（David 已核准）：(1) 把怪物弱點做成真機制（第一～五章，優先用效果區塊資料）；(2) 朋友卡：結交過的怪物／NPC 在第五章與 Noir 終章可召喚一次。
+
+## 更新 2026-12-11（晚）：怪物弱點機制 + 朋友卡
+- **弱點機制（資料驅動）**：`MonsterDef.weaknesses: WeaknessDef[]`（types.ts）。每項有 `cost`（gold／item／resource）、`free`、小怪 `minion`（won/befriended/tricked/scared/expose）、菁英/Boss `elite`（stun/expose/burn）。戰鬥選項自動出現，文字鍵 `weak.<monster>.<id>` 與 `.log`；validate-pack 會檢查。已設定：掃帚僕人（潑水→跑去拖地）、紙龍／熔岩蠑螈（水壺→暈眩＋弱點外露）、小惡魔／狗頭人（給 1 金幣→變朋友）、岩石甲蟲（鈍器）、鬼火／鏡妖（欺騙優勢）。有 shield 的影子怪原本就是「提燈破盾」，沒重複加。新增道具「水壺 💧」（商店 1 金幣；第 2、3、4 章戰利品有）。
+- **朋友卡**：怪物設 `friendCards: true`（Nocturna、Great Fogsby）後，交過的朋友（整個 campaign 的 `friend:*` 旗標）各有一張卡，每場戰鬥可用一次、免費行動。效果六種：heal／strike／guard／stun／expose／courage。NPC 的名字與效果寫在 `pack.json` 的 `friendCards`，沒寫的朋友用怪物本身名字、效果依 id 決定。文字 `friend.log.<effect>`。
+- 仍未做：書頁法術、Shade of Quill 模仿、光不跨章節、發條蜘蛛「攻擊後露出齒輪」。

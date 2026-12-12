@@ -1,0 +1,295 @@
+{
+ "id": "nocturnaLair",
+ "name": "Nocturna's Lair",
+ "emoji": "🐉",
+ "intro": "chapter.nocturnaLair.intro",
+ "boss": "nocturna",
+ "bossDistance": [
+  5,
+  6
+ ],
+ "mimicChance": 0.15,
+ "zones": {
+  "mouth": {
+   "tiles": {
+    "corridor": 3,
+    "monster": 2,
+    "treasure": 1,
+    "mystery": 1,
+    "campfire": 1
+   },
+   "monsters": [
+    "shadowGoblin",
+    "shadowRat",
+    "dragonKobold"
+   ]
+  },
+  "warren": {
+   "tiles": {
+    "corridor": 4,
+    "monster": 5,
+    "treasure": 2,
+    "trap": 3,
+    "campfire": 1,
+    "mystery": 1
+   },
+   "monsters": [
+    "shadowSpider",
+    "shadowGoblin",
+    "dragonKobold",
+    "shadowTroll",
+    "drakeGuard"
+   ]
+  },
+  "throne": {
+   "tiles": {
+    "monster": 3,
+    "trap": 1,
+    "corridor": 1
+   },
+   "monsters": [
+    "drakeGuard",
+    "shadowTroll",
+    "shadowSpider"
+   ]
+  }
+ },
+ "story": [
+  {
+   "id": "koboldFestival",
+   "emoji": "🎉",
+   "zone": "mouth",
+   "options": [
+    {
+     "id": "dance",
+     "ability": "dex",
+     "skill": "performance",
+     "dc": 13
+    },
+    {
+     "id": "envoy",
+     "ability": "cha",
+     "skill": "deception",
+     "dc": 13
+    },
+    {
+     "id": "understand",
+     "ability": "wis",
+     "skill": "insight",
+     "dc": 12
+    }
+   ],
+   "success": [
+    "clue",
+    "star"
+   ],
+   "fail": [
+    "hurt"
+   ],
+   "friend": "dragonKobold",
+   "always": true
+  },
+  {
+   "id": "dragonEgg",
+   "emoji": "🥚",
+   "zone": "warren",
+   "options": [
+    {
+     "id": "catch",
+     "ability": "str",
+     "skill": "athletics",
+     "dc": 13
+    },
+    {
+     "id": "rope",
+     "ability": "dex",
+     "skill": "acrobatics",
+     "dc": 12
+    },
+    {
+     "id": "coax",
+     "ability": "cha",
+     "skill": "persuasion",
+     "dc": 12
+    }
+   ],
+   "success": [
+    "star",
+    "loot"
+   ],
+   "fail": [
+    "hurt"
+   ]
+  },
+  {
+   "id": "constellations",
+   "emoji": "✨",
+   "zone": "warren",
+   "options": [],
+   "success": [],
+   "fail": [],
+   "puzzle": "stars"
+  },
+  {
+   "id": "dragonRiddle",
+   "emoji": "🐉",
+   "zone": "mouth",
+   "options": [],
+   "success": [],
+   "fail": [],
+   "puzzle": "riddle"
+  },
+  {
+   "id": "cloudBroom",
+   "emoji": "☁️",
+   "zone": "mouth",
+   "options": [
+    {
+     "id": "ride",
+     "ability": "dex",
+     "skill": "acrobatics",
+     "dc": 12
+    },
+    {
+     "id": "steer",
+     "ability": "wis",
+     "skill": "survival",
+     "dc": 12
+    },
+    {
+     "id": "hold",
+     "ability": "str",
+     "skill": "athletics",
+     "dc": 12
+    }
+   ],
+   "success": [
+    "clue",
+    "loot"
+   ],
+   "fail": [
+    "hurt"
+   ],
+   "ifFlag": {
+    "key": "towerPath",
+    "value": "balcony"
+   }
+  },
+  {
+   "id": "hermitDwarf",
+   "emoji": "🧙",
+   "zone": "warren",
+   "options": [
+    {
+     "id": "greet",
+     "ability": "cha",
+     "skill": "persuasion",
+     "dc": 11
+    },
+    {
+     "id": "help",
+     "ability": "str",
+     "skill": "athletics",
+     "dc": 11
+    },
+    {
+     "id": "snack",
+     "item": "snack"
+    }
+   ],
+   "success": [
+    "star",
+    "loot"
+   ],
+   "fail": [
+    "hurt"
+   ],
+   "ifFlag": {
+    "key": "towerPath",
+    "value": "cellar"
+   },
+   "friend": "hermit"
+  }
+ ],
+ "loot": [
+  {
+   "type": "weapon",
+   "id": "longsword"
+  },
+  {
+   "type": "weapon",
+   "id": "handaxe"
+  },
+  {
+   "type": "weapon",
+   "id": "longbow"
+  },
+  {
+   "type": "armor",
+   "id": "chainShirt"
+  },
+  {
+   "type": "item",
+   "id": "potion"
+  },
+  {
+   "type": "item",
+   "id": "potion"
+  },
+  {
+   "type": "item",
+   "id": "potion"
+  },
+  {
+   "type": "item",
+   "id": "torch"
+  },
+  {
+   "type": "item",
+   "id": "clover"
+  },
+  {
+   "type": "item",
+   "id": "smokeBomb"
+  },
+  {
+   "type": "item",
+   "id": "snack"
+  },
+  {
+   "type": "item",
+   "id": "rope"
+  },
+  {
+   "type": "resource",
+   "id": "light",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "light",
+   "amount": 1
+  },
+  {
+   "type": "resource",
+   "id": "light",
+   "amount": 1
+  },
+  {
+   "type": "gold",
+   "amount": 3
+  },
+  {
+   "type": "gold",
+   "amount": 4
+  }
+ ],
+ "storyDraw": 4,
+ "resources": {
+  "light": {
+   "start": 8,
+   "max": 8,
+   "campfire": 2
+  }
+ }
+}

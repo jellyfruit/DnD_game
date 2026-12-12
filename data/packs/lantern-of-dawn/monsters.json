@@ -1,0 +1,1735 @@
+[
+ {
+  "id": "goblinKing",
+  "name": "Goblin King",
+  "emoji": "🤴",
+  "kind": "boss",
+  "ac": 15,
+  "attack": 5,
+  "damage": "1d8+3",
+  "rounds": 5,
+  "talk": {
+   "dc": 18
+  },
+  "tags": [
+   "goblinoid"
+  ],
+  "traits": [
+   "greedy",
+   "enrage"
+  ],
+  "intents": [
+   "attack",
+   "guard",
+   "attack",
+   "charge",
+   "attack"
+  ],
+  "saveMod": 2,
+  "desc": "The fat, greedy ruler of the Goblin Cave. He loves gold more than anything, even more than winning.",
+  "hint": "He can't resist gold: throw 3 gold and he skips a turn to grab it. He gets angry at half HP!",
+  "endings": {
+   "defeated": [
+    "The Goblin King slides off his throne into his own pile of gold. \"My treasure! Oh, my treasure! Take the lantern, take it!\"",
+    "The Goblin King's crown falls over his eyes. \"I surrender! I surrender! Just don't tell my goblins I cried.\"",
+    "The Goblin King sits down with a thud. \"Fine. FINE. You win. Here is your light.\""
+   ],
+   "befriended": [
+    "The Goblin King wipes a tear. \"Nobody ever asked me nicely.\" He hands over the lantern himself."
+   ],
+   "tricked": [
+    "The Goblin King is tricked into the wrong door. By the time he's back, the lantern is yours."
+   ],
+   "scared": [
+    "The Goblin King hides behind his throne, trembling. \"Take it, take it!\""
+   ],
+   "bribed": [
+    "The Goblin King dives after the gold. \"Mine!\" The lantern is left behind."
+   ],
+   "surrender": [
+    "The Goblin King flops on his throne, wheezing. \"Too tired. Take the lantern. I'm going to bed.\""
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The Goblin King wobbles. \"My crown! Careful with the crown!\"",
+    "The Goblin King roars. \"Guards! Oh, wait. I'm the guards.\""
+   ],
+   "dodge": [
+    "The Goblin King yanks a goblin in front of him. \"Ha!\" The attack misses.",
+    "The Goblin King slips behind the throne and sticks out his tongue."
+   ]
+  }
+ },
+ {
+  "id": "lostWolf",
+  "name": "Lost Wolf Pup",
+  "emoji": "🐺",
+  "kind": "minion",
+  "ac": 11,
+  "attack": 4,
+  "damage": "1d6",
+  "talk": {
+   "dc": 10
+  },
+  "tags": [
+   "beast"
+  ],
+  "traits": [
+   "befriend"
+  ],
+  "desc": "A fluffy grey wolf pup that wandered away from its pack. It is scared, so it growls a lot.",
+  "hint": "It is more lost than mean. A snack or kind words make a friend, and it will lead you the right way.",
+  "endings": {
+   "defeated": [
+    "The wolf pup yelps, tucks in its tail and trots into the ferns.",
+    "The pup rolls over, then bolts away, kicking up leaves."
+   ],
+   "befriended": [
+    "The wolf pup licks {hero}'s hand and wags its whole body. It points its nose down the path as if to say: this way!",
+    "The pup sneezes, happy again. It trots along beside {hero} for a few steps, then bounds home."
+   ],
+   "scared": [
+    "The pup's ears flatten and it dashes behind a log."
+   ],
+   "tricked": [
+    "The pup chases a fluttering leaf and forgets all about you."
+   ],
+   "fled": [
+    "{hero} tiptoes around the little wolf, and it does not even notice."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The pup whimpers and shakes its fur."
+   ],
+   "dodge": [
+    "The pup hops sideways and the attack swishes through the grass."
+   ]
+  }
+ },
+ {
+  "id": "mushroomFolk",
+  "name": "Mushroom Folk",
+  "emoji": "🍄",
+  "kind": "minion",
+  "ac": 9,
+  "attack": 2,
+  "damage": "1d4",
+  "talk": {
+   "dc": 8
+  },
+  "tags": [
+   "plant"
+  ],
+  "traits": [
+   "befriend"
+  ],
+  "desc": "A little walking mushroom in a spotty red hat. It is very polite, and very easily startled.",
+  "hint": "Mushroom Folk love chatting. Talk to it nicely and it will probably become your friend.",
+  "endings": {
+   "defeated": [
+    "The little mushroom goes POOF in a cloud of spores and tumbles away, giggling.",
+    "Its spotty hat spins like a top. \"Okay, okay, you win!\""
+   ],
+   "befriended": [
+    "The mushroom bows so deeply its hat falls off. \"A new friend! Take this!\" It hands {hero} a shiny acorn.",
+    "\"What lovely manners!\" says the mushroom, and it hums a tune all the way home."
+   ],
+   "scared": [
+    "The mushroom squeaks and shrinks into the moss."
+   ],
+   "tricked": [
+    "The mushroom is busy admiring its own reflection in a puddle. You tiptoe past."
+   ],
+   "fled": [
+    "{hero} slips past the little mushroom without a sound."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The mushroom wobbles. \"Oof! Mind my hat!\""
+   ],
+   "dodge": [
+    "The mushroom ducks into its own hat and the attack misses."
+   ]
+  }
+ },
+ {
+  "id": "willOWisp",
+  "name": "Will-o'-Wisp",
+  "emoji": "🔵",
+  "kind": "minion",
+  "ac": 13,
+  "attack": 3,
+  "damage": "1d4",
+  "talk": {
+   "dc": 12
+  },
+  "tags": [
+   "magic"
+  ],
+  "traits": [],
+  "desc": "A floating blue flame that giggles and tries to lead travelers off the path.",
+  "hint": "It is quick and hard to hit, but it loves a good joke or a clever trick.",
+  "endings": {
+   "defeated": [
+    "The wisp pops like a soap bubble, leaving a tiny sparkle.",
+    "The wisp flickers, sighs, and floats up into the treetops."
+   ],
+   "befriended": [
+    "The wisp laughs a tinkly laugh and circles {hero} three times. \"Fine! I'll show you the real path.\""
+   ],
+   "tricked": [
+    "The wisp follows a firefly the wrong way and is gone."
+   ],
+   "scared": [
+    "The wisp flickers out in a panic and zips away."
+   ],
+   "fled": [
+    "{hero} ignores the glowing wisp and walks on, eyes on the path."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The wisp flickers and wobbles in the air."
+   ],
+   "dodge": [
+    "The wisp zips away, giggling, and the attack hits only mist."
+   ]
+  },
+  "effects": [
+   {
+    "id": "easyDeceive",
+    "on": "check",
+    "when": {
+     "action": "deceive"
+    },
+    "do": [
+     {
+      "adv": "adv.easy"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "shadowSprite",
+  "name": "Shadow Sprite",
+  "emoji": "👤",
+  "kind": "minion",
+  "ac": 12,
+  "attack": 4,
+  "damage": "1d4",
+  "talk": null,
+  "tags": [
+   "shadow"
+  ],
+  "traits": [],
+  "shield": {
+   "mode": "lit",
+   "options": [
+    {
+     "id": "shine",
+     "icon": "🏮",
+     "resource": "light"
+    }
+   ]
+  },
+  "desc": "A wiggly piece of shadow with two white eyes. It hides in the dark between the trees.",
+  "hint": "Swords pass right through it! Shine the lantern on it first, then it becomes solid.",
+  "endings": {
+   "defeated": [
+    "The little shadow squeals, melts into a puddle of dusk and slides away between the roots.",
+    "Light pours over the sprite and it squeaks, shrinking down to a speck. POP!"
+   ],
+   "tricked": [
+    "The sprite chases its own shadow in a circle."
+   ],
+   "scared": [
+    "The sprite shrinks back into the dark."
+   ],
+   "fled": [
+    "{hero} slips between two trees, and the sprite loses the trail."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The sprite flickers like a candle."
+   ],
+   "dodge": [
+    "The sprite stretches thin as a ribbon and the attack slides past."
+   ]
+  }
+ },
+ {
+  "id": "thornvine",
+  "name": "Thornvine",
+  "emoji": "🌿",
+  "kind": "minion",
+  "ac": 10,
+  "attack": 3,
+  "damage": "1d4",
+  "talk": null,
+  "tags": [
+   "plant"
+  ],
+  "traits": [],
+  "adv": [
+   "slashing"
+  ],
+  "desc": "A tangle of grumpy thorny vines that grab at anyone who walks by.",
+  "hint": "Sharp blades snip vines easily. It does not listen to words, so just cut your way through.",
+  "endings": {
+   "defeated": [
+    "The vines snap apart and the thornvine curls up like a sleepy cat.",
+    "Snip! The last vine drops, and a small flower pops out of the stump."
+   ],
+   "tricked": [
+    "The vines lunge at a swinging branch instead."
+   ],
+   "scared": [
+    "The vines pull back into the bushes."
+   ],
+   "fled": [
+    "{hero} steps over the lazy vines."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The vine shivers and drops a few leaves."
+   ],
+   "dodge": [
+    "The vines lash around, and the attack hits only air."
+   ]
+  }
+ },
+ {
+  "id": "shadowWolf",
+  "name": "Shadow Wolf",
+  "emoji": "🐺",
+  "kind": "elite",
+  "ac": 12,
+  "attack": 4,
+  "damage": "1d6+1",
+  "rounds": 3,
+  "talk": null,
+  "tags": [
+   "shadow",
+   "beast"
+  ],
+  "traits": [],
+  "shield": {
+   "mode": "lit",
+   "options": [
+    {
+     "id": "shine",
+     "icon": "🏮",
+     "resource": "light"
+    }
+   ]
+  },
+  "intents": [
+   "attack",
+   "attack",
+   "charge"
+  ],
+  "saveMod": 1,
+  "desc": "A wolf made of night, with glowing eyes. It prowls just outside the lantern light.",
+  "hint": "It hides in shadow. Shine the lantern on it, and its cloak melts away for a moment.",
+  "endings": {
+   "defeated": [
+    "Light floods over the Shadow Wolf. The night melts away, and a regular grey wolf blinks, yawns, and wanders home.",
+    "The wolf's shadow-cloak slips off like a blanket. Underneath, a very confused (and sleepy) wolf trots away."
+   ],
+   "scared": [
+    "The Shadow Wolf backs into the dark and vanishes."
+   ],
+   "tricked": [
+    "The wolf chases a thrown stick into the dark."
+   ],
+   "fled": [
+    "{hero} holds up the lantern, and the wolf keeps its distance."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The Shadow Wolf yelps, and a puff of shadow flies off its back."
+   ],
+   "dodge": [
+    "The Shadow Wolf melts into the dark and the attack hits only gloom."
+   ]
+  }
+ },
+ {
+  "id": "oakheart",
+  "name": "Old Oakheart",
+  "emoji": "🌳",
+  "kind": "boss",
+  "ac": 14,
+  "attack": 4,
+  "damage": "1d8+1",
+  "rounds": 5,
+  "talk": {
+   "dc": 16
+  },
+  "tags": [
+   "plant",
+   "shadow"
+  ],
+  "traits": [
+   "befriend"
+  ],
+  "shield": {
+   "mode": "tell",
+   "options": [
+    {
+     "id": "left",
+     "icon": "⬅️",
+     "resource": "light"
+    },
+    {
+     "id": "middle",
+     "icon": "⬆️",
+     "resource": "light"
+    },
+    {
+     "id": "right",
+     "icon": "➡️",
+     "resource": "light"
+    }
+   ],
+   "fireBackfires": true
+  },
+  "intents": [
+   "attack",
+   "guard",
+   "attack",
+   "attack"
+  ],
+  "saveMod": 2,
+  "desc": "The oldest tree in the wood, with a kind face in his bark. A shadow has wrapped around him and made him grumpy.",
+  "hint": "Oakheart is not bad. A shadow is squeezing him. Watch which branch twitches, then shine the lantern there. Fire would only make him angry!",
+  "endings": {
+   "defeated": [
+    "The shadow peels off Old Oakheart like a heavy coat. He sighs, and a thousand leaves rustle at once. \"Thank you, little ones. I was so tired of being grumpy.\" A small golden spark floats out of his bark and into the lantern.",
+    "The last shadow lifts from the old oak. His eyes open, warm and green. \"Oh! You freed me.\" A golden spark, no bigger than a firefly, drifts into your lantern."
+   ],
+   "befriended": [
+    "Old Oakheart listens, and his bark face softens. \"You are kind. Kinder than the shadow said.\" He shakes loose a golden spark and tucks it into your lantern.",
+    "\"Hmm. A talking visitor,\" rumbles Oakheart. \"Take this with my blessing.\" A golden spark floats into the lantern."
+   ],
+   "surrender": [
+    "Oakheart sags, too tired to be grumpy. \"Go on, little ones. Take the spark, and be careful out there.\" A golden spark floats out of his bark."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "Oakheart creaks, and a few leaves flutter down. \"Ow, my branches!\"",
+    "The old oak groans. A shower of acorns patters on the ground."
+   ],
+   "dodge": [
+    "Oakheart sweeps a branch aside, slow but steady, and the attack misses."
+   ]
+  }
+ },
+ {
+  "id": "rockBeetle",
+  "name": "Rock Beetle",
+  "emoji": "🪲",
+  "kind": "minion",
+  "ac": 12,
+  "attack": 3,
+  "damage": "1d4",
+  "talk": null,
+  "tags": [
+   "beast"
+  ],
+  "traits": [],
+  "dis": [
+   "slashing",
+   "piercing"
+  ],
+  "desc": "A beetle with a back as hard as a boulder. It clicks and clacks along the tunnel walls.",
+  "hint": "Swords and arrows bounce off its shell. Hit it with a hammer or something blunt!",
+  "endings": {
+   "defeated": [
+    "The beetle flips over, waves its six legs, then rights itself and scuttles off, clacking angrily.",
+    "CLONK! The beetle tucks into a ball and rolls away down the tunnel."
+   ],
+   "tricked": [
+    "The beetle follows a trail of crumbs the wrong way."
+   ],
+   "scared": [
+    "The beetle curls into a ball and rolls into a crack."
+   ],
+   "fled": [
+    "{hero} tiptoes past the clicking beetle."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The beetle clacks its shell, grumpy."
+   ],
+   "dodge": [
+    "The attack bounces right off the beetle's shell. Ping!"
+   ]
+  },
+  "adv": [
+   "bludgeoning"
+  ]
+ },
+ {
+  "id": "kobold",
+  "name": "Kobold",
+  "emoji": "🦎",
+  "kind": "minion",
+  "ac": 10,
+  "attack": 3,
+  "damage": "1d4",
+  "talk": {
+   "dc": 8
+  },
+  "tags": [],
+  "traits": [
+   "befriend"
+  ],
+  "desc": "A small scaly kobold wearing a dwarf helmet three sizes too big. It keeps sliding down over its eyes.",
+  "hint": "Kobolds are curious and love shiny things. Be friendly and it may show you the way.",
+  "endings": {
+   "defeated": [
+    "The kobold's helmet clangs down over its eyes. \"I can't see! I give up!\"",
+    "The kobold spins around in its helmet and bumps into a wall. \"Okay, okay, you win!\""
+   ],
+   "befriended": [
+    "The kobold pushes the helmet up and grins. \"A friend! I know all the shortcuts!\" It whispers where a trap is hidden.",
+    "\"You are nice!\" says the kobold, bouncing. \"Come back and visit the market!\""
+   ],
+   "tricked": [
+    "The kobold chases a shiny pebble down a tunnel."
+   ],
+   "scared": [
+    "The kobold squeaks and hides under its helmet."
+   ],
+   "fled": [
+    "{hero} slips past while the kobold fixes its helmet."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The kobold's helmet clangs. \"Ow! My head!\""
+   ],
+   "dodge": [
+    "The kobold ducks inside its helmet and the attack misses."
+   ]
+  },
+  "weaknesses": [
+   {
+    "id": "shiny",
+    "icon": "✨",
+    "cost": {
+     "gold": 1
+    },
+    "minion": "befriended"
+   }
+  ]
+ },
+ {
+  "id": "crystalSlime",
+  "name": "Crystal Slime",
+  "emoji": "🔷",
+  "kind": "minion",
+  "ac": 10,
+  "attack": 3,
+  "damage": "1d4",
+  "talk": null,
+  "tags": [
+   "ooze"
+  ],
+  "traits": [],
+  "adv": [
+   "bludgeoning"
+  ],
+  "dis": [
+   "magic"
+  ],
+  "desc": "A wobbly blue slime full of sparkling crystals. It bounces spells right back.",
+  "hint": "Spells bounce off it, but a good whack with a hammer makes it shatter into tiny crystals.",
+  "endings": {
+   "defeated": [
+    "The slime shatters into a hundred tiny crystals that tinkle on the floor like bells.",
+    "Tink! The slime breaks apart and rolls away in sparkly little bits."
+   ],
+   "tricked": [
+    "The slime stares at its own reflection in a crystal."
+   ],
+   "scared": [
+    "The slime wobbles into a crack in the wall."
+   ],
+   "fled": [
+    "{hero} walks around the slime while it admires itself."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "Crystals chime and the slime wobbles."
+   ],
+   "dodge": [
+    "The slime bounces the attack away in a shower of sparkles."
+   ]
+  }
+ },
+ {
+  "id": "sootImp",
+  "name": "Soot Imp",
+  "emoji": "😈",
+  "kind": "minion",
+  "ac": 12,
+  "attack": 4,
+  "damage": "1d4",
+  "talk": {
+   "dc": 10
+  },
+  "tags": [
+   "fiend"
+  ],
+  "traits": [
+   "befriend"
+  ],
+  "desc": "A sooty little imp who just wants something shiny. It giggles and leaves black fingerprints on everything.",
+  "hint": "It is not mean, only nosy. Talk to it or give it something shiny.",
+  "endings": {
+   "defeated": [
+    "The imp pops in a puff of soot and giggles somewhere far away.",
+    "The imp sneezes a cloud of black dust and scampers off, leaving tiny sooty footprints."
+   ],
+   "befriended": [
+    "The imp claps its sooty hands. \"Shiny friend!\" It leaves a smudgy fingerprint on {hero}'s nose."
+   ],
+   "tricked": [
+    "The imp grabs a shiny button and runs off, delighted."
+   ],
+   "scared": [
+    "The imp vanishes in a puff of soot."
+   ],
+   "fled": [
+    "{hero} slips by while the imp counts its buttons."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The imp squeals and puffs out a cloud of soot."
+   ],
+   "dodge": [
+    "The imp pops into a puff of soot and the attack hits only ash."
+   ]
+  },
+  "weaknesses": [
+   {
+    "id": "shiny",
+    "icon": "✨",
+    "cost": {
+     "gold": 1
+    },
+    "minion": "befriended"
+   }
+  ]
+ },
+ {
+  "id": "shadowMiner",
+  "name": "Shadow Miner",
+  "emoji": "⛏️",
+  "kind": "minion",
+  "ac": 12,
+  "attack": 4,
+  "damage": "1d4",
+  "talk": null,
+  "tags": [
+   "shadow"
+  ],
+  "traits": [],
+  "shield": {
+   "mode": "lit",
+   "options": [
+    {
+     "id": "shine",
+     "icon": "🏮",
+     "resource": "light"
+    }
+   ]
+  },
+  "desc": "The ghost of a dwarf miner, trapped by a shadow. His pickaxe swings through the air, and no weapon can touch him.",
+  "hint": "Shine the lantern on him. The shadow lets go, and he turns out to be a friendly dwarf!",
+  "endings": {
+   "defeated": [
+    "The light washes over the miner and the shadow slides off him like a wet coat. \"Thank you, little ones! I've been stuck down here for ages!\" He presses a glowing gem into {hero}'s hand.",
+    "The dwarf blinks, shakes his beard and laughs. \"I remember who I am!\" He gives you a bright gem for your trouble."
+   ],
+   "tricked": [
+    "The shadow miner swings at a swinging lantern shadow instead."
+   ],
+   "scared": [
+    "The miner flickers and fades into the wall."
+   ],
+   "fled": [
+    "{hero} steps around the ghost miner without a sound."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The miner flickers like a candle."
+   ],
+   "dodge": [
+    "The pickaxe swings and the attack slides straight through him."
+   ]
+  }
+ },
+ {
+  "id": "lavaSalamander",
+  "name": "Lava Salamander",
+  "emoji": "🦎",
+  "kind": "elite",
+  "ac": 12,
+  "attack": 4,
+  "damage": "1d6+1",
+  "rounds": 3,
+  "talk": {
+   "dc": 14
+  },
+  "tags": [
+   "beast"
+  ],
+  "traits": [],
+  "dis": [
+   "fire"
+  ],
+  "intents": [
+   "attack",
+   "charge",
+   "attack"
+  ],
+  "saveMod": 1,
+  "desc": "A salamander as long as a canoe, glowing orange like a hot coal. It loves the heat of the forge.",
+  "hint": "Fire does nothing to it. Cool it down with water, or use a hammer or an arrow.",
+  "endings": {
+   "defeated": [
+    "The salamander hisses, cools to a dull red, and slinks back into its lava stream.",
+    "Whoosh! The salamander dives into a lava ditch and does not come out."
+   ],
+   "befriended": [
+    "The salamander nuzzles {hero}'s boot, warm as a fireplace. It leads the way past the lava."
+   ],
+   "scared": [
+    "The salamander retreats into its lava ditch, sulking."
+   ],
+   "tricked": [
+    "The salamander chases a hot coal into the dark."
+   ],
+   "fled": [
+    "{hero} hops over the lava ditch while it dozes."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The salamander hisses and a puff of steam rises."
+   ],
+   "dodge": [
+    "The salamander slides into the lava and the attack splashes harmlessly."
+   ]
+  },
+  "weaknesses": [
+   {
+    "id": "water",
+    "icon": "💧",
+    "cost": {
+     "item": "waterFlask"
+    },
+    "elite": [
+     "stun",
+     "expose"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "clockworkSpider",
+  "name": "Clockwork Spider",
+  "emoji": "🕷️",
+  "kind": "elite",
+  "ac": 11,
+  "attack": 4,
+  "damage": "1d6+1",
+  "rounds": 3,
+  "talk": null,
+  "tags": [
+   "construct"
+  ],
+  "traits": [],
+  "intents": [
+   "attack",
+   "guard",
+   "attack",
+   "charge"
+  ],
+  "saveMod": 1,
+  "desc": "A spider made of brass gears, ticking and whirring. A dwarf built it to guard the mine, and it never got the message that the mine is empty.",
+  "hint": "It is tough when it guards. Right after it attacks, its gears show on its back. Hit it then!",
+  "endings": {
+   "defeated": [
+    "The spider's gears wind down with a long whirrrr, and it folds up into a neat little brass ball.",
+    "Tick… tick… tick. The spider stops, curls up and falls asleep."
+   ],
+   "tricked": [
+    "The spider ticks in circles, following a rolling marble."
+   ],
+   "fled": [
+    "{hero} slips under the ticking spider."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "A gear pops out and rolls away. Tinkle!"
+   ],
+   "dodge": [
+    "The spider's brass legs click and the attack clangs off its armor."
+   ]
+  }
+ },
+ {
+  "id": "stoneWarden",
+  "name": "Stone Warden",
+  "emoji": "🗿",
+  "kind": "boss",
+  "ac": 15,
+  "attack": 5,
+  "damage": "1d8+2",
+  "rounds": 5,
+  "talk": {
+   "dc": 18
+  },
+  "tags": [
+   "construct"
+  ],
+  "traits": [
+   "befriend"
+  ],
+  "shield": {
+   "mode": "tell",
+   "options": [
+    {
+     "id": "red",
+     "icon": "🔴",
+     "resource": "gemRed"
+    },
+    {
+     "id": "blue",
+     "icon": "🔵",
+     "resource": "gemBlue"
+    },
+    {
+     "id": "green",
+     "icon": "🟢",
+     "resource": "gemGreen"
+    }
+   ]
+  },
+  "intents": [
+   "attack",
+   "attack",
+   "charge"
+  ],
+  "saveMod": 2,
+  "desc": "A giant stone guardian that the dwarves built to guard the second spark. A shadow cracked its heart-runes, and now it thinks everyone is a thief.",
+  "hint": "Fist, fist, STOMP, over and over. One rune on its chest glows each round. Put the matching gem in the glowing hole to calm it. Fire does nothing!",
+  "endings": {
+   "defeated": [
+    "The last rune clicks into place. The Warden freezes, then slowly kneels. \"Forgive me, small ones. The shadow made me forget.\" A golden spark floats out of its chest.",
+    "The runes glow steady and gold. The Warden lowers its fists. \"Thief? No. Friends.\" A spark of dawn light drifts into your lantern."
+   ],
+   "befriended": [
+    "The Warden tilts its great stone head. \"You… speak kindly.\" The cracks in its chest glow gold, and a spark drifts to the lantern."
+   ],
+   "surrender": [
+    "The Warden slows to a stop, too tired to go on. \"Take the spark. I am sorry.\" A golden spark floats into the lantern."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "Stone chips patter to the floor. The Warden grumbles, \"Thief!\"",
+    "The Warden staggers, and the whole cavern rumbles."
+   ],
+   "dodge": [
+    "The Warden's heavy fist whiffs past and smashes the floor."
+   ]
+  }
+ },
+ {
+  "id": "flyingBook",
+  "name": "Flying Book",
+  "emoji": "📕",
+  "kind": "minion",
+  "ac": 12,
+  "attack": 3,
+  "damage": "1d4",
+  "talk": {
+   "dc": 9
+  },
+  "tags": [
+   "construct"
+  ],
+  "traits": [
+   "befriend"
+  ],
+  "desc": "A fat red book that flaps its covers like wings. It loves riddles and hates being ignored.",
+  "hint": "It would rather chat than fight. Talk to it nicely, and it may even give you a page.",
+  "endings": {
+   "defeated": [
+    "The book flops shut with a thump and flutters back to its shelf, offended.",
+    "Pages flutter everywhere as the book spins and crashes into a cushion."
+   ],
+   "befriended": [
+    "The book flips open and a page floats out. \"A reader at last!\" it whispers. It tucks a glowing page into {hero}'s hand.",
+    "\"What a lovely voice!\" says the book, and it reads {hero} a very short story before flying home."
+   ],
+   "tricked": [
+    "The book gets lost in its own table of contents."
+   ],
+   "scared": [
+    "The book snaps shut and drops behind a shelf."
+   ],
+   "fled": [
+    "{hero} tiptoes under the flapping covers."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The book flaps, ruffled. \"Rude!\""
+   ],
+   "dodge": [
+    "The book flips its cover shut and the attack bounces off."
+   ]
+  }
+ },
+ {
+  "id": "broomServant",
+  "name": "Broom Servant",
+  "emoji": "🧹",
+  "kind": "minion",
+  "ac": 11,
+  "attack": 3,
+  "damage": "1d4",
+  "talk": {
+   "dc": 9
+  },
+  "tags": [
+   "construct"
+  ],
+  "traits": [
+   "befriend"
+  ],
+  "desc": "A broom with a tiny hat that sweeps everything in sight, including your boots.",
+  "hint": "It only wants the floor to be clean. Drop something messy and it runs to tidy it up.",
+  "endings": {
+   "defeated": [
+    "The broom spins like a top, bonks a shelf, and flops on the floor, panting dust.",
+    "The broom sweeps itself into a corner and gets stuck."
+   ],
+   "befriended": [
+    "The broom bows, sweeps a neat little path for {hero}, and hums a cleaning song."
+   ],
+   "tricked": [
+    "The broom spots a crumb and chases it all the way down the hall."
+   ],
+   "scared": [
+    "The broom zips into a cupboard and shuts the door."
+   ],
+   "fled": [
+    "{hero} drops a crumb. The broom sweeps after it."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The broom bristles puff up in a cloud of dust."
+   ],
+   "dodge": [
+    "The broom hops aside and the attack hits only dust."
+   ]
+  },
+  "weaknesses": [
+   {
+    "id": "mess",
+    "icon": "💧",
+    "cost": {
+     "item": "waterFlask"
+    },
+    "minion": "tricked"
+   }
+  ]
+ },
+ {
+  "id": "inkSlime",
+  "name": "Ink Slime",
+  "emoji": "🖋️",
+  "kind": "minion",
+  "ac": 10,
+  "attack": 3,
+  "damage": "1d4",
+  "talk": null,
+  "tags": [
+   "ooze"
+  ],
+  "traits": [],
+  "adv": [
+   "bludgeoning"
+  ],
+  "desc": "A wobbly blob of black ink that squirts when it is angry. It leaves marks on everything.",
+  "hint": "A good whack makes it splash flat. Careful: it squirts ink!",
+  "endings": {
+   "defeated": [
+    "The slime goes SPLAT and turns into a harmless inkblot shaped like a smiley face.",
+    "The ink slime dribbles into a puddle and drains away between the floorboards."
+   ],
+   "tricked": [
+    "The slime follows a quill across the page and gets lost."
+   ],
+   "scared": [
+    "The slime trickles under a door."
+   ],
+   "fled": [
+    "{hero} steps carefully around the ink."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The slime squirts a little ink and wobbles."
+   ],
+   "dodge": [
+    "The slime slides sideways and the attack hits only a puddle."
+   ]
+  }
+ },
+ {
+  "id": "gargoylePup",
+  "name": "Gargoyle Pup",
+  "emoji": "🗿",
+  "kind": "minion",
+  "ac": 12,
+  "attack": 3,
+  "damage": "1d4",
+  "talk": {
+   "dc": 8
+  },
+  "tags": [
+   "construct"
+  ],
+  "traits": [
+   "befriend"
+  ],
+  "dis": [
+   "slashing",
+   "piercing"
+  ],
+  "adv": [
+   "bludgeoning"
+  ],
+  "desc": "A little stone gargoyle with floppy ears and bat wings. It looks fierce, but it really wants a pat on the head.",
+  "hint": "Swords bounce off it, and honestly it just wants a gentle pat. Kind words work best.",
+  "endings": {
+   "defeated": [
+    "The gargoyle pup falls over, wiggles its stone legs, and flaps off with a grumpy rumble.",
+    "The pup's wings spin, and it zooms off in a circle, bumping into a pillar."
+   ],
+   "befriended": [
+    "The pup closes its eyes and leans into the pat. \"Rrrrr,\" it purrs, like gravel in a bucket.",
+    "The little gargoyle licks {hero}'s hand with a stony tongue and flaps off, happy."
+   ],
+   "tricked": [
+    "The pup chases its own tail on the ledge."
+   ],
+   "scared": [
+    "The pup freezes into a statue until you pass."
+   ],
+   "fled": [
+    "{hero} slips by while the pup pretends to be a statue."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "Stone chips fall from the pup. \"Hrmph!\""
+   ],
+   "dodge": [
+    "The pup flaps aside and the attack scrapes along the wall."
+   ]
+  }
+ },
+ {
+  "id": "mirrorImp",
+  "name": "Mirror Imp",
+  "emoji": "🪞",
+  "kind": "minion",
+  "ac": 12,
+  "attack": 4,
+  "damage": "1d4",
+  "talk": {
+   "dc": 11
+  },
+  "tags": [
+   "fiend"
+  ],
+  "traits": [],
+  "desc": "A tiny imp who copies everything you do, like a reflection that has come to life.",
+  "hint": "It copies you. Do something silly, and it copies that too. It is easy to talk to if you make it laugh.",
+  "endings": {
+   "defeated": [
+    "The imp copies your last move, trips over its own feet, and vanishes with a tinkle of glass.",
+    "The imp pouts, copies a sneeze, and pops like a soap bubble."
+   ],
+   "befriended": [
+    "The imp copies {hero}'s smile, and then, surprised, smiles for real. \"Nobody ever laughed with me.\""
+   ],
+   "tricked": [
+    "The imp copies a wiggle and gets stuck wiggling."
+   ],
+   "scared": [
+    "The imp copies a scared face and keeps making it, running."
+   ],
+   "fled": [
+    "{hero} walks backward and the imp copies it."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The imp copies an \"Ow!\" a little late."
+   ],
+   "dodge": [
+    "The imp ducks, copying the attack coming."
+   ]
+  },
+  "effects": [
+   {
+    "id": "easyDeceive",
+    "on": "check",
+    "when": {
+     "action": "deceive"
+    },
+    "do": [
+     {
+      "adv": "adv.easy"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "animatedArmor",
+  "name": "Animated Armor",
+  "emoji": "🛡️",
+  "kind": "elite",
+  "ac": 14,
+  "attack": 4,
+  "damage": "1d6+2",
+  "rounds": 3,
+  "talk": null,
+  "tags": [
+   "construct"
+  ],
+  "traits": [],
+  "shield": {
+   "mode": "lit",
+   "options": [
+    {
+     "id": "rune",
+     "icon": "🔍",
+     "resource": "pages"
+    }
+   ]
+  },
+  "intents": [
+   "attack",
+   "guard",
+   "attack"
+  ],
+  "saveMod": 1,
+  "desc": "An empty suit of armor that walks by itself, clanking. There is nobody inside.",
+  "hint": "A tiny glowing rune sits behind its neck. Read a magic page to snap the rune loose and make the armor wobble.",
+  "endings": {
+   "defeated": [
+    "The armor clatters apart into a heap, and the helmet rolls to a stop at your feet, as if bowing.",
+    "CLANG-A-LANG! The suit of armor sits down and falls apart, neat and tidy."
+   ],
+   "scared": [
+    "The armor stands very still, then very slowly walks to a corner and stops."
+   ],
+   "tricked": [
+    "The armor chases its own reflection down the hall."
+   ],
+   "fled": [
+    "{hero} tiptoes behind the armor while it guards the wrong door."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The armor clanks and a plate rattles loose."
+   ],
+   "dodge": [
+    "The armor turns its shield and the attack clangs off."
+   ]
+  }
+ },
+ {
+  "id": "paperDragon",
+  "name": "Paper Dragon",
+  "emoji": "🐉",
+  "kind": "elite",
+  "ac": 12,
+  "attack": 4,
+  "damage": "1d6+1",
+  "rounds": 3,
+  "talk": {
+   "dc": 14
+  },
+  "tags": [
+   "construct"
+  ],
+  "traits": [],
+  "adv": [
+   "fire"
+  ],
+  "intents": [
+   "attack",
+   "charge",
+   "attack"
+  ],
+  "saveMod": 1,
+  "desc": "A dragon folded from old book pages, rustling and flapping around the room. It is as big as a horse.",
+  "hint": "Paper burns easily, but a splash of water makes it droop. Be gentle, and it may help instead.",
+  "endings": {
+   "defeated": [
+    "The paper dragon crumples into a flutter of pages and drifts to the floor like autumn leaves.",
+    "The dragon folds itself back into a neat paper boat and floats away down the hall."
+   ],
+   "befriended": [
+    "The paper dragon rustles happily and folds a tiny paper crane for {hero}. \"Friends!\""
+   ],
+   "scared": [
+    "The dragon shivers and flaps up to the rafters."
+   ],
+   "tricked": [
+    "The dragon chases a flying page up into the ceiling."
+   ],
+   "fled": [
+    "{hero} ducks under the rustling wings."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "Pages tear off the dragon and flutter down."
+   ],
+   "dodge": [
+    "The dragon folds sideways thin as a sheet and the attack slides past."
+   ]
+  },
+  "weaknesses": [
+   {
+    "id": "water",
+    "icon": "💧",
+    "cost": {
+     "item": "waterFlask"
+    },
+    "elite": [
+     "stun",
+     "expose"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "shadeOfQuill",
+  "name": "Shade of Quill",
+  "emoji": "🌑",
+  "kind": "boss",
+  "ac": 14,
+  "attack": 5,
+  "damage": "1d8+1",
+  "rounds": 5,
+  "talk": {
+   "dc": 16
+  },
+  "tags": [
+   "shadow"
+  ],
+  "traits": [
+   "befriend"
+  ],
+  "shield": {
+   "mode": "lit",
+   "options": [
+    {
+     "id": "mirror",
+     "icon": "🪞",
+     "resource": "light"
+    },
+    {
+     "id": "page",
+     "icon": "📜",
+     "resource": "pages"
+    }
+   ]
+  },
+  "intents": [
+   "attack",
+   "guard",
+   "attack",
+   "charge"
+  ],
+  "saveMod": 2,
+  "desc": "The shadow of the old wizard, who got loose and soaked up the night from a bottle. It copies everything and hates the light.",
+  "hint": "Bounce the lantern off a magic mirror, or read a binding page, to trap the shadow for a moment. Then strike!",
+  "endings": {
+   "defeated": [
+    "The Shade shrinks and shrinks until it is only a small, ordinary shadow. It runs across the floor and clings to the old wizard's boots, where it belongs.",
+    "The mirror holds the Shade, and the room goes quiet. When it lets go, the shadow is small and sleepy, and it slips back to its owner."
+   ],
+   "befriended": [
+    "The Shade stops copying. \"I only wanted somebody to talk to,\" it whispers, and it shrinks back into a small shadow that goes home to its wizard."
+   ],
+   "surrender": [
+    "The Shade sags, as tired as a puddle. It shrinks and shrinks, and slips back to Quill's feet."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The Shade ripples like water and copies the wound, then shakes it off.",
+    "The Shade flickers, and the stars in the dome dim a little."
+   ],
+   "dodge": [
+    "The Shade copies the move perfectly and the attack misses."
+   ]
+  }
+ },
+ {
+  "id": "shadowGoblin",
+  "name": "Shadow Goblin",
+  "emoji": "👺",
+  "kind": "minion",
+  "ac": 13,
+  "attack": 4,
+  "damage": "1d4",
+  "talk": {
+   "dc": 12
+  },
+  "tags": [
+   "shadow",
+   "goblinoid"
+  ],
+  "desc": "A goblin made of night, with the same silly grin as the ones from the cave.",
+  "hint": "You know this one! Shine the lantern on it, then strike.",
+  "endings": {
+   "defeated": [
+    "The shadow goblin pops like a bubble and a little grumpy grunt echoes: \"Shinies…\"",
+    "Light washes over the goblin and it fades like a bad dream."
+   ],
+   "scared": [
+    "The shadow shrinks away from the light."
+   ],
+   "tricked": [
+    "The shadow chases a flicker of light and loses you."
+   ],
+   "fled": [
+    "{hero} slips past the shadow in the dark."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The shadow ripples and flickers."
+   ],
+   "dodge": [
+    "The shadow thins out like smoke and the attack slides through."
+   ]
+  },
+  "shield": {
+   "mode": "lit",
+   "options": [
+    {
+     "id": "shine",
+     "icon": "🏮",
+     "resource": "light"
+    }
+   ]
+  },
+  "traits": []
+ },
+ {
+  "id": "shadowRat",
+  "name": "Shadow Rat",
+  "emoji": "🐀",
+  "kind": "minion",
+  "ac": 10,
+  "attack": 4,
+  "damage": "1d4",
+  "talk": {
+   "dc": 10
+  },
+  "tags": [
+   "shadow",
+   "beast"
+  ],
+  "desc": "A big rat the color of midnight, with eyes like tiny white stars.",
+  "hint": "Shine the lantern on it, then strike. It is not as brave as it looks.",
+  "endings": {
+   "defeated": [
+    "The shadow rat squeaks and melts into the floor like spilled ink.",
+    "Whoosh! The rat dissolves in the light."
+   ],
+   "scared": [
+    "The shadow shrinks away from the light."
+   ],
+   "tricked": [
+    "The shadow chases a flicker of light and loses you."
+   ],
+   "fled": [
+    "{hero} slips past the shadow in the dark."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The shadow ripples and flickers."
+   ],
+   "dodge": [
+    "The shadow thins out like smoke and the attack slides through."
+   ]
+  },
+  "shield": {
+   "mode": "lit",
+   "options": [
+    {
+     "id": "shine",
+     "icon": "🏮",
+     "resource": "light"
+    }
+   ]
+  },
+  "traits": []
+ },
+ {
+  "id": "shadowSpider",
+  "name": "Shadow Spider",
+  "emoji": "🕷️",
+  "kind": "minion",
+  "ac": 12,
+  "attack": 4,
+  "damage": "1d4",
+  "talk": {
+   "dc": 13
+  },
+  "tags": [
+   "shadow",
+   "beast"
+  ],
+  "desc": "A spider made of dark, with silver threads for webs.",
+  "hint": "Shine the lantern on it, then strike.",
+  "endings": {
+   "defeated": [
+    "The shadow spider folds up its legs and fades away.",
+    "Light floods the web and the shadow spider is gone with a tiny sigh."
+   ],
+   "scared": [
+    "The shadow shrinks away from the light."
+   ],
+   "tricked": [
+    "The shadow chases a flicker of light and loses you."
+   ],
+   "fled": [
+    "{hero} slips past the shadow in the dark."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The shadow ripples and flickers."
+   ],
+   "dodge": [
+    "The shadow thins out like smoke and the attack slides through."
+   ]
+  },
+  "effects": [
+   {
+    "id": "venom",
+    "on": "monsterHit",
+    "do": [
+     {
+      "extraDamage": {
+       "amount": 1,
+       "type": "poison"
+      }
+     }
+    ]
+   }
+  ],
+  "shield": {
+   "mode": "lit",
+   "options": [
+    {
+     "id": "shine",
+     "icon": "🏮",
+     "resource": "light"
+    }
+   ]
+  },
+  "traits": []
+ },
+ {
+  "id": "dragonKobold",
+  "name": "Dragon Kobold",
+  "emoji": "🦎",
+  "kind": "minion",
+  "ac": 10,
+  "attack": 3,
+  "damage": "1d4",
+  "talk": {
+   "dc": 8
+  },
+  "tags": [],
+  "traits": [
+   "befriend"
+  ],
+  "desc": "A small kobold in a paper dragon mask and scales made of buttons. It adores Nocturna and thinks all dragons are the best thing ever.",
+  "hint": "Tell it you are here to help the dragon. It will probably become your friend.",
+  "endings": {
+   "defeated": [
+    "The kobold flops over, mask askew. \"Okay, okay! I am just a bit dizzy!\"",
+    "The kobold's paper mask falls over its eyes. \"I can't see! You win!\""
+   ],
+   "befriended": [
+    "\"You want to help Nocturna? Me too!\" The kobold hugs {hero}'s leg.",
+    "The kobold dances in a circle, rattling its button scales. \"A friend of dragons is a friend of mine!\""
+   ],
+   "tricked": [
+    "The kobold chases its own paper tail."
+   ],
+   "scared": [
+    "The kobold ducks behind a rock, mask first."
+   ],
+   "fled": [
+    "{hero} tiptoes behind the kobold while it admires the sky."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The kobold's paper mask crinkles. \"Ow!\""
+   ],
+   "dodge": [
+    "The kobold ducks under its mask and the attack misses."
+   ]
+  }
+ },
+ {
+  "id": "shadowTroll",
+  "name": "Shadow Troll",
+  "emoji": "🧌",
+  "kind": "elite",
+  "ac": 13,
+  "attack": 4,
+  "damage": "1d6+2",
+  "rounds": 3,
+  "talk": {
+   "dc": 12
+  },
+  "tags": [
+   "shadow"
+  ],
+  "traits": [
+   "regen"
+  ],
+  "intents": [
+   "attack",
+   "attack",
+   "charge",
+   "attack"
+  ],
+  "saveMod": 1,
+  "desc": "A big grumpy troll made of night. Its shape grows when it stands in dark places.",
+  "hint": "Shine the lantern first. It heals fast in the dark, so keep the light on it!",
+  "endings": {
+   "defeated": [
+    "The shadow troll sighs, shrinks, and drifts away like fog.",
+    "Light washes over the troll and it fades with a very long yawn."
+   ],
+   "scared": [
+    "The troll backs into the dark with a grumble."
+   ],
+   "tricked": [
+    "The troll follows the wrong shadow into a cave."
+   ],
+   "fled": [
+    "{hero} sneaks past while the troll naps."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The troll groans and its edges fray."
+   ],
+   "dodge": [
+    "The troll sways and the attack passes through its shadowy belly."
+   ]
+  },
+  "effects": [
+   {
+    "id": "easyDeceive",
+    "on": "check",
+    "when": {
+     "action": "deceive"
+    },
+    "do": [
+     {
+      "adv": "adv.easy"
+     }
+    ]
+   }
+  ],
+  "shield": {
+   "mode": "lit",
+   "options": [
+    {
+     "id": "shine",
+     "icon": "🏮",
+     "resource": "light"
+    }
+   ]
+  }
+ },
+ {
+  "id": "drakeGuard",
+  "name": "Drake Guard",
+  "emoji": "🦎",
+  "kind": "elite",
+  "ac": 13,
+  "attack": 5,
+  "damage": "1d6+2",
+  "rounds": 3,
+  "talk": {
+   "dc": 14
+  },
+  "tags": [
+   "dragon"
+  ],
+  "traits": [],
+  "breath": {
+   "dice": "1d6",
+   "dc": 12,
+   "type": "fire"
+  },
+  "intents": [
+   "attack",
+   "breath",
+   "attack"
+  ],
+  "saveMod": 1,
+  "desc": "A small, scaly guard drake with red eyes. It guards Nocturna's lair and breathes little puffs of fire.",
+  "hint": "It breathes a puff of fire every other round. Watch for the warning!",
+  "endings": {
+   "defeated": [
+    "The drake sits down, panting little puffs of smoke. \"Okay, okay. You may pass.\"",
+    "The guard drake folds its wings. \"You are strong. Go on, and be kind to her.\""
+   ],
+   "befriended": [
+    "The drake sniffs the air and its eyes soften. \"You are here to help her? Then go.\""
+   ],
+   "scared": [
+    "The drake backs into a cave."
+   ],
+   "tricked": [
+    "The drake chases a falling star."
+   ],
+   "fled": [
+    "{hero} slips under the drake's tail."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "The drake snorts a puff of smoke."
+   ],
+   "dodge": [
+    "The drake flaps aside and the attack goes wide."
+   ]
+  }
+ },
+ {
+  "id": "nocturna",
+  "name": "Nocturna, the Night Dragon",
+  "emoji": "🐉",
+  "kind": "boss",
+  "ac": 15,
+  "attack": 6,
+  "damage": "1d8+2",
+  "rounds": 6,
+  "talk": {
+   "dc": 18
+  },
+  "tags": [
+   "dragon"
+  ],
+  "traits": [
+   "befriend"
+  ],
+  "breath": {
+   "dice": "2d6",
+   "dc": 13,
+   "type": "force"
+  },
+  "intents": [
+   "attack",
+   "attack",
+   "breath"
+  ],
+  "saveMod": 3,
+  "parley": {
+   "options": [
+    {
+     "id": "share",
+     "icon": "🌅",
+     "ending": "shared",
+     "needs": {
+      "friend": "babyDragon"
+     }
+    },
+    {
+     "id": "together",
+     "icon": "🤝",
+     "ending": "together",
+     "needs": {
+      "friends": 3
+     }
+    }
+   ]
+  },
+  "desc": "A huge, beautiful black dragon with starlight sparkling in her scales. She is very, very sad. Her night was taken from her, and she has been looking for it ever since.",
+  "hint": "Claw, claw, breathe in, BREATH! Watch for the warning and move or dodge. When she is tired, show her the bottle of night.",
+  "endings": {
+   "shared": [
+    "The baby dragon flies to its mother. Together you open the bottle, and the night pours back into the sky. You share a little of the lantern's light with her, and a new star appears. Nocturna sings, softly, in a voice like a lullaby."
+   ],
+   "together": [
+    "One by one, your friends step forward and tell Nocturna: \"I was scared once too.\" Nocturna listens, and her eyes fill with starlight. You open the bottle, and the night flows back into the sky."
+   ],
+   "defeated": [
+    "Nocturna lowers her great head, tired and calm. \"Thank you for not giving up on me.\" You open the bottle of night, and she breathes it in. The sky above the mountain fills with stars again."
+   ],
+   "befriended": [
+    "Nocturna listens, and her gaze softens. \"You are kind. Let me see the bottle.\" You open it, and the night flows home to her."
+   ],
+   "surrender": [
+    "Nocturna lays down her head, tired. \"Please. Give me back my night.\" You open the bottle, and the stars come back."
+   ]
+  },
+  "reactions": {
+   "hurt": [
+    "Nocturna winces. A few stars fall off her scales like glitter.",
+    "The dragon rumbles, a deep, sad sound."
+   ],
+   "dodge": [
+    "Nocturna spreads her huge wings and the attack whiffs through the air."
+   ]
+  },
+  "friendCards": true
+ }
+]

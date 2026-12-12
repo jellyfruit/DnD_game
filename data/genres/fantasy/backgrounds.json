@@ -1,0 +1,6 @@
+[
+  { "id": "acolyte", "name": "Acolyte", "emoji": "🙏", "abilities": ["int", "wis", "cha"], "skills": ["insight", "religion"], "desc": "You grew up in a temple." },
+  { "id": "streetkid", "name": "Street Kid", "emoji": "🏚️", "abilities": ["dex", "con", "int"], "skills": ["sleightOfHand", "stealth"], "desc": "You learned lots of tricks on the streets." },
+  { "id": "sage", "name": "Sage", "emoji": "📚", "abilities": ["con", "int", "wis"], "skills": ["arcana", "history"], "desc": "You have read a LOT of books." },
+  { "id": "soldier", "name": "Soldier", "emoji": "🪖", "abilities": ["str", "dex", "con"], "skills": ["athletics", "intimidation"], "desc": "You were trained to fight." }
+]

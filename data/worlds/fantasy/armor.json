@@ -1,0 +1,5 @@
+[
+  { "id": "leather", "name": "Leather Armor", "emoji": "🦺", "kind": "light", "ac": 11, "dex": "full" },
+  { "id": "chainShirt", "name": "Chain Shirt", "emoji": "🥋", "kind": "medium", "ac": 13, "dex": "max2" },
+  { "id": "chainMail", "name": "Chain Mail", "emoji": "⛓️", "kind": "heavy", "ac": 16, "dex": "none" }
+]
