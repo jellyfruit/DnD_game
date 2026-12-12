@@ -13,7 +13,8 @@
         "c1-sentry",
         "c1-throne",
         "c1-camp"
-      ]
+      ],
+      "mapBoardId": "c1-route"
     },
     {
       "id": "c2",
@@ -26,7 +27,8 @@
         "c2-tracks",
         "c2-oak",
         "c2-camp"
-      ]
+      ],
+      "mapBoardId": "c2-route"
     },
     {
       "id": "c3",
@@ -40,6 +42,369 @@
         "c3-warden",
         "c3-camp",
         "c3-end"
+      ],
+      "mapBoardId": "c3-route"
+    }
+  ],
+  "mapBoards": [
+    {
+      "id": "c1-route",
+      "layoutType": "route",
+      "title": "The Goblin Cave",
+      "backgroundAssetKey": "map-bg-c1",
+      "partyTokenIconKey": "map-token",
+      "trailIconKey": "map-footprints",
+      "startNodeId": "mouth",
+      "nodes": [
+        {
+          "id": "mouth",
+          "kind": "start",
+          "title": "The Cave Mouth",
+          "storytellerHook": "A dark hole in the hill, and a long way down. Pip the owl whispers, \"This way! Probably!\"",
+          "recommendedStats": [
+            "agility",
+            "might"
+          ],
+          "iconKey": "map-mouth",
+          "x": 8,
+          "y": 70,
+          "targetEncounterId": "c1-start",
+          "connections": [
+            "slime"
+          ]
+        },
+        {
+          "id": "slime",
+          "kind": "encounter",
+          "title": "The Wobbly Blob",
+          "storytellerHook": "Something big and green is blocking the tunnel. It wobbles. It looks hungry.",
+          "recommendedStats": [
+            "might",
+            "logic"
+          ],
+          "iconKey": "map-slime",
+          "x": 24,
+          "y": 34,
+          "targetEncounterId": "c1-slime",
+          "connections": [
+            "door"
+          ]
+        },
+        {
+          "id": "door",
+          "kind": "puzzle_clue",
+          "title": "The Goblin Door",
+          "storytellerHook": "A great wooden door with three empty circles. Someone scratched drawings all around it.",
+          "recommendedStats": [
+            "sense",
+            "logic"
+          ],
+          "iconKey": "map-door",
+          "x": 40,
+          "y": 68,
+          "targetEncounterId": "c1-door",
+          "connections": [
+            "cage"
+          ]
+        },
+        {
+          "id": "cage",
+          "kind": "encounter",
+          "title": "The Little Cage",
+          "storytellerHook": "Behind the door, a small voice says, \"Oh! Visitors!\" Is that a hat poking out of a cage?",
+          "recommendedStats": [
+            "agility",
+            "logic"
+          ],
+          "iconKey": "map-cage",
+          "x": 56,
+          "y": 32,
+          "targetEncounterId": "c1-prison",
+          "connections": [
+            "sentry"
+          ]
+        },
+        {
+          "id": "sentry",
+          "kind": "encounter",
+          "title": "The Tin Helmet Guard",
+          "storytellerHook": "A goblin guard with a helmet far too big for his head swings his club at the air.",
+          "recommendedStats": [
+            "agility",
+            "charm"
+          ],
+          "iconKey": "map-sentry",
+          "x": 72,
+          "y": 66,
+          "targetEncounterId": "c1-sentry",
+          "connections": [
+            "throne"
+          ]
+        },
+        {
+          "id": "throne",
+          "kind": "boss",
+          "title": "The Goblin King",
+          "storytellerHook": "A pile of treasure, a bucket-sized crown, and a king who never lets go of his gold sack.",
+          "recommendedStats": [
+            "charm",
+            "might"
+          ],
+          "iconKey": "map-throne",
+          "x": 86,
+          "y": 30,
+          "targetEncounterId": "c1-throne",
+          "connections": [
+            "camp"
+          ]
+        },
+        {
+          "id": "camp",
+          "kind": "camp_hub",
+          "title": "Campfire by the Cave",
+          "storytellerHook": "A cosy fire crackles at the cave mouth. Time to rest and share a snack.",
+          "recommendedStats": [],
+          "iconKey": "map-camp",
+          "x": 92,
+          "y": 74,
+          "campId": "c1-camp",
+          "revisitable": true,
+          "connections": []
+        }
+      ]
+    },
+    {
+      "id": "c2-route",
+      "layoutType": "route",
+      "title": "The Whispering Wood",
+      "backgroundAssetKey": "map-bg-c2",
+      "partyTokenIconKey": "map-token",
+      "trailIconKey": "map-footprints",
+      "startNodeId": "edge",
+      "nodes": [
+        {
+          "id": "edge",
+          "kind": "start",
+          "title": "The Edge of the Wood",
+          "storytellerHook": "The trees lean in close and whisper. The lantern glows a little less every night.",
+          "recommendedStats": [
+            "sense"
+          ],
+          "iconKey": "map-edge",
+          "x": 8,
+          "y": 62,
+          "targetEncounterId": "c2-start",
+          "connections": [
+            "fox"
+          ]
+        },
+        {
+          "id": "fox",
+          "kind": "encounter",
+          "title": "The Tangled Fox",
+          "storytellerHook": "\"Yip! Yip!\" Somebody small is stuck in a thorny bush and cannot hold still.",
+          "recommendedStats": [
+            "agility",
+            "charm"
+          ],
+          "iconKey": "map-fox",
+          "x": 22,
+          "y": 30,
+          "targetEncounterId": "c2-fox",
+          "connections": [
+            "village"
+          ]
+        },
+        {
+          "id": "village",
+          "kind": "encounter",
+          "title": "Mushroom Village",
+          "storytellerHook": "Tiny mushroom folk hold a bridge. Their mayor wants a toll: one really good story.",
+          "recommendedStats": [
+            "charm",
+            "logic"
+          ],
+          "iconKey": "map-village",
+          "x": 38,
+          "y": 66,
+          "targetEncounterId": "c2-mushrooms",
+          "connections": [
+            "shadow"
+          ]
+        },
+        {
+          "id": "shadow",
+          "kind": "encounter",
+          "title": "The Flickery Shadow",
+          "storytellerHook": "Something flickers in the mist. Every time you look straight at it, it slips away.",
+          "recommendedStats": [
+            "sense",
+            "agility"
+          ],
+          "iconKey": "map-shadow",
+          "x": 54,
+          "y": 32,
+          "targetEncounterId": "c2-sprite",
+          "connections": [
+            "tracks"
+          ]
+        },
+        {
+          "id": "tracks",
+          "kind": "puzzle_clue",
+          "title": "Which Way Did They Go?",
+          "storytellerHook": "Paw prints, glowing moss and a bit of sticky shadow on a twig. Where do the shadows live?",
+          "recommendedStats": [
+            "sense",
+            "logic"
+          ],
+          "iconKey": "map-tracks",
+          "x": 68,
+          "y": 66,
+          "targetEncounterId": "c2-tracks",
+          "connections": [
+            "oak"
+          ]
+        },
+        {
+          "id": "oak",
+          "kind": "boss",
+          "title": "Old Oakheart",
+          "storytellerHook": "An enormous oak wrapped in shadows. One branch trembles and the leaves shiver.",
+          "recommendedStats": [
+            "sense",
+            "charm"
+          ],
+          "iconKey": "map-oak",
+          "x": 84,
+          "y": 30,
+          "targetEncounterId": "c2-oak",
+          "connections": [
+            "camp"
+          ]
+        },
+        {
+          "id": "camp",
+          "kind": "camp_hub",
+          "title": "Campfire under the Oak",
+          "storytellerHook": "A warm glow under the big tree. Everyone catches their breath.",
+          "recommendedStats": [],
+          "iconKey": "map-camp",
+          "x": 92,
+          "y": 74,
+          "campId": "c2-camp",
+          "revisitable": true,
+          "connections": []
+        }
+      ]
+    },
+    {
+      "id": "c3-route",
+      "layoutType": "route",
+      "title": "The Lost Dwarf Mine",
+      "backgroundAssetKey": "map-bg-c3",
+      "partyTokenIconKey": "map-token",
+      "trailIconKey": "map-footprints",
+      "startNodeId": "mine",
+      "nodes": [
+        {
+          "id": "mine",
+          "kind": "start",
+          "title": "The Mine Entrance",
+          "storytellerHook": "An old dwarf mine, and rails that lead steeply down. Hold on to your hats!",
+          "recommendedStats": [
+            "agility",
+            "might"
+          ],
+          "iconKey": "map-mine",
+          "x": 8,
+          "y": 68,
+          "targetEncounterId": "c3-start",
+          "connections": [
+            "beetle"
+          ]
+        },
+        {
+          "id": "beetle",
+          "kind": "encounter",
+          "title": "The Rock Beetle",
+          "storytellerHook": "A beetle with a back like a boulder! Swords go clang and bounce right off.",
+          "recommendedStats": [
+            "agility",
+            "charm"
+          ],
+          "iconKey": "map-beetle",
+          "x": 26,
+          "y": 32,
+          "targetEncounterId": "c3-beetle",
+          "connections": [
+            "crystals"
+          ]
+        },
+        {
+          "id": "crystals",
+          "kind": "puzzle_clue",
+          "title": "The Singing Crystals",
+          "storytellerHook": "A cave full of glowing crystals. Each one rings a note when you touch it: red, blue, green.",
+          "recommendedStats": [
+            "sense",
+            "logic"
+          ],
+          "iconKey": "map-crystals",
+          "x": 44,
+          "y": 68,
+          "targetEncounterId": "c3-echo",
+          "connections": [
+            "imp"
+          ]
+        },
+        {
+          "id": "imp",
+          "kind": "encounter",
+          "title": "The Sooty Imp",
+          "storytellerHook": "A little imp covered in soot jumps out. \"Mine! The shiny gem is MINE!\"",
+          "recommendedStats": [
+            "charm",
+            "logic"
+          ],
+          "iconKey": "map-imp",
+          "x": 62,
+          "y": 32,
+          "targetEncounterId": "c3-imp",
+          "connections": [
+            "warden"
+          ]
+        },
+        {
+          "id": "warden",
+          "kind": "boss",
+          "title": "The Stone Warden",
+          "storytellerHook": "A giant stone guardian wakes up. Punch, punch, STOMP! Watch the pattern.",
+          "recommendedStats": [
+            "sense",
+            "logic"
+          ],
+          "iconKey": "map-warden",
+          "x": 80,
+          "y": 66,
+          "targetEncounterId": "c3-warden",
+          "connections": [
+            "camp"
+          ]
+        },
+        {
+          "id": "camp",
+          "kind": "camp_hub",
+          "title": "Campfire in the Mine",
+          "storytellerHook": "The runes glow gold. A quiet place to rest, deep in the mountain.",
+          "recommendedStats": [],
+          "iconKey": "map-camp",
+          "x": 92,
+          "y": 28,
+          "campId": "c3-camp",
+          "revisitable": true,
+          "connections": []
+        }
       ]
     }
   ],

@@ -103,7 +103,7 @@ describe('full playthrough', () => {
   function play(seed: number, heroPresets: string[]) {
     const storage = createMemoryStorage();
     let clock = 1_700_000_000_000;
-    const store = createGameStore(createRegistry(), storage, createSeededRng(seed), () => clock++);
+    const store = createGameStore(createRegistry(), storage, createSeededRng(seed), () => clock++, 0);
     const g = () => store.getState();
     g().selectCartridge('fantasy-starbell');
     heroPresets.forEach((p, i) => { if (i > 0) g().addDraft(); g().applyPreset(g().drafts[i].id, p); });
@@ -112,6 +112,15 @@ describe('full playthrough', () => {
     let rolls = 0;
     while (g().slot!.currentSceneId !== 'c3-end' && guard++ < 3000) {
       if (g().play.pendingSceneId) { g().advance(); continue; }
+      if (g().slot!.view === 'map') {
+        // On the map: walk to the next open node, like a kid tapping the glowing circle and then "Explore".
+        const m = g().slot!.map!;
+        const next = cart.mapBoards.find((b) => b.id === m.boardId)!.nodes.find((n) => m.nodeStatus[n.id] === 'available');
+        expect(next, `a node is open on ${m.boardId}`).toBeTruthy();
+        g().selectNode(next!.id);
+        g().confirmTravel(next!.id);
+        continue;
+      }
       const slot = g().slot!;
       const scene = cart.scenes[slot.currentSceneId];
       if (scene.isHubCheckpoint) {

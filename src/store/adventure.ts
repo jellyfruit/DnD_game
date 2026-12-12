@@ -5,10 +5,13 @@ import {
   type QuizState,
 } from '../engine/diceEngine';
 import { choiceAvailability, discoverClue } from "../engine/clues";
+import {
+  boardById, flipCostOf, finishCurrentNode, isSelectable, reachableCamps, resolveTransition, spendSupply, supplyIsEmpty, syncMapToScene, travelTo,
+} from '../engine/mapEngine';
 import { resolveChoice, resetAssists, startEncounter, type ChoiceResolution } from '../engine/encounterEngine';
 import type { Rng } from '../engine/rng';
 import type { ChoiceSpec, EncounterState, HeroInstance, SaveSlotState, SceneSpec, StoryCartridge, UniversalStatKey, VfxSpec } from '../types/engine';
-import type { PuppetMotionId } from '../types/engine';
+import { MAP_EXIT, type PuppetMotionId } from '../types/engine';
 
 /** One thing the stage should play. The store emits them; the stage animates them (DESIGN §2 "stage only plays"). */
 export type StageEvent =
@@ -64,8 +67,8 @@ export const emptyPlay = (): PlayState => ({
   encounter: null, check: null, outcome: null, fx: { seq: 0, events: [] }, notice: null, pendingSceneId: null,
 });
 
-type Get = () => { cartridge: StoryCartridge | null; slot: SaveSlotState | null; play: PlayState };
-type Set = (p: { slot?: SaveSlotState; play?: PlayState; screen?: 'select' | 'party' | 'playing' }) => void;
+type Get = () => { cartridge: StoryCartridge | null; slot: SaveSlotState | null; play: PlayState; travelingTo: string | null };
+type Set = (p: { slot?: SaveSlotState; play?: PlayState; screen?: 'select' | 'party' | 'playing'; selectedNodeId?: string | null; travelingTo?: string | null }) => void;
 
 export interface AdventureActions {
   beginScene(sceneId?: string): void;
@@ -83,12 +86,20 @@ export interface AdventureActions {
   giveItemToActive(fromHeroId: string, itemId: string): void;
   useItem(itemId: string): void;
   restartFromHub(): void;
+  /** DESIGN §12.5, MAP_VIEW: first tap focuses a node and shows the Storyteller banner. Only pickable nodes can be focused. */
+  selectNode(nodeId: string): void;
+  /** MAP_VIEW second tap ("Explore" / "Flip Tile"): moves the token, flips the tile (grid) and opens the scene. */
+  confirmTravel(nodeId: string): void;
+  /** Route map: walk to the nearest camp the party may revisit. */
+  goToCamp(): void;
+  /** Grid map: Early Retreat. Banks the loot and returns to the last camp. */
+  retreat(): void;
   /** DESIGN §5: at a safe hub, take one earned level and put the stat point on `stat`. */
   levelUpHero(heroId: string, stat: UniversalStatKey): void;
 }
 
 export function createAdventureActions(
-  get: Get, set: Set, rng: Rng, persist: (slot: SaveSlotState) => void,
+  get: Get, set: Set, rng: Rng, persist: (slot: SaveSlotState) => void, travelDelayMs = 450,
 ): AdventureActions {
   let fxSeq = 0;
   let outcomeSeq = 0;
@@ -108,11 +119,14 @@ export function createAdventureActions(
       const base = get();
       if (!base.cartridge || !base.slot) return;
       const target = sceneId ?? base.slot.currentSceneId;
-      const slot = enterScene(base.cartridge, base.slot, target);
+      let slot = enterScene(base.cartridge, base.slot, target);
+      slot = syncMapToScene(base.cartridge, slot, slot.currentSceneId);
       const scene = base.cartridge.scenes[slot.currentSceneId];
+      // DESIGN §12.5: a hub scene opened from a map is CAMP_VIEW; every other scene is ENCOUNTER_VIEW.
+      slot = { ...slot, view: slot.map && scene?.isHubCheckpoint ? 'camp' : 'encounter' };
       persist(slot);
       void c;
-      set({ slot, play: { ...emptyPlay(), encounter: scene ? startEncounter(scene) : null, fx: { seq: ++fxSeq, events: [{ kind: 'sfx', name: 'tap' }] } } });
+      set({ selectedNodeId: null, travelingTo: null, slot, play: { ...emptyPlay(), encounter: scene ? startEncounter(scene) : null, fx: { seq: ++fxSeq, events: [{ kind: 'sfx', name: 'tap' }] } } });
     },
 
     tapHotspot(hotspotId) {
@@ -203,7 +217,11 @@ export function createAdventureActions(
         h = spent;
         slot = patchHero(slot, h);
       }
-      const input = { hero: h, stat: choice.stat!, dc: choice.dc ?? 11, choiceTags: choice.tags ?? [], assists: ck.assists, focusBoost: ck.focusBoost };
+      const board = slot.map && boardById(c.cartridge, slot.map.boardId);
+      const input = {
+        hero: h, stat: choice.stat!, dc: choice.dc ?? 11, choiceTags: choice.tags ?? [], assists: ck.assists, focusBoost: ck.focusBoost,
+        supplyEmpty: supplyIsEmpty(board || undefined, slot),
+      };
       const breakdown = computeCheckBreakdown(input);
       const result = finishCheck(rollD20(rng, breakdown.mode), breakdown, input.dc);
       const useQuiz = h.mathMode === 'math_quiz';
@@ -247,8 +265,66 @@ export function createAdventureActions(
 
     advance() {
       const c = ctx();
-      if (!c?.play.pendingSceneId) return;
-      actions.beginScene(c.play.pendingSceneId);
+      const next = c?.play.pendingSceneId;
+      if (!c || !next) return;
+      if (resolveTransition(c.cartridge, c.slot, next).kind === 'stay') return actions.beginScene(next);
+      // DESIGN §12.2: the node is done. Mark it cleared, open its neighbours, pay region bonuses, show the map.
+      const fin = finishCurrentNode(c.cartridge, c.slot);
+      const slot: SaveSlotState = { ...fin.slot, view: 'map' };
+      persist(slot);
+      const events: StageEvent[] = fin.newRegionIds.length ? [{ kind: 'sfx', name: 'win' }] : [{ kind: 'sfx', name: 'tap' }];
+      set({ slot, selectedNodeId: null, travelingTo: null, play: emit(emptyPlay(), events) });
+    },
+
+    selectNode(nodeId) {
+      const base = get();
+      const { cartridge, slot } = base;
+      if (!cartridge || !slot?.map || base.travelingTo) return;
+      const board = boardById(cartridge, slot.map.boardId);
+      if (!board || !isSelectable(board, slot.map, nodeId)) return;
+      set({ selectedNodeId: nodeId });
+    },
+
+    confirmTravel(nodeId) {
+      const base = get();
+      const { cartridge, slot } = base;
+      if (!cartridge || !slot?.map || base.travelingTo) return;
+      const board = boardById(cartridge, slot.map.boardId);
+      const res = board && travelTo(board, slot.map, nodeId);
+      if (!board || !res) return;
+      let next: SaveSlotState = { ...slot, map: res.save };
+      if (res.flipped) next = { ...next, supply: spendSupply(next.supply, flipCostOf(board)) };
+      // An empty tile (nothing to play) is cleared by arriving on it.
+      const fin = res.clearedNow ? finishCurrentNode(cartridge, next) : null;
+      if (fin) next = fin.slot;
+      persist(next);
+      const sceneId = res.sceneId;
+      if (!sceneId) return set({ slot: next, selectedNodeId: null, travelingTo: null, play: emit(base.play, [{ kind: 'sfx', name: fin?.newRegionIds.length ? 'win' : 'tap' }]) });
+      // The token glides first; the scene opens when it arrives.
+      const go = () => {
+        if (get().travelingTo !== nodeId) return;
+        actions.beginScene(sceneId);
+      };
+      set({ slot: next, selectedNodeId: nodeId, travelingTo: nodeId });
+      if (travelDelayMs <= 0) go();
+      else setTimeout(go, travelDelayMs);
+    },
+
+    goToCamp() {
+      const { cartridge, slot } = get();
+      if (!cartridge || !slot?.map) return;
+      const board = boardById(cartridge, slot.map.boardId);
+      const camp = board && reachableCamps(board, slot.map)[0];
+      if (camp) actions.confirmTravel(camp.id);
+    },
+
+    retreat() {
+      const { cartridge, slot } = get();
+      if (!cartridge || !slot) return;
+      const banked: SaveSlotState = { ...slot, sharedStash: [...slot.sharedStash, ...slot.unbankedLoot], unbankedLoot: [] };
+      persist(banked);
+      set({ slot: banked });
+      actions.beginScene(banked.lastHubSceneId);
     },
 
     giveItemToActive(fromHeroId, itemId) {
@@ -330,7 +406,7 @@ export function createAdventureActions(
     };
     persist(slot);
     // Leaving for another scene waits for the player's Next tap so the result can be read (and shown on stage).
-    const pendingSceneId = res.nextSceneId && cartridge.scenes[res.nextSceneId] ? res.nextSceneId : null;
+    const pendingSceneId = res.nextSceneId && (res.nextSceneId === MAP_EXIT || cartridge.scenes[res.nextSceneId]) ? res.nextSceneId : null;
     set({ slot, play: emit({ ...play, encounter, outcome, check: null, notice: null, pendingSceneId }, events) });
   }
 

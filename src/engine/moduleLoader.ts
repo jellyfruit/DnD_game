@@ -16,6 +16,9 @@ import type {
   WorldModifierSpec,
 } from '../types/engine';
 import { STAT_KEYS } from './diceEngine';
+import { sceneOwners } from './mapEngine';
+import { followUpEntries, validateMapBoards } from './mapValidate';
+import { MAP_EXIT } from '../types/engine';
 
 // ───────────── Diagnostics ─────────────
 
@@ -336,8 +339,8 @@ export function loadCartridge(input: RawCartridgeFiles): LoadResult {
     s.choices.forEach((c, i) => {
       const cp = `${p}.choices[${i}]`;
       if (!isStr(c.label)) d.error(`${cp}.label`, 'required string');
-      if (!sceneIds.has(c.successNextSceneId)) d.error(`${cp}.successNextSceneId`, `unknown scene "${c.successNextSceneId}"`);
-      if (c.failNextSceneId !== undefined && !sceneIds.has(c.failNextSceneId)) d.error(`${cp}.failNextSceneId`, `unknown scene "${c.failNextSceneId}"`);
+      if (c.successNextSceneId !== MAP_EXIT && !sceneIds.has(c.successNextSceneId)) d.error(`${cp}.successNextSceneId`, `unknown scene "${c.successNextSceneId}"`);
+      if (c.failNextSceneId !== undefined && c.failNextSceneId !== MAP_EXIT && !sceneIds.has(c.failNextSceneId)) d.error(`${cp}.failNextSceneId`, `unknown scene "${c.failNextSceneId}"`);
       if (c.stat !== undefined) {
         if (!(STAT_KEYS as readonly string[]).includes(c.stat)) d.error(`${cp}.stat`, `"${c.stat}" is not a universal stat key`);
         if (!isNum(c.dc)) d.error(`${cp}.dc`, 'a check needs a numeric dc (suggested 8, 11 or 14)');
@@ -354,7 +357,28 @@ export function loadCartridge(input: RawCartridgeFiles): LoadResult {
     scenes[s.id] = s;
   });
 
-  // Reachability hint: scenes nobody links to.
+  // ── map boards (DESIGN §12) ──
+  d.at('campaign.json');
+  const mapBoards = validateMapBoards(camp.mapBoards, scenes, {
+    error: (path, message) => d.at('campaign.json').error(path, message),
+    warn: (path, message) => d.at('campaign.json').warn(path, message),
+    asset: (path, id) => checkAsset('campaign.json', path, id),
+  });
+  const boardIds = new Set(mapBoards.map((b) => b.id));
+  const chapterMapBoards: Record<string, string> = {};
+  chapters.forEach((c, i) => {
+    const id = (c as { mapBoardId?: unknown }).mapBoardId;
+    if (id === undefined) return;
+    if (typeof id !== 'string' || !boardIds.has(id)) d.error(`chapters[${i}].mapBoardId`, `unknown map board "${String(id)}"`);
+    else chapterMapBoards[c.id] = id;
+  });
+  const owners = sceneOwners({ mapBoards, scenes });
+  for (const [cid, bid] of Object.entries(chapterMapBoards)) {
+    const ch = chapters.find((c) => c.id === cid)!;
+    for (const sid of ch.sceneIds) if (scenes[sid] && !owners.has(sid)) d.warn(`chapters.${cid}.sceneIds`, `scene "${sid}" is not on map board "${bid}", so the map can never show it`);
+  }
+
+  // Reachability hint: scenes nobody links to. A finished map node also opens its follow-up nodes.
   const start = chapters[0]?.sceneIds?.[0];
   if (start && scenes[start]) {
     const seen = new Set<string>();
@@ -364,6 +388,10 @@ export function loadCartridge(input: RawCartridgeFiles): LoadResult {
       if (seen.has(id) || !scenes[id]) continue;
       seen.add(id);
       for (const c of scenes[id].choices) stack.push(c.successNextSceneId, ...(c.failNextSceneId ? [c.failNextSceneId] : []));
+      const own = owners.get(id);
+      const board = own && mapBoards.find((b) => b.id === own.boardId);
+      const node = board?.nodes.find((n) => n.id === own!.nodeId);
+      if (board && node) stack.push(...followUpEntries(board, node));
     }
     for (const sid of Object.keys(scenes)) if (!seen.has(sid)) d.at('campaign.json').warn(`scenes.${sid}`, 'cannot be reached from the first scene');
   }
@@ -380,6 +408,8 @@ export function loadCartridge(input: RawCartridgeFiles): LoadResult {
     stickers,
     worldModifiers,
     chapters,
+    mapBoards,
+    chapterMapBoards,
     scenes,
     unchartedConfig,
     entities,

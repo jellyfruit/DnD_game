@@ -34,6 +34,10 @@ export interface GameState extends AdventureActions {
   companionCount: 1 | 2;
   slot: SaveSlotState | null;
   error: string | null;
+  /** DESIGN §12.5: node focused on the map (screen state, not saved). */
+  selectedNodeId: string | null;
+  /** Node the party token is gliding to; the map ignores taps until it arrives. */
+  travelingTo: string | null;
 
   refreshCartridges(): void;
   selectCartridge(id: string): void;
@@ -53,7 +57,9 @@ export interface GameState extends AdventureActions {
 }
 
 /** Zustand store factory; storage, registry and randomness are injected so tests and the app share one code path. */
-export function createGameStore(registry: CartridgeRegistry, storage: StorageLike, rng: Rng = Math.random, now: () => number = Date.now) {
+export function createGameStore(
+  registry: CartridgeRegistry, storage: StorageLike, rng: Rng = Math.random, now: () => number = Date.now, travelDelayMs = 450,
+) {
   let counter = 0;
   const newId = (prefix: string) => `${prefix}-${now().toString(36)}-${(counter++).toString(36)}`;
   const saves = (c: StoryCartridge) => new SaveManager(storage, c);
@@ -77,6 +83,7 @@ export function createGameStore(registry: CartridgeRegistry, storage: StorageLik
         if (!c) return;
         try { saves(c).save(slot, new Date(now())); set({ slots: saves(c).listSlots() }); } catch { /* storage full or blocked: keep playing */ }
       },
+      travelDelayMs,
     );
     return {
       ...adventure,
@@ -89,6 +96,8 @@ export function createGameStore(registry: CartridgeRegistry, storage: StorageLik
       companionCount: 1,
       slot: null,
       error: null,
+      selectedNodeId: null,
+      travelingTo: null,
 
       refreshCartridges: () => set({ cartridges: registry.list() }),
 
@@ -105,8 +114,9 @@ export function createGameStore(registry: CartridgeRegistry, storage: StorageLik
         if (!c) return;
         const out = saves(c).load(slotId);
         if (!out.ok) return set({ error: out.reason });
-        set({ slot: out.slot, screen: 'playing', error: null });
-        get().beginScene();
+        set({ slot: out.slot, screen: 'playing', error: null, selectedNodeId: null, travelingTo: null });
+        // A save made on the map comes back to the map; anything else replays the current scene.
+        if (!(out.slot.view === 'map' && out.slot.map)) get().beginScene();
       },
 
       deleteSlot(slotId) {
