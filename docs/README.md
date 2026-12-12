@@ -21,6 +21,7 @@
 | | [07-session-and-dm-tools.md](02-rules/07-session-and-dm-tools.md) | 30 分鐘流程、DM 面板、朗讀框、畫面配置 |
 | | [08-fun-pass.md](02-rules/08-fun-pass.md) | 好玩度改版：喘息格與擲骰、勝利慶祝、輪到誰、營地、訓練場 |
 | | [09-relics-and-collection.md](02-rules/09-relics-and-collection.md) | 寶物、營地背包、收藏冊（圖鑑與徽章合併） |
+| | [10-battle-stage.md](02-rules/10-battle-stage.md) | 戰鬥舞台：立牌對峙、一拍一拍的動畫與字幕、玩家擲傷害骰、音效 |
 | **03 故事** | [00-main-story.md](03-story/00-main-story.md) | 主線、真相、固定角色、節奏 |
 | | [01](03-story/01-goblin-cave.md) · [02](03-story/02-whispering-wood.md) · [03](03-story/03-dwarf-mine.md) · [04](03-story/04-wizard-tower.md) · [05](03-story/05-nocturna-lair.md) | 第 1–5 章 |
 | **04 內容** | [01-monsters.md](04-content/01-monsters.md) | 怪物卡、個性標籤、圖鑑、各章怪物 |
