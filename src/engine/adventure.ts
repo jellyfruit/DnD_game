@@ -1,7 +1,7 @@
-import type { HeroInstance, ItemDefinition, SaveSlotState, SceneSpec, StoryCartridge } from '../types/engine';
+import type { HeroInstance, ItemDefinition, SaveSlotState, SceneSpec, StoryCartridge, UniversalStatKey } from '../types/engine';
 import { discoverClue } from './clues';
 import { giveItem } from './diceEngine';
-import { awardXp } from './heroBuilder';
+import { awardXp, canLevelUp, levelUp } from './heroBuilder';
 
 /**
  * Scene-to-scene bookkeeping for the adventure (DESIGN §5, §5.1). Pure: takes a save slot, returns a new one.
@@ -48,6 +48,8 @@ export function enterScene(cartridge: StoryCartridge, slot: SaveSlotState, scene
   if (!scene) return slot;
   let next: SaveSlotState = { ...slot, currentSceneId: sceneId };
   if (scene.isHubCheckpoint) next = { ...next, party: restParty(next.party), lastHubSceneId: sceneId };
+  // Reaching an ending scene finishes the campaign (unlocks the replayable mode later, SPEC §5.3).
+  if (isEnding(scene)) next = { ...next, campaignCompleted: true };
   if (next.visitedSceneIds.includes(sceneId)) return next;
 
   next = { ...next, visitedSceneIds: [...next.visitedSceneIds, sceneId] };
@@ -96,4 +98,18 @@ export function useConsumable(hero: HeroInstance, itemId: string): HeroInstance 
     vitality: Math.min(hero.maxVitality, hero.vitality + (item.restoresVitality ?? 0)),
     focusPool: Math.min(hero.maxFocusPool, hero.focusPool + (item.restoresFocusPool ?? 0)),
   };
+}
+
+/** Heroes that have earned a level they have not taken yet. */
+export function heroesReadyToLevel(party: readonly HeroInstance[]): HeroInstance[] {
+  return party.filter((h) => canLevelUp(h));
+}
+
+/** Level-up is only possible at a safe hub (DESIGN §5). Returns the same slot when not allowed. */
+export function levelUpAtHub(cartridge: StoryCartridge, slot: SaveSlotState, heroId: string, stat: UniversalStatKey): SaveSlotState {
+  if (!cartridge.scenes[slot.currentSceneId]?.isHubCheckpoint) return slot;
+  const hero = slot.party.find((h) => h.id === heroId);
+  const upgraded = hero ? levelUp(hero, stat) : null;
+  if (!upgraded) return slot;
+  return { ...slot, party: slot.party.map((h) => (h.id === heroId ? upgraded : h)) };
 }

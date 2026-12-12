@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
+import { heroesReadyToLevel } from '../engine/adventure';
 import { createAssetResolver } from '../engine/moduleLoader';
 import { assetUrlsFor } from '../modules';
 import type { GameStore } from '../store/gameStore';
 import { useGame } from '../store/gameStore';
 import { t } from '../ui-text/en';
+import { LevelUpPanel, StickerAlbum } from './HubPanels';
 import { CheckPanel } from './stage/CheckPanel';
 import { installAudioUnlock, isMuted, setMuted } from './stage/sfx';
 import { Stage } from './stage/Stage';
@@ -16,6 +18,12 @@ export function AdventureScreen({ store }: { store: GameStore }) {
   const cartridge = useGame(store, (s) => s.cartridge);
   const play = useGame(store, (s) => s.play);
   const [muted, setMutedState] = useState(isMuted());
+  const [panel, setPanel] = useState<'levelup' | 'album' | null>(null);
+  const sceneId = slot?.currentSceneId;
+  const atHub = !!(cartridge && sceneId && cartridge.scenes[sceneId]?.isHubCheckpoint);
+  const readyCount = slot ? heroesReadyToLevel(slot.party).length : 0;
+  // Arriving at a safe hub with unspent levels opens the level-up screen by itself.
+  useEffect(() => { if (atHub && readyCount > 0) setPanel('levelup'); }, [sceneId]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => installAudioUnlock(), []);
   const assets = useMemo(() => createAssetResolver(cartridge ? assetUrlsFor(cartridge.manifest.id) : {}), [cartridge]);
   if (!slot || !cartridge) return null;
@@ -33,8 +41,12 @@ export function AdventureScreen({ store }: { store: GameStore }) {
       <div className="topbar">
         <button onClick={g.backToSelect} aria-label={t.backToMenu}>☰</button>
         <button onClick={() => { setMuted(!muted); setMutedState(!muted); }} aria-pressed={!muted}>{muted ? '🔇' : '🔊'} {t.sound}</button>
+        {atHub && readyCount > 0 && <button className="primary pulse" onClick={() => setPanel('levelup')} data-testid="open-levelup">⭐ {t.levelUp}</button>}
+        <button onClick={() => setPanel('album')} data-testid="open-album">📒 {slot.unlockedStickerIds.length}/{cartridge.stickers.length}</button>
         {play.notice === 'full' && <span className="token">{t.full}</span>}
       </div>
+      {panel === 'levelup' && <LevelUpPanel cartridge={cartridge} slot={slot} onPick={g.levelUpHero} onClose={() => setPanel(null)} />}
+      {panel === 'album' && <StickerAlbum cartridge={cartridge} slot={slot} onClose={() => setPanel(null)} />}
       <Stage
         cartridge={cartridge} scene={scene} slot={slot} play={play} assets={assets}
         assisting={check?.assists.map((a) => a.heroId) ?? []}
