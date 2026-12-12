@@ -1,6 +1,6 @@
 import type { Chapter, CorridorEvent } from './dungeon';
 import { setPackText, type PackText } from '../i18n';
-import type { Armor, Background, HeroClass, ItemDef, ItemId, MonsterDef, Species, Spell, Weapon } from './types';
+import type { Armor, Background, HeroClass, ItemDef, ItemId, MonsterDef, RelicDef, Species, Spell, Weapon } from './types';
 
 /** Everything in data/ as { 'genres/fantasy/species.json': [...] }, bundled by Vite. */
 const files = import.meta.glob('../../data/**/*.json', { eager: true, import: 'default' }) as Record<string, unknown>;
@@ -45,6 +45,7 @@ export interface Content {
   spells: Spell[];
   items: ItemDef[];
   monsters: MonsterDef[];
+  relics: RelicDef[];
   chapters: Chapter[];
   /** Corridor event cards: generic ones from the genre, plus the pack's own (a card with `chapter` only shows up in that chapter). */
   events: CorridorEvent[];
@@ -79,6 +80,7 @@ export function buildContent(all: Record<string, unknown>, packId: string): Cont
     spells: layer<Spell>('spells.json'),
     items: layer<ItemDef>('items.json'),
     monsters: layer<MonsterDef>('monsters.json'),
+    relics: layer<RelicDef>('relics.json'),
     chapters: chapterPaths.map((k) => all[k] as Chapter),
     events: layer<CorridorEvent>('events.json'),
     text: { ...get<PackText>(`${g}/text.en.json`), ...get<PackText>(`${p}/text.en.json`) },
@@ -133,3 +135,4 @@ export const getArmor = (id: string) => find(ARMORS, id, 'armor');
 export const getSpell = (id: string) => find(SPELLS, id, 'spell');
 export const getItem = (id: ItemId) => find(ITEMS, id, 'item');
 export const getMonster = (id: string) => find(MONSTERS, id, 'monster');
+export const getRelic = (id: string) => find(CONTENT.relics, id, 'relic');

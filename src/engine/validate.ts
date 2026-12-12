@@ -46,7 +46,7 @@ export function validateContent(c: Content): Report {
   if (!p.engine) err('pack.json: engine version range missing');
   if (p.levelCap < p.startLevel) err('pack.json: levelCap below startLevel');
 
-  for (const [what, list] of [['species', c.species], ['class', c.classes], ['background', c.backgrounds], ['weapon', c.weapons], ['armor', c.armors], ['spell', c.spells], ['item', c.items], ['monster', c.monsters]] as const) {
+  for (const [what, list] of [['species', c.species], ['class', c.classes], ['background', c.backgrounds], ['weapon', c.weapons], ['armor', c.armors], ['spell', c.spells], ['item', c.items], ['monster', c.monsters], ['relic', c.relics]] as const) {
     for (const d of dupes(list)) err(`duplicate ${what} id: ${d}`);
   }
 
@@ -70,6 +70,13 @@ export function validateContent(c: Content): Report {
   for (const s of c.species) checkEffects(`species ${s.id}`, s.effects);
   for (const m of c.monsters) checkEffects(`monster ${m.id}`, m.effects);
   for (const k of c.classes) for (const f of [...(k.feature ? [k.feature] : []), ...Object.values(k.unlocks ?? {}).flat()]) checkEffects(`class ${k.id} power ${f.id}`, f.effects);
+  for (const r of c.relics) {
+    checkEffects(`relic ${r.id}`, r.effects);
+    if (!c.chapters.some((ch) => ch.id === r.chapter)) err(`relic ${r.id}: chapter "${r.chapter}" doesn't exist`);
+    if (r.effects.some((e) => e.uses)) err(`relic ${r.id}: relics can't spend uses (nothing recharges them)`);
+    for (const w of FORBIDDEN) if (`${r.name} ${r.desc}`.toLowerCase().includes(w)) err(`relic ${r.id}: text contains "${w}" (content rules)`);
+  }
+  for (const ch of c.chapters) if (c.relics.some((r) => r.chapter === ch.id) && !c.relics.some((r) => r.chapter === ch.id && r.from === 'boss')) warn(`chapter ${ch.id}: has relics but none comes from the boss`);
   for (const b of c.backgrounds) for (const sk of b.skills) if (!(sk in SKILL_ABILITY)) err(`background ${b.id}: unknown skill "${sk}"`);
 
   for (const k of c.classes) {

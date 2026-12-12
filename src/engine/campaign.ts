@@ -1,10 +1,10 @@
-import { levelUp, rest, removeItem, MAX_ITEMS, type LevelUpResult } from './character';
+import { levelUp, rest, removeItem, MAX_ITEMS, MAX_RELICS, wearRelic, takeOffRelic, type LevelUpResult } from './character';
 import { CONTENT, listPacks, usePack } from './data';
 import { carryFlag, type Dungeon } from './dungeon';
 import { Rng } from './rng';
 import type { Hero, ItemId } from './types';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 export const SAVE_KEY = 'quest-table-save';
 
 /** A running adventure: one pack, one party, chapter by chapter. */
@@ -20,6 +20,12 @@ export interface Campaign {
   flags: Record<string, boolean | number | string>;
   /** Monsters met and friends made, kept across chapters. */
   collection: string[];
+  /** Relics found so far (worn ones are listed on the heroes too). Carried across the whole campaign. */
+  relics: string[];
+  /** Relics found in the last chapter that have not been unwrapped at camp yet. */
+  relicsNew: string[];
+  /** Fights won per monster (or friend made), for the training grounds. */
+  wins: Record<string, number>;
   /** "Last time" lines shown at the start of the next session. */
   recap: string[];
   sessions: number;
@@ -36,6 +42,9 @@ export function newCampaign(packId: string, party: Hero[], name = ''): Campaign 
     party,
     flags: {},
     collection: [],
+    relics: [],
+    relicsNew: [],
+    wins: {},
     recap: [],
     sessions: 0,
   };
@@ -60,6 +69,10 @@ export function finishChapter(c: Campaign, d: Dungeon, seen: Iterable<string> = 
   for (const id of d.friends ?? []) c.flags[`friend:${id}`] = true;
   const won = d.outcome === 'won';
   if (won) {
+    for (const id of d.relicsFound ?? []) if (!c.relics.includes(id)) {
+      c.relics.push(id);
+      c.relicsNew.push(id);
+    }
     c.chapter++;
     // Light saved up in this chapter goes on to the next one.
     for (const [id, def] of Object.entries(d.chapter.resources ?? {})) if (def.carry) c.flags[carryFlag(id)] = d.resources[id] ?? 0;
@@ -121,6 +134,30 @@ export function sell(hero: Hero, id: ItemId): number {
   return price;
 }
 
+// ---- Relics ----
+
+/** Relics the party owns that nobody wears right now. */
+export const spareRelics = (c: Campaign): string[] => c.relics.filter((id) => !c.party.some((h) => h.relics?.includes(id)));
+
+/** Give a spare relic to a hero who has a free hand. Camp only. */
+export function equipRelic(c: Campaign, hero: Hero, id: string): boolean {
+  if (!spareRelics(c).includes(id) || (hero.relics?.length ?? 0) >= MAX_RELICS) return false;
+  wearRelic(hero, id);
+  return true;
+}
+
+export function unequipRelic(hero: Hero, id: string): boolean {
+  if (!hero.relics?.includes(id)) return false;
+  takeOffRelic(hero, id);
+  return true;
+}
+
+/** Count a win (or a new friend) for the training grounds. */
+export function recordWin(c: Campaign, monsterId: string): void {
+  c.wins ??= {};
+  c.wins[monsterId] = (c.wins[monsterId] ?? 0) + 1;
+}
+
 // ---- Saving ----
 
 export interface SaveFile {
@@ -172,6 +209,15 @@ export const MIGRATIONS: Record<number, (f: RawSave) => RawSave> = {
       d.friends ??= [];
     }
     return { ...f, version: 2 };
+  },
+  // v2 -> v3: relics (carried through the campaign, worn by heroes) and per-monster win counts.
+  2: (f) => {
+    const c = f.campaign;
+    c.relics ??= [];
+    c.relicsNew ??= [];
+    c.wins ??= {};
+    for (const h of c.party ?? []) h.relics ??= [];
+    return { ...f, version: 3 };
   },
 };
 

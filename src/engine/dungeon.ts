@@ -1,7 +1,7 @@
 import type { Battle } from './combat';
 import { canWearArmor, earnCourage, heal, isUp, MAX_ITEMS, MAX_WEAPONS, passivePerception, rest, slotsUsedByGear, awardStar } from './character';
 import { saveSpec, skillSpec } from './checks';
-import { CONTENT, getArmor, getItem, getMonster, getWeapon } from './data';
+import { CONTENT, getArmor, getItem, getMonster, getRelic, getWeapon } from './data';
 import { rollDamage, type CheckSpec } from './dice';
 import { CHOICE_KINDS, DOOR_SYMBOLS, clearPot, clearSymbols, addToPot, createPuzzle, pickShadow, pressEcho, pressSymbol, replayEcho, serveSoup, useHint, type Puzzle, type PuzzleKind } from './puzzle';
 import { PLUGINS, type PluginApi } from './plugins';
@@ -170,6 +170,11 @@ export interface Dungeon {
   resources: Record<string, number>;
   /** Friends made in this chapter (monster ids, and people like Bram). Saved to the campaign at camp. */
   friends: string[];
+  /** Relics the party already owns when the chapter starts (so none drops twice), and the new ones found in this chapter. Older saves don't have them. */
+  relicsHave?: string[];
+  relicsFound?: string[];
+  /** Chests opened so far with no relic: each one makes the next relic a bit more likely. */
+  chestMiss?: number;
   /** Saved state of each running chapter plugin. */
   plugins: Record<string, Record<string, number | boolean | string>>;
   /** A plugin has called the boss (the next turn starts with a fight). */
@@ -274,7 +279,7 @@ export function drawStoryRooms(chapter: Chapter, flags: Record<string, unknown>,
 /** Campaign flag holding what is left of a carried resource (lantern light) after the last chapter that used it. */
 export const carryFlag = (id: string) => `carry:${id}`;
 
-export function createDungeon(chapter: Chapter, heroes: Hero[], rng: Rng, flags: Record<string, unknown> = {}): Dungeon {
+export function createDungeon(chapter: Chapter, heroes: Hero[], rng: Rng, flags: Record<string, unknown> = {}, relicsHave: string[] = []): Dungeon {
   const rooms = drawStoryRooms(chapter, flags, rng);
   // Each zone shuffles its own tiles. Story rooms go near the top so every game gets them.
   const decks = {} as Record<Zone, string[]>;
@@ -305,6 +310,9 @@ export function createDungeon(chapter: Chapter, heroes: Hero[], rng: Rng, flags:
     tiles: { '0,0': { x: 0, y: 0, kind: 'start', exits: [...DIRS], zone: 'mouth', flavor: rng.int(0, 999) } },
     plugins: {},
     friends: [],
+    relicsHave: [...relicsHave],
+    relicsFound: [],
+    chestMiss: 0,
     resources: Object.fromEntries(Object.entries(chapter.resources ?? {}).map(([k, v]) => [k, v.start])),
     drawn: rooms.map((r) => r.id),
     flips: 0,
@@ -671,6 +679,28 @@ function startFight(d: Dungeon, hero: Hero, tile: Tile, monsterId: string) {
   d.pending = { type: 'fight', pos: { x: tile.x, y: tile.y }, monster: monsterId, heroIds: [hero.id, ...helpers.map((h) => h.id)], oneShot: false };
 }
 
+/** A relic joins the party's treasures (never twice). */
+function awardRelic(d: Dungeon, hero: Hero, id: string): boolean {
+  d.relicsHave ??= [];
+  d.relicsFound ??= [];
+  if (d.relicsHave.includes(id) || d.relicsFound.includes(id)) return false;
+  d.relicsFound.push(id);
+  log(d, 'dlog.relicFound', { hero: hero.name, relic: getRelic(id).name, emoji: getRelic(id).emoji }, 'good');
+  return true;
+}
+
+/** A chest that opens may hold one of this chapter's relics: a fair chance that grows with every chest that held none. */
+function maybeChestRelic(d: Dungeon, hero: Hero, rng?: Rng): void {
+  if (!rng) return;
+  const left = CONTENT.relics.filter((r) => r.chapter === d.chapter.id && r.from === 'chest' && !d.relicsHave?.includes(r.id) && !d.relicsFound?.includes(r.id));
+  if (!left.length) return;
+  d.chestMiss ??= 0;
+  if (rng.next() < 0.35 + 0.25 * d.chestMiss) {
+    awardRelic(d, hero, rng.pick(left).id);
+    d.chestMiss = 0;
+  } else d.chestMiss++;
+}
+
 function offerLoot(d: Dungeon, hero: Hero, afterFight: boolean) {
   const loot = d.lootDeck.pop() ?? { type: 'gold', amount: 2 };
   if (loot.type === 'gold') {
@@ -731,6 +761,7 @@ export function resolveFight(d: Dungeon, b: Battle): void {
       if (monster.kind === 'boss') {
         d.outcome = 'won';
         log(d, 'dlog.victory', { monster: monster.name }, 'good');
+        for (const r of CONTENT.relics) if (r.chapter === d.chapter.id && r.from === 'boss') awardRelic(d, hero, r.id);
         return;
       }
       if (b.log.some((e) => e.key === 'log.bribed' || e.key === 'log.persuaded' || e.key === 'log.snackFriend')) {
@@ -782,13 +813,14 @@ export function chestCheck(d: Dungeon): CheckSpec {
 }
 
 /** Picked the lock: the chest's best treasure. Missed: still something (2 gold), and the treasure stays in the pile for the next chest. */
-export function resolveChest(d: Dungeon, success: boolean): void {
+export function resolveChest(d: Dungeon, success: boolean, rng?: Rng): void {
   const p = d.pending;
   if (!p || p.type !== 'chest') return;
   d.pending = null;
   const hero = d.heroes.find((h) => h.id === p.heroId)!;
   if (success) {
     log(d, 'dlog.chestOpen', { hero: hero.name }, 'good');
+    maybeChestRelic(d, hero, rng);
     offerLoot(d, hero, false);
     return;
   }

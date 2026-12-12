@@ -123,6 +123,19 @@ export interface ItemDef {
   desc: string;
 }
 
+/** A relic: a small passive power a hero can wear (two at most), found in chests and from bosses. Effects use the same blocks as species. */
+export interface RelicDef {
+  id: string;
+  name: string;
+  emoji: string;
+  /** One short line shown on the card. */
+  desc: string;
+  /** Chapter id it is found in. */
+  chapter: string;
+  from: 'chest' | 'boss';
+  effects: Effect[];
+}
+
 /** What a weapon or spell is, for monster weaknesses. `melee` = non-ranged weapon. */
 export type AttackTag = DamageType | 'melee' | 'ranged' | 'magic';
 
@@ -242,6 +255,8 @@ export interface Hero {
   row: Row;
   /** Courage tokens (0-3): earned on a failed roll, spent for advantage or given to a friend. */
   courage?: number;
+  /** Relic ids worn (at most 2). Missing in older saves. */
+  relics?: string[];
 }
 
 /** Message for the battle log; text comes from the i18n table. */

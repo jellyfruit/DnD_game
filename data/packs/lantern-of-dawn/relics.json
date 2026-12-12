@@ -1,0 +1,301 @@
+[
+ {
+  "id": "goblinCoin",
+  "name": "Lucky Goblin Coin",
+  "emoji": "🪙",
+  "desc": "Roll a 1 on the d20? Roll again.",
+  "chapter": "goblinCave",
+  "from": "chest",
+  "effects": [
+   {
+    "id": "r_goblinCoin",
+    "on": "check",
+    "do": [
+     {
+      "lucky": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "tinHelmet",
+  "name": "Tin Pot Helmet",
+  "emoji": "🪖",
+  "desc": "Big hits hurt a little less (once a round).",
+  "chapter": "goblinCave",
+  "from": "chest",
+  "effects": [
+   {
+    "id": "r_tinHelmet",
+    "on": "damageTaken",
+    "do": [
+     {
+      "reduce": "1d4"
+     }
+    ],
+    "when": {
+     "minDamage": 4
+    },
+    "once": "round"
+   }
+  ]
+ },
+ {
+  "id": "goblinCrown",
+  "name": "Goblin King's Tiny Crown",
+  "emoji": "👑",
+  "desc": "+2 HP. It is a little too small, but it is yours now.",
+  "chapter": "goblinCave",
+  "from": "boss",
+  "effects": [
+   {
+    "id": "r_goblinCrown",
+    "on": "passive",
+    "do": [
+     {
+      "hp": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "mossAmulet",
+  "name": "Mossy Amulet",
+  "emoji": "🍃",
+  "desc": "You are good at Nature. Plants say hello.",
+  "chapter": "whisperingWood",
+  "from": "chest",
+  "effects": [
+   {
+    "id": "r_mossAmulet",
+    "on": "passive",
+    "do": [
+     {
+      "skill": "nature"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "fairyDew",
+  "name": "Fairy Dew Drop",
+  "emoji": "💧",
+  "desc": "After camp you start with Heroic Inspiration.",
+  "chapter": "whisperingWood",
+  "from": "chest",
+  "effects": [
+   {
+    "id": "r_fairyDew",
+    "on": "rest",
+    "do": [
+     {
+      "inspiration": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "oakAcorn",
+  "name": "Oakheart's Acorn",
+  "emoji": "🌰",
+  "desc": "Your first hit each round adds a little extra (1d4).",
+  "chapter": "whisperingWood",
+  "from": "boss",
+  "effects": [
+   {
+    "id": "r_oakAcorn",
+    "on": "attackHit",
+    "do": [
+     {
+      "addDamage": "1d4"
+     }
+    ],
+    "once": "round"
+   }
+  ]
+ },
+ {
+  "id": "glowGem",
+  "name": "Glow Gem",
+  "emoji": "💎",
+  "desc": "You are good at Perception. Shiny things shine brighter.",
+  "chapter": "lostDwarfMine",
+  "from": "chest",
+  "effects": [
+   {
+    "id": "r_glowGem",
+    "on": "passive",
+    "do": [
+     {
+      "skill": "perception"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "minerBoots",
+  "name": "Miner's Hard Boots",
+  "emoji": "🥾",
+  "desc": "Really big hits do half damage (once a round).",
+  "chapter": "lostDwarfMine",
+  "from": "chest",
+  "effects": [
+   {
+    "id": "r_minerBoots",
+    "on": "damageTaken",
+    "do": [
+     {
+      "halve": true
+     }
+    ],
+    "when": {
+     "minDamage": 6
+    },
+    "once": "round"
+   }
+  ]
+ },
+ {
+  "id": "stoneHeart",
+  "name": "Stone Heart",
+  "emoji": "🪨",
+  "desc": "+3 HP. Warm and heavy, like a friend.",
+  "chapter": "lostDwarfMine",
+  "from": "boss",
+  "effects": [
+   {
+    "id": "r_stoneHeart",
+    "on": "passive",
+    "do": [
+     {
+      "hp": 3
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pointyHat",
+  "name": "Pointy Hat",
+  "emoji": "🎩",
+  "desc": "You are good at Arcana. Spells feel friendlier.",
+  "chapter": "wizardTower",
+  "from": "chest",
+  "effects": [
+   {
+    "id": "r_pointyHat",
+    "on": "passive",
+    "do": [
+     {
+      "skill": "arcana"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "spellQuill",
+  "name": "Spell Quill",
+  "emoji": "🪶",
+  "desc": "Your first hit each round adds a sparkly extra (1d3).",
+  "chapter": "wizardTower",
+  "from": "chest",
+  "effects": [
+   {
+    "id": "r_spellQuill",
+    "on": "attackHit",
+    "do": [
+     {
+      "addDamage": "1d3"
+     }
+    ],
+    "once": "round"
+   }
+  ]
+ },
+ {
+  "id": "bookmark",
+  "name": "Bookmark of Second Chances",
+  "emoji": "🔖",
+  "desc": "After camp you start with Heroic Inspiration.",
+  "chapter": "wizardTower",
+  "from": "boss",
+  "effects": [
+   {
+    "id": "r_bookmark",
+    "on": "rest",
+    "do": [
+     {
+      "inspiration": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dawnFeather",
+  "name": "Dawn Dove Feather",
+  "emoji": "🕊️",
+  "desc": "+2 HP. Soft, bright and brave.",
+  "chapter": "nocturnaLair",
+  "from": "chest",
+  "effects": [
+   {
+    "id": "r_dawnFeather",
+    "on": "passive",
+    "do": [
+     {
+      "hp": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "drakeScale",
+  "name": "Drake Scale",
+  "emoji": "🐉",
+  "desc": "Fire hurts you only half as much.",
+  "chapter": "nocturnaLair",
+  "from": "chest",
+  "effects": [
+   {
+    "id": "r_drakeScale",
+    "on": "damageTaken",
+    "do": [
+     {
+      "halve": true
+     }
+    ],
+    "when": {
+     "damageType": "fire"
+    }
+   }
+  ]
+ },
+ {
+  "id": "sparkOfDawn",
+  "name": "Spark of Dawn",
+  "emoji": "🏮",
+  "desc": "Your first hit each round adds a shining extra (1d4+1).",
+  "chapter": "nocturnaLair",
+  "from": "boss",
+  "effects": [
+   {
+    "id": "r_sparkOfDawn",
+    "on": "attackHit",
+    "do": [
+     {
+      "addDamage": "1d4+1"
+     }
+    ],
+    "once": "round"
+   }
+  ]
+ }
+]

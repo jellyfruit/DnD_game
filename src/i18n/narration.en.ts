@@ -380,6 +380,7 @@ export const narrationEn: Record<string, Lines> = {
   'dlog.searchWin': ['{hero} peeks at the {thing} and finds a treat!', '{hero} looks closer at the {thing}… something is hiding under it!'],
   'dlog.searchFail': ['{hero} looks closer at the {thing}. It was only a pebble! Ha!', 'Hmm, the {thing} was just a {thing}. Nothing here.'],
   'dlog.chestOpen': ['Click! {hero} picks the lock, and the lid swings open!'],
+  'dlog.relicFound': ['✨ Something glints at the bottom: {emoji} {relic}! {hero} tucks it into the pack. (You will unwrap it at camp.)'],
   'dlog.chestStuck': ['The lock will not budge! {hero} gives it a big whack, and the bottom of the chest pops open.'],
   'dlog.leftLoot': ['{hero} leaves it behind.'],
   'dlog.tookLoot': ['{hero} takes the {item}.'],

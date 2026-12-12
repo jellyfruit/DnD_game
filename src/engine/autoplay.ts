@@ -74,7 +74,7 @@ export function autoPlayChapter(chapterNo: number, rng: Rng, classes = ['fighter
     } else if (p?.type === 'trap') {
       resolveTrap(d, roll(trapCheck(d), rng).success, rng);
     } else if (p?.type === 'chest') {
-      resolveChest(d, roll(chestCheck(d), rng).success);
+      resolveChest(d, roll(chestCheck(d), rng).success, rng);
     } else if (p?.type === 'event') {
       const opts = eventCard(p.event).options;
       const o = opts[rng.int(0, opts.length - 1)];
