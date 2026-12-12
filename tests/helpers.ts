@@ -17,3 +17,9 @@ export function stageCartridge(): StoryCartridge {
   if (!c) throw new Error('stage-trial failed to load');
   return c;
 }
+
+export function starbellCartridge(): StoryCartridge {
+  const c = createRegistry().get('fantasy-starbell');
+  if (!c) throw new Error('fantasy-starbell failed to load');
+  return c;
+}

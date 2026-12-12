@@ -1,4 +1,4 @@
-import { completeScene, enterScene, isEnding, useConsumable } from '../engine/adventure';
+import { completeScene, enterScene, isEnding, levelUpAtHub, useConsumable } from '../engine/adventure';
 import {
   addAssist, answerQuiz, applyQuizReward, applyVitalityCost, computeCheckBreakdown, finishCheck, freeReroll,
   passItem, quizForCheck, rollD20, spendFocus, type Assist, type CheckBreakdown, type CheckResult, type MathQuiz,
@@ -7,7 +7,7 @@ import {
 import { choiceAvailability, discoverClue } from "../engine/clues";
 import { resolveChoice, resetAssists, startEncounter, type ChoiceResolution } from '../engine/encounterEngine';
 import type { Rng } from '../engine/rng';
-import type { ChoiceSpec, EncounterState, HeroInstance, SaveSlotState, SceneSpec, StoryCartridge, VfxSpec } from '../types/engine';
+import type { ChoiceSpec, EncounterState, HeroInstance, SaveSlotState, SceneSpec, StoryCartridge, UniversalStatKey, VfxSpec } from '../types/engine';
 import type { PuppetMotionId } from '../types/engine';
 
 /** One thing the stage should play. The store emits them; the stage animates them (DESIGN §2 "stage only plays"). */
@@ -83,6 +83,8 @@ export interface AdventureActions {
   giveItemToActive(fromHeroId: string, itemId: string): void;
   useItem(itemId: string): void;
   restartFromHub(): void;
+  /** DESIGN §5: at a safe hub, take one earned level and put the stat point on `stat`. */
+  levelUpHero(heroId: string, stat: UniversalStatKey): void;
 }
 
 export function createAdventureActions(
@@ -267,6 +269,15 @@ export function createAdventureActions(
       const slot = patchHero(c.slot, used);
       persist(slot);
       set({ slot, play: emit(c.play, [{ kind: 'vfx', spec: { preset: 'radial_burst', colorHex: '#6bd18b' }, from: 'hero', to: 'hero' }, { kind: 'sfx', name: 'win' }]) });
+    },
+
+    levelUpHero(heroId, stat) {
+      const c = ctx();
+      if (!c || c.play.check) return;
+      const slot = levelUpAtHub(c.cartridge, c.slot, heroId, stat);
+      if (slot === c.slot) return;
+      persist(slot);
+      set({ slot, play: emit(c.play, [{ kind: 'vfx', spec: { preset: 'radial_burst', colorHex: '#ffd34e', iconId: 'star' }, from: 'hero', to: 'hero' }, { kind: 'sfx', name: 'win' }]) });
     },
 
     restartFromHub() {
