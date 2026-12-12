@@ -1,9 +1,26 @@
-/** Placeholder shell. Phase 1 replaces this with the Cartridge Selector and Party Builder. */
+import { CartridgeSelector } from './components/CartridgeSelector';
+import { PartyBuilder } from './components/PartyBuilder';
+import { PartyReady } from './components/PartyReady';
+import { createMemoryStorage, type StorageLike } from './engine/saveManager';
+import { createRegistry } from './modules';
+import { createGameStore, useGame } from './store/gameStore';
+
+function browserStorage(): StorageLike {
+  try {
+    const probe = '__adv_probe__';
+    window.localStorage.setItem(probe, '1');
+    window.localStorage.removeItem(probe);
+    return window.localStorage;
+  } catch {
+    return createMemoryStorage(); // private mode or blocked storage: play without saving
+  }
+}
+
+const store = createGameStore(createRegistry(), browserStorage());
+
 export function App() {
-  return (
-    <main className="app-shell">
-      <h1>Adventure Engine</h1>
-      <p>v2 rebuild in progress. Phase 1 adds the cartridge selector and party builder.</p>
-    </main>
-  );
+  const screen = useGame(store, (s) => s.screen);
+  if (screen === 'party') return <PartyBuilder store={store} />;
+  if (screen === 'playing') return <PartyReady store={store} />;
+  return <CartridgeSelector store={store} />;
 }
