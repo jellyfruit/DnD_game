@@ -25,7 +25,7 @@ import { quizChoices } from '../engine/quiz';
 import { Rng } from '../engine/rng';
 import type { DiceMode, Difficulty, Hero, MathMode, MonsterDef } from '../engine/types';
 import { TONES, getTone, has, setScope, setTone, t, type Tone } from '../i18n';
-import { bonusDieHtml, dieHtml, esc, hearts } from './html';
+import { bonusDieHtml, dieHtml, esc, heroColor, hearts } from './html';
 import { characterSheet, sheetBody } from './sheet';
 import { dungeonScreen, introOverlay } from './dungeonView';
 import {
@@ -48,6 +48,14 @@ import {
   puzzleSkip,
   takeLoot,
   trapCheck,
+  canSearch,
+  chestCheck,
+  currentHero as dungeonHero,
+  resolveChest,
+  eventCheck,
+  resolveEvent,
+  searchCheck,
+  resolveSearch,
   usePotion,
   type Dir,
   type Dungeon,
@@ -198,6 +206,27 @@ function render(): void {
       break;
   }
   autosave();
+  scheduleVictoryClose();
+}
+
+let victoryTimer = 0;
+/** A small monster's victory screen goes away by itself after a moment. */
+function scheduleVictoryClose(): void {
+  window.clearTimeout(victoryTimer);
+  const b = state.battle;
+  if (state.screen !== 'battle' || !b || !isShortVictory(b)) return;
+  victoryTimer = window.setTimeout(() => {
+    if (state.screen === 'battle' && state.battle === b && isShortVictory(b)) {
+      backFromFight();
+      render();
+    }
+  }, 2400);
+}
+
+function backFromFight(): void {
+  resolveFight(state.dungeon!, state.battle!);
+  state.battle = null;
+  state.screen = 'dungeon';
 }
 
 /** Save at calm moments only (not mid-battle or mid-roll), so a reload never lands in a half-finished fight. */
@@ -513,7 +542,7 @@ function battleScreen(): string {
     <section class="party">${b.heroes.map((h) => heroCard(h, b)).join('')}</section>
     ${b.outcome === 'ongoing' ? actionPanel(b) : ''}
     ${state.roll ? rollOverlay(state.roll) : ''}
-    ${b.outcome !== 'ongoing' ? resultOverlay(b) : ''}
+    ${b.outcome === 'won' ? victoryOverlay(b) : b.outcome !== 'ongoing' ? resultOverlay(b) : ''}
     ${sheetOverlay()}
   </main>`;
 }
@@ -646,6 +675,38 @@ function courageButtons(r: RollState): string {
     .map((h) => `<button class="btn small ghost" data-act="give-courage" data-v="${h.id}">🎁 ${t('roll.giveCourage', { hero: esc(h.name) })}</button>`)
     .join('');
   return `<div class="courage-row">${spend}${give}</div>`;
+}
+
+/** A small monster's win is quick: it closes by itself (or on a tap). Bigger wins wait for "Hooray!". */
+function isShortVictory(b: Battle): boolean {
+  return b.outcome === 'won' && !!state.dungeon && b.monster.kind === 'minion';
+}
+
+/** The big celebration: the hero who landed the last blow, then the loot popping in one by one. */
+function victoryOverlay(b: Battle): string {
+  const hero = b.heroes.find((h) => h.id === b.finisher) ?? b.heroes.find(isUp) ?? b.heroes[0];
+  const color = heroColor(state.party.findIndex((h) => h.id === hero.id));
+  const short = isShortVictory(b);
+  const d = state.dungeon;
+  const chips: string[] = [];
+  if (d && b.monster.kind === 'minion') chips.push(`🪙 ${t('victory.gold', { n: 1 })}`);
+  if (d && (b.monster.kind === 'elite' || b.monster.id === 'mimic')) chips.push(`🎁 ${t('victory.treasure')}`);
+  const confetti = Array.from({ length: short ? 10 : 22 }, (_, i) => `<span class="confetti" style="left:${(i * 37) % 100}%;animation-delay:${(i % 7) * 0.18}s">${['🎉', '⭐', '✨', '🎊'][i % 4]}</span>`).join('');
+  const close = d ? 'back-dungeon' : 'back-arena';
+  const boss = d && b.monster.kind === 'boss';
+  return `
+  <div class="victory ${short ? 'short' : ''}" ${short ? `data-act="${close}"` : ''} style="--hero:${color}">
+    ${confetti}
+    <div class="victory-card">
+      <h1 class="victory-title">${t('victory.title')}</h1>
+      <div class="victory-hero"><span class="avatar big">${getSpecies(hero.speciesId).emoji}${getClass(hero.classId).emoji}</span></div>
+      <p class="victory-who">${t('victory.finisher', { hero: esc(hero.name) })}</p>
+      ${boss ? `<p class="victory-chapter">🏮 ${t(`chapter.${d!.chapter.id}.wonTitle`)}</p>` : ''}
+      ${!short && b.ending ? `<div class="read-aloud ending">${esc(b.ending.text)}</div>` : ''}
+      <div class="victory-loot">${chips.map((c, i) => `<span class="loot-chip" style="animation-delay:${0.5 + i * 0.5}s">${c}</span>`).join('')}</div>
+      ${short ? '' : `<button class="btn big primary" data-act="${close}">🎉 ${t('victory.cheer')}</button>`}
+    </div>
+  </div>`;
 }
 
 function resultOverlay(b: Battle): string {
@@ -879,9 +940,7 @@ function handleClick(e: Event): void {
       state.battle = null;
       break;
     case 'back-dungeon':
-      resolveFight(state.dungeon!, state.battle!);
-      state.battle = null;
-      state.screen = 'dungeon';
+      backFromFight();
       break;
     case 'enter-cave':
       state.party.forEach(rest);
@@ -919,6 +978,30 @@ function handleClick(e: Event): void {
       if (p?.type !== 'trap') break;
       const hero = d.heroes.find((h) => h.id === p.heroId)!;
       startRoll(hero, trapCheck(d), (result) => resolveTrap(d, result.success, rng));
+      break;
+    }
+    case 'd-chest': {
+      const d = state.dungeon!;
+      const p = d.pending;
+      if (p?.type !== 'chest') break;
+      const hero = d.heroes.find((h) => h.id === p.heroId)!;
+      startRoll(hero, chestCheck(d), (result) => resolveChest(d, result.success));
+      break;
+    }
+    case 'd-event': {
+      const d = state.dungeon!;
+      const p = d.pending;
+      if (p?.type !== 'event') break;
+      const hero = d.heroes.find((h) => h.id === p.heroId)!;
+      const spec = eventCheck(d, v);
+      if (spec) startRoll(hero, spec, (result) => resolveEvent(d, v, result.success));
+      else resolveEvent(d, v, true);
+      break;
+    }
+    case 'd-search': {
+      const d = state.dungeon!;
+      if (!canSearch(d)) break;
+      startRoll(dungeonHero(d), searchCheck(d), (result) => resolveSearch(d, result.success, rng));
       break;
     }
     case 'd-take': {

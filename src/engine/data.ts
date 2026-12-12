@@ -1,4 +1,4 @@
-import type { Chapter } from './dungeon';
+import type { Chapter, CorridorEvent } from './dungeon';
 import { setPackText, type PackText } from '../i18n';
 import type { Armor, Background, HeroClass, ItemDef, ItemId, MonsterDef, Species, Spell, Weapon } from './types';
 
@@ -46,6 +46,8 @@ export interface Content {
   items: ItemDef[];
   monsters: MonsterDef[];
   chapters: Chapter[];
+  /** Corridor event cards: generic ones from the genre, plus the pack's own (a card with `chapter` only shows up in that chapter). */
+  events: CorridorEvent[];
   /** Wording that belongs to the genre and the pack (English). */
   text: PackText;
 }
@@ -78,6 +80,7 @@ export function buildContent(all: Record<string, unknown>, packId: string): Cont
     items: layer<ItemDef>('items.json'),
     monsters: layer<MonsterDef>('monsters.json'),
     chapters: chapterPaths.map((k) => all[k] as Chapter),
+    events: layer<CorridorEvent>('events.json'),
     text: { ...get<PackText>(`${g}/text.en.json`), ...get<PackText>(`${p}/text.en.json`) },
   };
 }

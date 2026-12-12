@@ -1,8 +1,10 @@
 import { getArmor, getClass, getItem, getMonster, getSpecies, getWeapon } from '../engine/data';
 import {
   DIRS,
+  canSearch,
   currentHero,
   dizzyHere,
+  eventCard,
   heroesAt,
   lootChoices,
   moveTargets,
@@ -40,6 +42,10 @@ function tileIcon(tile: Tile): string {
       return tile.done ? `<span class="t-done">${emoji}</span>` : emoji;
     }
     case 'monster': return '<span class="t-done">🦴</span>';
+    case 'corridor':
+      if (tile.sparkle && !tile.done) return `<span class="sparkle" title="${t('dungeon.search')}">${tile.sparkle}</span>`;
+      if (tile.event) return `<span class="t-done">${eventCard(tile.event).emoji}</span>`;
+      return '';
     default: return '';
   }
 }
@@ -128,6 +134,7 @@ function sidePanel(d: Dungeon): string {
   for (const m of moves) {
     buttons.push(`<button class="btn small" data-act="move" data-v="${m.dir}">${ARROW[m.dir]} ${m.reveal ? t('dungeon.explore') : t('dungeon.walk')}</button>`);
   }
+  if (canSearch(d)) buttons.push(`<button class="btn small search" data-act="d-search">🔍 ${t('dungeon.search')} ${tile.sparkle}</button>`);
   for (const h of dizzyHere(d)) buttons.push(`<button class="btn small" data-act="d-helpup" data-v="${h.id}">🤝 ${t('dungeon.helpUp', { hero: esc(h.name) })}</button>`);
   for (const h of potionTargets(d)) buttons.push(`<button class="btn small" data-act="d-potion" data-v="${h.id}">🧪 ${t('dungeon.potion', { hero: esc(h.name) })}</button>`);
   return `
@@ -203,6 +210,28 @@ function pendingOverlay(d: Dungeon): string {
       <h1>${t('dungeon.trapTitle')}</h1>
       <p>${t('dungeon.trapText', { hero: esc(hero.name) })}</p>
       <button class="btn big primary" data-act="d-trap">🎲 ${t('dungeon.trapRoll')}</button>
+    </div></div>`;
+  }
+  if (p.type === 'chest') {
+    const hero = d.heroes.find((h) => h.id === p.heroId)!;
+    return `
+    <div class="overlay"><div class="dialog event">
+      <div class="result-icon bob">🧰</div>
+      <h1>${t('dungeon.chestTitle')}</h1>
+      <p>${t('dungeon.chestText', { hero: esc(hero.name) })}</p>
+      <button class="btn big primary" data-act="d-chest">🎲 ${t('dungeon.chestRoll')}</button>
+    </div></div>`;
+  }
+  if (p.type === 'event') {
+    const card = eventCard(p.event);
+    const buttons = card.options
+      .map((o) => `<button class="btn big ${card.options.length === 1 ? 'primary' : ''} event-opt" data-act="d-event" data-v="${o.id}">${o.ability ? '🎲 ' : ''}${esc(t(`event.${card.id}.opt.${o.id}`))}</button>`)
+      .join('');
+    return `
+    <div class="overlay"><div class="dialog event">
+      <div class="result-icon bob">${card.emoji}</div>
+      <div class="read-aloud">${esc(t(`event.${card.id}.text`))}</div>
+      <div class="choices">${buttons}</div>
     </div></div>`;
   }
   if (p.type === 'story') return storyOverlay(d);

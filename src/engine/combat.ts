@@ -109,6 +109,8 @@ export interface Battle {
   tired: boolean;
   chargeBonus: number;
   outcome: Outcome;
+  /** Who landed the last blow (hero id) when the fight was won, for the victory screen. */
+  finisher: string | null;
   /** The monster's closing scene, once the meeting is over. */
   ending: { kind: EndingKind; text: string } | null;
   log: LogEvent[];
@@ -210,6 +212,7 @@ export function startBattle(monster: MonsterDef, heroes: Hero[], rng: Rng, opts:
     tired: false,
     chargeBonus: 0,
     outcome: 'ongoing',
+    finisher: null,
     ending: null,
     log: [],
     oneShot: !!opts.oneShot && monster.kind === 'minion',
@@ -731,6 +734,9 @@ function isSaveAttempt(action: Action): boolean {
 
 function win(b: Battle, outcome: Outcome, key: string, params: LogEvent['params']) {
   b.outcome = outcome;
+  // The hero named in the log line did it; otherwise whoever's turn it was.
+  const named = b.heroes.find((h) => h.name === params?.hero);
+  b.finisher = (named ?? b.heroes[b.turn] ?? b.heroes.find(isUp))?.id ?? null;
   log(b, key, params, 'good');
 }
 
