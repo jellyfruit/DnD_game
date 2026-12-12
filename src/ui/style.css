@@ -612,3 +612,14 @@ label.import { cursor: pointer; }
 .weak-found { background: #fff3b0; color: var(--ink); padding: 8px 10px; border-radius: 10px; }
 .monster-card.unseen { box-shadow: none; }
 .turn-head .hero-name { font-size: 0.95rem; }
+
+/* Backpack full: tap the one to leave behind. */
+.drop-label { margin: 10px 0 4px; font-weight: 800; text-align: left; }
+.drop-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.drop-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px; border-radius: 16px; border: 3px solid #4b416e; background: #fff8e8; color: var(--ink); font: inherit; cursor: pointer; }
+.drop-card:hover, .drop-card:focus-visible { border-color: #c0392b; }
+.drop-card.new { border-color: var(--gold); box-shadow: 0 0 14px #f2b13488; }
+.drop-card small { font-size: 0.8rem; opacity: 0.8; }
+.drop-emoji { font-size: 2.2rem; }
+.drop-tag { position: absolute; top: -10px; right: -6px; background: var(--gold); color: #3b2a05; font-weight: 800; font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; }
+.drop-btn { margin-top: 4px; font-size: 0.85rem; font-weight: 700; color: #c0392b; }

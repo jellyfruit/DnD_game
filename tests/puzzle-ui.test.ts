@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { createHero } from '../src/engine/character';
 import { CONTENT, DEFAULT_PACK, listPacks, usePack } from '../src/engine/data';
-import { PUZZLE_BUTTONS, createDungeon, lootChoices, puzzleButton, type Dungeon } from '../src/engine/dungeon';
+import { PUZZLE_BUTTONS, createDungeon, lootChoices, puzzleButton, takeLoot, type Dungeon } from '../src/engine/dungeon';
 import { POT_MAX, createPuzzle, type PuzzleKind } from '../src/engine/puzzle';
 import { Rng } from '../src/engine/rng';
 import { dungeonScreen } from '../src/ui/dungeonView';
@@ -130,8 +130,24 @@ describe('treasure after a puzzle', () => {
       expect(lootChoices(hero, loot).some((c) => c.replace !== null), `${what} should need a swap`).toBe(true);
       d.pending = { type: 'loot', heroId: hero.id, loot, afterFight: false };
       const html = dungeonScreen(d, '');
-      expect(html).toContain('data-act="d-take"');
-      expect(html).toContain('data-act="d-leave-loot"');
+      // One card per thing in the backpack (tap = leave that one behind), plus one for the new find (tap = leave the new one).
+      const owned = what === 'weapon' ? hero.weapons.length : hero.items.length;
+      expect(html.match(/data-act="d-take"/g)?.length).toBe(owned);
+      expect(html.match(/data-act="d-leave-loot"/g)?.length).toBe(1);
+      expect(html).toContain('drop-card new');
     }
+  });
+
+  it('tapping a backpack card drops that one and keeps the new find', () => {
+    const d = withPuzzle('goblinSoup', 'soup', 5);
+    const hero = d.heroes[0];
+    while (hero.items.length < 4) hero.items.push(CONTENT.items[0].id as never);
+    const fresh = CONTENT.items.find((it) => it.id !== CONTENT.items[0].id)!.id as never;
+    hero.items[2] = CONTENT.items[1].id as never;
+    d.pending = { type: 'loot', heroId: hero.id, loot: { type: 'item', id: fresh }, afterFight: false };
+    const choice = lootChoices(hero, { type: 'item', id: fresh })[2];
+    takeLoot(d, choice);
+    expect(hero.items[2]).toBe(fresh);
+    expect(hero.items.length).toBe(4);
   });
 });

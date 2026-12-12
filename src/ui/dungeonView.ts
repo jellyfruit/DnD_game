@@ -242,23 +242,39 @@ function pendingOverlay(d: Dungeon): string {
   if (p.type === 'puzzle') return puzzleOverlay(d);
   const hero = d.heroes.find((h) => h.id === p.heroId)!;
   const choices = lootChoices(hero, p.loot);
-  const dropName = (id: string) => (p.loot.type === 'weapon' ? getWeapon(id).name : p.loot.type === 'armor' ? getArmor(id).name : getItem(id as never).name);
-  const swapLabel = (c: (typeof choices)[number]) => (p.loot.type === 'armor' ? t('dungeon.take') : t('dungeon.swap', { item: dropName(c.drops!) }));
+  const full = choices.length > 0 && choices[0].replace !== null && p.loot.type !== 'armor';
+  if (full) {
+    // Backpack full: show everything in it plus the new find, and tap the one to leave behind.
+    const card = (act: string, idx: string, emoji: string, name: string, desc: string, isNew: boolean) => `
+      <button class="drop-card ${isNew ? 'new' : ''}" data-act="${act}" ${idx}>
+        ${isNew ? `<span class="drop-tag">✨ ${t('dungeon.newFind')}</span>` : ''}
+        <span class="drop-emoji">${emoji}</span>
+        <b>${esc(name)}</b>
+        <small>${esc(desc)}</small>
+        <span class="drop-btn">🗑️ ${t('dungeon.dropThis')}</span>
+      </button>`;
+    const gear = (id: string) => (p.loot.type === 'weapon' ? (() => { const w = getWeapon(id); return { emoji: w.emoji, name: w.name, desc: t('dungeon.weaponDesc', { dmg: w.dice, type: t(`dmg.${w.damageType}`) }) }; })() : (() => { const it = getItem(id as never); return { emoji: it.emoji, name: it.name, desc: it.desc }; })());
+    const have = choices.map((c, i) => { const g = gear(c.drops!); return card('d-take', `data-i="${i}"`, g.emoji, g.name, g.desc, false); }).join('');
+    const found = gear((p.loot as { id: string }).id);
+    return `
+  <div class="overlay"><div class="dialog event loot-full">
+    <div class="result-icon">🎒</div>
+    <h1>${t('dungeon.found', { hero: esc(hero.name), item: lootName(p.loot) })}</h1>
+    <p class="info">${t('dungeon.pickDrop')}</p>
+    <p class="drop-label">${t('dungeon.inBackpack')}</p>
+    <div class="drop-list">${have}</div>
+    <p class="drop-label">${t('dungeon.newFind')}</p>
+    <div class="drop-list">${card('d-leave-loot', '', found.emoji, found.name, found.desc, true)}</div>
+  </div></div>`;
+  }
   const buttons = choices.length
-    ? choices
-        .map((c, i) =>
-          c.replace === null
-            ? `<button class="btn big primary" data-act="d-take" data-i="${i}">${t('dungeon.take')}</button>`
-            : `<button class="btn" data-act="d-take" data-i="${i}">${swapLabel(c)}</button>`,
-        )
-        .join('')
+    ? `<button class="btn big primary" data-act="d-take" data-i="0">${t('dungeon.take')}</button>`
     : `<p class="bad">${t('dungeon.cantUse', { cls: getClass(hero.classId).name })}</p>`;
   return `
   <div class="overlay"><div class="dialog event">
     <div class="result-icon">🎁</div>
     <h1>${t('dungeon.found', { hero: esc(hero.name), item: lootName(p.loot) })}</h1>
     <p>${lootDesc(p.loot)}</p>
-    ${choices.length && choices[0].replace !== null && p.loot.type !== 'armor' ? `<p class="info">${t('dungeon.backpackFull')}</p>` : ''}
     <div class="choices">${buttons}<button class="btn ghost" data-act="d-leave-loot">${t('dungeon.leaveIt')}</button></div>
   </div></div>`;
 }
