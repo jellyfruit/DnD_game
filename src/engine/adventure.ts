@@ -34,6 +34,16 @@ export function receiveItem(
   return giveItem(slot, heroId, item);
 }
 
+/** DESIGN §13.3: a blessing site heals the party (vitality, focus) and refills some supply. */
+export function applyBlessing(slot: SaveSlotState, b: NonNullable<SceneSpec['blessing']>): SaveSlotState {
+  const gain = (cur: number, max: number, v: number | 'full' | undefined) => (v === undefined ? cur : v === 'full' ? max : Math.min(max, cur + v));
+  return {
+    ...slot,
+    party: slot.party.map((h) => ({ ...h, vitality: gain(h.vitality, h.maxVitality, b.restoreVitality), focusPool: gain(h.focusPool, h.maxFocusPool, b.restoreFocus) })),
+    supply: gain(slot.supply, slot.maxSupply, b.restoreSupply),
+  };
+}
+
 /** Restores vitality and focus (a safe hub does this, SPEC §5.2 item 4). */
 export function restParty(party: readonly HeroInstance[]): HeroInstance[] {
   return party.map((h) => ({ ...h, vitality: h.maxVitality, focusPool: h.maxFocusPool, isWinded: false, consecutiveLeadTiles: 0 }));
@@ -59,10 +69,14 @@ export function enterScene(cartridge: StoryCartridge, slot: SaveSlotState, scene
     if (!item) continue;
     if (item.category === 'clue_item') {
       next = { ...next, discoveredClueIds: discoverClue(next.discoveredClueIds, id) };
+    } else if (next.expedition) {
+      // DESIGN §13.5: loot found on an expedition waits in the bag until the party gets home safely.
+      next = { ...next, unbankedLoot: [...next.unbankedLoot, item] };
     } else {
       next = { ...next, ...receiveItem(next, next.activeHeroId, item) };
     }
   }
+  if (scene.blessing) next = applyBlessing(next, scene.blessing);
   const stickers = (scene.grantsStickerIds ?? []).filter((s) => !next.unlockedStickerIds.includes(s));
   if (stickers.length) next = { ...next, unlockedStickerIds: [...next.unlockedStickerIds, ...stickers] };
   return next;
@@ -97,6 +111,8 @@ export function useConsumable(hero: HeroInstance, itemId: string): HeroInstance 
     quickSlots: hero.quickSlots.filter((_, i) => i !== idx),
     vitality: Math.min(hero.maxVitality, hero.vitality + (item.restoresVitality ?? 0)),
     focusPool: Math.min(hero.maxFocusPool, hero.focusPool + (item.restoresFocusPool ?? 0)),
+    // SPEC §5.3: a recovery item also shakes off Winded.
+    ...(hero.isWinded ? { isWinded: false, consecutiveLeadTiles: 0 } : {}),
   };
 }
 

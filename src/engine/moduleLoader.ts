@@ -14,6 +14,7 @@ import type {
   TileArchetype,
   VfxSpec,
   WorldModifierSpec,
+  UnchartedKit,
 } from '../types/engine';
 import { STAT_KEYS } from './diceEngine';
 import { sceneOwners } from './mapEngine';
@@ -268,6 +269,8 @@ export function loadCartridge(input: RawCartridgeFiles): LoadResult {
     proseFragments: { encounterDetails, cues: Array.isArray(prose.cues) ? (prose.cues as string[]) : [] },
   };
 
+  const unchartedKit = parseKit(d, cfg.kit, { entities: raw.entities, items: raw.items, stats: STAT_KEYS });
+
   // ── campaign.json ──
   d.at('campaign.json');
   const camp = isObj(raw.campaign) ? raw.campaign : (d.error('', 'must be an object with chapters and scenes'), {} as Obj);
@@ -412,6 +415,7 @@ export function loadCartridge(input: RawCartridgeFiles): LoadResult {
     chapterMapBoards,
     scenes,
     unchartedConfig,
+    ...(unchartedKit ? { unchartedKit } : {}),
     entities,
     presets,
     namePool,
@@ -580,4 +584,75 @@ export class CartridgeRegistry {
   diagnostics(id: string): Diagnostic[] {
     return this.entries.get(id)?.result.diagnostics ?? [];
   }
+}
+
+
+// ───────────── Uncharted kit (DESIGN §13.2) ─────────────
+
+/** Validates uncharted.json `config.kit`. Returns undefined (no Uncharted mode) when the kit is absent or broken. */
+function parseKit(d: Collector, rawKit: unknown, ctx: { entities: unknown; items: unknown; stats: readonly string[] }): UnchartedKit | undefined {
+  d.at('uncharted.json');
+  if (rawKit === undefined) return undefined;
+  if (!isObj(rawKit)) return void d.error('config.kit', 'must be an object');
+  const k = rawKit;
+  const before = d.list.length;
+  const entities = new Map(
+    (isObj(ctx.entities) ? (ctx.entities.entities as unknown[]) ?? [] : Array.isArray(ctx.entities) ? ctx.entities : [])
+      .filter(isObj).map((e) => [e.id as string, e as unknown as EntityDefinition]),
+  );
+  const itemList = (isObj(ctx.items) && Array.isArray(ctx.items.items) ? ctx.items.items : []).filter(isObj);
+  const items = new Map(itemList.map((i) => [i.id as string, i]));
+  if (!isStr(k.backdropId)) d.error('config.kit.backdropId', 'required string');
+  const hub = isObj(k.hub) ? k.hub : (d.error('config.kit.hub', 'required object { title, prose[], leaveLabel }'), {} as Obj);
+  if (!isStr(hub.title)) d.error('config.kit.hub.title', 'required string');
+  if (!isStr(hub.leaveLabel)) d.error('config.kit.hub.leaveLabel', 'required string');
+  if (!Array.isArray(hub.prose) || hub.prose.some((x) => typeof x !== 'string')) d.error('config.kit.hub.prose', 'must be an array of strings');
+  for (const f of ['takeLabel', 'restLabel']) if (!isStr(k[f])) d.error(`config.kit.${f}`, 'required string');
+  const actions = isObj(k.actions) ? k.actions : (d.error('config.kit.actions', 'required object: one verb per stat'), {} as Obj);
+  for (const [stat, a] of Object.entries(actions)) {
+    if (!ctx.stats.includes(stat)) d.error(`config.kit.actions.${stat}`, 'not a universal stat key');
+    else if (!isObj(a) || !isStr(a.label) || !isStr(a.motion) || !isObj(a.vfx)) d.error(`config.kit.actions.${stat}`, 'needs label, motion and vfx');
+    else {
+      if (!MOTIONS.includes(a.motion as PuppetMotionId)) d.error(`config.kit.actions.${stat}.motion`, `unknown motion "${a.motion}"`);
+      if (!VFX_PRESETS.includes((a.vfx as Obj).preset as string)) d.error(`config.kit.actions.${stat}.vfx.preset`, 'unknown vfx preset');
+    }
+  }
+  if (Object.keys(actions).length < 3) d.error('config.kit.actions', 'give at least 3 stats an action (puzzles offer 3)');
+  const idList = (field: string): string[] => {
+    const v = k[field];
+    if (!Array.isArray(v) || v.length === 0 || v.some((x) => typeof x !== 'string')) {
+      d.error(`config.kit.${field}`, 'must be a non-empty array of ids');
+      return [];
+    }
+    return v as string[];
+  };
+  const checkFight = (ids: string[], field: string, layers: number | null) => {
+    ids.forEach((id, i) => {
+      const e = entities.get(id);
+      if (!e) return d.error(`config.kit.${field}[${i}]`, `unknown entity "${id}"`);
+      const ls = e.shieldLayers ?? [];
+      if (layers !== null && ls.length !== layers) d.error(`config.kit.${field}[${i}]`, `"${id}" must have exactly ${layers} shield layers`);
+      for (const l of ls) {
+        if (!l.counterStats.some((s) => isObj(actions[s]))) d.error(`config.kit.${field}[${i}]`, `shield layer "${l.id}" of "${id}" cannot be countered: add an action for one of ${l.counterStats.join(', ')}`);
+      }
+    });
+  };
+  checkFight(idList('encounterEntityIds'), 'encounterEntityIds', null);
+  checkFight(idList('bossEntityIds'), 'bossEntityIds', 2);
+  idList('treasureItemIds').forEach((id, i) => {
+    const it = items.get(id);
+    if (!it) d.error(`config.kit.treasureItemIds[${i}]`, `unknown item "${id}"`);
+    else if (it.category === 'clue_item') d.error(`config.kit.treasureItemIds[${i}]`, 'clue items cannot be treasure');
+  });
+  const titles = isObj(k.titles) ? k.titles : {};
+  for (const [a, v] of Object.entries(titles)) {
+    if (!(TILE_ARCHETYPES as readonly string[]).includes(a)) d.error(`config.kit.titles.${a}`, 'unknown tile archetype');
+    else if (!Array.isArray(v) || v.some((x) => typeof x !== 'string')) d.error(`config.kit.titles.${a}`, 'must be an array of strings');
+  }
+  if (k.victoryStickerId !== undefined) {
+    const st = isObj(ctx.items) && Array.isArray(ctx.items.stickers) ? ctx.items.stickers.filter(isObj) : [];
+    if (!st.some((s) => s.id === k.victoryStickerId)) d.error('config.kit.victoryStickerId', `unknown sticker "${String(k.victoryStickerId)}"`);
+  }
+  if (d.list.length > before && d.list.slice(before).some((x) => x.severity === 'error')) return undefined;
+  return k as unknown as UnchartedKit;
 }

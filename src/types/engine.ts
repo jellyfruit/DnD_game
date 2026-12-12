@@ -460,3 +460,74 @@ export interface SaveSlotState {
   /** DESIGN §12.1/§12.5: defaults to "encounter". */
   view: PlayView;
 }
+
+// ───────────── Phase 4: Uncharted expedition (SPEC §5.3, docs/DESIGN.md §13) ─────────────
+
+/** DESIGN §13.2: one verb the generator can offer for a stat (fights and puzzles are built from these). */
+export interface UnchartedAction {
+  label: string;
+  motion: PuppetMotionId;
+  vfx: VfxSpec;
+  tags?: string[];
+}
+
+/** DESIGN §13.2: authoring kit for the Uncharted generator, from uncharted.json `config.kit`. Absent = the cartridge has no Uncharted mode. */
+export interface UnchartedKit {
+  backdropId: string;
+  /** Hub (start tile) scene. */
+  hub: { title: string; prose: string[]; leaveLabel: string; backdropId?: string };
+  /** Button labels for cache and blessing scenes. */
+  takeLabel: string;
+  restLabel: string;
+  /** Enemy entities for ordinary fights, and for the Realm Guardian (must have exactly 2 shield layers). */
+  encounterEntityIds: string[];
+  bossEntityIds: string[];
+  /** Items that can appear in a cache (never clue_item). */
+  treasureItemIds: string[];
+  /** One verb per stat. A fight offers a choice for every stat that counters a shield layer, plus a few extras. */
+  actions: Partial<Record<UniversalStatKey, UnchartedAction>>;
+  /** Tile / scene titles per archetype. */
+  titles?: Partial<Record<TileArchetype, string[]>>;
+  /** Base DC; grows by 1 for tiles farther than half the board from the hub. Default 9. */
+  baseDc?: number;
+  /** Sticker unlocked when the Realm Guardian is beaten. */
+  victoryStickerId?: string;
+  /** Bonus XP for every hero when the Realm Guardian is beaten. Default 2. */
+  victoryXp?: number;
+}
+
+export interface StoryCartridge {
+  /** DESIGN §13.2. */
+  unchartedKit?: UnchartedKit;
+}
+
+/** DESIGN §13.4: one expedition run in progress. */
+export interface ExpeditionRun {
+  seed: number;
+  /** Where the campaign save goes back to when the run ends. */
+  returnSceneId: string;
+  returnLastHubSceneId: string;
+  /** Total XP of the first player hero at the start, for the summary; tiles flipped so far. */
+  startedAtXp: number;
+  tilesFlipped: number;
+}
+
+export interface SaveSlotState {
+  /** DESIGN §13.4: present exactly while mode === 'uncharted'. */
+  expedition?: ExpeditionRun;
+}
+
+export interface SceneSpec {
+  /** DESIGN §13.3: a blessing site heals the party on the first visit. 'full' = to the maximum. */
+  blessing?: { restoreVitality?: number | 'full'; restoreFocus?: number | 'full'; restoreSupply?: number };
+}
+
+/** DESIGN §13.5: what an expedition leaves behind when it ends. */
+export interface ExpeditionSummary {
+  kind: 'safe' | 'emergency' | 'victory';
+  bankedItems: ItemDefinition[];
+  lostItems: ItemDefinition[];
+  xpGained: number;
+  tilesFlipped: number;
+  stickersWon: string[];
+}
