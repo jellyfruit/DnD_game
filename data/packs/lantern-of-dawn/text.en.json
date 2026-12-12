@@ -1168,5 +1168,7 @@
  "page.pageFrog": "Read page: Frog Spell 📜{n}",
  "burn.paperDragon": [
   "A spark jumps from the {monster} and lands on your pile of magic pages. Fwoosh! One page burns up. (-1 📜)"
- ]
+ ],
+ "dlog.resourceCarried.light": "The lantern still holds the light you saved last time. (+{n} 🏮)",
+ "camp.carried.light": "🏮 You saved {n} light in the lantern. It will help in the next dark place."
 }

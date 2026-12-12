@@ -24,7 +24,7 @@ import { armorClass, awardStar, courageOf, earnCourage, giveCourage, spendCourag
 import { quizChoices } from '../engine/quiz';
 import { Rng } from '../engine/rng';
 import type { DiceMode, Difficulty, Hero, MathMode, MonsterDef } from '../engine/types';
-import { TONES, getTone, setScope, setTone, t, type Tone } from '../i18n';
+import { TONES, getTone, has, setScope, setTone, t, type Tone } from '../i18n';
 import { bonusDieHtml, dieHtml, esc, hearts } from './html';
 import { characterSheet, sheetBody } from './sheet';
 import { dungeonScreen, introOverlay } from './dungeonView';
@@ -376,6 +376,14 @@ function chapterCard(): string {
     </section>`;
 }
 
+/** Resources saved for the next chapter (lantern light), if the pack has words for them. */
+function carriedHtml(c: Campaign): string {
+  return Object.entries(c.flags)
+    .filter(([k, v]) => k.startsWith('carry:') && Number(v) > 0 && has(`camp.carried.${k.slice(6)}`))
+    .map(([k, v]) => `<p class="carried">${t(`camp.carried.${k.slice(6)}`, { n: Number(v) })}</p>`)
+    .join('');
+}
+
 function forkHtml(c: Campaign): string {
   const fork = chapterOf(c.chapter - 1)?.fork;
   if (!fork) return '';
@@ -403,6 +411,7 @@ function campScreen(): string {
   return `<main class="arena camp">
     <h1>🔥 ${t('camp.title')}</h1>
     <p>${t('camp.rested')}</p>
+    ${carriedHtml(c)}
     ${ups || ''}
     <h2>${t('camp.shop')}</h2>
     ${shop}

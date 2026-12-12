@@ -1,6 +1,6 @@
 import { levelUp, rest, removeItem, MAX_ITEMS, type LevelUpResult } from './character';
 import { CONTENT, listPacks, usePack } from './data';
-import type { Dungeon } from './dungeon';
+import { carryFlag, type Dungeon } from './dungeon';
 import { Rng } from './rng';
 import type { Hero, ItemId } from './types';
 
@@ -59,7 +59,11 @@ export function finishChapter(c: Campaign, d: Dungeon, seen: Iterable<string> = 
   for (const id of seen) if (!c.collection.includes(id)) c.collection.push(id);
   for (const id of d.friends ?? []) c.flags[`friend:${id}`] = true;
   const won = d.outcome === 'won';
-  if (won) c.chapter++;
+  if (won) {
+    c.chapter++;
+    // Light saved up in this chapter goes on to the next one.
+    for (const [id, def] of Object.entries(d.chapter.resources ?? {})) if (def.carry) c.flags[carryFlag(id)] = d.resources[id] ?? 0;
+  }
   c.recap = makeRecap(c, d.chapter.name, won);
 }
 

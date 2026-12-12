@@ -316,7 +316,8 @@
   "light": {
    "start": 4,
    "max": 6,
-   "campfire": 1
+   "campfire": 1,
+   "carry": true
   }
  },
  "fork": {

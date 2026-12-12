@@ -288,8 +288,9 @@
  "resources": {
   "light": {
    "start": 8,
-   "max": 8,
-   "campfire": 2
+   "max": 10,
+   "campfire": 2,
+   "carry": true
   }
  }
 }

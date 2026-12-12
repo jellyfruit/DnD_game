@@ -111,8 +111,11 @@ export interface Chapter {
   storyDraw?: number;
   /** The throne room has a symbol-lock door (puzzle) that must be opened first. */
   door?: boolean;
-  /** Shared pools for this chapter (lantern light, rune gems...): start, max, and how much a campfire adds. */
-  resources?: Record<string, { start: number; max: number; campfire?: number; spells?: string[] }>;
+  /**
+   * Shared pools for this chapter (lantern light, rune gems...): start, max, and how much a campfire adds.
+   * carry: what is left when the chapter is won is kept, and added to the start of the next chapter that uses it.
+   */
+  resources?: Record<string, { start: number; max: number; campfire?: number; spells?: string[]; carry?: boolean }>;
   /** Chapter plugins to run (ids from plugins.ts), e.g. ["lanternWick"]. */
   plugins?: string[];
   /** Options for plugins. wick = lantern wick segments (default 12). */
@@ -228,6 +231,9 @@ export function drawStoryRooms(chapter: Chapter, flags: Record<string, unknown>,
   return drawn;
 }
 
+/** Campaign flag holding what is left of a carried resource (lantern light) after the last chapter that used it. */
+export const carryFlag = (id: string) => `carry:${id}`;
+
 export function createDungeon(chapter: Chapter, heroes: Hero[], rng: Rng, flags: Record<string, unknown> = {}): Dungeon {
   const rooms = drawStoryRooms(chapter, flags, rng);
   // Each zone shuffles its own tiles. Story rooms go near the top so every game gets them.
@@ -291,6 +297,13 @@ export function createDungeon(chapter: Chapter, heroes: Hero[], rng: Rng, flags:
   }
   runPlugins(d, 'start');
   log(d, 'dlog.enter', { chapter: chapter.name }, 'info');
+  for (const [id, def] of Object.entries(chapter.resources ?? {})) {
+    const saved = def.carry ? Number(flags[carryFlag(id)] ?? 0) : 0;
+    if (saved <= 0) continue;
+    const before = d.resources[id];
+    d.resources[id] = Math.min(def.max, before + saved);
+    if (d.resources[id] > before) log(d, `dlog.resourceCarried.${id}`, { n: d.resources[id] - before }, 'good');
+  }
   d.turn = Math.max(0, heroes.findIndex(isUp));
   log(d, 'dlog.turn', { hero: currentHero(d).name }, 'info');
   return d;

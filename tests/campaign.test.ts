@@ -141,3 +141,50 @@ describe('save slots', () => {
     expect(s.getItem('quest-table-save')).toBeNull();
   });
 });
+
+describe('lantern light carries across chapters', () => {
+  const play = (c: ReturnType<typeof newCampaign>, chapter: number, left: number | null, outcome: 'won' | 'failed' = 'won') => {
+    const d = createDungeon(chapterOf(chapter), c.party, new Rng(1), c.flags);
+    const start = d.resources.light;
+    if (left !== null) d.resources.light = left;
+    d.outcome = outcome;
+    finishChapter(c, d);
+    return { d, start };
+  };
+
+  it('light saved in one chapter is added to the next chapter that uses light', () => {
+    const c = newCampaign('lantern-of-dawn', [hero('fighter')]);
+    play(c, 1, null); // the Goblin Cave has no lantern
+    const wood = play(c, 2, 2);
+    expect(wood.start).toBe(chapterOf(2).resources!.light.start); // nothing saved yet
+    expect(c.flags['carry:light']).toBe(2);
+    const d = createDungeon(chapterOf(3), c.party, new Rng(1), c.flags);
+    expect(d.resources.light).toBe(chapterOf(3).resources!.light.start + 2);
+    expect(d.log.some((l) => l.key === 'dlog.resourceCarried.light' && l.params?.n === 2)).toBe(true);
+  });
+
+  it('carried light never goes over the lantern maximum, and an empty lantern still gets the chapter start', () => {
+    const c = newCampaign('lantern-of-dawn', [hero('fighter')]);
+    c.flags['carry:light'] = 99;
+    expect(createDungeon(chapterOf(3), c.party, new Rng(1), c.flags).resources.light).toBe(chapterOf(3).resources!.light.max);
+    c.flags['carry:light'] = 0;
+    const d = createDungeon(chapterOf(3), c.party, new Rng(1), c.flags);
+    expect(d.resources.light).toBe(chapterOf(3).resources!.light.start);
+    expect(d.log.some((l) => l.key === 'dlog.resourceCarried.light')).toBe(false);
+  });
+
+  it('a lost chapter does not change the saved light, so a retry starts the same way', () => {
+    const c = newCampaign('lantern-of-dawn', [hero('fighter')]);
+    c.chapter = 3;
+    c.flags['carry:light'] = 2;
+    play(c, 3, 0, 'failed');
+    expect(c.flags['carry:light']).toBe(2);
+  });
+
+  it('the saved light survives a save and load', () => {
+    const c = newCampaign('lantern-of-dawn', [hero('fighter')]);
+    c.flags['carry:light'] = 3;
+    const back = deserialize(serialize(c, null, new Rng(1)))!;
+    expect(back.campaign.flags['carry:light']).toBe(3);
+  });
+});

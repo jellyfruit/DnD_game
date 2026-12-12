@@ -150,6 +150,7 @@ export function validateContent(c: Content): Report {
     }
     for (const id of Object.keys(ch.resources ?? {})) for (const k of ['label', 'icon']) if (!has(`resource.${id}.${k}`)) err(`${at}: missing text resource.${id}.${k}`);
     for (const l of ch.loot) if (l.type === 'resource' && !has(`dlog.resourceFound.${l.id}`)) err(`${at}: missing text dlog.resourceFound.${l.id}`);
+    for (const [id, def] of Object.entries(ch.resources ?? {})) if (def.carry && !has(`dlog.resourceCarried.${id}`)) err(`${at}: missing text dlog.resourceCarried.${id}`);
     for (const def of Object.values(ch.resources ?? {})) {
       for (const s of def.spells ?? []) {
         if (!spells.has(s)) err(`${at}: page spell "${s}" doesn't exist`);

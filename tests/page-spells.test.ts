@@ -4,6 +4,13 @@ import { Rng } from '../src/engine/rng';
 import { createHero } from '../src/engine/character';
 import { actionOptions, buildCheck, pageSpellsOf, performAction, startBattle, type Battle } from '../src/engine/combat';
 
+/** Every die rolls its highest face. */
+class AlwaysTwenty extends Rng {
+  override int(_min: number, max: number): number {
+    return max;
+  }
+}
+
 const bg = CONTENT.backgrounds[0].id;
 const fighter = (name: string) => createHero({ name, speciesId: 'human', classId: 'fighter', backgroundId: bg });
 const tower = CONTENT.chapters[3];
@@ -48,9 +55,8 @@ describe('magic pages (chapter 4)', () => {
   it('Bubble Shield takes the next hit for a friend', () => {
     const a = fighter('A');
     const { b } = fight('clockworkSpider', [a]);
-    a.ac = 0; // make sure the spider's attack lands
     const o = page(b, 'pageBubble');
-    performAction(b, o.action, new Rng(2));
+    performAction(b, o.action, new AlwaysTwenty(2)); // the spider's attack surely lands
     expect(b.log.some((l) => l.key === 'log.bubblePop')).toBe(true);
     expect(b.warded).toEqual([]);
     expect(a.hp).toBe(a.maxHp);

@@ -306,7 +306,8 @@
   "light": {
    "start": 3,
    "max": 6,
-   "campfire": 1
+   "campfire": 1,
+   "carry": true
   },
   "pages": {
    "start": 2,
