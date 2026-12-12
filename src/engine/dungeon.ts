@@ -1,7 +1,7 @@
 import type { Battle } from './combat';
-import { canWearArmor, heal, isUp, MAX_ITEMS, MAX_WEAPONS, passivePerception, rest, slotsUsedByGear, awardStar } from './character';
+import { canWearArmor, earnCourage, heal, isUp, MAX_ITEMS, MAX_WEAPONS, passivePerception, rest, slotsUsedByGear, awardStar } from './character';
 import { saveSpec, skillSpec } from './checks';
-import { CONTENT, getArmor, getItem, getMonster, getWeapon } from './data';
+import { CONTENT, getArmor, getItem, getMonster, getRelic, getWeapon } from './data';
 import { rollDamage, type CheckSpec } from './dice';
 import { CHOICE_KINDS, DOOR_SYMBOLS, clearPot, clearSymbols, addToPot, createPuzzle, pickShadow, pressEcho, pressSymbol, replayEcho, serveSoup, useHint, type Puzzle, type PuzzleKind } from './puzzle';
 import { PLUGINS, type PluginApi } from './plugins';
@@ -43,6 +43,12 @@ export interface Tile extends Pos {
   zone?: Zone;
   /** Seed picking this room's description lines. */
   flavor?: number;
+  /** Corridor event card waiting on this tile (id from events.json). */
+  event?: string;
+  /** Quiet corridor: the little shiny thing you can tap to search (an emoji). */
+  sparkle?: string;
+  /** The party has been here before (so the one-line welcome is only said once). */
+  visited?: boolean;
 }
 
 export type Loot = { type: 'resource'; id: string; amount: number } | { type: 'weapon'; id: string } | { type: 'armor'; id: string } | { type: 'item'; id: ItemId } | { type: 'gold'; amount: number };
@@ -51,6 +57,8 @@ export type Pending =
   | { type: 'fight'; pos: Pos; monster: string; heroIds: string[]; oneShot: boolean }
   | { type: 'loot'; heroId: string; loot: Loot; afterFight: boolean }
   | { type: 'trap'; heroId: string }
+  | { type: 'chest'; heroId: string; pos: Pos }
+  | { type: 'event'; heroId: string; event: string; pos: Pos }
   | { type: 'story'; heroId: string; story: string; pos: Pos }
   | { type: 'puzzle'; heroId: string; room: string; pos: Pos; puzzle: Puzzle };
 
@@ -90,6 +98,29 @@ export interface StoryRoom {
   ifFlag?: { key: string; value: string | number | boolean };
   /** Solving this makes a friend who can help in the last chapter. */
   friend?: string;
+}
+
+/**
+ * A corridor event card: one big icon, one line for the grown-up to read, and one or two buttons.
+ * An option with an ability is a roll; without one it is a plain choice that always works.
+ * Effects (same words as story rooms, no hurting): 'star', 'gold:N', 'courage', 'loot', 'clue'.
+ * Text keys: event.<id>.text, event.<id>.opt.<opt>, event.<id>.win.<opt>, event.<id>.fail.<opt>.
+ */
+export interface EventOption {
+  id: string;
+  ability?: Ability;
+  skill?: Skill;
+  dc?: number;
+  success: string[];
+  fail?: string[];
+}
+
+export interface CorridorEvent {
+  id: string;
+  emoji: string;
+  /** Only in this chapter (chapter id). Missing = any chapter. */
+  chapter?: string;
+  options: EventOption[];
 }
 
 export interface ZoneDef {
@@ -139,6 +170,11 @@ export interface Dungeon {
   resources: Record<string, number>;
   /** Friends made in this chapter (monster ids, and people like Bram). Saved to the campaign at camp. */
   friends: string[];
+  /** Relics the party already owns when the chapter starts (so none drops twice), and the new ones found in this chapter. Older saves don't have them. */
+  relicsHave?: string[];
+  relicsFound?: string[];
+  /** Chests opened so far with no relic: each one makes the next relic a bit more likely. */
+  chestMiss?: number;
   /** Saved state of each running chapter plugin. */
   plugins: Record<string, Record<string, number | boolean | string>>;
   /** A plugin has called the boss (the next turn starts with a fight). */
@@ -152,6 +188,8 @@ export interface Dungeon {
   /** The shadow surge has already brought the boss. */
   surgeDone?: boolean;
   decks: Record<Zone, string[]>;
+  /** Corridor event cards still to draw this chapter (reshuffled when used up). Older saves don't have it. */
+  eventDeck?: string[];
   monsterDecks: Record<Zone, string[]>;
   /** Random number that varies the narration from game to game. */
   salt: number;
@@ -178,6 +216,13 @@ export const chapterOf = (n: number): Chapter => CONTENT.chapters[n - 1];
 export const CHAPTER_1: Chapter = chapterOf(1);
 export const STEPS_PER_TURN = 4;
 export const TRAP_DC = 12;
+export const CHEST_DC = 10;
+export const CHEST_CONSOLATION_GOLD = 2;
+export const SEARCH_DC = 10;
+/** About one corridor in three has an event card; the rest are quiet. */
+export const EVENT_CHANCE = 1 / 3;
+/** The little shiny things on quiet tiles: something to tap, nothing to read. */
+export const SPARKLES = ['🧦', '🪙', '👣', '🪨', '🍄', '🥄', '🪶', '🐚', '🎀', '🔔'];
 /** A dizzy hero sits out this many turns, then wakes up on their own. */
 export const DIZZY_WAKE_AFTER = 2;
 export const DIZZY_WAKE_HP = 1;
@@ -234,7 +279,7 @@ export function drawStoryRooms(chapter: Chapter, flags: Record<string, unknown>,
 /** Campaign flag holding what is left of a carried resource (lantern light) after the last chapter that used it. */
 export const carryFlag = (id: string) => `carry:${id}`;
 
-export function createDungeon(chapter: Chapter, heroes: Hero[], rng: Rng, flags: Record<string, unknown> = {}): Dungeon {
+export function createDungeon(chapter: Chapter, heroes: Hero[], rng: Rng, flags: Record<string, unknown> = {}, relicsHave: string[] = []): Dungeon {
   const rooms = drawStoryRooms(chapter, flags, rng);
   // Each zone shuffles its own tiles. Story rooms go near the top so every game gets them.
   const decks = {} as Record<Zone, string[]>;
@@ -265,6 +310,9 @@ export function createDungeon(chapter: Chapter, heroes: Hero[], rng: Rng, flags:
     tiles: { '0,0': { x: 0, y: 0, kind: 'start', exits: [...DIRS], zone: 'mouth', flavor: rng.int(0, 999) } },
     plugins: {},
     friends: [],
+    relicsHave: [...relicsHave],
+    relicsFound: [],
+    chestMiss: 0,
     resources: Object.fromEntries(Object.entries(chapter.resources ?? {}).map(([k, v]) => [k, v.start])),
     drawn: rooms.map((r) => r.id),
     flips: 0,
@@ -404,6 +452,11 @@ function placeTile(d: Dungeon, p: Pos, enteredBy: Dir, rng: Rng): void {
   if (kind === 'monster') tile.monster = d.monsterDecks[zone].pop() ?? 'goblin';
   if (kind === 'story') tile.story = card.slice('story:'.length);
   if (kind === 'mystery') tile.mystery = rng.pick<MysteryKind>(['owl', 'fountain']);
+  if (kind === 'corridor') {
+    const card = rng.next() < EVENT_CHANCE ? drawEvent(d, rng) : null;
+    if (card) tile.event = card;
+    else tile.sparkle = rng.pick(SPARKLES);
+  }
   d.tiles[key(p)] = tile;
 
   // Never let the cave close up before the throne room is found.
@@ -416,6 +469,116 @@ function placeTile(d: Dungeon, p: Pos, enteredBy: Dir, rng: Rng): void {
       }
     }
   }
+}
+
+// ---------------------------------------------------------------- path preview
+
+/** What kind of room is next in the pile for an unexplored spot (a hint for the fork, never which monster or prize). Null = no hint. */
+export function previewKind(d: Dungeon, p: Pos): TileKind | null {
+  if (same(p, d.bossCell)) return null;
+  const card = d.decks[zoneOf(d, p)].at(-1) ?? 'corridor';
+  return (card.startsWith('story:') ? 'story' : card) as TileKind;
+}
+
+// ---------------------------------------------------------------- corridor events
+
+export function eventCard(id: string): CorridorEvent {
+  const card = CONTENT.events.find((e) => e.id === id);
+  if (!card) throw new Error(`Unknown event: ${id}`);
+  return card;
+}
+
+/** The next event card: no repeats in a chapter until the whole pile has been used. Null when the pack has none. */
+function drawEvent(d: Dungeon, rng: Rng): string | null {
+  if (!d.eventDeck?.length) {
+    const ids = CONTENT.events.filter((e) => !e.chapter || e.chapter === d.chapter.id).map((e) => e.id);
+    if (!ids.length) return null;
+    d.eventDeck = shuffle(ids, rng);
+  }
+  return d.eventDeck.pop() ?? null;
+}
+
+/** The roll for an event option, or null for a plain choice. */
+export function eventCheck(d: Dungeon, optId: string): CheckSpec | null {
+  const p = d.pending;
+  if (!p || p.type !== 'event') return null;
+  const opt = eventCard(p.event).options.find((o) => o.id === optId);
+  if (!opt?.ability || !opt.dc) return null;
+  const hero = d.heroes.find((h) => h.id === p.heroId)!;
+  const spec = skillSpec(hero, opt.ability, opt.skill, opt.dc, `event.${p.event}.opt.${opt.id}`);
+  if (hero.difficulty === 'story') spec.adv.push('adv.story');
+  return spec;
+}
+
+/** Hand out an effect list (shared by events and the search roll). Never takes HP away. */
+function giveEffects(d: Dungeon, hero: Hero, tile: Tile, effects: string[]): void {
+  for (const effect of effects) {
+    const [what, arg] = effect.split(':');
+    switch (what) {
+      case 'star':
+        awardStar(hero);
+        log(d, 'dlog.star', { hero: hero.name }, 'good');
+        break;
+      case 'gold':
+        hero.gold += Number(arg);
+        log(d, 'dlog.gold', { hero: hero.name, gold: Number(arg) }, 'good');
+        break;
+      case 'courage':
+        if (earnCourage(hero)) log(d, 'dlog.courage', { hero: hero.name }, 'good');
+        break;
+      case 'loot':
+        offerLoot(d, hero, false);
+        break;
+      case 'clue':
+        giveClue(d, tile);
+        break;
+    }
+  }
+}
+
+export function resolveEvent(d: Dungeon, optId: string, success: boolean): void {
+  const p = d.pending;
+  if (!p || p.type !== 'event') return;
+  const opt = eventCard(p.event).options.find((o) => o.id === optId);
+  if (!opt) return;
+  d.pending = null;
+  const hero = d.heroes.find((h) => h.id === p.heroId)!;
+  const tile = tileAt(d, p.pos)!;
+  if (!opt.ability) success = true;
+  tile.done = true;
+  log(d, `event.${p.event}.${success ? 'win' : 'fail'}.${opt.id}`, { hero: hero.name }, success ? 'good' : 'funny');
+  giveEffects(d, hero, tile, (success ? opt.success : opt.fail) ?? []);
+}
+
+// ---------------------------------------------------------------- quiet tiles: the optional search
+
+/** Can the current hero tap the sparkle here? */
+export function canSearch(d: Dungeon): boolean {
+  const hero = currentHero(d);
+  const tile = tileAt(d, d.pos[hero.id]);
+  return !!tile?.sparkle && !tile.done && !d.pending && d.outcome === 'exploring';
+}
+
+/** A look-around roll (Investigation, DC 10). */
+export function searchCheck(d: Dungeon): CheckSpec {
+  const hero = currentHero(d);
+  const spec = skillSpec(hero, 'int', 'investigation', SEARCH_DC, 'dungeon.searchCheck');
+  if (hero.difficulty === 'story') spec.adv.push('adv.story');
+  return spec;
+}
+
+/** Win: 1 gold or 1 star. Lose: it was only a stone. Either way the sparkle is used up. */
+export function resolveSearch(d: Dungeon, success: boolean, rng: Rng): void {
+  if (!canSearch(d)) return;
+  const hero = currentHero(d);
+  const tile = tileAt(d, d.pos[hero.id])!;
+  tile.done = true;
+  if (!success) {
+    log(d, 'dlog.searchFail', { hero: hero.name, thing: tile.sparkle! }, 'funny');
+    return;
+  }
+  log(d, 'dlog.searchWin', { hero: hero.name, thing: tile.sparkle! }, 'good');
+  giveEffects(d, hero, tile, [rng.pick(['gold:1', 'star'])]);
 }
 
 // ---------------------------------------------------------------- tile events
@@ -442,15 +605,11 @@ function enterTile(d: Dungeon, hero: Hero, tile: Tile, rng: Rng): void {
         return;
       }
       log(d, 'dlog.chest', name, 'good');
-      offerLoot(d, hero, false);
+      d.pending = { type: 'chest', heroId: hero.id, pos: { x: tile.x, y: tile.y } };
       return;
     case 'trap':
       if (tile.done) return;
       tile.done = true;
-      if (passivePerception(hero) >= TRAP_DC) {
-        log(d, 'dlog.trapSpotted', name, 'good');
-        return;
-      }
       log(d, 'dlog.trap', name, 'bad');
       d.pending = { type: 'trap', heroId: hero.id };
       return;
@@ -486,6 +645,15 @@ function enterTile(d: Dungeon, hero: Hero, tile: Tile, rng: Rng): void {
         log(d, 'dlog.fountain', { ...name, hp: healed }, 'good');
       }
       return;
+    case 'corridor':
+      if (tile.visited) return;
+      tile.visited = true;
+      if (tile.event && !tile.done) {
+        d.pending = { type: 'event', heroId: hero.id, event: tile.event, pos: { x: tile.x, y: tile.y } };
+        return;
+      }
+      log(d, 'dlog.quiet', name, 'info');
+      return;
     default: {
       const dizzy = heroesAt(d, tile).filter((h) => !isUp(h));
       if (dizzy.length) log(d, 'dlog.foundFriend', { ...name, target: dizzy[0].name }, 'info');
@@ -509,6 +677,28 @@ function startFight(d: Dungeon, hero: Hero, tile: Tile, monsterId: string) {
   });
   if (helpers.length) log(d, 'dlog.helpers', { names: helpers.map((h) => h.name).join(', ') }, 'good');
   d.pending = { type: 'fight', pos: { x: tile.x, y: tile.y }, monster: monsterId, heroIds: [hero.id, ...helpers.map((h) => h.id)], oneShot: false };
+}
+
+/** A relic joins the party's treasures (never twice). */
+function awardRelic(d: Dungeon, hero: Hero, id: string): boolean {
+  d.relicsHave ??= [];
+  d.relicsFound ??= [];
+  if (d.relicsHave.includes(id) || d.relicsFound.includes(id)) return false;
+  d.relicsFound.push(id);
+  log(d, 'dlog.relicFound', { hero: hero.name, relic: getRelic(id).name, emoji: getRelic(id).emoji }, 'good');
+  return true;
+}
+
+/** A chest that opens may hold one of this chapter's relics: a fair chance that grows with every chest that held none. */
+function maybeChestRelic(d: Dungeon, hero: Hero, rng?: Rng): void {
+  if (!rng) return;
+  const left = CONTENT.relics.filter((r) => r.chapter === d.chapter.id && r.from === 'chest' && !d.relicsHave?.includes(r.id) && !d.relicsFound?.includes(r.id));
+  if (!left.length) return;
+  d.chestMiss ??= 0;
+  if (rng.next() < 0.35 + 0.25 * d.chestMiss) {
+    awardRelic(d, hero, rng.pick(left).id);
+    d.chestMiss = 0;
+  } else d.chestMiss++;
 }
 
 function offerLoot(d: Dungeon, hero: Hero, afterFight: boolean) {
@@ -571,6 +761,7 @@ export function resolveFight(d: Dungeon, b: Battle): void {
       if (monster.kind === 'boss') {
         d.outcome = 'won';
         log(d, 'dlog.victory', { monster: monster.name }, 'good');
+        for (const r of CONTENT.relics) if (r.chapter === d.chapter.id && r.from === 'boss') awardRelic(d, hero, r.id);
         return;
       }
       if (b.log.some((e) => e.key === 'log.bribed' || e.key === 'log.persuaded' || e.key === 'log.snackFriend')) {
@@ -606,8 +797,36 @@ export function trapCheck(d: Dungeon): CheckSpec {
   const hero = d.heroes.find((h) => p?.type === 'trap' && h.id === p.heroId) ?? currentHero(d);
   const spec = saveSpec(hero, 'dex', TRAP_DC, 'dungeon.trapCheck');
   if (hero.items.includes('thievesTools')) spec.adv.push('adv.tools');
+  if (passivePerception(hero) >= TRAP_DC) spec.adv.push('adv.sharpEyes');
   if (hero.difficulty === 'story') spec.adv.push('adv.story');
   return spec;
+}
+
+/** The roll to open a chest (Dexterity, Thieves' Tools help). */
+export function chestCheck(d: Dungeon): CheckSpec {
+  const p = d.pending;
+  const hero = d.heroes.find((h) => p?.type === 'chest' && h.id === p.heroId) ?? currentHero(d);
+  const spec = skillSpec(hero, 'dex', 'sleightOfHand', CHEST_DC, 'dungeon.chestCheck');
+  if (hero.items.includes('thievesTools')) spec.adv.push('adv.tools');
+  if (hero.difficulty === 'story') spec.adv.push('adv.story');
+  return spec;
+}
+
+/** Picked the lock: the chest's best treasure. Missed: still something (2 gold), and the treasure stays in the pile for the next chest. */
+export function resolveChest(d: Dungeon, success: boolean, rng?: Rng): void {
+  const p = d.pending;
+  if (!p || p.type !== 'chest') return;
+  d.pending = null;
+  const hero = d.heroes.find((h) => h.id === p.heroId)!;
+  if (success) {
+    log(d, 'dlog.chestOpen', { hero: hero.name }, 'good');
+    maybeChestRelic(d, hero, rng);
+    offerLoot(d, hero, false);
+    return;
+  }
+  log(d, 'dlog.chestStuck', { hero: hero.name }, 'funny');
+  hero.gold += CHEST_CONSOLATION_GOLD;
+  log(d, 'dlog.gold', { hero: hero.name, gold: CHEST_CONSOLATION_GOLD }, 'good');
 }
 
 export function resolveTrap(d: Dungeon, success: boolean, rng: Rng): void {
@@ -617,6 +836,8 @@ export function resolveTrap(d: Dungeon, success: boolean, rng: Rng): void {
   const hero = d.heroes.find((h) => h.id === p.heroId)!;
   if (success) {
     log(d, 'dlog.trapDodged', { hero: hero.name }, 'good');
+    awardStar(hero);
+    log(d, 'dlog.star', { hero: hero.name }, 'good');
     return;
   }
   const dmg = rollDamage('1d4', rng);

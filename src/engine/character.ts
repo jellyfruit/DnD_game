@@ -1,5 +1,5 @@
 import { runEffects, type Effect, type EffectContext, type EffectResult, type Trigger } from './effects';
-import { getArmor, getBackground, getClass, getSpecies } from './data';
+import { CONTENT, getArmor, getBackground, getClass, getSpecies } from './data';
 import { SKILL_ABILITY } from './types';
 import type { Ability, ArmorKind, ClassFeature, Difficulty, Hero, ItemId, MathMode, Skill, Weapon } from './types';
 
@@ -10,6 +10,8 @@ export const MAX_ITEMS = 4;
 export const MAX_WEAPONS = 2;
 export const STARTING_GOLD = 3;
 export const STARS_PER_INSPIRATION = 5;
+/** Relics a hero can wear at once. */
+export const MAX_RELICS = 2;
 
 export interface NewHero {
   name: string;
@@ -28,11 +30,30 @@ export const profBonus = (level: number): number => (level >= 5 ? 3 : 2);
 
 /** Every effect block the hero carries: from the species and from class powers they have unlocked. */
 export function heroEffects(hero: Hero): Effect[] {
-  return [...getSpecies(hero.speciesId).effects, ...classFeatures(hero).flatMap((f) => f.effects ?? [])];
+  const relics = (hero.relics ?? []).flatMap((id) => CONTENT.relics.find((r) => r.id === id)?.effects ?? []);
+  return [...getSpecies(hero.speciesId).effects, ...classFeatures(hero).flatMap((f) => f.effects ?? []), ...relics];
 }
 
 /** Run the hero's effects for a trigger. */
 export const fireEffects = (hero: Hero, trigger: Trigger, ctx: EffectContext = {}): EffectResult => runEffects(heroEffects(hero), trigger, ctx, hero);
+
+/** Put on a relic (the caller checks there is room). Bonus HP comes with it. */
+export function wearRelic(hero: Hero, id: string): void {
+  const before = passive(hero).hp;
+  hero.relics = [...(hero.relics ?? []), id];
+  const gain = passive(hero).hp - before;
+  hero.maxHp += gain;
+  hero.hp += gain;
+}
+
+/** Take a relic off; the HP it gave goes too (never below 1). */
+export function takeOffRelic(hero: Hero, id: string): void {
+  const before = passive(hero).hp;
+  hero.relics = (hero.relics ?? []).filter((r) => r !== id);
+  const loss = before - passive(hero).hp;
+  hero.maxHp = Math.max(1, hero.maxHp - loss);
+  hero.hp = Math.min(hero.hp, hero.maxHp);
+}
 
 /** Always-on bonuses (extra HP, extra skills, granted actions). */
 const passive = (hero: Hero): EffectResult => fireEffects(hero, 'passive');

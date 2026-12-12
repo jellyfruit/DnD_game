@@ -1,0 +1,86 @@
+[
+ {
+  "id": "goblinSock",
+  "emoji": "🧦",
+  "chapter": "goblinCave",
+  "options": [
+   {
+    "id": "grab",
+    "ability": "con",
+    "dc": 10,
+    "success": [
+     "gold:2"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "goblinDoodle",
+  "emoji": "🎨",
+  "chapter": "goblinCave",
+  "options": [
+   {
+    "id": "laugh",
+    "success": [
+     "courage"
+    ]
+   },
+   {
+    "id": "add",
+    "success": [
+     "star"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ratParade",
+  "emoji": "🐀",
+  "chapter": "goblinCave",
+  "options": [
+   {
+    "id": "join",
+    "success": [
+     "star"
+    ]
+   },
+   {
+    "id": "stepAside",
+    "success": [
+     "courage"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "goblinDrum",
+  "emoji": "🥁",
+  "chapter": "goblinCave",
+  "options": [
+   {
+    "id": "tap",
+    "ability": "dex",
+    "dc": 10,
+    "success": [
+     "clue"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cookieJar",
+  "emoji": "🍪",
+  "chapter": "goblinCave",
+  "options": [
+   {
+    "id": "sniff",
+    "ability": "int",
+    "skill": "investigation",
+    "dc": 10,
+    "success": [
+     "gold:2"
+    ]
+   }
+  ]
+ }
+]

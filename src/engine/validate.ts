@@ -14,6 +14,7 @@ const KNOWN_FEATURES = ['secondWind', 'rage', 'sneakAttack', 'huntersMark', 'bar
 const KNOWN_MONSTER_TRAITS = ['fearsTorch', 'greedy', 'splits', 'fireKills', 'regen', 'armWrestle', 'befriend', 'enrage'];
 const KNOWN_INTENTS = ['attack', 'charge', 'guard', 'breath'];
 const KNOWN_ENDINGS = ['defeated', 'befriended', 'armWrestle', 'tricked', 'scared', 'bribed', 'fled', 'surrender', 'shared', 'together'];
+const EVENT_EFFECTS = ['star', 'gold', 'courage', 'loot', 'clue'];
 const KNOWN_EFFECTS = ['clue', 'loot', 'star', 'gold', 'hurt', 'back', 'fight'];
 /** Content rules for young kids: no gore, no real-world dark themes. */
 const FORBIDDEN = ['blood', 'gore', 'corpse', 'murder', 'drug', 'bleed', 'torture', 'suicide'];
@@ -45,7 +46,7 @@ export function validateContent(c: Content): Report {
   if (!p.engine) err('pack.json: engine version range missing');
   if (p.levelCap < p.startLevel) err('pack.json: levelCap below startLevel');
 
-  for (const [what, list] of [['species', c.species], ['class', c.classes], ['background', c.backgrounds], ['weapon', c.weapons], ['armor', c.armors], ['spell', c.spells], ['item', c.items], ['monster', c.monsters]] as const) {
+  for (const [what, list] of [['species', c.species], ['class', c.classes], ['background', c.backgrounds], ['weapon', c.weapons], ['armor', c.armors], ['spell', c.spells], ['item', c.items], ['monster', c.monsters], ['relic', c.relics]] as const) {
     for (const d of dupes(list)) err(`duplicate ${what} id: ${d}`);
   }
 
@@ -69,6 +70,13 @@ export function validateContent(c: Content): Report {
   for (const s of c.species) checkEffects(`species ${s.id}`, s.effects);
   for (const m of c.monsters) checkEffects(`monster ${m.id}`, m.effects);
   for (const k of c.classes) for (const f of [...(k.feature ? [k.feature] : []), ...Object.values(k.unlocks ?? {}).flat()]) checkEffects(`class ${k.id} power ${f.id}`, f.effects);
+  for (const r of c.relics) {
+    checkEffects(`relic ${r.id}`, r.effects);
+    if (!c.chapters.some((ch) => ch.id === r.chapter)) err(`relic ${r.id}: chapter "${r.chapter}" doesn't exist`);
+    if (r.effects.some((e) => e.uses)) err(`relic ${r.id}: relics can't spend uses (nothing recharges them)`);
+    for (const w of FORBIDDEN) if (`${r.name} ${r.desc}`.toLowerCase().includes(w)) err(`relic ${r.id}: text contains "${w}" (content rules)`);
+  }
+  for (const ch of c.chapters) if (c.relics.some((r) => r.chapter === ch.id) && !c.relics.some((r) => r.chapter === ch.id && r.from === 'boss')) warn(`chapter ${ch.id}: has relics but none comes from the boss`);
   for (const b of c.backgrounds) for (const sk of b.skills) if (!(sk in SKILL_ABILITY)) err(`background ${b.id}: unknown skill "${sk}"`);
 
   for (const k of c.classes) {
@@ -164,6 +172,24 @@ export function validateContent(c: Content): Report {
     if (!ch.story.some((r) => r.puzzle)) warn(`${at}: no puzzle room yet (design asks for at least 1 per chapter)`);
   });
   setScope('');
+
+  // corridor event cards
+  for (const d of dupes(c.events)) err(`duplicate event id: ${d}`);
+  const chapterIds = new Set(c.chapters.map((x) => x.id));
+  for (const ev of c.events) {
+    const at = `event ${ev.id}`;
+    if (ev.chapter && !chapterIds.has(ev.chapter)) err(`${at}: unknown chapter "${ev.chapter}"`);
+    if (!has(`event.${ev.id}.text`)) err(`${at}: missing narration event.${ev.id}.text`);
+    if (!ev.options.length || ev.options.length > 2) err(`${at}: needs one or two options`);
+    for (const o of ev.options) {
+      const roll = !!o.ability;
+      if (roll && !o.dc) err(`${at} option ${o.id}: roll needs a dc`);
+      if (o.skill && !(o.skill in SKILL_ABILITY)) err(`${at} option ${o.id}: unknown skill "${o.skill}"`);
+      for (const k of roll ? ['opt', 'win', 'fail'] : ['opt', 'win']) if (!has(`event.${ev.id}.${k}.${o.id}`)) err(`${at}: missing narration event.${ev.id}.${k}.${o.id}`);
+      for (const e of [...o.success, ...(o.fail ?? [])]) if (!EVENT_EFFECTS.includes(e.split(':')[0])) err(`${at} option ${o.id}: unknown effect "${e}"`);
+    }
+  }
+  if (!c.events.length) warn('no corridor event cards yet (design asks for 15 general + 5 per chapter)');
 
   // a tiny sanity check that heroes can actually be made
   for (const k of c.classes) for (const s of species) if (!k.id || !s) err('empty id');

@@ -1,3 +1,4 @@
+import { usesInitiative } from './rules';
 import { actionOptions, buildCheck, pageSpellsOf, performAction, startBattle } from './combat';
 import { createHero } from './character';
 import { CONTENT, getMonster } from './data';
@@ -22,6 +23,14 @@ import {
   storyRoom,
   takeLoot,
   trapCheck,
+  chestCheck,
+  resolveChest,
+  eventCard,
+  eventCheck,
+  resolveEvent,
+  canSearch,
+  searchCheck,
+  resolveSearch,
   type Dungeon,
 } from './dungeon';
 import { CHOICE_KINDS, type DoorData, type EchoData, type ShadowData, type SoupData } from './puzzle';
@@ -47,7 +56,7 @@ export function autoPlayChapter(chapterNo: number, rng: Rng, classes = ['fighter
     if (p?.type === 'fight') {
       fights++;
       const hs = p.heroIds.map((id) => d.heroes.find((h) => h.id === id)!);
-      const b = startBattle(getMonster(p.monster), hs, rng, { oneShot: p.oneShot, resources: d.resources, pageSpells: pageSpellsOf(d.chapter.resources), friends: d.friends });
+      const b = startBattle(getMonster(p.monster), hs, rng, { oneShot: p.oneShot, resources: d.resources, pageSpells: pageSpellsOf(d.chapter.resources), friends: d.friends, initiative: usesInitiative(hs, getMonster(p.monster).kind, false) });
       let g = 0;
       while (b.outcome === 'ongoing' && g++ < 300) {
         const opts = actionOptions(b).filter((o) => o.enabled && o.action.type !== 'row');
@@ -64,6 +73,13 @@ export function autoPlayChapter(chapterNo: number, rng: Rng, classes = ['fighter
       takeLoot(d, choices.length && choices[0].replace === null ? choices[0] : null);
     } else if (p?.type === 'trap') {
       resolveTrap(d, roll(trapCheck(d), rng).success, rng);
+    } else if (p?.type === 'chest') {
+      resolveChest(d, roll(chestCheck(d), rng).success, rng);
+    } else if (p?.type === 'event') {
+      const opts = eventCard(p.event).options;
+      const o = opts[rng.int(0, opts.length - 1)];
+      const spec = eventCheck(d, o.id);
+      resolveEvent(d, o.id, spec ? roll(spec, rng).success : true);
     } else if (p?.type === 'puzzle') {
       // A clever player solves it most of the time; otherwise they force it.
       const z = p.puzzle;
@@ -89,6 +105,8 @@ export function autoPlayChapter(chapterNo: number, rng: Rng, classes = ['fighter
         const spec = storyCheck(d, o.id);
         resolveStory(d, o.id, spec ? roll(spec, rng).success : true, rng);
       }
+    } else if (canSearch(d) && rng.next() < 0.5) {
+      resolveSearch(d, roll(searchCheck(d), rng).success, rng);
     } else if (d.steps > 0 && moveTargets(d).length) {
       // Walk toward the unexplored doorway nearest the throne room (like a player following clues).
       const targets = moveTargets(d);

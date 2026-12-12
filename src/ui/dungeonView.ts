@@ -1,11 +1,14 @@
 import { getArmor, getClass, getItem, getMonster, getSpecies, getWeapon } from '../engine/data';
 import {
   DIRS,
+  canSearch,
   currentHero,
   dizzyHere,
+  eventCard,
   heroesAt,
   lootChoices,
   moveTargets,
+  previewKind,
   potionTargets,
   puzzleForceInfo,
   senseFrom,
@@ -22,7 +25,10 @@ import { isUp } from '../engine/character';
 import { wickOf } from '../engine/plugins';
 import { ECHO_NOTES, GEM_INGREDIENTS, MAX_HINTS, SOUP_INGREDIENTS, hintFor, notesOpen, type DoorData, type EchoData, type ShadowData, type SoupData } from '../engine/puzzle';
 import { has, t } from '../i18n';
-import { esc, hearts } from './html';
+import { colorNames, esc, heroColor, hearts, turnStrip } from './html';
+
+/** Vague hints for a face-down room: the kind of thing, never the thing itself. Traps and mysteries look alike. */
+const PREVIEW: Partial<Record<string, string>> = { corridor: '👣', monster: '🔊', treasure: '✨', campfire: '🔥', story: '📜', trap: '❔', mystery: '❔' };
 
 const ARROW: Record<string, string> = { N: '⬆️', E: '➡️', S: '⬇️', W: '⬅️' };
 
@@ -40,6 +46,10 @@ function tileIcon(tile: Tile): string {
       return tile.done ? `<span class="t-done">${emoji}</span>` : emoji;
     }
     case 'monster': return '<span class="t-done">🦴</span>';
+    case 'corridor':
+      if (tile.sparkle && !tile.done) return `<span class="sparkle" title="${t('dungeon.search')}">${tile.sparkle}</span>`;
+      if (tile.event) return `<span class="t-done">${eventCard(tile.event).emoji}</span>`;
+      return '';
     default: return '';
   }
 }
@@ -93,14 +103,14 @@ function mapHtml(d: Dungeon): string {
       const style = `grid-column:${x - minX + 1};grid-row:${y - minY + 1}`;
       if (!tile) {
         if (target) {
-          html += `<button class="cell unknown" style="${style}" data-act="move" data-v="${target.dir}" aria-label="${t('dungeon.explore')} ${target.dir}"><span>?</span></button>`;
+          html += `<button class="cell unknown" style="${style}" data-act="move" data-v="${target.dir}" aria-label="${t('dungeon.explore')} ${target.dir}"><span>${PREVIEW[previewKind(d, p) ?? ''] ?? '?'}</span></button>`;
         }
         continue;
       }
       const walls = DIRS.filter((dir) => !tile.exits.includes(dir)).map((dir) => `wall-${dir}`).join(' ');
       const here = heroesAt(d, p);
       const tokens = here
-        .map((h) => `<span class="token ${h.id === hero.id ? 'me' : ''} ${isUp(h) ? '' : 'dizzy'}" title="${esc(h.name)}">${getSpecies(h.speciesId).emoji}</span>`)
+        .map((h) => `<span class="token ${h.id === hero.id ? 'me' : ''} ${isUp(h) ? '' : 'dizzy'}" style="--hero:${heroColor(d.heroes.indexOf(h))}" title="${esc(h.name)}">${getSpecies(h.speciesId).emoji}</span>`)
         .join('');
       const tag = target ? 'button' : 'div';
       const attrs = target ? `data-act="move" data-v="${target.dir}" aria-label="${t('dungeon.moveTo')} ${target.dir}"` : '';
@@ -126,8 +136,9 @@ function sidePanel(d: Dungeon): string {
   const sense = senseFrom(d, d.pos[hero.id]);
   const buttons: string[] = [];
   for (const m of moves) {
-    buttons.push(`<button class="btn small" data-act="move" data-v="${m.dir}">${ARROW[m.dir]} ${m.reveal ? t('dungeon.explore') : t('dungeon.walk')}</button>`);
+    buttons.push(`<button class="btn small" data-act="move" data-v="${m.dir}">${ARROW[m.dir]} ${m.reveal ? `${PREVIEW[previewKind(d, m) ?? ''] ?? ''} ${t('dungeon.explore')}` : t('dungeon.walk')}</button>`);
   }
+  if (canSearch(d)) buttons.push(`<button class="btn small search" data-act="d-search">🔍 ${t('dungeon.search')} ${tile.sparkle}</button>`);
   for (const h of dizzyHere(d)) buttons.push(`<button class="btn small" data-act="d-helpup" data-v="${h.id}">🤝 ${t('dungeon.helpUp', { hero: esc(h.name) })}</button>`);
   for (const h of potionTargets(d)) buttons.push(`<button class="btn small" data-act="d-potion" data-v="${h.id}">🧪 ${t('dungeon.potion', { hero: esc(h.name) })}</button>`);
   return `
@@ -203,6 +214,28 @@ function pendingOverlay(d: Dungeon): string {
       <h1>${t('dungeon.trapTitle')}</h1>
       <p>${t('dungeon.trapText', { hero: esc(hero.name) })}</p>
       <button class="btn big primary" data-act="d-trap">🎲 ${t('dungeon.trapRoll')}</button>
+    </div></div>`;
+  }
+  if (p.type === 'chest') {
+    const hero = d.heroes.find((h) => h.id === p.heroId)!;
+    return `
+    <div class="overlay"><div class="dialog event">
+      <div class="result-icon bob">🧰</div>
+      <h1>${t('dungeon.chestTitle')}</h1>
+      <p>${t('dungeon.chestText', { hero: esc(hero.name) })}</p>
+      <button class="btn big primary" data-act="d-chest">🎲 ${t('dungeon.chestRoll')}</button>
+    </div></div>`;
+  }
+  if (p.type === 'event') {
+    const card = eventCard(p.event);
+    const buttons = card.options
+      .map((o) => `<button class="btn big ${card.options.length === 1 ? 'primary' : ''} event-opt" data-act="d-event" data-v="${o.id}">${o.ability ? '🎲 ' : ''}${esc(t(`event.${card.id}.opt.${o.id}`))}</button>`)
+      .join('');
+    return `
+    <div class="overlay"><div class="dialog event">
+      <div class="result-icon bob">${card.emoji}</div>
+      <div class="read-aloud">${esc(t(`event.${card.id}.text`))}</div>
+      <div class="choices">${buttons}</div>
     </div></div>`;
   }
   if (p.type === 'story') return storyOverlay(d);
@@ -332,12 +365,13 @@ function storyOverlay(d: Dungeon): string {
 }
 
 /** The DM reads the opening when the party first enters. */
-export function introOverlay(d: Dungeon): string {
+export function introOverlay(d: Dungeon, extra = ''): string {
   return `
   <div class="overlay"><div class="dialog event intro-box">
     <div class="result-icon">${d.chapter.emoji}</div>
     <h1>${esc(d.chapter.name)}</h1>
     <div class="read-aloud">${esc(t(d.chapter.intro)).replace(/\n\n/g, '<br><br>')}</div>
+    ${extra}
     <button class="btn big primary" data-act="d-intro">🔥 ${t('dungeon.into')}</button>
   </div></div>`;
 }
@@ -356,16 +390,25 @@ function endOverlay(d: Dungeon): string {
 }
 
 /** While dice are rolling, the event box behind them is hidden. */
+function turnBanner(d: Dungeon): string {
+  const hero = currentHero(d);
+  const color = heroColor(d.turn);
+  return `<section class="turn-banner" style="--hero:${color}"><span class="avatar">${getSpecies(hero.speciesId).emoji}${getClass(hero.classId).emoji}</span><b>${t('turn.banner', { hero: esc(hero.name) })}</b><span class="tb-steps">${t('turn.steps', { n: d.steps })}</span></section>
+    ${turnStrip(d.heroes, d.turn, (h) => getSpecies(h.speciesId).emoji + getClass(h.classId).emoji, t)}`;
+}
+
 export function dungeonScreen(d: Dungeon, overlays: string, rolling = false): string {
   storyEmojis = Object.fromEntries(d.chapter.story.map((r) => [r.id, r.emoji]));
+  const names = d.heroes.map((h, i) => ({ name: h.name, color: heroColor(i) }));
   return `
-  <main class="dungeon">
+  <main class="dungeon hero-frame" style="--hero:${heroColor(d.turn)}">
     <div class="topbar">
       <button class="btn small ghost" data-act="d-quit">${t('dungeon.quit')}</button>
       <h1>${d.chapter.emoji} ${d.chapter.name} <small class="muted">${t('dungeon.round', { n: d.round })}</small></h1>
       ${wickBar(d)}${resourceBar(d)}
     </div>
-    <section class="log log-top" aria-live="polite">${d.log.slice(-5).reverse().map((e, i) => `<p class="${e.tone ?? ''} ${i === 0 ? 'latest' : ''}">${t(e.key, e.params, e.v)}</p>`).join('')}</section>
+    <section class="log log-top" aria-live="polite">${d.log.slice(-5).reverse().map((e, i) => `<p class="${e.tone ?? ''} ${i === 0 ? 'latest' : ''}">${colorNames(t(e.key, e.params, e.v), names)}</p>`).join('')}</section>
+    ${turnBanner(d)}
     <div class="d-layout">
       <section class="map-wrap">${mapHtml(d)}</section>
       ${sidePanel(d)}

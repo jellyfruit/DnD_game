@@ -21,6 +21,12 @@ export function setScope(chapterId: string): void {
   scope = chapterId;
 }
 
+/** Rule tier (1-3): from tier 2 on, a key can have a ".t2" (or ".t3") version with the proper D&D name. */
+let tier = 1;
+export function setTier(n: number): void {
+  tier = n;
+}
+
 let lang = 'en';
 let tone: Tone = 'adventurous';
 
@@ -62,6 +68,7 @@ export function has(key: string): boolean {
  * Falls back to English, then the key itself.
  */
 export function t(key: string, params?: Record<string, string | number>, variant = 0): string {
+  for (let k = tier; k >= 2; k--) if (has(`${key}.t${k}`)) return t(`${key}.t${k}`, params, variant);
   const lines = linesFor(key);
   const text = lines ? lines[Math.abs(variant) % lines.length] : (tables[lang][key] ?? en[key] ?? key);
   if (!params) return text;
