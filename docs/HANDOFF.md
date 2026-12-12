@@ -44,7 +44,7 @@
 - 第 3 章：符文孔簡化成「放對一次寶石就能攻擊」；第 4 章：書頁只是破護盾用，沒有各自的法術；Boss 不會模仿上一位英雄。
 - 第 2–4 章怪物的許多特殊弱點（甲蟲翻面、紙龍怕水、煤灰小鬼偷道具等）只寫在提示文字，沒有機制。
 - 光線的「照亮探索」未做；燈光資源不跨章保留（每章重設）。
-- 分級規則卡/先攻（tier 2）未做；密碼門強行破門沒有 Boss 先手。
+- 分級規則卡/先攻（tier 2）已做（見文末 2026-12-12 更新）；第 3 階「大招」只有規則卡文字，機制未做；密碼門強行破門沒有 Boss 先手。
 - 仍寫死在程式裡：狂暴、獵人印記、吟遊靈感、回氣、行動奔騰、靈巧動作；怪物的 fearsTorch/fireKills/splits/regen/enrage/greedy/armWrestle；道具與法術。
 - 第 2 章 `oakheart` 的 tell 護盾會在光用完時自動消失（防卡關）；難度待試玩。
 
@@ -87,3 +87,11 @@
 - 黎明之燈第 2–5 章的 light 都設了 carry。**第 5 章燈光上限從 8 改成 10**（起始仍是 8），不然存下來的光在終章完全沒用；待試玩確認。Noir 的資源沒有設 carry。
 - 設計文件第 2 章「每章重置」已改成帶到下一章。
 - 測試：`tests/campaign.test.ts` 新增 4 個，全部 165 個通過；瀏覽器實測第 2 章過關 → 營地顯示 → 第 3 章開場燈光 3+3=6。
+
+
+## 更新 2026-12-12：第 2 階規則（先攻）與規則卡
+- 新檔 `src/engine/rules.ts`：`rulesTier`（隊伍最低等級 ≥3 → 2、≥5 → 3）、`usesInitiative`（只有菁英/Boss、第 2 階起、且未開「團隊回合」）、`RULE_CARDS`、`introduceRuleCard`（營地，一次一張）、`reminderCard`（下一章開場）。
+- 先攻：`startBattle(..., { initiative, initRolls })`；`Battle.order/slot`；怪物在自己的順位行動。畫面最上方有順序條；實體骰模式開戰前輸入 d20。設定頁新增「Turn order in big fights」（localStorage `dd.teamTurns`）。自動遊玩在第 2 階會用先攻。
+- 改名用 i18n `.t2` 後綴（`i18n/index.ts` 的 `setTier`，由 app 的 `render()` 依隊伍等級設定）。
+- 測試：`tests/tier2-rules.test.ts`（12 個），全部 177 個通過。**尚未做瀏覽器畫面實測**（順序條與卡片的 CSS 只有建置驗證）。
+- 待 David 決定／試玩：怪物先攻加值（菁英 +1、Boss +2）；第 3 階大招機制；Noir 包是否覆寫規則卡文字。

@@ -29,7 +29,9 @@ export function skillSpec(hero: Hero, ability: Ability, skill: Skill | undefined
 export function saveSpec(hero: Hero, ability: Ability, dc: number, actionKey: string): CheckSpec {
   const mods = abilityMods(hero, ability);
   if (hasSave(hero, ability)) mods.push({ key: 'mod.prof', icon: '🎓', value: prof(hero) });
-  return finishSpec(hero, newSpec(actionKey, dc, mods));
+  const spec = finishSpec(hero, newSpec(actionKey, dc, mods));
+  spec.save = true;
+  return spec;
 }
 
 export { saveBonus, skillBonus };

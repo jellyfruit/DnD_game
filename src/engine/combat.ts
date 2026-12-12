@@ -18,6 +18,7 @@ import {
   weaponDice,
   weaponProficient,
 } from './character';
+import { MONSTER_INIT_BONUS, initiativeBonus } from './rules';
 import { runEffects } from './effects';
 import { CONTENT, FRIEND_EFFECTS, getClass, getItem, getSpell, getWeapon, type FriendEffect } from './data';
 import { avgDice, newSpec, rollDamage, type CheckResult, type CheckSpec, type Modifier } from './dice';
@@ -59,6 +60,17 @@ export interface Intent {
   row: Row | null;
 }
 
+export interface InitiativeSlot {
+  /** Hero id, or 'monster'. */
+  id: string;
+  /** The d20 that was rolled (typed in by physical-dice players). */
+  d20: number;
+  /** d20 + Dexterity modifier (or the monster's bonus). */
+  total: number;
+}
+
+export const MONSTER_SLOT = 'monster';
+
 export interface Battle {
   monster: MonsterDef;
   heroes: Hero[];
@@ -70,6 +82,10 @@ export interface Battle {
   /** Index into heroes of whose turn it is. */
   turn: number;
   acted: string[];
+  /** Tier 2+ elite and boss fights: the turn order (heroes and the monster), best roll first. Null = team turns. */
+  order: InitiativeSlot[] | null;
+  /** Index into `order` of whose turn it is. */
+  slot: number;
   intent: Intent | null;
   intentStep: number;
   personality: Personality | null;
@@ -142,6 +158,10 @@ export interface BattleOptions {
   oneShot?: boolean;
   resources?: Record<string, number>;
   friends?: string[];
+  /** Roll initiative (tier 2+ elite and boss fights). */
+  initiative?: boolean;
+  /** Physical dice: the d20 for each hero id and for 'monster'. Missing ones are rolled for you. */
+  initRolls?: Record<string, number>;
 }
 
 export const BRIBE_COST = 2;
@@ -187,6 +207,8 @@ export function startBattle(monster: MonsterDef, heroes: Hero[], rng: Rng, opts:
     round: 1,
     turn: 0,
     acted: [],
+    order: null,
+    slot: 0,
     intent: null,
     intentStep: 0,
     personality,
@@ -228,7 +250,52 @@ export function startBattle(monster: MonsterDef, heroes: Hero[], rng: Rng, opts:
   b.turn = firstUpIndex(b, 0);
   if (elite) chooseIntent(b, rng);
   if (b.turn < 0) b.outcome = 'lost';
+  else if (elite && opts.initiative) {
+    b.order = rollInitiative(b, rng, opts.initRolls ?? {});
+    log(b, 'log.initiative', { order: b.order.map((s) => (s.id === MONSTER_SLOT ? monster.name : heroById(b, s.id).name)).join(' → ') }, 'info');
+    b.slot = -1;
+    nextInOrder(b, rng);
+  }
   return b;
+}
+
+/** d20 + Dexterity for every hero who can fight, and the monster. Ties go to the heroes. */
+function rollInitiative(b: Battle, rng: Rng, given: Record<string, number>): InitiativeSlot[] {
+  const roll = (id: string) => {
+    const g = given[id];
+    return g !== undefined && g >= 1 && g <= 20 ? Math.round(g) : rng.int(1, 20);
+  };
+  const slots: InitiativeSlot[] = b.heroes.map((h) => ({ id: h.id, d20: roll(h.id), total: 0 }));
+  for (const [i, s] of slots.entries()) s.total = s.d20 + initiativeBonus(b.heroes[i]);
+  const m = roll(MONSTER_SLOT);
+  slots.push({ id: MONSTER_SLOT, d20: m, total: m + MONSTER_INIT_BONUS[b.monster.kind === 'boss' ? 'boss' : 'elite'] });
+  // Stable sort: higher total first; on a tie the heroes (earlier in the list) come before the monster.
+  return slots.map((s, i) => ({ s, i })).sort((x, y) => y.s.total - x.s.total || x.i - y.i).map((x) => x.s);
+}
+
+/** Tier 2: move to the next turn in the order. The monster acts when its turn comes; a new round starts at the end. */
+function nextInOrder(b: Battle, rng: Rng) {
+  const order = b.order!;
+  for (let guard = 0; guard < order.length * 2 + 2; guard++) {
+    b.slot++;
+    if (b.slot >= order.length) {
+      endRound(b, rng);
+      if (b.outcome !== 'ongoing') return;
+      b.slot = -1;
+      continue;
+    }
+    const s = order[b.slot];
+    if (s.id === MONSTER_SLOT) {
+      monsterTurn(b, rng);
+      if (b.outcome !== 'ongoing') return;
+      continue;
+    }
+    const idx = b.heroes.findIndex((h) => h.id === s.id);
+    if (idx >= 0 && isUp(b.heroes[idx])) {
+      b.turn = idx;
+      return;
+    }
+  }
 }
 
 /** Elites and bosses fight in rounds. */
@@ -1308,6 +1375,7 @@ function advance(b: Battle, rng: Rng) {
     return;
   }
   b.acted.push(currentHero(b).id);
+  if (b.order) return nextInOrder(b, rng);
   const next = b.heroes.findIndex((h) => isUp(h) && !b.acted.includes(h.id));
   if (next >= 0) {
     b.turn = next;

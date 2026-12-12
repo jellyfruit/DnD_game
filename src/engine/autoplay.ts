@@ -1,3 +1,4 @@
+import { usesInitiative } from './rules';
 import { actionOptions, buildCheck, pageSpellsOf, performAction, startBattle } from './combat';
 import { createHero } from './character';
 import { CONTENT, getMonster } from './data';
@@ -55,7 +56,7 @@ export function autoPlayChapter(chapterNo: number, rng: Rng, classes = ['fighter
     if (p?.type === 'fight') {
       fights++;
       const hs = p.heroIds.map((id) => d.heroes.find((h) => h.id === id)!);
-      const b = startBattle(getMonster(p.monster), hs, rng, { oneShot: p.oneShot, resources: d.resources, pageSpells: pageSpellsOf(d.chapter.resources), friends: d.friends });
+      const b = startBattle(getMonster(p.monster), hs, rng, { oneShot: p.oneShot, resources: d.resources, pageSpells: pageSpellsOf(d.chapter.resources), friends: d.friends, initiative: usesInitiative(hs, getMonster(p.monster).kind, false) });
       let g = 0;
       while (b.outcome === 'ongoing' && g++ < 300) {
         const opts = actionOptions(b).filter((o) => o.enabled && o.action.type !== 'row');

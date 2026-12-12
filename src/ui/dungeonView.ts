@@ -365,12 +365,13 @@ function storyOverlay(d: Dungeon): string {
 }
 
 /** The DM reads the opening when the party first enters. */
-export function introOverlay(d: Dungeon): string {
+export function introOverlay(d: Dungeon, extra = ''): string {
   return `
   <div class="overlay"><div class="dialog event intro-box">
     <div class="result-icon">${d.chapter.emoji}</div>
     <h1>${esc(d.chapter.name)}</h1>
     <div class="read-aloud">${esc(t(d.chapter.intro)).replace(/\n\n/g, '<br><br>')}</div>
+    ${extra}
     <button class="btn big primary" data-act="d-intro">🔥 ${t('dungeon.into')}</button>
   </div></div>`;
 }
