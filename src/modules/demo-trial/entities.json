@@ -1,0 +1,30 @@
+[
+  {
+    "id": "blocker",
+    "name": "Big Blocker",
+    "kind": "hazard",
+    "visualId": "entity-blocker",
+    "maxVitality": 3,
+    "mood": "wary",
+    "description": "Something heavy in the way.",
+    "shieldLayers": [
+      {
+        "id": "crust",
+        "name": "Hard Crust",
+        "counterStats": [
+          "might"
+        ],
+        "maxHp": 1
+      }
+    ]
+  },
+  {
+    "id": "gate",
+    "name": "Stuck Gate",
+    "kind": "lock",
+    "visualId": "entity-gate",
+    "maxVitality": 1,
+    "mood": "mysterious",
+    "description": "A gate with a puzzle."
+  }
+]

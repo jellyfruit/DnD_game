@@ -1,0 +1,21 @@
+{
+  "config": {
+    "rows": 4,
+    "cols": 6,
+    "relicsRequired": 2,
+    "startingSupply": 10,
+    "maxSupply": 10,
+    "regions": [
+      {
+        "id": "r1",
+        "name": "Near Fields",
+        "biomeHintId": "fields"
+      }
+    ],
+    "proseFragments": {
+      "encounterDetails": {},
+      "cues": []
+    }
+  },
+  "worldModifiers": []
+}
