@@ -1,0 +1,379 @@
+{
+  "chapters": [
+    {
+      "id": "c1",
+      "title": "The Paper Playground",
+      "sceneIds": [
+        "start",
+        "bouncy-blob",
+        "clue-yard",
+        "twin-guardian",
+        "rest",
+        "end"
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "start",
+      "chapterId": "c1",
+      "title": "The Paper Playground",
+      "backdropId": "bg-start",
+      "proseParagraphs": [
+        "Everything here is cut from card and glued with sticky tape. A path of paper flowers leads on.",
+        "Tap the glowing circles to poke the world while the Storyteller reads."
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Gentle and curious"
+        },
+        {
+          "type": "action_prompt",
+          "text": "Tiptoe on the spot"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "flower",
+          "xPercent": 18,
+          "yPercent": 40,
+          "label": "Flower",
+          "motion": "cast_channel",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ff8fb1",
+            "iconId": "heart"
+          }
+        },
+        {
+          "id": "cloud",
+          "xPercent": 50,
+          "yPercent": 16,
+          "label": "Cloud",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "status_float",
+            "colorHex": "#9ad0ff",
+            "iconId": "music_note"
+          }
+        },
+        {
+          "id": "rock",
+          "xPercent": 84,
+          "yPercent": 52,
+          "label": "Rock",
+          "motion": "stumble",
+          "vfx": {
+            "preset": "screen_shake",
+            "colorHex": "#ffffff"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "label": "Follow the paper path",
+          "motion": "sneak",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#e0a43a"
+          },
+          "successNextSceneId": "bouncy-blob"
+        }
+      ],
+      "grantsItemIds": [
+        "lucky-charm"
+      ]
+    },
+    {
+      "id": "bouncy-blob",
+      "chapterId": "c1",
+      "title": "Something Bouncy",
+      "backdropId": "bg-bouncy-blob",
+      "proseParagraphs": [
+        "A big jelly blob wobbles across the path. Its squishy skin makes everything bounce off.",
+        "Who will pop its wobble, and how?"
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Silly"
+        },
+        {
+          "type": "sound_effect",
+          "text": "Boing, boing!"
+        }
+      ],
+      "hotspots": [],
+      "choices": [
+        {
+          "id": "poke",
+          "label": "Quick jab at the wobbly bit",
+          "motion": "lunge",
+          "vfx": {
+            "preset": "projectile_arc",
+            "colorHex": "#ff9a3c",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "clue-yard",
+          "stat": "agility",
+          "dc": 8,
+          "damage": 1,
+          "failVitalityCost": 1,
+          "tags": [
+            "quick"
+          ]
+        },
+        {
+          "id": "smash",
+          "label": "Smash it with a big swing",
+          "motion": "lunge",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#e0a43a"
+          },
+          "successNextSceneId": "clue-yard",
+          "stat": "might",
+          "dc": 11,
+          "damage": 1,
+          "failVitalityCost": 1,
+          "tags": [
+            "shove"
+          ]
+        },
+        {
+          "id": "hello",
+          "label": "Wave and say hello",
+          "motion": "celebrate",
+          "vfx": {
+            "preset": "status_float",
+            "colorHex": "#ff8fb1",
+            "iconId": "heart"
+          },
+          "successNextSceneId": "clue-yard",
+          "stat": "charm",
+          "dc": 11,
+          "damage": 0,
+          "tags": [
+            "talk"
+          ]
+        }
+      ],
+      "targetEntity": {
+        "id": "blob"
+      },
+      "xpReward": 2,
+      "grantsItemIds": [
+        "sturdy-stick"
+      ]
+    },
+    {
+      "id": "clue-yard",
+      "chapterId": "c1",
+      "title": "The Muddy Yard",
+      "backdropId": "bg-clue-yard",
+      "proseParagraphs": [
+        "Someone left in a hurry. A muddy footprint and a torn ribbon may be clues to who opened the gate.",
+        "Gather the clues, then say who did it."
+      ],
+      "cues": [
+        {
+          "type": "action_prompt",
+          "text": "Squint like a detective"
+        }
+      ],
+      "hotspots": [],
+      "choices": [
+        {
+          "id": "look-ground",
+          "label": "Look at the ground",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#7cd0ff",
+            "iconId": "magnifier"
+          },
+          "successNextSceneId": "clue-yard",
+          "stat": "sense",
+          "dc": 8,
+          "damage": 0,
+          "grantsClueId": "clue-a"
+        },
+        {
+          "id": "look-fence",
+          "label": "Check the fence",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#7cd0ff",
+            "iconId": "magnifier"
+          },
+          "successNextSceneId": "clue-yard",
+          "stat": "sense",
+          "dc": 8,
+          "damage": 0,
+          "grantsClueId": "clue-b"
+        },
+        {
+          "id": "reveal",
+          "label": "It was the gate keeper!",
+          "motion": "celebrate",
+          "vfx": {
+            "preset": "status_float",
+            "colorHex": "#ffd34e",
+            "iconId": "star"
+          },
+          "successNextSceneId": "twin-guardian",
+          "requiresClues": true
+        }
+      ],
+      "clueMystery": {
+        "targetName": "Who opened the gate?",
+        "cluesNeeded": 2,
+        "discoveredClueIds": []
+      },
+      "xpReward": 1
+    },
+    {
+      "id": "twin-guardian",
+      "chapterId": "c1",
+      "title": "The Gate Keeper",
+      "backdropId": "bg-twin-guardian",
+      "proseParagraphs": [
+        "A tall paper guardian blocks the gate. A stone shell covers its front and a shimmering veil floats above.",
+        "Crack the shell first, then the veil. After that it has nowhere to hide!"
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "A bit grand"
+        }
+      ],
+      "hotspots": [],
+      "choices": [
+        {
+          "id": "hammer",
+          "label": "Hammer the stone shell",
+          "motion": "lunge",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#e0a43a"
+          },
+          "successNextSceneId": "rest",
+          "stat": "might",
+          "dc": 11,
+          "damage": 1,
+          "breaksShieldLayerId": "shell",
+          "failVitalityCost": 1,
+          "tags": [
+            "shove"
+          ]
+        },
+        {
+          "id": "puzzle",
+          "label": "Solve the veil riddle",
+          "motion": "cast_channel",
+          "vfx": {
+            "preset": "projectile_arc",
+            "colorHex": "#a58bff",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "rest",
+          "stat": "logic",
+          "dc": 11,
+          "damage": 1,
+          "breaksShieldLayerId": "veil",
+          "failVitalityCost": 1
+        },
+        {
+          "id": "charm",
+          "label": "Sweet-talk the veil",
+          "motion": "cast_channel",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ff8fb1",
+            "iconId": "heart"
+          },
+          "successNextSceneId": "rest",
+          "stat": "charm",
+          "dc": 14,
+          "damage": 1,
+          "breaksShieldLayerId": "veil",
+          "failVitalityCost": 1
+        },
+        {
+          "id": "strike",
+          "label": "Strike the gate keeper",
+          "motion": "lunge",
+          "vfx": {
+            "preset": "projectile_arc",
+            "colorHex": "#ff9a3c",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "rest",
+          "stat": "agility",
+          "dc": 11,
+          "damage": 1,
+          "failVitalityCost": 2
+        }
+      ],
+      "targetEntity": {
+        "id": "keeper"
+      },
+      "xpReward": 3,
+      "grantsItemIds": [
+        "snack"
+      ]
+    },
+    {
+      "id": "rest",
+      "chapterId": "c1",
+      "title": "A Place to Rest",
+      "backdropId": "bg-rest",
+      "proseParagraphs": [
+        "The gate swings open. Everyone sits on the soft paper grass and catches their breath."
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Calm"
+        }
+      ],
+      "hotspots": [],
+      "choices": [
+        {
+          "id": "onward",
+          "label": "Step through the gate",
+          "motion": "celebrate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#e0a43a"
+          },
+          "successNextSceneId": "end"
+        }
+      ],
+      "isHubCheckpoint": true
+    },
+    {
+      "id": "end",
+      "chapterId": "c1",
+      "title": "The End",
+      "backdropId": "bg-end",
+      "proseParagraphs": [
+        "You made it through the Paper Playground. High fives all round!"
+      ],
+      "cues": [
+        {
+          "type": "action_prompt",
+          "text": "Everyone high-five!"
+        }
+      ],
+      "hotspots": [],
+      "choices": [],
+      "grantsStickerIds": [
+        "paper-hero"
+      ]
+    }
+  ]
+}

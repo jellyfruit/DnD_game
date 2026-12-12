@@ -6,6 +6,7 @@ import {
   randomHeroSpec, randomName, validateParty,
 } from '../engine/heroBuilder';
 import { createSaveSlot, SaveManager, type SlotIndexEntry, type StorageLike } from '../engine/saveManager';
+import { createAdventureActions, emptyPlay, type AdventureActions, type PlayState } from './adventure';
 import type { Rng } from '../engine/rng';
 import type { HeroInstance, MathAssistMode, SaveSlotState, StatBlock, StoryCartridge, UniversalStatKey } from '../types/engine';
 
@@ -22,7 +23,8 @@ export interface HeroDraft {
 
 export type Screen = 'select' | 'party' | 'playing';
 
-export interface GameState {
+export interface GameState extends AdventureActions {
+  play: PlayState;
   screen: Screen;
   cartridges: CartridgeSummary[];
   cartridge: StoryCartridge | null;
@@ -67,7 +69,18 @@ export function createGameStore(registry: CartridgeRegistry, storage: StorageLik
       if (!c) return;
       set({ drafts: get().drafts.map((d) => (d.id === id ? fn(d, c) : d)) });
     };
+    const adventure = createAdventureActions(
+      get, (p) => set(p),
+      rng,
+      (slot) => {
+        const c = get().cartridge;
+        if (!c) return;
+        try { saves(c).save(slot, new Date(now())); set({ slots: saves(c).listSlots() }); } catch { /* storage full or blocked: keep playing */ }
+      },
+    );
     return {
+      ...adventure,
+      play: emptyPlay(),
       screen: 'select',
       cartridges: registry.list(),
       cartridge: null,
@@ -85,7 +98,7 @@ export function createGameStore(registry: CartridgeRegistry, storage: StorageLik
         set({ cartridge: c, slots: saves(c).listSlots(), drafts: [blankDraft(c)], screen: 'party', error: null, slot: null });
       },
 
-      backToSelect: () => set({ screen: 'select', cartridge: null, drafts: [], slot: null, error: null }),
+      backToSelect: () => set({ play: emptyPlay(), screen: 'select', cartridge: null, drafts: [], slot: null, error: null }),
 
       continueSlot(slotId) {
         const c = get().cartridge;
@@ -93,6 +106,7 @@ export function createGameStore(registry: CartridgeRegistry, storage: StorageLik
         const out = saves(c).load(slotId);
         if (!out.ok) return set({ error: out.reason });
         set({ slot: out.slot, screen: 'playing', error: null });
+        get().beginScene();
       },
 
       deleteSlot(slotId) {
@@ -164,6 +178,7 @@ export function createGameStore(registry: CartridgeRegistry, storage: StorageLik
         const slot = createSaveSlot(c, newId('slot'), party);
         saves(c).save(slot, new Date(now()));
         set({ slot, slots: saves(c).listSlots(), screen: 'playing', error: null });
+        get().beginScene();
       },
     };
   });

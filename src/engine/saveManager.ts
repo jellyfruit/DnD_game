@@ -64,6 +64,8 @@ export function createSaveSlot(cartridge: StoryCartridge, slotId: string, party:
     lastHubSceneId: start,
     unlockedStickerIds: [],
     discoveredClueIds: [],
+    visitedSceneIds: [],
+    completedSceneIds: [],
   };
 }
 
@@ -77,6 +79,7 @@ export interface MigrationReport {
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const num = (v: unknown, fallback: number) => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
 const str = (v: unknown, fallback: string) => (typeof v === 'string' ? v : fallback);
+const strList = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string'))] : []);
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 
 /**
@@ -157,6 +160,8 @@ export function migrateSaveSlot(
     lastHubSceneId,
     unlockedStickerIds: unlocked,
     discoveredClueIds: discovered,
+    visitedSceneIds: strList(raw.visitedSceneIds).filter((id) => sceneIds.has(id)),
+    completedSceneIds: strList(raw.completedSceneIds).filter((id) => sceneIds.has(id)),
   };
   // Expedition state is only kept if it looks like a grid; Phase 4 owns deeper validation.
   if (mode === 'uncharted' && Array.isArray(raw.expeditionGrid)) {
