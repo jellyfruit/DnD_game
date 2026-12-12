@@ -429,6 +429,8 @@ function campScreen(): string {
     ${shop}
     ${forkHtml(c)}
     <div class="recap"><b>${t('camp.lastTime')}</b><ul>${c.recap.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></div>
+    ${state.flash ? `<p class="flash">${esc(state.flash)}</p>` : ''}
+    <button class="btn big" data-act="camp-backup">💾 ${t('camp.backup')}</button>
     <button class="btn big primary" data-act="camp-done">${t(isFinished(c) ? 'camp.finish' : 'camp.next')}</button>
     <button class="btn small ghost" data-act="to-title-keep">${t('camp.switch')}</button>
   </main>`;
@@ -1026,17 +1028,20 @@ function handleClick(e: Event): void {
       state.titleMsg = b && restoreBackup(localStorage, b) ? t('app.slot.restored') : t('app.slot.importFail');
       break;
     }
+    case 'camp-backup':
     case 'problem-export':
     case 'slot-export': {
-      const text = act === 'problem-export' ? exportProblem(localStorage, v) : exportSave(localStorage, v);
-      const name = listSaves(localStorage).find((x) => x.id === v)?.name ?? 'save';
+      const id = act === 'camp-backup' ? state.campaign?.id ?? '' : v;
+      const text = act === 'problem-export' ? exportProblem(localStorage, v) : exportSave(localStorage, id);
+      const name = listSaves(localStorage).find((x) => x.id === id)?.name ?? 'save';
       if (text) {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
         a.download = `quest-table-${name.replace(/[^\w\u4e00-\u9fff-]+/g, '_')}.json`;
         a.click();
         URL.revokeObjectURL(a.href);
-        state.titleMsg = t('app.slot.exported');
+        if (act === 'camp-backup') state.flash = t('app.slot.exported');
+        else state.titleMsg = t('app.slot.exported');
       }
       break;
     }

@@ -5,6 +5,7 @@ export const en: Record<string, string> = {
   'app.subtitle': "Roll & Tell",
   'result.whatHappened': 'What happened',
   'packs.title': 'Choose your adventure',
+  'camp.backup': 'Download a backup file (do this at the end of each play session)',
   'camp.switch': '🔀 Switch campaign (progress is saved)',
   'app.hiccup': 'Oops, a little hiccup! The game kept your place. Tap again to carry on, or reload the page if nothing moves.',
   'app.slot.title': 'Saved campaigns',
