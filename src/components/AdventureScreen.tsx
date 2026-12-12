@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { heroesReadyToLevel } from '../engine/adventure';
+import { boardById, toBoardState } from '../engine/mapEngine';
 import { createAssetResolver } from '../engine/moduleLoader';
 import { assetUrlsFor } from '../modules';
 import type { GameStore } from '../store/gameStore';
 import { useGame } from '../store/gameStore';
 import { t } from '../ui-text/en';
 import { LevelUpPanel, StickerAlbum } from './HubPanels';
+import { MapBoard } from './map/MapBoard';
+import { RetreatModal } from './map/RetreatModal';
 import { CheckPanel } from './stage/CheckPanel';
 import { installAudioUnlock, isMuted, setMuted } from './stage/sfx';
 import { Stage } from './stage/Stage';
@@ -19,6 +22,9 @@ export function AdventureScreen({ store }: { store: GameStore }) {
   const play = useGame(store, (s) => s.play);
   const [muted, setMutedState] = useState(isMuted());
   const [panel, setPanel] = useState<'levelup' | 'album' | null>(null);
+  const [retreatOpen, setRetreatOpen] = useState(false);
+  const selectedNodeId = useGame(store, (s) => s.selectedNodeId);
+  const travelingTo = useGame(store, (s) => s.travelingTo);
   const sceneId = slot?.currentSceneId;
   const atHub = !!(cartridge && sceneId && cartridge.scenes[sceneId]?.isHubCheckpoint);
   const readyCount = slot ? heroesReadyToLevel(slot.party).length : 0;
@@ -30,6 +36,35 @@ export function AdventureScreen({ store }: { store: GameStore }) {
   const scene = cartridge.scenes[slot.currentSceneId];
   if (!scene) return null;
   const g = store.getState();
+  const board = slot.map && boardById(cartridge, slot.map.boardId);
+  if (slot.view === 'map' && slot.map && board) {
+    const grid = board.layoutType === 'grid';
+    return (
+      <main className="mapscreen" data-testid="adventure">
+        <MapBoard
+          boardState={toBoardState(board, slot.map)}
+          party={slot.party}
+          theme={cartridge.manifest.theme}
+          stats={cartridge.manifest.stats}
+          assets={assets}
+          expeditionResource={grid ? { label: cartridge.manifest.theme.supplyLabel, iconKey: 'supply', current: slot.supply, max: slot.maxSupply } : undefined}
+          selectedNodeId={selectedNodeId}
+          busy={!!travelingTo}
+          onSelectNode={g.selectNode}
+          onConfirmTravel={g.confirmTravel}
+          onRequestCampOrRetreat={() => (grid ? setRetreatOpen(true) : g.goToCamp())}
+          trailing={
+            <>
+              <button onClick={() => setPanel('album')} data-testid="open-album">📒 {slot.unlockedStickerIds.length}/{cartridge.stickers.length}</button>
+              <button onClick={g.backToSelect} aria-label={t.backToMenu}>☰</button>
+            </>
+          }
+        />
+        {panel === 'album' && <StickerAlbum cartridge={cartridge} slot={slot} onClose={() => setPanel(null)} />}
+        {retreatOpen && <RetreatModal theme={cartridge.manifest.theme} onCancel={() => setRetreatOpen(false)} onConfirm={() => { setRetreatOpen(false); g.retreat(); }} />}
+      </main>
+    );
+  }
   const hero = slot.party.find((h) => h.id === slot.activeHeroId) ?? slot.party[0];
   const check = play.check;
   const choice = check ? scene.choices.find((c) => c.id === check.choiceId) : undefined;

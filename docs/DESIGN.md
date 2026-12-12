@@ -232,3 +232,21 @@ playing ─┬─ MAP_VIEW ──點 available 節點/牌──▶ (代幣移動
 - `src/engine/mapEngine.ts`：純函式（節點狀態推進、相鄰、補給、地區偵測、封印），每條規則有 Vitest 測試。
 - `src/components/map/MapBoard.tsx`：渲染兩種模式。`src/components/map/` 加入 CLAUDE.md 的「中立資料夾」清單。
 - 交付：第 3.5 階，一個 PR 疊在 #14 上（Sonnet 實作）。
+
+### 12.8 第 3.5 階實作紀錄（做的時候補的小決定，請 David 看過）
+
+DESIGN 沒寫死、我照最小驚訝原則補的地方：
+
+- **章節對應地圖**：SPEC 章節型別在 A 區不能改，所以 `chapters[].mapBoardId` 在載入器讀進 `StoryCartridge.chapterMapBoards`（章節 id → 地圖 id）。
+- **requiredClues 預設**：沒寫時，若有任何格子 `grantsObjectiveClue` 就是 2，否則 0（不封印、不顯示計數）。route 地圖永遠 0。
+- **補給**：只有進入一張新的 grid 地圖時補滿（`maxSupply`）；每翻一張（含沒有場景的空地）扣 `flipCost`，不會低於 0；補給 0 時 `computeCheckBreakdown` 多一個 `supply` 劣勢來源。route 地圖不碰補給。
+- **空地**：grid 的格子沒有 `targetEncounterId` 時，翻開即 `cleared`（目標線索、鄰格、地區都照常結算）。
+- **地區 id**：`<terrainTag>#<該區最小的格子 id>`。地區 = 同 terrainTag、上下左右相連的整團格子，整團都 `cleared` 且 ≥ 3 張才發獎，只發一次。
+- **grid 場景的出口**：grid 地圖的場景一律用 `"@map"` 離開；直接指到別格的入口場景，載入器報錯。
+- **換章節**：場景選項指到另一張地圖的**起點節點**入口場景時，不回地圖，直接換地圖並播起點開場（`syncMapToScene` 重建）。指到別張地圖的非起點節點，載入器報錯。
+- **Early Retreat（grid）**：把 `unbankedLoot` 存進 `sharedStash`，回到最後一個營地場景（`lastHubSceneId`），格子地圖丟棄（下次進場重新開始）。
+- **沒有地圖的場景**（例如 stage-trial 的第 1 章）：`slot.map` 會被清掉，畫面維持原本的舞台。
+- **MapBoard 多出來的 props**：`stats`（manifest 的屬性圖示）、`assets`、`busy`（代幣滑動中不收點擊）、`trailing`（狀態列右側的選單、貼紙冊按鈕）。SPEC §9.6 的七個 props 原樣保留。
+- **圖示**：`iconKey` / `backHintIconKey` 是卡匣素材 id；沒有圖時畫一個中性符號（⚑ ⚔ ✦ ★ ⌂ ♛）或地形首字母，顏色由地形名穩定算出。
+- **存檔**：`SAVE_SCHEMA_VERSION` 1 → 2。舊存檔沒有 `map`/`view`：`view` 補 `encounter`，進場景時依 `currentSceneId` 重建地圖（前面節點 `cleared`，目前 `revealed`）。
+

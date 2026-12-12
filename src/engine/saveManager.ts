@@ -1,14 +1,17 @@
 import type {
   HeroInstance,
   ItemDefinition,
+  MapBoardSave,
+  MapNodeStatus,
   SaveSlotState,
   StoryCartridge,
 } from '../types/engine';
 import { QUICK_SLOT_MAX, STAT_KEYS } from './diceEngine';
 import { BONUS_POINTS, emptyStatBlock, firstActiveHeroId, STAT_CAP } from './heroBuilder';
+import { syncMapToScene, terrainRegions } from './mapEngine';
 import { startSceneId } from './moduleLoader';
 
-export const SAVE_SCHEMA_VERSION = 1;
+export const SAVE_SCHEMA_VERSION = 2;
 
 /** The slice of the Web Storage API the save manager needs. Inject `localStorage` or a fake. */
 export interface StorageLike {
@@ -44,7 +47,7 @@ export interface SlotIndexEntry {
 
 export function createSaveSlot(cartridge: StoryCartridge, slotId: string, party: HeroInstance[]): SaveSlotState {
   const start = startSceneId(cartridge);
-  return {
+  const slot: SaveSlotState = {
     schemaVersion: SAVE_SCHEMA_VERSION,
     slotId,
     cartridgeId: cartridge.manifest.id,
@@ -66,7 +69,10 @@ export function createSaveSlot(cartridge: StoryCartridge, slotId: string, party:
     discoveredClueIds: [],
     visitedSceneIds: [],
     completedSceneIds: [],
+    view: 'encounter',
   };
+  // DESIGN §12.2: a chapter opens by playing its start node's scene; the map appears after it.
+  return syncMapToScene(cartridge, slot, start);
 }
 
 // ───────────── Migration and sanitizing (SPEC §6.2) ─────────────
@@ -162,7 +168,14 @@ export function migrateSaveSlot(
     discoveredClueIds: discovered,
     visitedSceneIds: strList(raw.visitedSceneIds).filter((id) => sceneIds.has(id)),
     completedSceneIds: strList(raw.completedSceneIds).filter((id) => sceneIds.has(id)),
+    view: 'encounter',
   };
+  // DESIGN §12.1: map and view (schema 2). Old saves have neither; the map is rebuilt from currentSceneId on entry.
+  const map = sanitizeMap(raw.map, cartridge, notes);
+  if (map) {
+    slot.map = map;
+    if (raw.view === 'map' || raw.view === 'camp') slot.view = raw.view;
+  } else if (raw.map !== undefined) notes.push('saved map was unusable; it will be rebuilt from the current scene');
   // Expedition state is only kept if it looks like a grid; Phase 4 owns deeper validation.
   if (mode === 'uncharted' && Array.isArray(raw.expeditionGrid)) {
     slot.expeditionGrid = raw.expeditionGrid as SaveSlotState['expeditionGrid'];
@@ -179,6 +192,33 @@ export function migrateSaveSlot(
   }
   if (raw.schemaVersion !== SAVE_SCHEMA_VERSION) notes.push(`migrated from schemaVersion ${String(raw.schemaVersion)}`);
   return { slot, report: { notes } };
+}
+
+const NODE_STATUSES: readonly MapNodeStatus[] = ['locked', 'available', 'revealed', 'cleared'];
+
+/** Keeps a saved map only when its board and party node still exist in the cartridge; unknown nodes are dropped. */
+function sanitizeMap(raw: unknown, cartridge: StoryCartridge, notes: string[]): MapBoardSave | undefined {
+  if (!isObj(raw) || typeof raw.boardId !== 'string') return undefined;
+  const board = cartridge.mapBoards.find((b) => b.id === raw.boardId);
+  if (!board) {
+    notes.push(`map board "${raw.boardId}" no longer exists`);
+    return undefined;
+  }
+  if (typeof raw.partyCurrentNodeId !== 'string' || !board.nodes.some((n) => n.id === raw.partyCurrentNodeId)) return undefined;
+  const given = isObj(raw.nodeStatus) ? raw.nodeStatus : {};
+  const nodeStatus: Record<string, MapNodeStatus> = {};
+  for (const n of board.nodes) {
+    const v = given[n.id];
+    nodeStatus[n.id] = NODE_STATUSES.includes(v as MapNodeStatus) ? (v as MapNodeStatus) : 'locked';
+  }
+  const regionIds = new Set(terrainRegions(board).map((r) => r.id));
+  return {
+    boardId: board.id,
+    nodeStatus,
+    partyCurrentNodeId: raw.partyCurrentNodeId,
+    objectiveCluesFound: Math.max(0, num(raw.objectiveCluesFound, 0)),
+    completedRegionIds: strList(raw.completedRegionIds).filter((id) => regionIds.has(id)),
+  };
 }
 
 function sanitizeHero(

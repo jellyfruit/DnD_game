@@ -88,7 +88,7 @@ describe('migrateSaveSlot', () => {
     const minimal = { cartridgeId: 'demo-trial', party: [{ id: 'h0', name: 'Old', originId: 'north', roleId: 'guard' }] };
     const r = migrateSaveSlot(minimal, cart)!;
     expect(r.slot).toMatchObject({
-      schemaVersion: 1, mode: 'campaign', currentSceneId: 'start', lastHubSceneId: 'start', activeHeroId: 'h0',
+      schemaVersion: SAVE_SCHEMA_VERSION, view: 'encounter', mode: 'campaign', currentSceneId: 'start', lastHubSceneId: 'start', activeHeroId: 'h0',
       sharedStash: [], unlockedStickerIds: [], discoveredClueIds: [], supply: 10, maxSupply: 10, relicsRequired: 2,
     });
     expect(r.slot.party[0]).toMatchObject({ level: 1, vitality: 12, maxVitality: 12, focusPool: 2, mathMode: 'math_quiz' });

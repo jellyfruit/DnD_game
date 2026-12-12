@@ -158,6 +158,8 @@ export interface CheckInput {
   /** Hero spent a focus point (caller must already have called spendFocus). */
   focusBoost?: boolean;
   worldModifiers?: readonly WorldModifierSpec[];
+  /** DESIGN §12.4: the expedition supply is empty (grid map), so the check has Disadvantage. */
+  supplyEmpty?: boolean;
 }
 
 export interface CheckBreakdown {
@@ -187,7 +189,7 @@ export interface CheckResult extends CheckBreakdown {
 
 /** Everything that feeds a check except the die itself. Needed to show the quiz equation before rolling. */
 export function computeCheckBreakdown(input: CheckInput): CheckBreakdown {
-  const { hero, stat, assists = [], focusBoost = false, worldModifiers = [], choiceTags = [] } = input;
+  const { hero, stat, assists = [], focusBoost = false, worldModifiers = [], choiceTags = [], supplyEmpty = false } = input;
   const advantageSources: string[] = [];
   const disadvantageSources: string[] = [];
   if (focusBoost) advantageSources.push('focus');
@@ -197,6 +199,7 @@ export function computeCheckBreakdown(input: CheckInput): CheckBreakdown {
     if (mod.advantageStats?.includes(stat)) advantageSources.push(`world:${mod.id}`);
     if (mod.disadvantageTags?.some((t) => choiceTags.includes(t))) disadvantageSources.push(`world:${mod.id}`);
   }
+  if (supplyEmpty) disadvantageSources.push('supply');
   const mode = combineRollMode(advantageSources.length > 0, disadvantageSources.length > 0);
   const statModifier = abilityModifier(finalStat(hero, stat));
   const equip = equipmentBonus(hero, stat);
