@@ -879,6 +879,23 @@ export type PuzzleAction =
   | { type: 'serve' }
   | { type: 'symbol'; v: string };
 
+/** The puzzle buttons on screen (data-act) and the puzzle action each one does. "pz-force" (a dice roll) is handled by the app. */
+export const PUZZLE_BUTTONS = ['pz-hint', 'pz-pick', 'pz-add', 'pz-clear', 'pz-serve', 'pz-symbol', 'pz-skip'] as const;
+
+/** Do what a puzzle button asks. Returns false for a button this does not know. */
+export function puzzleButton(d: Dungeon, act: string, v: string): boolean {
+  switch (act) {
+    case 'pz-hint': puzzleAction(d, { type: 'hint' }); return true;
+    case 'pz-pick': puzzleAction(d, { type: 'pick', i: Number(v) }); return true;
+    case 'pz-add': puzzleAction(d, { type: 'add', v }); return true;
+    case 'pz-clear': puzzleAction(d, { type: 'clear' }); return true;
+    case 'pz-serve': puzzleAction(d, { type: 'serve' }); return true;
+    case 'pz-symbol': puzzleAction(d, { type: 'symbol', v }); return true;
+    case 'pz-skip': puzzleSkip(d); return true;
+    default: return false;
+  }
+}
+
 const FORCE: Record<PuzzleKind, { ability: Ability; dc: number }> = {
   shadow: { ability: 'int', dc: 8 },
   pattern: { ability: 'dex', dc: 9 },

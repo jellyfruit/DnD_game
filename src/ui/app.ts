@@ -48,10 +48,9 @@ import {
   resolveTrap,
   skipStory,
   storyCheck,
-  puzzleAction,
+  puzzleButton,
   puzzleForceCheck,
   puzzleForceResolve,
-  puzzleSkip,
   takeLoot,
   trapCheck,
   canSearch,
@@ -892,6 +891,15 @@ function onClick(e: Event): void {
       render();
     } catch (err2) {
       console.error(err2);
+      // The screen itself can't be drawn: close the box that's open (treasure, puzzle, ...) so the game goes on instead of freezing.
+      if (state.dungeon?.pending) {
+        state.dungeon.pending = null;
+        try {
+          render();
+        } catch (err3) {
+          console.error(err3);
+        }
+      }
     }
   }
 }
@@ -1180,25 +1188,13 @@ function handleClick(e: Event): void {
       break;
     }
     case 'pz-hint':
-      puzzleAction(state.dungeon!, { type: 'hint' });
-      break;
     case 'pz-pick':
-      puzzleAction(state.dungeon!, { type: 'pick', i: Number(v) });
-      break;
     case 'pz-add':
-      puzzleAction(state.dungeon!, { type: 'add', v });
-      break;
     case 'pz-clear':
-      puzzleAction(state.dungeon!, { type: 'clear' });
-      break;
     case 'pz-serve':
-      puzzleAction(state.dungeon!, { type: 'serve' });
-      break;
     case 'pz-symbol':
-      puzzleAction(state.dungeon!, { type: 'symbol', v });
-      break;
     case 'pz-skip':
-      puzzleSkip(state.dungeon!);
+      puzzleButton(state.dungeon!, act, v);
       break;
     case 'pz-force': {
       const d = state.dungeon!;

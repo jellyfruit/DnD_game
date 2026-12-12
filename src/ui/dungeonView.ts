@@ -23,7 +23,7 @@ import {
 } from '../engine/dungeon';
 import { isUp } from '../engine/character';
 import { wickOf } from '../engine/plugins';
-import { ECHO_NOTES, GEM_INGREDIENTS, MAX_HINTS, SOUP_INGREDIENTS, hintFor, notesOpen, type DoorData, type EchoData, type ShadowData, type SoupData } from '../engine/puzzle';
+import { ECHO_NOTES, GEM_INGREDIENTS, MAX_HINTS, POT_MAX, SOUP_INGREDIENTS, hintFor, notesOpen, type DoorData, type EchoData, type ShadowData, type SoupData } from '../engine/puzzle';
 import { has, t } from '../i18n';
 import { colorNames, esc, heroColor, hearts, turnStrip } from './html';
 
@@ -243,6 +243,7 @@ function pendingOverlay(d: Dungeon): string {
   const hero = d.heroes.find((h) => h.id === p.heroId)!;
   const choices = lootChoices(hero, p.loot);
   const dropName = (id: string) => (p.loot.type === 'weapon' ? getWeapon(id).name : p.loot.type === 'armor' ? getArmor(id).name : getItem(id as never).name);
+  const swapLabel = (c: (typeof choices)[number]) => (p.loot.type === 'armor' ? t('dungeon.take') : t('dungeon.swap', { item: dropName(c.drops!) }));
   const buttons = choices.length
     ? choices
         .map((c, i) =>
@@ -252,7 +253,6 @@ function pendingOverlay(d: Dungeon): string {
         )
         .join('')
     : `<p class="bad">${t('dungeon.cantUse', { cls: getClass(hero.classId).name })}</p>`;
-  const swapLabel = (c: (typeof choices)[number]) => (p.loot.type === 'armor' ? t('dungeon.take') : t('dungeon.swap', { item: dropName(c.drops!) }));
   return `
   <div class="overlay"><div class="dialog event">
     <div class="result-icon">🎁</div>
@@ -296,9 +296,12 @@ function puzzleOverlay(d: Dungeon): string {
   } else if (pz.kind === 'soup' || pz.kind === 'scale') {
     const s = pz.data as SoupData;
     const list = pz.kind === 'scale' ? GEM_INGREDIENTS : SOUP_INGREDIENTS;
+    // A full pot takes nothing more: say so, so a press never seems to do nothing.
+    const full = s.pot.length >= POT_MAX;
     board = `<p class="pz-goal">${t(`puzzle.${pz.kind}.goal`, { n: s.target })}</p>
       <div class="pot ${pz.lastWrong ? 'smoke' : ''}">${pz.kind === 'scale' ? '⚖️' : '🍲'} ${s.pot.join(' ') || '…'}</div>
-      <div class="pz-row">${list.map((i) => btn('pz-add', i.emoji, `${i.emoji}<small>${i.pts}</small>`)).join('')}</div>
+      ${full ? `<p class="pz-full">👉 ${t(`puzzle.${pz.kind}.full`)}</p>` : ''}
+      <div class="pz-row">${list.map((i) => btn('pz-add', i.emoji, `${i.emoji}<small>${i.pts}</small>`, '', full)).join('')}</div>
       <div class="pz-row">${btn('pz-serve', '', `${pz.kind === 'scale' ? '⚖️' : '🥄'} ${t(`puzzle.${pz.kind}.serve`)}`, 'primary')}${btn('pz-clear', '', `🗑️ ${t('puzzle.clear')}`, 'ghost')}</div>`;
   } else {
     const s = pz.data as DoorData;
