@@ -463,6 +463,15 @@ function placeTile(d: Dungeon, p: Pos, enteredBy: Dir, rng: Rng): void {
   }
 }
 
+// ---------------------------------------------------------------- path preview
+
+/** What kind of room is next in the pile for an unexplored spot (a hint for the fork, never which monster or prize). Null = no hint. */
+export function previewKind(d: Dungeon, p: Pos): TileKind | null {
+  if (same(p, d.bossCell)) return null;
+  const card = d.decks[zoneOf(d, p)].at(-1) ?? 'corridor';
+  return (card.startsWith('story:') ? 'story' : card) as TileKind;
+}
+
 // ---------------------------------------------------------------- corridor events
 
 export function eventCard(id: string): CorridorEvent {

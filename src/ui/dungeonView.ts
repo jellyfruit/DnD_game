@@ -8,6 +8,7 @@ import {
   heroesAt,
   lootChoices,
   moveTargets,
+  previewKind,
   potionTargets,
   puzzleForceInfo,
   senseFrom,
@@ -25,6 +26,9 @@ import { wickOf } from '../engine/plugins';
 import { ECHO_NOTES, GEM_INGREDIENTS, MAX_HINTS, SOUP_INGREDIENTS, hintFor, notesOpen, type DoorData, type EchoData, type ShadowData, type SoupData } from '../engine/puzzle';
 import { has, t } from '../i18n';
 import { esc, hearts } from './html';
+
+/** Vague hints for a face-down room: the kind of thing, never the thing itself. Traps and mysteries look alike. */
+const PREVIEW: Partial<Record<string, string>> = { corridor: '👣', monster: '🔊', treasure: '✨', campfire: '🔥', story: '📜', trap: '❔', mystery: '❔' };
 
 const ARROW: Record<string, string> = { N: '⬆️', E: '➡️', S: '⬇️', W: '⬅️' };
 
@@ -99,7 +103,7 @@ function mapHtml(d: Dungeon): string {
       const style = `grid-column:${x - minX + 1};grid-row:${y - minY + 1}`;
       if (!tile) {
         if (target) {
-          html += `<button class="cell unknown" style="${style}" data-act="move" data-v="${target.dir}" aria-label="${t('dungeon.explore')} ${target.dir}"><span>?</span></button>`;
+          html += `<button class="cell unknown" style="${style}" data-act="move" data-v="${target.dir}" aria-label="${t('dungeon.explore')} ${target.dir}"><span>${PREVIEW[previewKind(d, p) ?? ''] ?? '?'}</span></button>`;
         }
         continue;
       }
@@ -132,7 +136,7 @@ function sidePanel(d: Dungeon): string {
   const sense = senseFrom(d, d.pos[hero.id]);
   const buttons: string[] = [];
   for (const m of moves) {
-    buttons.push(`<button class="btn small" data-act="move" data-v="${m.dir}">${ARROW[m.dir]} ${m.reveal ? t('dungeon.explore') : t('dungeon.walk')}</button>`);
+    buttons.push(`<button class="btn small" data-act="move" data-v="${m.dir}">${ARROW[m.dir]} ${m.reveal ? `${PREVIEW[previewKind(d, m) ?? ''] ?? ''} ${t('dungeon.explore')}` : t('dungeon.walk')}</button>`);
   }
   if (canSearch(d)) buttons.push(`<button class="btn small search" data-act="d-search">🔍 ${t('dungeon.search')} ${tile.sparkle}</button>`);
   for (const h of dizzyHere(d)) buttons.push(`<button class="btn small" data-act="d-helpup" data-v="${h.id}">🤝 ${t('dungeon.helpUp', { hero: esc(h.name) })}</button>`);

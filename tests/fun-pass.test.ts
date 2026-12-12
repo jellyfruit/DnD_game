@@ -13,6 +13,7 @@ import {
   eventCard,
   eventCheck,
   move,
+  previewKind,
   moveTargets,
   resolveChest,
   resolveEvent,
@@ -222,5 +223,21 @@ describe('victory: who landed the last blow', () => {
     }
     expect(b.outcome).toBe('won');
     expect(heroes.map((h) => h.id)).toContain(b.finisher);
+  });
+});
+
+describe('path preview', () => {
+  it('shows the kind of the next room in that zone, and flipping it matches', () => {
+    const rng = new Rng(21);
+    const d = createDungeon(CHAPTER_1, party(), rng);
+    const target = moveTargets(d).find((m) => !(m.x === d.bossCell.x && m.y === d.bossCell.y))!;
+    const kind = previewKind(d, target);
+    expect(kind).not.toBeNull();
+    move(d, target.dir, rng);
+    expect(tileAt(d, target)!.kind).toBe(kind);
+  });
+  it('gives no hint for the throne room spot', () => {
+    const d = createDungeon(CHAPTER_1, party(), new Rng(3));
+    expect(previewKind(d, d.bossCell)).toBeNull();
   });
 });
