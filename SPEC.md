@@ -534,9 +534,38 @@ export interface MapNodeDefinition {
   grantsObjectiveClue?: boolean;  // Counts toward unlocking the Boss tile
 }
 
-// export interface MapBoard { … }
-// TODO: the addendum text was cut off here. Awaiting David's full MapBoard definition
-// (and anything that follows). docs/DESIGN.md §12 proposes a provisional shape.
+// MapBoardDefinition / MapBoardState: derived in docs/DESIGN.md §12.1 (the addendum
+// defines the component props below but not the state shape).
+```
+
+### **9.6 MapBoard Component Specification (David, 2026-12-12)**
+
+**Role & Placement:** `MapBoard` is the primary navigation screen (`MAP_VIEW`) between encounters and camp/hub screens. It stays 100% genre-agnostic: all colors, icons, terrain textures and labels come from the active Story Cartridge (`theme` + `MapBoardState`).
+
+**Layout & Viewport (iPad landscape):**
+* **Top Status Bar (10% height):** Campaign/Chapter title, party summary badges (mini avatars + vitality/focus bars), shared expedition resource counter (shown when `layoutType === 'grid'`), Objective Clue counter (e.g. `1 / 3`), and a persistent **Camp / Retreat** button.
+* **Main Interactive Canvas (72% height):**
+  * `route`: an SVG/Canvas path layer connecting nodes (`connections`) over the cartridge map background (`backgroundAssetKey`, or a procedural parchment/grid fallback). Nodes are placed at normalized `(x%, y%)`.
+  * `grid`: a centered, responsive CSS Grid (`cols × rows`, default 6×4) of square/rounded cards (min 72×72 px on iPad) with a 3D CSS `rotateY` flip. `locked`/`available` show the back pattern + `backHintIconKey`; `revealed`/`cleared` show the front icon, terrain border and cleared stamp.
+  * **Party Token:** a distinct animated pawn/badge on `partyCurrentNodeId` that interpolates (300–450 ms ease-out) whenever the party moves.
+* **Bottom Storyteller Preview Banner (18% height):** tapping an `available` (or `revisitable`) node/tile once only **selects** it. The banner shows the node `title`, `storytellerHook`, up to 2 circular `recommendedStats` icons, and a large high-contrast **"Explore / Enter"** button (**"Flip Tile"** in `grid` mode). Confirming moves the token, flips the tile (grid), and transitions to `ENCOUNTER_VIEW` or `CAMP_VIEW`.
+
+```typescript
+export interface MapBoardProps {
+  boardState: MapBoardState;
+  party: CharacterState[];          // = HeroInstance[] in this codebase (DESIGN §12.1)
+  theme: CartridgeThemeConfig;
+  expeditionResource?: {
+    label: string;
+    iconKey: string;
+    current: number;
+    max: number;
+  };
+  selectedNodeId: string | null;
+  onSelectNode: (nodeId: string) => void;      // First tap: focuses node & updates Storyteller banner
+  onConfirmTravel: (nodeId: string) => void;   // Second tap ("Enter / Flip"): moves token & launches encounter/camp
+  onRequestCampOrRetreat: () => void;          // Opens Camp (route) or Early Retreat modal (grid)
+}
 ```
 
 

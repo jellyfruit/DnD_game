@@ -145,28 +145,42 @@ src/modules/<id>/
 
 > SPEC §9 是 David 的地圖附錄。原文在 `export interface MapBoard` 處被截斷，下面 12.1 的 MapBoard 是暫定形狀，David 補上原文後以原文為準。
 
-### 12.1 暫定的 MapBoard 與存檔欄位 ❓
+### 12.1 MapBoardDefinition 與 MapBoardState（從 SPEC §9.6 的 props 推導）
+
+SPEC §9.6 定了 `MapBoardProps`，但沒寫 `MapBoardState`。拆成兩個型別：卡匣裡的靜態定義，和執行時的狀態。
 
 ```ts
-export interface MapBoard {
+/** 卡匣資料（campaign.json 的 mapBoards[]，或 Uncharted 產生器的輸出） */
+export interface MapBoardDefinition {
   id: string;
   layoutType: MapLayoutType;
   title: string;
-  backgroundId: string;          // 走資源解析器，缺圖用 parchmentTintHex 色塊
-  trailIconId?: string;          // 隊伍代幣的足跡（腳印、推進器火花），卡匣提供
-  partyTokenIconId?: string;
+  backgroundAssetKey: string;    // 缺圖時用 theme.parchmentTintHex 畫羊皮紙/格線
+  partyTokenIconKey?: string;
+  trailIconKey?: string;         // 代幣移動時的足跡（腳印、推進器火花）
   startNodeId: string;
   nodes: MapNodeDefinition[];
   rows?: number; cols?: number;  // grid 專用，預設 4 × 6
   flipCost?: number;             // grid 每翻一張消耗的補給，預設 1
-  requiredClues?: number;        // grid Boss 封印需要的目標線索，預設 2
+  requiredClues?: number;        // grid Boss 封印，預設 2；沒有就不顯示線索計數
   regionBonus?: { restoreFocus?: number; restoreSupply?: number; grantItemIds?: string[] };
+}
+
+/** 執行時狀態；MapBoardProps.boardState */
+export interface MapBoardState {
+  definition: MapBoardDefinition;
+  nodeStatus: Record<string, MapNodeStatus>;
+  partyCurrentNodeId: string;
+  objectiveCluesFound: number;
+  completedRegionIds: string[];   // 已觸發過獎勵的地區（避免重複給）
 }
 ```
 
-- 地圖放在 `campaign.json` 的 `mapBoards: MapBoard[]`，章節加 `mapBoardId`。不另開檔案（沿用 §7 的六檔結構）。
-- 存檔新增 `map?: { boardId; nodeStatus: Record<string, MapNodeStatus>; partyNodeId; objectiveClues: number; completedRegions: string[] }` 和 `view: 'map' | 'encounter' | 'camp'`。舊存檔缺欄位時，依 `currentSceneId` 推回所在節點，前面的節點都標 `cleared`。
-- 型別依 SPEC §9.5 放 `src/types/engine.ts` 的 A 區（屬於 SPEC），存檔欄位放 B 區。
+- `CharacterState` 在本專案就是 `HeroInstance`，不另開型別。
+- `selectedNodeId` 是畫面暫存狀態（放 store，不存檔）。
+- 存檔只存 `MapBoardState` 去掉 `definition`、改記 `boardId`，再加 `view: 'map' | 'encounter' | 'camp'`。載入時用 `boardId` 從卡匣找回定義。舊存檔缺欄位時，依 `currentSceneId` 推回所在節點，前面的節點都標 `cleared`。
+- 章節加 `mapBoardId`。型別依 SPEC §9.5/9.6 放 `src/types/engine.ts` 的 A 區；`MapBoardDefinition`、`MapBoardState`、存檔欄位放 B 區。
+- `expeditionResource` 由畫面層組出來：label 用 `theme.supplyLabel`，數值用存檔的 `supply`/`maxSupply`，只有 grid 才傳。
 
 ### 12.2 路線模式怎麼包住現有的章節與場景
 
@@ -203,10 +217,10 @@ playing ─┬─ MAP_VIEW ──點 available 節點/牌──▶ (代幣移動
 ```
 
 - `ENCOUNTER_VIEW` = 第 2 階的舞台 + 說書卷軸，完全不改。
-- iPad 沒有 hover：點一下節點 = 顯示預覽橫幅（說書人提示 + 推薦屬性），橫幅上的大按鈕「Go」才移動。避免孩子誤觸直接進戰鬥。
+- iPad 沒有 hover：點一下 = 選取並顯示預覽橫幅，橫幅上的「Explore / Enter」（grid 為「Flip Tile」）才移動（SPEC §9.6）。畫面比例：狀態列 10%、地圖 72%、橫幅 18%。
 - 營地按鈕：route 模式只在有已解鎖、`revisitable` 的營地節點時出現；grid 模式永遠出現（= Safe Extraction）。❓ 目前 starbell 的營火都在章末，所以第 1 版 route 模式的營地按鈕實際上只在回顧已破章節時有用。
 - ❓ 平移/縮放：6×4 格子和一章 6–8 個節點都放得進 1194×834，建議第一版不做平移縮放（全圖自動縮放貼合畫面），等地圖變大再加。
-- 每個節點/牌最多 2 個小圖示：第 1 個是 `kind` 的類型圖示，第 2 個是 `recommendedStats[0]`；完整推薦屬性顯示在預覽橫幅。觸控區 ≥ 64px。
+- 每個節點/牌最多 2 個小圖示：第 1 個是 `kind` 的類型圖示，第 2 個是 `recommendedStats[0]`；預覽橫幅最多顯示 2 個推薦屬性（SPEC §9.6）。路線節點觸控區 ≥ 64px，格子卡片 ≥ 72px。
 
 ### 12.6 starbell 三章的路線圖（草案）
 
