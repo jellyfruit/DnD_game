@@ -1,0 +1,10 @@
+{
+  "name": "Adventure Engine",
+  "short_name": "Adventure",
+  "display": "standalone",
+  "orientation": "landscape",
+  "start_url": "./",
+  "background_color": "#1b1b2a",
+  "theme_color": "#1b1b2a",
+  "icons": []
+}
