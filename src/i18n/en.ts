@@ -229,6 +229,9 @@ export const en: Record<string, string> = {
   'reason.noUses': 'No uses left. Rest to recharge.',
   'reason.nobodyHurt': 'Nobody is hurt.',
   'reason.noEffect': "That won't help here.",
+  'battle.bubble': 'Bubble',
+  'reason.noPages': 'No magic pages left.',
+  'reason.tooBigForFrog': 'Too big to turn into a frog!',
 
   // Character sheet
   'sheet.open': 'Open character sheet',

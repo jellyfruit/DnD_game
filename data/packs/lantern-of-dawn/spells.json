@@ -1,0 +1,32 @@
+[
+ {
+  "id": "pageFire",
+  "name": "Fire Arrow",
+  "emoji": "🔥",
+  "kind": "auto",
+  "dice": "2d6",
+  "damageType": "fire",
+  "desc": "Magic page: an arrow of fire that never misses. 2d6 fire. Anyone can read it."
+ },
+ {
+  "id": "pageFrost",
+  "name": "Freeze Ray",
+  "emoji": "❄️",
+  "kind": "stun",
+  "desc": "Magic page: freezes a big monster so it skips its next turn, or freezes a small one solid. Anyone can read it."
+ },
+ {
+  "id": "pageBubble",
+  "name": "Bubble Shield",
+  "emoji": "🫧",
+  "kind": "ward",
+  "desc": "Magic page: a bubble around a friend that takes their next hit. Anyone can read it."
+ },
+ {
+  "id": "pageFrog",
+  "name": "Frog Spell",
+  "emoji": "🐸",
+  "kind": "frog",
+  "desc": "Magic page: turns a small monster into a frog, and the fight is over. Too weak for big monsters. Anyone can read it."
+ }
+]

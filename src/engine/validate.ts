@@ -102,6 +102,7 @@ export function validateContent(c: Content): Report {
     if (m.opening && !KNOWN_INTENTS.includes(m.opening)) err(`monster ${m.id}: unknown opening intent "${m.opening}"`);
     if (m.opening && !(m.intents ?? []).includes(m.opening)) err(`monster ${m.id}: opens after "${m.opening}" but never does it`);
     if (m.opening && !has(`opening.${m.id}`)) err(`monster ${m.id}: missing text opening.${m.id}`);
+    if (m.burns && !has(`burn.${m.id}`)) err(`monster ${m.id}: missing text burn.${m.id}`);
     if ((m.opening || m.mimic) && m.kind === 'minion') err(`monster ${m.id}: opening/mimic only work for elites and bosses`);
     if (m.kind !== 'minion' && !m.intents?.length) warn(`monster ${m.id}: elite/boss without an intent pattern`);
     if (m.kind !== 'minion' && !m.rounds) err(`monster ${m.id}: elite/boss needs "rounds"`);
@@ -149,6 +150,12 @@ export function validateContent(c: Content): Report {
     }
     for (const id of Object.keys(ch.resources ?? {})) for (const k of ['label', 'icon']) if (!has(`resource.${id}.${k}`)) err(`${at}: missing text resource.${id}.${k}`);
     for (const l of ch.loot) if (l.type === 'resource' && !has(`dlog.resourceFound.${l.id}`)) err(`${at}: missing text dlog.resourceFound.${l.id}`);
+    for (const def of Object.values(ch.resources ?? {})) {
+      for (const s of def.spells ?? []) {
+        if (!spells.has(s)) err(`${at}: page spell "${s}" doesn't exist`);
+        else if (!has(`page.${s}`)) err(`${at}: missing text page.${s}`);
+      }
+    }
     for (const [id, def] of Object.entries(ch.resources ?? {})) if (def.campfire && !has(`dlog.resourceCampfire.${id}`)) err(`${at}: missing text dlog.resourceCampfire.${id}`);
     for (const pl of ch.plugins ?? []) if (!PLUGINS[pl]) err(`${at}: unknown plugin "${pl}"`);
     if (ch.door) for (const k of ['title', 'text', 'solved', 'wrong', 'forced', 'forceFail']) if (!has(`story.codeDoor.${k}`)) err(`${at}: missing narration story.codeDoor.${k}`);

@@ -112,7 +112,7 @@ export interface Chapter {
   /** The throne room has a symbol-lock door (puzzle) that must be opened first. */
   door?: boolean;
   /** Shared pools for this chapter (lantern light, rune gems...): start, max, and how much a campfire adds. */
-  resources?: Record<string, { start: number; max: number; campfire?: number }>;
+  resources?: Record<string, { start: number; max: number; campfire?: number; spells?: string[] }>;
   /** Chapter plugins to run (ids from plugins.ts), e.g. ["lanternWick"]. */
   plugins?: string[];
   /** Options for plugins. wick = lantern wick segments (default 12). */

@@ -103,7 +103,12 @@ export interface Spell {
   id: string;
   name: string;
   emoji: string;
-  kind: 'attack' | 'save' | 'auto' | 'heal' | 'buff';
+  /**
+   * Page spells (cast by spending a chapter resource, any class, no roll) can also be:
+   * stun (the monster skips its next turn; a small monster is beaten), ward (a friend's next hit is blocked),
+   * frog (a small monster turns into a frog and the fight is won).
+   */
+  kind: 'attack' | 'save' | 'auto' | 'heal' | 'buff' | 'stun' | 'ward' | 'frog';
   dice?: string;
   damageType?: DamageType;
   cantrip?: boolean;
@@ -187,6 +192,8 @@ export interface MonsterDef {
   opening?: IntentType;
   /** Elite/boss: instead of its pattern, it copies the last hero who acted (a strike is copied back at that hero; anything else, it guards). */
   mimic?: boolean;
+  /** Fire on this monster also burns 1 of this chapter resource (a paper dragon burns your magic pages). Needs text "burn.<id>". */
+  burns?: string;
   /** Finale: friends the party made can each be called once as a free team action. */
   friendCards?: boolean;
   /** A turning point: at half HP (or when the bottle is shown) the fight pauses and the party picks how it ends. */

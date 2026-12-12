@@ -1203,7 +1203,7 @@
   ],
   "saveMod": 1,
   "desc": "A dragon folded from old book pages, rustling and flapping around the room. It is as big as a horse.",
-  "hint": "Paper burns easily, but a splash of water makes it droop. Be gentle, and it may help instead.",
+  "hint": "Paper burns easily, but a splash of water makes it droop. Be gentle, and it may help instead. Careful: fire works great, but sparks will burn one of your magic pages too!",
   "endings": {
    "defeated": [
     "The paper dragon crumples into a flutter of pages and drifts to the floor like autumn leaves.",
@@ -1242,7 +1242,8 @@
      "expose"
     ]
    }
-  ]
+  ],
+  "burns": "pages"
  },
  {
   "id": "shadeOfQuill",

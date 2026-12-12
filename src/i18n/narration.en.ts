@@ -415,6 +415,11 @@ export const narrationEn: Record<string, Lines> = {
   'friend.log.expose': ["{friend} points right at the {monster}'s weak spot. Hit it now!"],
   'friend.log.courage': ["{friend} cheers loudly, \"You can do it!\" Everyone feels braver!"],
   'log.stunnedSkip': ['The {monster} shakes its head, confused, and does nothing.'],
+  'log.pageRead': ['{hero} reads the glowing page out loud: {spell}! The page flutters away.'],
+  'log.pageStun': ['Frost crackles over the {monster}. It is frozen stiff and cannot move for a moment!'],
+  'log.bubbleUp': ['A shiny bubble wraps around {hero}. Boing!'],
+  'log.bubblePop': ['POP! The bubble around {hero} bursts and takes the whole hit.'],
+  'log.frogged': ['Poof! The {monster} turns into a small, surprised frog and hops away. Ribbit.'],
   'log.mimic.attack': ['The {monster} copies {hero} exactly, and turns the same strike back toward {hero}!'],
   'log.mimic.guard': ['The {monster} copies {hero} and pulls back, guarding itself.'],
 

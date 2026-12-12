@@ -9,6 +9,7 @@ import {
   spendReroll,
   startBattle,
   isShielded,
+  pageSpellsOf,
   type Action,
   type ActionGroup,
   type ActionOption,
@@ -449,6 +450,7 @@ function heroCard(h: Hero, b: Battle | null): string {
   if (courageOf(h) > 0) tags.push(`💪×${courageOf(h)}`);
   if (b) {
     if (b.dodging.includes(h.id)) tags.push(`💨 ${t('battle.dodging')}`);
+    if (b.warded.includes(h.id)) tags.push(`🫧 ${t('battle.bubble')}`);
     if (b.raging.includes(h.id)) tags.push(`😡 ${t('battle.rage')}`);
     if (b.blessed.includes(h.id)) tags.push(`🙏 ${t('battle.blessed')}`);
     if (b.helped.includes(h.id)) tags.push(`🤝 ${t('battle.helped')}`);
@@ -897,7 +899,7 @@ function handleClick(e: Event): void {
       const p = d.pending;
       if (p?.type !== 'fight') break;
       const heroes = p.heroIds.map((id) => d.heroes.find((h) => h.id === id)!);
-      state.battle = startBattle(getMonster(p.monster), heroes, rng, { oneShot: p.oneShot, resources: d.resources, friends: [...Object.keys(state.campaign?.flags ?? {}).filter((k) => k.startsWith('friend:')).map((k) => k.slice(7)), ...d.friends] });
+      state.battle = startBattle(getMonster(p.monster), heroes, rng, { oneShot: p.oneShot, resources: d.resources, pageSpells: pageSpellsOf(d.chapter.resources), friends: [...Object.keys(state.campaign?.flags ?? {}).filter((k) => k.startsWith('friend:')).map((k) => k.slice(7)), ...d.friends] });
       state.showHint = false;
       state.screen = 'battle';
       break;

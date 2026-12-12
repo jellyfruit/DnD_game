@@ -1161,5 +1161,12 @@
  "weak.lavaSalamander.water.log": "{hero} splashes the {monster} with water. PSSSSSH! Steam billows, and the salamander cools, slow and sleepy. Now it is easy to hit!",
  "opening.clockworkSpider": [
   "After the big bite, the spider's back panel swings open. Its gears are showing! Hit them now!"
+ ],
+ "page.pageFire": "Read page: Fire Arrow 📜{n}",
+ "page.pageFrost": "Read page: Freeze Ray 📜{n}",
+ "page.pageBubble": "Read page: Bubble Shield 📜{n}",
+ "page.pageFrog": "Read page: Frog Spell 📜{n}",
+ "burn.paperDragon": [
+  "A spark jumps from the {monster} and lands on your pile of magic pages. Fwoosh! One page burns up. (-1 📜)"
  ]
 }

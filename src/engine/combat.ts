@@ -28,7 +28,7 @@ export type TalkHow = 'persuade' | 'deceive' | 'intimidate' | 'armWrestle';
 
 export type Action =
   | { type: 'attack'; weapon: string }
-  | { type: 'spell'; spell: string; target?: string }
+  | { type: 'spell'; spell: string; target?: string; /** Cast from a chapter resource (a magic page), not a spell slot. */ page?: string }
   | { type: 'breath' }
   | { type: 'help'; target: string }
   | { type: 'dodge' }
@@ -98,6 +98,10 @@ export interface Battle {
   exposed: boolean;
   /** The monster just did its `opening` move: next round it is exposed. */
   opening: boolean;
+  /** Spells anyone can cast by spending a resource (magic pages). */
+  pageSpells: PageSpells;
+  /** Heroes inside a bubble: their next hit is blocked. */
+  warded: string[];
   /** Mimic monsters: the hero it is copying right now. */
   copying: string | null;
   /** Friend cards already played this fight. */
@@ -123,7 +127,16 @@ export interface Battle {
   salt: number;
 }
 
+/** Resource id → the spells it can cast. */
+export type PageSpells = { resource: string; spells: string[] }[];
+
+/** The page spells a chapter offers (resources that list spells). */
+export function pageSpellsOf(resources?: Record<string, { spells?: string[] }>): PageSpells {
+  return Object.entries(resources ?? {}).filter(([, r]) => r.spells?.length).map(([resource, r]) => ({ resource, spells: r.spells! }));
+}
+
 export interface BattleOptions {
+  pageSpells?: PageSpells;
   oneShot?: boolean;
   resources?: Record<string, number>;
   friends?: string[];
@@ -190,6 +203,8 @@ export function startBattle(monster: MonsterDef, heroes: Hero[], rng: Rng, opts:
     stunned: personality === 'sleepy' && elite,
     exposed: false,
     opening: false,
+    pageSpells: opts.resources ? opts.pageSpells ?? [] : [],
+    warded: [],
     copying: null,
     cardsUsed: [],
     tired: false,
@@ -380,6 +395,31 @@ export function actionOptions(b: Battle): ActionOption[] {
     });
   }
 
+  // --- magic pages: anyone can read one (no roll, no spell slot)
+  for (const ps of b.pageSpells) {
+    const left = b.resources?.[ps.resource] ?? 0;
+    for (const sid of ps.spells) {
+      const sp = getSpell(sid);
+      const damaging = sp.kind === 'auto' || sp.kind === 'attack' || sp.kind === 'save';
+      const targets = sp.kind === 'ward' ? allies.filter((h) => isUp(h) && !b.warded.includes(h.id)).map((h) => h.id) : undefined;
+      let why: string | undefined;
+      if (left <= 0) why = 'reason.noPages';
+      else if (damaging && isShielded(b)) why = 'reason.shielded';
+      else if (sp.kind === 'frog' && elite) why = 'reason.tooBigForFrog';
+      else if (sp.kind === 'ward' && (!elite || !targets!.length)) why = 'reason.noEffect';
+      opts.push({
+        action: { type: 'spell', spell: sid, page: ps.resource, target: targets?.[0] },
+        group: 'magic',
+        labelKey: `page.${sid}`,
+        labelParams: { n: left },
+        icon: sp.emoji,
+        enabled: !why,
+        reasonKey: why,
+        targets: targets && targets.length > 1 ? targets : undefined,
+      });
+    }
+  }
+
   // --- class powers (free actions)
   for (const f of classFeatures(hero)) {
     if (f.passive) continue;
@@ -555,6 +595,7 @@ export function buildCheck(b: Battle, action: Action): CheckSpec | null {
       return spec;
     }
     case 'spell': {
+      if (action.page) return null;
       const sp = getSpell(action.spell);
       if (sp.kind === 'attack') {
         const a = spellAbility(hero);
@@ -696,6 +737,10 @@ function win(b: Battle, outcome: Outcome, key: string, params: LogEvent['params'
 /** Damage to a hero, with Rage, Stone's Endurance and Relentless Endurance. */
 function hurtHero(b: Battle, hero: Hero, dmg: number, rng: Rng, physical = true, type?: string) {
   if (dmg <= 0) return;
+  if (b.warded.includes(hero.id)) {
+    b.warded = b.warded.filter((id) => id !== hero.id);
+    return log(b, 'log.bubblePop', { hero: hero.name }, 'good');
+  }
   if (physical && b.raging.includes(hero.id)) dmg = Math.floor(dmg / 2);
   const fx = fireEffects(hero, 'damageTaken', { damage: dmg, damageType: type, rng });
   if (fx.immune) {
@@ -776,6 +821,19 @@ function resolveMinion(b: Battle, hero: Hero, action: Action, ok: boolean, rng: 
     }
     case 'spell': {
       const sp = getSpell(action.spell);
+      if (action.page) {
+        readPage(b, hero, action);
+        if (sp.damageType === 'fire') burnPage(b);
+        if (sp.kind === 'frog') {
+          b.count = 0;
+          return win(b, 'won', 'log.frogged', name);
+        }
+        if (sp.damageType === 'fire' && m.traits.includes('fireKills')) {
+          b.count = 0;
+          return win(b, 'won', 'log.melted', name);
+        }
+        return kill();
+      }
       if (sp.kind === 'attack') {
         if (sp.damageType === 'fire' && m.traits.includes('fireKills')) {
           b.count = 0;
@@ -854,6 +912,19 @@ function resolveElite(b: Battle, hero: Hero, action: Action, ok: boolean, rng: R
     }
     case 'spell': {
       const sp = getSpell(action.spell);
+      if (action.page) {
+        readPage(b, hero, action);
+        if (sp.kind === 'stun') {
+          b.stunned = true;
+          return log(b, 'log.pageStun', { monster: b.monster.name }, 'good');
+        }
+        if (sp.kind === 'ward') {
+          const t = heroById(b, action.target ?? hero.id);
+          b.warded.push(t.id);
+          return log(b, 'log.bubbleUp', { hero: t.name }, 'good');
+        }
+        return damageMonster(b, hero, rollDamage(sp.dice ?? '2d6', rng), sp.damageType ?? 'force');
+      }
       if (sp.kind === 'attack') {
         if (!ok) {
           log(b, 'log.miss', name, 'bad');
@@ -1074,7 +1145,10 @@ function damageMonster(b: Battle, hero: Hero, dmg: number, type: string) {
     b.enraged = true;
     log(b, 'log.fireAngry', { monster: b.monster.name }, 'bad');
   }
-  if (type === 'fire') burn(b);
+  if (type === 'fire') {
+    burn(b);
+    burnPage(b);
+  }
   b.monsterHp = Math.max(0, b.monsterHp - dmg);
   log(b, 'log.hitMonster', { hero: hero.name, monster: b.monster.name, dmg }, 'good');
   if (b.monsterHp === 0) return win(b, 'won', 'log.defeated', { hero: hero.name, monster: b.monster.name });
@@ -1087,6 +1161,20 @@ function damageMonster(b: Battle, hero: Hero, dmg: number, type: string) {
     b.enraged = true;
     log(b, 'log.enraged', { monster: b.monster.name }, 'bad');
   }
+}
+
+/** Spend the page and say which spell was read. The page flies away afterwards. */
+function readPage(b: Battle, hero: Hero, action: Extract<Action, { type: 'spell' }>) {
+  b.resources![action.page!] = Math.max(0, (b.resources![action.page!] ?? 0) - 1);
+  log(b, 'log.pageRead', { hero: hero.name, spell: getSpell(action.spell).name }, 'good');
+}
+
+/** Fire on a monster made of paper burns one of the party's pages too. */
+function burnPage(b: Battle) {
+  const r = b.monster.burns;
+  if (!r || !b.resources || (b.resources[r] ?? 0) <= 0) return;
+  b.resources[r]--;
+  log(b, `burn.${b.monster.id}`, { monster: b.monster.name }, 'funny');
 }
 
 function useSupportSpell(b: Battle, hero: Hero, action: Extract<Action, { type: 'spell' }>, rng: Rng) {
