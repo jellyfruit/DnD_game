@@ -68,4 +68,18 @@ describe('soundEngine', () => {
     expect(log.oscillators).toBe(before);
     expect(e.level()).toBe(0);
   });
+
+  it('the duck can be switched off: setDucked is remembered but the level stays at 1', () => {
+    const { ctx } = fakeContext();
+    const e = createSoundEngine(() => ctx);
+    e.unlock();
+    e.setDuckEnabled(false);
+    e.setDucked(true);
+    expect(e.isDucked()).toBe(true);
+    expect(e.level()).toBe(1);
+    e.setDuckEnabled(true);
+    expect(e.level()).toBe(DUCK_LEVEL);
+    e.setMuted(true);
+    expect(e.level()).toBe(0);
+  });
 });

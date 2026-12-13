@@ -33,6 +33,19 @@ export interface Traveler {
   souvenirs: { cartridgeId: string; title: string; iconId: string }[];
 }
 
+/** DESIGN: title screen (ui_layout_spec TITLE_VIEW). Read-only look at one cartridge's saves, without leaving the title. */
+export interface TitlePuppet { id: string; name: string; primary: string; secondary: string; badge: string }
+export interface TitleSave {
+  slotId: string;
+  updatedAt: string;
+  heroNames: string[];
+  chapterTitle: string | null;
+  mode: SaveSlotState['mode'];
+  /** Uncharted can start from this save. */
+  unchartedReady: boolean;
+}
+export interface TitlePeek { saves: TitleSave[]; puppets: TitlePuppet[] }
+
 export type Screen = 'select' | 'party' | 'playing';
 
 export interface GameState extends AdventureActions {
@@ -49,6 +62,8 @@ export interface GameState extends AdventureActions {
   /** SPEC §5.3 testing override: Uncharted opens without finishing the campaign (URL ?unlock). */
   unlockOverride: boolean;
   slots: SlotIndexEntry[];
+  /** Table-wide default for new hero drafts; each hero can still change it (title corner menu). */
+  defaultMathMode: MathAssistMode;
   drafts: HeroDraft[];
   /** Solo play: 1 or 2 computer companions. */
   companionCount: 1 | 2;
@@ -64,6 +79,15 @@ export interface GameState extends AdventureActions {
   refreshCartridges(): void;
   selectCartridge(id: string): void;
   backToSelect(): void;
+  setDefaultMathMode(mode: MathAssistMode): void;
+  /** Title screen: saves (newest first) and puppets of a cartridge. Never changes screen or selection. */
+  peekCartridge(id: string): TitlePeek;
+  /** Title screen: continue a save of any cartridge. */
+  continueSaved(cartridgeId: string, slotId: string): void;
+  /** Title screen: start Uncharted from a finished save of any cartridge. */
+  startUnchartedSaved(cartridgeId: string, slotId: string): void;
+  /** Title screen: delete one save of any cartridge. */
+  deleteSaved(cartridgeId: string, slotId: string): void;
   continueSlot(slotId: string): void;
   deleteSlot(slotId: string): void;
 
@@ -130,9 +154,11 @@ export function createGameStore(
     return { ...importTravelerHero(c, { ...d.traveler.hero, name: d.name, quirk: d.quirk }, d.originId, d.roleId, d.id, souvenirs), mathMode: d.mathMode };
   };
 
+  let defaultMath: MathAssistMode = 'math_quiz';
+  const badgeOf = (name: string) => name.trim().slice(0, 2).toUpperCase();
   const blankDraft = (c: StoryCartridge): HeroDraft => {
     const spec = randomHeroSpec(rng, c, newId('hero'));
-    return { id: spec.id, name: spec.name, originId: spec.originId, roleId: spec.roleId, bonusAllocated: emptyStatBlock(), mathMode: 'math_quiz', quirk: spec.quirk ?? '' };
+    return { id: spec.id, name: spec.name, originId: spec.originId, roleId: spec.roleId, bonusAllocated: emptyStatBlock(), mathMode: defaultMath, quirk: spec.quirk ?? '' };
   };
 
   return createStore<GameState>()((set, get) => {
@@ -162,6 +188,7 @@ export function createGameStore(
       expeditionSummary: null,
       unlockOverride,
       slots: [],
+      defaultMathMode: 'math_quiz',
       drafts: [],
       companionCount: 1,
       slot: null,
@@ -178,6 +205,57 @@ export function createGameStore(
       },
 
       backToSelect: () => set({ play: emptyPlay(), screen: 'select', cartridge: null, baseCartridge: null, travelers: [], expeditionSummary: null, drafts: [], slot: null, error: null }),
+
+      setDefaultMathMode(mode) { defaultMath = mode; set({ defaultMathMode: mode }); },
+
+      peekCartridge(id) {
+        const c = registry.get(id);
+        if (!c) return { saves: [], puppets: [] };
+        const mgr = saves(c);
+        const entries = [...mgr.listSlots()].sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0));
+        const list: TitleSave[] = entries.map((e) => ({
+          slotId: e.slotId, updatedAt: e.updatedAt, heroNames: e.heroNames, mode: e.mode,
+          chapterTitle: c.chapters.find((ch) => ch.id === c.scenes[e.currentSceneId]?.chapterId)?.title ?? null,
+          unchartedReady: unchartedUnlocked(c, { campaignCompleted: !!e.campaignCompleted }, get().unlockOverride),
+        }));
+        let party: HeroInstance[] = [];
+        if (entries[0]) {
+          try {
+            const seed = mgr.peekExpeditionSeed(entries[0].slotId);
+            const out = mgr.load(entries[0].slotId, seed === null || !c.unchartedKit ? c : withExpedition(c, seed).cartridge);
+            if (out.ok) party = out.slot.party;
+          } catch { /* a damaged save just shows the ready-made heroes */ }
+        }
+        const toPuppet = (id: string, name: string, v: HeroInstance['visuals']): TitlePuppet => ({ id, name, primary: v.primaryColorHex, secondary: v.secondaryColorHex, badge: badgeOf(name) });
+        const humans = party.filter((h) => !h.isCompanion);
+        const shown = (humans.length > 0 ? humans : party).slice(0, PARTY_MAX);
+        const puppets = shown.length > 0
+          ? shown.map((h) => toPuppet(h.id, h.name, h.visuals))
+          : c.presets.slice(0, PARTY_MAX).map((p) => toPuppet(p.id, p.name, p.visuals));
+        return { saves: list, puppets };
+      },
+
+      continueSaved(cartridgeId, slotId) {
+        const c = registry.get(cartridgeId);
+        if (!c) return set({ error: 'unknown or broken cartridge' });
+        set({ cartridge: c, baseCartridge: c, slots: saves(c).listSlots() });
+        get().continueSlot(slotId);
+        if (get().screen !== 'playing') set({ cartridge: null, baseCartridge: null, slots: [] });
+      },
+
+      startUnchartedSaved(cartridgeId, slotId) {
+        const c = registry.get(cartridgeId);
+        if (!c) return set({ error: 'unknown or broken cartridge' });
+        set({ cartridge: c, baseCartridge: c, slots: saves(c).listSlots() });
+        get().startUncharted(slotId);
+        if (get().screen !== 'playing') set({ cartridge: null, baseCartridge: null, slots: [] });
+      },
+
+      deleteSaved(cartridgeId, slotId) {
+        const c = registry.get(cartridgeId);
+        if (!c) return;
+        saves(c).delete(slotId);
+      },
 
       continueSlot(slotId) {
         const c = get().cartridge;

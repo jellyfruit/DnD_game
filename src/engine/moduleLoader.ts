@@ -549,6 +549,11 @@ export interface CartridgeSummary {
   genreTag: string;
   description: string;
   ageRecommendation: string;
+  version: string;
+  /** Theme colours for the title screen; fall back to neutral greys when the manifest is broken. */
+  accentColorHex: string;
+  secondaryColorHex: string;
+  parchmentTintHex: string;
   ok: boolean;
   diagnostics: Diagnostic[];
 }
@@ -567,7 +572,12 @@ export class CartridgeRegistry {
   list(): CartridgeSummary[] {
     return [...this.entries.entries()].map(([id, e]) => {
       const man = (isObj(e.raw.manifest) ? e.raw.manifest : {}) as Obj;
+      const theme = (isObj(man.theme) ? man.theme : {}) as Obj;
       return {
+        version: isStr(man.version) ? man.version : '',
+        accentColorHex: isStr(theme.accentColorHex) ? theme.accentColorHex : '#8a8aa0',
+        secondaryColorHex: isStr(theme.secondaryColorHex) ? theme.secondaryColorHex : '#4a4a6a',
+        parchmentTintHex: isStr(theme.parchmentTintHex) ? theme.parchmentTintHex : '#2e2e45',
         id,
         title: isStr(man.title) ? man.title : e.key,
         genreTag: isStr(man.genreTag) ? man.genreTag : '',

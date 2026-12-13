@@ -76,9 +76,10 @@ export function createSoundEngine(makeContext: () => AudioLike | null) {
   let master: ReturnType<AudioLike['createGain']> | null = null;
   let muted = false;
   let ducked = false;
+  let duckEnabled = true;
   let noise: unknown = null;
 
-  const level = () => (muted ? 0 : ducked ? DUCK_LEVEL : 1);
+  const level = () => (muted ? 0 : ducked && duckEnabled ? DUCK_LEVEL : 1);
   const applyLevel = () => {
     if (ctx && master) master.gain.setTargetAtTime(level(), ctx.currentTime, 0.03);
   };
@@ -155,6 +156,9 @@ export function createSoundEngine(makeContext: () => AudioLike | null) {
     /** Storyteller ducking: SFX drop to DUCK_LEVEL while the scroll is open for reading. */
     setDucked(v: boolean) { ducked = v; applyLevel(); },
     isDucked: () => ducked,
+    /** Title-menu setting "lower sound while reading" (default on). Off: setDucked is remembered but never lowers the level. */
+    setDuckEnabled(v: boolean) { duckEnabled = v; applyLevel(); },
+    isDuckEnabled: () => duckEnabled,
     /** Level the master gain is heading to (for tests and a UI hint). */
     level,
   };
@@ -173,6 +177,7 @@ export const playSfx = engine.play;
 export const setMuted = engine.setMuted;
 export const isMuted = engine.isMuted;
 export const setDucked = engine.setDucked;
+export const setDuckEnabled = engine.setDuckEnabled;
 
 let installed = false;
 /** Unlocks audio on the first touch or click. Safe to call more than once. */
