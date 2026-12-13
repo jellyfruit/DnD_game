@@ -106,6 +106,7 @@ src/modules/<id>/
 └── assets/
 ```
 
+- `manifest.shortTitle`（選填，2026-12-13 核准）：起始頁卡匣條用的短名稱，沒填就用 `title`。
 - 不另外拆 `stickers.json`，貼紙放在 `items.json`。
 - `StoryCartridge` 型別加上 `entities`、`presets`、`namePool`、`quirkPool`（見 `src/types/engine.ts` 的 B 區）。
 - 場景的 `targetEntity.id` 必須對應到 `entities.json`，載入器會驗證，數值以 entities 為準。

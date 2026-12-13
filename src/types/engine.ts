@@ -349,6 +349,11 @@ export interface TileBoardDefinition {
 // ───────────────────── B. v2 design additions (docs/DESIGN.md) ─────────────────────
 // Interface declaration merging adds optional fields to the spec types above.
 
+/** DESIGN §7: short name for the title-screen cartridge strip; falls back to `title`. */
+export interface CartridgeManifest {
+  shortTitle?: string;
+}
+
 export interface ChoiceSpec {
   /** DESIGN §2: pips removed from the target (or a shield layer) on success. Default 1 when the scene has a target and the choice has a stat. 0 = non-damaging check. */
   damage?: number;

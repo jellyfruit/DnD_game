@@ -112,6 +112,7 @@ export function loadCartridge(input: RawCartridgeFiles): LoadResult {
   d.at('manifest.json');
   const m = isObj(raw.manifest) ? raw.manifest : (d.error('', 'must be an object'), {} as Obj);
   for (const k of ['id', 'version', 'title', 'genreTag'] as const) if (!isStr(m[k])) d.error(k, 'required string');
+  if (m.shortTitle !== undefined && !isStr(m.shortTitle)) d.error('shortTitle', 'must be a string');
   const theme = isObj(m.theme) ? m.theme : (d.error('theme', 'required object'), {} as Obj);
   for (const k of ['originLabel', 'roleLabel', 'vitalityLabel', 'focusPoolLabel', 'supplyLabel', 'hubLabel']) {
     if (!isStr(theme[k])) d.error(`theme.${k}`, 'required string');
@@ -546,9 +547,16 @@ export function createAssetResolver(
 export interface CartridgeSummary {
   id: string;
   title: string;
+  /** Manifest `shortTitle` (DESIGN §7), else `title`. */
+  shortTitle: string;
   genreTag: string;
   description: string;
   ageRecommendation: string;
+  version: string;
+  /** Theme colours for the title screen; fall back to neutral greys when the manifest is broken. */
+  accentColorHex: string;
+  secondaryColorHex: string;
+  parchmentTintHex: string;
   ok: boolean;
   diagnostics: Diagnostic[];
 }
@@ -567,9 +575,15 @@ export class CartridgeRegistry {
   list(): CartridgeSummary[] {
     return [...this.entries.entries()].map(([id, e]) => {
       const man = (isObj(e.raw.manifest) ? e.raw.manifest : {}) as Obj;
+      const theme = (isObj(man.theme) ? man.theme : {}) as Obj;
       return {
+        version: isStr(man.version) ? man.version : '',
+        accentColorHex: isStr(theme.accentColorHex) ? theme.accentColorHex : '#8a8aa0',
+        secondaryColorHex: isStr(theme.secondaryColorHex) ? theme.secondaryColorHex : '#4a4a6a',
+        parchmentTintHex: isStr(theme.parchmentTintHex) ? theme.parchmentTintHex : '#2e2e45',
         id,
         title: isStr(man.title) ? man.title : e.key,
+        shortTitle: isStr(man.shortTitle) && man.shortTitle.trim() ? man.shortTitle : isStr(man.title) ? man.title : e.key,
         genreTag: isStr(man.genreTag) ? man.genreTag : '',
         description: isStr(man.description) ? man.description : '',
         ageRecommendation: isStr(man.ageRecommendation) ? man.ageRecommendation : '',
