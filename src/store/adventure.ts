@@ -81,7 +81,7 @@ export interface PathBanner {
 }
 
 type Get = () => { cartridge: StoryCartridge | null; baseCartridge: StoryCartridge | null; slot: SaveSlotState | null; play: PlayState; travelingTo: string | null };
-type Set = (p: { cartridge?: StoryCartridge | null; expeditionSummary?: ExpeditionSummary | null; slot?: SaveSlotState; play?: PlayState; screen?: 'select' | 'party' | 'playing'; selectedTileId?: string | null; pathBanner?: PathBanner | null; travelingTo?: string | null }) => void;
+type Set = (p: { cartridge?: StoryCartridge | null; expeditionSummary?: ExpeditionSummary | null; slot?: SaveSlotState; play?: PlayState; screen?: 'library' | 'party' | 'playing'; selectedTileId?: string | null; pathBanner?: PathBanner | null; travelingTo?: string | null }) => void;
 
 export interface AdventureActions {
   beginScene(sceneId?: string): void;

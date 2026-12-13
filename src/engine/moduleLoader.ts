@@ -552,6 +552,8 @@ export interface CartridgeSummary {
   genreTag: string;
   description: string;
   ageRecommendation: string;
+  /** Manifest `coverImageId` (asset id); empty when absent. */
+  coverImageId: string;
   version: string;
   /** Theme colours for the title screen; fall back to neutral greys when the manifest is broken. */
   accentColorHex: string;
@@ -587,6 +589,7 @@ export class CartridgeRegistry {
         genreTag: isStr(man.genreTag) ? man.genreTag : '',
         description: isStr(man.description) ? man.description : '',
         ageRecommendation: isStr(man.ageRecommendation) ? man.ageRecommendation : '',
+        coverImageId: isStr(man.coverImageId) ? man.coverImageId : '',
         ok: !!e.result.cartridge,
         diagnostics: e.result.diagnostics,
       };

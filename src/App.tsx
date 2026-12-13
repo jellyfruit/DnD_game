@@ -1,4 +1,5 @@
-import { TitleScreen } from './components/TitleScreen';
+import { CoverScreen } from './components/CoverScreen';
+import { LibraryScreen } from './components/LibraryScreen';
 import { PartyBuilder } from './components/PartyBuilder';
 import { AdventureScreen } from './components/AdventureScreen';
 import { createMemoryStorage, type StorageLike } from './engine/saveManager';
@@ -27,5 +28,6 @@ export function App() {
   useEffect(() => { installAudioUnlock(); installTactileFeel(); }, []);
   if (screen === 'party') return <PartyBuilder store={store} />;
   if (screen === 'playing') return <AdventureScreen store={store} />;
-  return <TitleScreen store={store} storage={storage} />;
+  if (screen === 'library') return <LibraryScreen store={store} />;
+  return <CoverScreen store={store} storage={storage} />;
 }
