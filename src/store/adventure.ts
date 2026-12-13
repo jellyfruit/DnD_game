@@ -1,7 +1,7 @@
 import { completeScene, enterScene, isEnding, levelUpAtHub, useConsumable } from '../engine/adventure';
 import { applyTileFatigue, endExpedition, leaveKind } from '../engine/expeditionEngine';
 import {
-  addAssist, answerQuiz, applyQuizReward, applyVitalityCost, computeCheckBreakdown, finishCheck, freeReroll,
+  addAssist, advanceActionFatigue, answerQuiz, applyQuizReward, applyVitalityCost, computeCheckBreakdown, finishCheck, freeReroll,
   passItem, quizForCheck, rollD20, spendFocus, type Assist, type CheckBreakdown, type CheckResult, type MathQuiz,
   type QuizState,
 } from '../engine/diceEngine';
@@ -21,7 +21,7 @@ export type StageEvent =
   | { kind: 'motion'; who: 'hero' | 'target'; motion: PuppetMotionId }
   | { kind: 'vfx'; spec: VfxSpec; from: 'hero' | 'target' | 'stage'; to: 'hero' | 'target' | 'stage' }
   | { kind: 'float'; who: 'hero' | 'target'; text: string; tone: 'good' | 'bad' | 'info' }
-  | { kind: 'sfx'; name: 'roll' | 'hit' | 'miss' | 'shield' | 'win' | 'tap' | 'wrong' | 'critical' };
+  | { kind: 'sfx'; name: 'roll' | 'hit' | 'miss' | 'shield' | 'shield_break' | 'win' | 'tap' | 'wrong' | 'critical' };
 
 /** Where the player is inside one check. */
 export type CheckPhase = 'prepare' | 'quiz' | 'reveal';
@@ -234,6 +234,7 @@ export function createAdventureActions(
       const input = {
         hero: h, stat: choice.stat!, dc: choice.dc ?? 11, choiceTags: choice.tags ?? [], assists: ck.assists, focusBoost: ck.focusBoost,
         supplyEmpty: supplyIsEmpty(board || undefined, slot),
+        windedEffect: slot.expedition ? ('penalty' as const) : ('disadvantage' as const),
         worldModifiers: slot.expedition ? slot.activeModifiers : undefined,
       };
       const breakdown = computeCheckBreakdown(input);
@@ -437,13 +438,17 @@ export function createAdventureActions(
     if (!result || result.success) {
       events.push({ kind: 'vfx', spec: choice.vfx, from: 'hero', to: play.encounter ? 'target' : 'stage' });
       if (res.effect.kind === 'deflected') events.push({ kind: 'motion', who: 'target', motion: 'shield_up' }, { kind: 'float', who: 'target', text: '?', tone: 'info' }, { kind: 'sfx', name: 'shield' });
-      else if (hit) events.push({ kind: 'float', who: 'target', text: `-${res.damageDealt}`, tone: 'good' }, { kind: 'sfx', name: res.effect.kind === 'shield_hit' ? 'shield' : 'hit' });
+      else if (hit) events.push({ kind: 'float', who: 'target', text: `-${res.damageDealt}`, tone: 'good' }, { kind: 'sfx', name: res.effect.kind === 'shield_hit' ? (res.effect.broken ? 'shield_break' : 'shield') : 'hit' });
       if (res.effect.kind === 'target_hit' && res.effect.defeated) events.push({ kind: 'motion', who: 'hero', motion: 'celebrate' }, { kind: 'sfx', name: 'win' });
     } else {
       events.push({ kind: 'motion', who: 'target', motion: 'lunge' }, { kind: 'float', who: 'hero', text: res.heroVitalityCost ? `-${res.heroVitalityCost}` : '…', tone: 'bad' }, { kind: 'sfx', name: 'miss' });
     }
 
     if (res.heroVitalityCost > 0) slot = patchHero(slot, applyVitalityCost(hero(slot, actor.id)!, res.heroVitalityCost));
+    // Campaign fatigue: a rolled check is a primary action. Same 2+ real heroes rule as Uncharted (nobody to rotate to otherwise).
+    if (!slot.expedition && result && !actor.isCompanion && slot.party.filter((x) => !x.isCompanion).length >= 2) {
+      slot = { ...slot, party: advanceActionFatigue(slot.party, actor.id, cartridge.windedAfterActions) };
+    }
     let clueGranted = false;
     if (res.grantsClueId && !slot.discoveredClueIds.includes(res.grantsClueId)) {
       slot = { ...slot, discoveredClueIds: discoverClue(slot.discoveredClueIds, res.grantsClueId) };

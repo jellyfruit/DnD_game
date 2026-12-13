@@ -35,11 +35,11 @@
 .mb-stat { background: #666; }
 
 /* party token and footprints */
-.mb-token { position: absolute; z-index: 4; width: 44px; height: 44px; transition: left 0.4s ease-out, top 0.4s ease-out; pointer-events: none; filter: drop-shadow(0 4px 2px #0006); }
+.mb-token { position: absolute; z-index: 4; width: 44px; height: 44px; transition: left 350ms ease-out, top 350ms ease-out; pointer-events: none; filter: drop-shadow(0 4px 2px #0006); }
 .mb-token { transform: translate(-50%, -50%); margin: calc(100% / var(--cols) * 0.26) 0 0 calc(100% / var(--cols) * 0.26); }
 .mb-pawn { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; border: 3px solid #fff; font-weight: 900; box-sizing: border-box; }
-.mb-token.moving .mb-pawn { animation: mbhop 0.4s ease-out; }
-@keyframes mbhop { 50% { transform: translateY(-10px); } }
+.mb-token.moving .mb-pawn { animation: mbhop 350ms ease-out; }
+@keyframes mbhop { 50% { transform: translateY(-22px) scale(1.12); } }
 .mb-trail { position: absolute; z-index: 2; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--mb-accent); opacity: 0; animation: mbfoot 0.9s ease-out both; pointer-events: none; }
 @keyframes mbfoot { 0% { opacity: 0.95; transform: scale(1); } 100% { opacity: 0; transform: scale(0.4); } }
 
@@ -50,8 +50,9 @@
 }
 .mb-cell { padding: 5px; min-width: 72px; min-height: 72px; display: grid; }
 .mb-card { padding: 0; background: none; border: 0; border-radius: 14px; width: 100%; height: 100%; min-width: 72px; min-height: 72px; perspective: 700px; }
-.mb-flip { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.3, 1); }
-.mb-card.up .mb-flip { transform: rotateY(180deg); }
+.mb-flip { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 300ms cubic-bezier(0.3, 1.35, 0.5, 1); }
+/* flip: waits for the hop (350ms), 150ms lift, then a brisk 300ms turn with a small overshoot (spec §2) */
+.mb-card.up .mb-flip { transform: rotateY(180deg); transition-delay: 500ms; }
 .mb-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; box-sizing: border-box; overflow: hidden; }
 .mb-face.back {
   background: repeating-linear-gradient(45deg, var(--mb-second) 0 10px, color-mix(in srgb, var(--mb-second) 75%, #000) 10px 20px);
@@ -64,7 +65,9 @@
 .mb-card.locked::after { content: ''; position: absolute; inset: 0; border-radius: 14px; background: radial-gradient(circle, #fff2, transparent 70%); pointer-events: none; }
 .mb-card { position: relative; }
 .mb-card.available .mb-face.back { border-color: var(--mb-ring); animation: mbpulse 1.4s ease-in-out infinite; }
-.mb-card.selected { transform: scale(1.06); z-index: 3; }
+.mb-card { transition: transform 180ms cubic-bezier(0.34, 1.5, 0.5, 1); }
+.mb-card.selected { transform: translateY(-6px) scale(1.06); z-index: 3; animation: mbfocus 1.2s ease-in-out infinite; }
+@keyframes mbfocus { 50% { filter: drop-shadow(0 0 10px var(--mb-ring)); } }
 .mb-card.selected .mb-face.back, .mb-card.selected .mb-face.front { box-shadow: 0 0 0 5px #fff, 0 0 18px 8px var(--mb-ring); }
 .mb-seal { font-size: 0.7rem; font-weight: 800; background: #000a; padding: 2px 8px; border-radius: 999px; text-align: center; }
 .mb-card .mb-badges { top: 4px; right: 4px; }
@@ -77,7 +80,7 @@
 /* Storyteller banner (18%) */
 .mb-banner { background: #f3e7c8; color: #2a2118; border-top: 4px solid #8a6d3b; display: flex; align-items: center; padding: 6px 16px; min-height: 0; }
 .mb-hint { margin: 0 auto; opacity: 0.7; font-size: 1.1rem; font-style: italic; }
-.mb-banner-row { display: flex; align-items: center; gap: 18px; width: 100%; min-height: 0; }
+.mb-banner-row { animation: mbslide 220ms ease-out; display: flex; align-items: center; gap: 18px; width: 100%; min-height: 0; }
 .mb-banner-text { flex: 1; min-width: 0; }
 .mb-banner-text h2 { margin: 0 0 2px; font-size: 1.2rem; }
 .mb-hook { margin: 0; font-size: 1.05rem; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
@@ -109,3 +112,17 @@
 .mb-path-event { display: flex; align-items: center; gap: 14px; width: 100%; }
 .mb-path-event p { margin: 0; font-size: 1.15rem; line-height: 1.3; font-style: italic; flex: 1; }
 .mb-path-event .mb-art, .mb-path-event .mb-glyph { width: 48px; height: 48px; font-size: 2rem; display: grid; place-items: center; }
+
+@keyframes mbslide { from { transform: translateY(40px); opacity: 0; } }
+/* landing dust and reveal burst */
+.mb-dust { position: absolute; z-index: 3; width: 10px; height: 10px; margin: 8px 0 0 -5px; border-radius: 50%; background: #e6dcc4; opacity: 0; animation: mbdust 450ms ease-out both; pointer-events: none; }
+@keyframes mbdust { 0% { opacity: 0.9; transform: translate(0, 0) scale(0.5); } 100% { opacity: 0; transform: translate(calc((var(--i) - 1.5) * 16px), -14px) scale(1.3); } }
+.mb-burst { position: absolute; z-index: 5; width: 0; height: 0; pointer-events: none; --c: var(--mb-accent); }
+.mb-burst.k-encounter, .mb-burst.k-boss { --c: #ff5a4d; }
+.mb-burst.k-treasure_boon { --c: #ffd34e; }
+.mb-burst.k-camp_hub { --c: #ff9a3c; }
+.mb-burst::before { content: ''; position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c) 70%, transparent), transparent 70%); animation: mbpop 450ms ease-out both; }
+.mb-burst i { position: absolute; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); animation: mbspark 450ms ease-out both; }
+@keyframes mbpop { from { transform: scale(0.3); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
+@keyframes mbspark { from { transform: rotate(var(--a)) translateY(0); opacity: 1; } to { transform: rotate(var(--a)) translateY(-46px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mb-card.selected { animation: none; } }

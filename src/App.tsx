@@ -3,6 +3,9 @@ import { PartyBuilder } from './components/PartyBuilder';
 import { AdventureScreen } from './components/AdventureScreen';
 import { createMemoryStorage, type StorageLike } from './engine/saveManager';
 import { createRegistry } from './modules';
+import { useEffect } from 'react';
+import { installAudioUnlock } from './engine/soundEngine';
+import { installTactileFeel } from './components/tactile';
 import { createGameStore, useGame } from './store/gameStore';
 
 function browserStorage(): StorageLike {
@@ -16,10 +19,11 @@ function browserStorage(): StorageLike {
   }
 }
 
-const store = createGameStore(createRegistry(), browserStorage(), Math.random, Date.now, 450, typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('unlock'));
+const store = createGameStore(createRegistry(), browserStorage(), Math.random, Date.now, 1250, typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('unlock'));
 
 export function App() {
   const screen = useGame(store, (s) => s.screen);
+  useEffect(() => { installAudioUnlock(); installTactileFeel(); }, []);
   if (screen === 'party') return <PartyBuilder store={store} />;
   if (screen === 'playing') return <AdventureScreen store={store} />;
   return <CartridgeSelector store={store} />;

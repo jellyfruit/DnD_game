@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  abilityModifier, addAssist, advanceFatigue, answerQuiz, applyQuizReward, applyVitalityCost, assistBonus,
+  abilityModifier, addAssist, advanceActionFatigue, advanceFatigue, answerQuiz, applyQuizReward, applyVitalityCost, assistBonus,
   combineRollMode, computeCheckBreakdown, itemsGrantingAdvantage, difficultyStars, freeReroll, generateMathQuiz, giveItem, passItem,
   resolveCheck, rollD20, spendFocus, swapItems, allHeroesAtFloor, clearWinded,
 } from '../src/engine/diceEngine';
@@ -279,6 +279,29 @@ describe('vitality floor and fatigue', () => {
     party = advanceFatigue(party, 'h1');
     expect(party[0]).toMatchObject({ consecutiveLeadTiles: 0, isWinded: false });
     expect(party[1].consecutiveLeadTiles).toBe(1);
+  });
+  it('campaign: 2 primary actions in a row make the actor Winded; a teammate acting rests them; threshold is configurable', () => {
+    let party = [mkHero(0), mkHero(1)];
+    party = advanceActionFatigue(party, 'h0');
+    expect(party[0].isWinded).toBe(false);
+    party = advanceActionFatigue(party, 'h0');
+    expect(party[0]).toMatchObject({ consecutiveLeadTiles: 2, isWinded: true });
+    party = advanceActionFatigue(party, 'h1');
+    expect(party[0]).toMatchObject({ consecutiveLeadTiles: 0, isWinded: false });
+    let three = [mkHero(0), mkHero(1)];
+    three = advanceActionFatigue(advanceActionFatigue(three, 'h0', 3), 'h0', 3);
+    expect(three[0].isWinded).toBe(false);
+    expect(advanceActionFatigue(three, 'h0', 3)[0].isWinded).toBe(true);
+  });
+  it('a Winded hero acting in the campaign has Disadvantage and no -1; Uncharted keeps the -1', () => {
+    const h = mkHero(0, { isWinded: true });
+    const camp = computeCheckBreakdown({ hero: h, stat: 'might', dc: 10, windedEffect: 'disadvantage' });
+    expect(camp.mode).toBe('disadvantage');
+    expect(camp.disadvantageSources).toContain('winded');
+    expect(camp.windedPenalty).toBe(0);
+    const run = computeCheckBreakdown({ hero: h, stat: 'might', dc: 10 });
+    expect(run.mode).toBe('normal');
+    expect(run.windedPenalty).toBe(-1);
   });
   it('a recovery item clears Winded', () => {
     expect(clearWinded(mkHero(0, { isWinded: true, consecutiveLeadTiles: 3 }))).toMatchObject({ isWinded: false, consecutiveLeadTiles: 0 });

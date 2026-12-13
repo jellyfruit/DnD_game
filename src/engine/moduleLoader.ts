@@ -422,6 +422,7 @@ export function loadCartridge(input: RawCartridgeFiles): LoadResult {
     presets,
     namePool,
     quirkPool,
+    ...(typeof rs.windedAfterActions === 'number' && rs.windedAfterActions >= 1 ? { windedAfterActions: Math.floor(rs.windedAfterActions) } : {}),
   };
   return { cartridge, diagnostics: d.list, errors, warnings };
 }

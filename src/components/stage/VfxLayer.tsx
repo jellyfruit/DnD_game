@@ -22,13 +22,13 @@ function Projectile({ v }: { v: VfxInstance }) {
       const t = i / 8;
       return { transform: `translate(${from.x + (to.x - from.x) * t}px, ${from.y + (to.y - from.y) * t - Math.sin(Math.PI * t) * lift}px) scale(${1 + 0.3 * Math.sin(Math.PI * t)})`, opacity: i === 8 ? 0.2 : 1 };
     });
-    el.animate(frames, { duration: 520, easing: 'ease-in', fill: 'forwards' });
+    el.animate(frames, { duration: 400, easing: 'ease-in', fill: 'forwards' });
   }, [v]);
   return <div ref={ref} className="vfx vfx-projectile" style={{ background: v.spec.colorHex, boxShadow: `0 0 18px ${v.spec.colorHex}` }}>{v.spec.iconId ? glyphFor(v.spec.iconId) : ''}</div>;
 }
 
 /** Draws every active effect. Positions are in stage pixels; effects remove themselves via the owner's timers. */
-export function VfxLayer({ items, floats }: { items: VfxInstance[]; floats: FloatInstance[] }) {
+export function VfxLayer({ items, floats, breaks = [] }: { items: VfxInstance[]; floats: FloatInstance[]; breaks?: { id: number; at: Point }[] }) {
   return (
     <div className="vfx-layer" aria-hidden="true">
       {items.map((v) => {
@@ -45,6 +45,11 @@ export function VfxLayer({ items, floats }: { items: VfxInstance[]; floats: Floa
         }
         return null; // screen_shake is applied to the stage element itself
       })}
+      {breaks.map((b) => (
+        <div key={b.id} className="shield-break" style={{ left: b.at.x, top: b.at.y - 40 }}>
+          <i className="half l" /><i className="half r" />
+        </div>
+      ))}
       {floats.map((f) => (
         <div key={f.id} className={`float float-${f.tone}`} style={{ left: f.at.x, top: f.at.y - 90 }}>{f.text}</div>
       ))}

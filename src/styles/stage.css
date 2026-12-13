@@ -28,20 +28,50 @@
 .puppet-motion { height: 100%; }
 .puppet-svg { height: 100%; width: auto; overflow: visible; filter: drop-shadow(0 4px 0 #0005); }
 .puppet.face-left .puppet-svg { transform: scaleX(-1); }
-.puppet-motion { transform-origin: 50% 100%; }
+.puppet-motion { transform-origin: 50% 100%; position: relative; }
+.puppet-react { height: 100%; position: relative; }
+.puppet-target .puppet-motion { animation-delay: -1.2s; } /* breathing out of step with the hero (spec §4) */
+.side .puppet { pointer-events: auto; }
+/* slash arc on a lunge */
+.puppet[data-motion='lunge'] .puppet-motion::after { content: ''; position: absolute; top: 12%; right: -34px; width: 80px; height: 80px; border-radius: 50%; border-right: 9px solid #fffd; opacity: 0; animation: slash 1.2s ease-out; pointer-events: none; }
+.puppet.face-left[data-motion='lunge'] .puppet-motion::after { right: auto; left: -34px; border-right: 0; border-left: 9px solid #fffd; }
+@keyframes slash { 0%, 50% { opacity: 0; transform: rotate(-40deg) scale(0.6); } 58% { opacity: 1; transform: rotate(10deg) scale(1.1); } 80%, 100% { opacity: 0; transform: rotate(40deg) scale(1.2); } }
+/* hit: 100ms white flash + 24px recoil (spec §4.3) */
+.puppet-react[data-reaction='hit'] { animation: recoil 550ms ease-out; }
+.puppet-hero .puppet-react[data-reaction='hit'] { --recoil: -24px; }
+.puppet-target .puppet-react[data-reaction='hit'] { --recoil: 24px; }
+@keyframes recoil { 0% { filter: brightness(8) saturate(0); transform: none; } 18% { filter: none; transform: translateX(var(--recoil)); } 100% { filter: none; transform: none; } }
+/* tag-in: bounce in from the left with dust (350ms) */
+.puppet-react[data-reaction='tagin'] { animation: tagin 350ms cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+@keyframes tagin { from { transform: translateX(-140px); opacity: 0; } 60% { opacity: 1; } to { transform: none; } }
+.dust { position: absolute; bottom: 4px; left: calc(30% + var(--i) * 12%); width: 12px; height: 12px; border-radius: 50%; background: #e6dcc4; opacity: 0; animation: dust 500ms 120ms ease-out both; pointer-events: none; }
+@keyframes dust { 0% { opacity: 0.9; transform: translate(0, 0) scale(0.5); } 100% { opacity: 0; transform: translate(calc((var(--i) - 1.5) * 14px), -26px) scale(1.4); } }
+.puppet-leaving { position: absolute; inset: auto 0 0 0; height: 60%; display: flex; justify-content: center; animation: slideout 350ms ease-in both; pointer-events: none; }
+.puppet-leaving .puppet { height: 100%; }
+@keyframes slideout { to { transform: translateX(-160px); opacity: 0; } }
+/* idle touch toy */
+.puppet-react[data-reaction='wobble'] { animation: poke 500ms ease-in-out; transform-origin: 50% 100%; }
+@keyframes poke { 20% { transform: rotate(-7deg) scale(1.04); } 45% { transform: rotate(6deg); } 70% { transform: rotate(-3deg); } }
+/* shield break: the icon splits and the halves drift apart */
+.shield-break { position: absolute; width: 56px; height: 64px; margin-left: -28px; }
+.shield-break .half { position: absolute; inset: 0; background: #cfe4ff; border: 3px solid #fff; clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%); animation: halfL 800ms ease-out forwards; }
+.shield-break .half.l { clip-path: polygon(0 0, 52% 0, 44% 40%, 56% 70%, 50% 100%, 0 55%); }
+.shield-break .half.r { clip-path: polygon(52% 0, 100% 0, 100% 55%, 50% 100%, 56% 70%, 44% 40%); animation-name: halfR; }
+@keyframes halfL { to { transform: translate(-36px, 26px) rotate(-24deg); opacity: 0; } }
+@keyframes halfR { to { transform: translate(36px, 26px) rotate(24deg); opacity: 0; } }
 .puppet[data-motion='idle'] .puppet-motion { animation: bob 2.4s ease-in-out infinite; }
-.puppet[data-motion='lunge'] .puppet-motion { animation: lunge-r 0.5s ease-out; }
+.puppet[data-motion='lunge'] .puppet-motion { animation: lunge-r 1.2s ease-in-out; }
 .puppet.face-left[data-motion='lunge'] .puppet-motion { animation-name: lunge-l; }
-.puppet[data-motion='cast_channel'] .puppet-motion { animation: cast 0.6s ease-in-out; }
+.puppet[data-motion='cast_channel'] .puppet-motion { animation: cast 1.2s ease-in-out; }
 .puppet[data-motion='shield_up'] .puppet-motion { animation: shield 0.5s ease-out; }
 .puppet[data-motion='sneak'] .puppet-motion { animation: sneak 0.6s ease-in-out; }
 .puppet[data-motion='investigate'] .puppet-motion { animation: investigate 0.6s ease-in-out; }
 .puppet[data-motion='celebrate'] .puppet-motion { animation: celebrate 0.6s ease-out; }
 .puppet[data-motion='stumble'] .puppet-motion { animation: stumble 0.6s ease-in-out; }
 @keyframes bob { 50% { transform: translateY(-5px) rotate(1deg); } }
-@keyframes lunge-r { 40% { transform: translateX(110px) rotate(8deg); } 100% { transform: none; } }
-@keyframes lunge-l { 40% { transform: translateX(-110px) rotate(-8deg); } 100% { transform: none; } }
-@keyframes cast { 30% { transform: translateY(-14px) scale(1.1); } 60% { transform: translateY(-14px) scale(1.14) rotate(-4deg); } 100% { transform: none; } }
+@keyframes lunge-r { 21% { transform: translateX(-14px) scaleX(0.95); } 54% { transform: translateX(80px) rotate(6deg); } 68% { transform: translateX(80px) rotate(6deg); } 100% { transform: none; } }
+@keyframes lunge-l { 21% { transform: translateX(14px) scaleX(0.95); } 54% { transform: translateX(-80px) rotate(-6deg); } 68% { transform: translateX(-80px) rotate(-6deg); } 100% { transform: none; } }
+@keyframes cast { 21% { transform: translateX(-14px) scaleX(0.95); } 40% { transform: translateY(-14px) scale(1.1); } 60% { transform: translateY(-14px) scale(1.14) rotate(-4deg); } 100% { transform: none; } }
 @keyframes shield { 30% { transform: scale(1.12, 0.92); filter: brightness(1.4); } 100% { transform: none; } }
 @keyframes sneak { 40% { transform: scaleY(0.78) translateX(20px); opacity: 0.6; } 100% { transform: none; } }
 @keyframes investigate { 25% { transform: rotate(-8deg) translateX(-8px); } 60% { transform: rotate(8deg) translateX(8px); } 100% { transform: none; } }
@@ -100,7 +130,7 @@
 .ending .row { justify-content: center; }
 
 /* Check panel */
-.check-scroll { padding: 8px 16px; overflow: hidden; }
+.check-scroll { padding: 8px 16px; overflow: visible; z-index: 9; }
 .check-panel { display: flex; flex-direction: column; gap: 6px; height: 100%; }
 .check-head { display: flex; gap: 12px; align-items: center; font-size: 1.1rem; }
 .check-body { flex: 1; display: flex; gap: 18px; align-items: center; justify-content: space-between; min-height: 0; }
@@ -109,16 +139,38 @@
 .check-scroll button:not(.primary) { background: #fffaf0; color: #2a2118; border-color: #8a6d3b; }
 .check-scroll .chip { background: #e5d4a8; border-color: #8a6d3b; color: #2a2118; }
 .dice { display: flex; gap: 10px; align-items: center; }
-.die { width: 84px; height: 84px; display: grid; place-items: center; font-size: 2.2rem; font-weight: 900; color: #fff; background: #5b3fa5; clip-path: polygon(50% 0, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%); animation: tumble 0.7s ease-out; }
-.die.kept { background: #d28b0a; transform: scale(1.1); }
-.die.dropped { opacity: 0.45; }
-@keyframes tumble { 0% { transform: rotate(-540deg) scale(0.2); } 100% { transform: none; } }
+.dice { position: relative; }
+.die { width: 84px; height: 84px; display: grid; place-items: center; font-size: 2.2rem; font-weight: 900; color: #fff; background: #5b3fa5; clip-path: polygon(50% 0, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%); transition: transform 250ms cubic-bezier(0.34, 1.5, 0.5, 1), opacity 250ms, background 250ms; }
+/* 900ms tumble with decelerating bounce ticks (spec 3.1) */
+.die.tumbling { animation: tumble 900ms cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+@keyframes tumble { 0% { transform: translateY(-60px) rotate(-540deg) scale(0.6); } 30% { transform: translateY(0) rotate(-300deg) scale(1); } 45% { transform: translateY(-26px) rotate(-200deg); } 62% { transform: translateY(0) rotate(-90deg); } 76% { transform: translateY(-10px) rotate(-30deg); } 88% { transform: translateY(0) rotate(8deg); } 100% { transform: none; } }
+.die.kept { background: #d28b0a; transform: scale(1.2); filter: drop-shadow(0 0 10px var(--mb-accent, #ffd34e)); }
+.die.dropped { opacity: 0.35; transform: scale(0.8); }
+.dice.nat20 { animation: hitstop 150ms steps(1) both; }
+@keyframes hitstop { from { filter: brightness(1.6); } to { filter: none; } }
+.dice.nat20 .die { background: #e0a000; }
+.crit-burst { position: absolute; left: 50%; top: 50%; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; background: radial-gradient(circle, #fff6b8 0%, #ffd34e 35%, #ffd34e00 70%); animation: critburst 700ms 150ms ease-out both; pointer-events: none; }
+@keyframes critburst { from { transform: scale(0.3); opacity: 1; } to { transform: scale(3.2); opacity: 0; } }
+.dice.nat1 .die { animation: wobble 700ms ease-in-out; }
+@keyframes wobble { 15% { transform: rotate(-14deg); } 35% { transform: rotate(12deg); } 55% { transform: rotate(-8deg); } 75% { transform: rotate(5deg); } }
+.fumble-icon { position: absolute; top: -20px; right: -14px; font-size: 1.8rem; animation: rise 1.2s ease-out forwards; pointer-events: none; }
 .die-note { font-weight: 700; }
 .quiz { display: flex; flex-direction: column; gap: 6px; align-items: center; }
 .equation { font-size: 1.8rem; font-weight: 800; }
 .quiz-options { display: flex; gap: 12px; }
 .quiz-option { font-size: 1.9rem; min-width: 96px; min-height: 64px; font-weight: 800; }
-.quiz-option.wrong { animation: shake 0.4s; opacity: 0.4; }
+.quiz-option.wrong { animation: wrongshake 300ms; opacity: 0.4; }
+.quiz-option.ok { animation: okflash 250ms ease-out both; }
+@keyframes wrongshake { 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); } }
+@keyframes okflash { from { background: #2fbf71; } to { background: #2fbf71; transform: scale(1.1); } }
+.mod-fly { display: inline-block; animation: modfly 300ms cubic-bezier(0.3, 0.8, 0.4, 1) both; }
+@keyframes modfly { from { transform: translate(60px, -40px) scale(1.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.reveal { position: relative; }
+.reveal .snap { display: inline-block; animation: snap 250ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes snap { from { transform: scale(0.4); } }
+/* the sum fires an energy beam up at the hero on the stage */
+.energy-beam { position: absolute; left: 18%; bottom: 100%; width: 10px; height: 0; border-radius: 6px; background: linear-gradient(0deg, #ffd34e, #fff6b8); box-shadow: 0 0 14px #ffd34e; pointer-events: none; transform-origin: bottom; animation: beam 200ms 250ms ease-out both; }
+@keyframes beam { 0% { height: 0; opacity: 1; } 100% { height: 38vh; opacity: 1; } }
 .reveal { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; flex: 1; justify-content: space-between; }
 .verdict { font-size: 1.8rem; font-weight: 900; }
 .reveal.win .verdict { color: #1d7a34; } .reveal.lose .verdict { color: #a33a2a; }

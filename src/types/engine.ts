@@ -394,6 +394,8 @@ export interface ArchetypePreset {
 
 /** DESIGN §7: ruleset.json extras used by the randomizer. */
 export interface StoryCartridge {
+  /** Campaign fatigue (David 2026-12-13): primary actions in a row before the acting hero is Winded. Default 2. */
+  windedAfterActions?: number;
   entities: EntityDefinition[];
   presets: ArchetypePreset[];
   namePool: string[];
