@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { playSfx } from '../../engine/soundEngine';
 import type { CheckBreakdown, D20Roll } from '../../engine/diceEngine';
 import { computeCheckBreakdown, difficultyStars, canFreeReroll } from '../../engine/diceEngine';
@@ -73,6 +73,15 @@ export function CheckPanel({ cartridge, hero, choice, session, onRoll, onCancel,
   const [settledKey, setSettledKey] = useState<string | null>(null);
   const [okPick, setOkPick] = useState<number | null>(null);
   const locked = session.phase !== 'prepare' && settledKey !== rollKey;
+  // Math-to-action chain: a right answer that wins the check hands straight to the action animation after the
+  // sum snaps (~450ms). A failed check keeps the reveal so the free re-roll stays reachable.
+  const committed = useRef(false);
+  const autoGo = session.phase === 'reveal' && !!session.quiz && !!result?.success;
+  useEffect(() => {
+    if (!autoGo) return;
+    const id = setTimeout(() => { if (!committed.current) { committed.current = true; onContinue(); } }, 450);
+    return () => clearTimeout(id);
+  }, [autoGo]); // eslint-disable-line react-hooks/exhaustive-deps
   const pick = (n: number) => {
     if (n === session.quiz?.target) {
       setOkPick(n);
@@ -131,7 +140,7 @@ export function CheckPanel({ cartridge, hero, choice, session, onRoll, onCancel,
               </div>
               <div className={`check-actions${locked ? ' action-lock' : ''}`}>
                 {!session.rerolled && canFreeReroll(hero) && <button onClick={onReroll}>{t.freeReroll}</button>}
-                <button className="primary big" onClick={onContinue} data-testid="continue">{t.next} ▶</button>
+                <button className="primary big" onClick={() => { if (!committed.current) { committed.current = true; onContinue(); } }} data-testid="continue">{t.next} ▶</button>
               </div>
             </div>
           )}

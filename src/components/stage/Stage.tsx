@@ -209,7 +209,7 @@ export function Stage(p: StageProps) {
       <div className="stage-title">{scene.title}{scene.isHubCheckpoint && <span className="token">{cartridge.manifest.theme.hubLabel}</span>}</div>
 
       {scene.hotspots.map((h) => (
-        <button key={h.id} className="hotspot" style={{ left: pct(h.xPercent), top: pct(h.yPercent) }} aria-label={h.label} title={h.label} onClick={() => p.onHotspot(h.id)}>
+        <button key={h.id} className={`hotspot${fx.busy ? ' action-lock' : ''}`} style={{ left: pct(h.xPercent), top: pct(h.yPercent) }} aria-label={h.label} title={h.label} onClick={() => p.onHotspot(h.id)}>
           <span>{h.label.slice(0, 1)}</span>
         </button>
       ))}
@@ -263,7 +263,7 @@ export function Stage(p: StageProps) {
 
       <VfxLayer items={fx.vfx} floats={fx.floats} breaks={fx.breaks} />
 
-      <div className="dock">
+      <div className={`dock${fx.busy ? ' action-lock' : ''}`}>
         {slot.party.map((h) => (
           <HeroCard key={h.id} hero={h} cartridge={cartridge} active={h.id === activeHero.id} activeCount={slot.party.length}
             canSwitch={p.canSwitch} canAssist={p.canAssist} assisting={p.assisting.includes(h.id)}

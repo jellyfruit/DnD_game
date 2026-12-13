@@ -27,8 +27,9 @@ export function StoryScroll({ cartridge, scene, slot, outcome, hero, pendingNext
   onChoose(c: ChoiceSpec): void; onNext(): void; onMenu(): void; onRestart(): void;
 }) {
   const [open, setOpen] = useState(true);
-  // Storyteller ducking (spec §5): sound effects drop to 30% while the scroll is open for reading.
-  useEffect(() => { setDucked(open); return () => setDucked(false); }, [open]);
+  // Storyteller ducking (spec §5): sound effects drop to 30% while the scroll is open and nothing is animating; any tap that starts play restores them first.
+  useEffect(() => { setDucked(open && !locked); return () => setDucked(false); }, [open, locked]);
+  const act = (fn: () => void) => () => { setDucked(false); fn(); };
   const stats = cartridge.manifest.stats;
   return (
     <section className={`scroll${open ? '' : ' collapsed'}`} data-testid="scroll">
@@ -46,7 +47,7 @@ export function StoryScroll({ cartridge, scene, slot, outcome, hero, pendingNext
           <div className={`actions${locked ? ' action-lock' : ''}`}>
             {outcome && <div className="outcome" role="status" data-testid="outcome">{outcomeLine(outcome, cartridge, scene.targetEntity?.name)}</div>}
             {pendingNext ? (
-              <button className="primary big choice" onClick={onNext} data-testid="next-scene">{t.next} ▶</button>
+              <button className="primary big choice" onClick={act(onNext)} data-testid="next-scene">{t.next} ▶</button>
             ) : isEnding(scene) ? (
               <div className="ending">
                 <strong>{t.theEnd}</strong>
@@ -59,7 +60,7 @@ export function StoryScroll({ cartridge, scene, slot, outcome, hero, pendingNext
                 const stat = c.stat ? stats[c.stat] : null;
                 const gear = c.stat ? itemsGrantingAdvantage(hero, c.tags ?? []) : [];
                 return (
-                  <button key={c.id} className="choice" disabled={locked || !avail.available} onClick={() => onChoose(c)} data-testid={`choice-${c.id}`}>
+                  <button key={c.id} className="choice" disabled={locked || !avail.available} onClick={act(() => onChoose(c))} data-testid={`choice-${c.id}`}>
                     {stat ? <span className="stat-badge" style={{ background: stat.colorHex }}>{stat.shortCode}</span> : <span className="stat-badge story">→</span>}
                     <span className="choice-label">{c.label}</span>
                     {c.dc !== undefined && c.stat && <span className="stars" title={`${t.target} ${c.dc}`}>{'★'.repeat(difficultyStars(c.dc))}</span>}
