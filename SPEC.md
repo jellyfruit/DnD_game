@@ -115,5 +115,6 @@ Read this core file first. Open ONLY the file for the task at hand; do not read 
 | feel | `docs/spec/game_feel_spec.md` | ONLY for game-feel/animation/audio work: touch spring, tile-flip/dice/battle timings, procedural Web Audio |
 | art | `docs/spec/art_asset_spec.md` | ONLY for art/puppet/asset work: PuppetRig layers, canvas/anchor rules, missing-asset fallback |
 | layout | `docs/spec/ui_layout_spec.md` | ONLY for screen/layout work: MAP_VIEW, ENCOUNTER_VIEW, CAMP_VIEW iPad landscape zones |
+| layout-priority | `docs/spec/layout_priority_spec.md` | ONLY for responsive work: iPad landscape primary; desktop max-width; mobile 100dvh/safe-area/no overflow |
 
 Sections 1, 2, 3 and 6 stay in this file.
