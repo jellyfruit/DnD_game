@@ -1,17 +1,15 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { canLevelUp } from '../engine/heroBuilder';
-import { heroesReadyToLevel } from '../engine/adventure';
 import { playSfx } from '../engine/soundEngine';
 import type { GameStore } from '../store/gameStore';
 import { useGame } from '../store/gameStore';
-import type { HeroInstance, StoryCartridge } from '../types/engine';
+import type { HeroInstance, StoryCartridge, UniversalStatKey } from '../types/engine';
 import { t } from '../ui-text/en';
-import { HeroCard } from './HeroCard';
 import { LevelUpPanel, StickerAlbum } from './HubPanels';
 import { Puppet } from './stage/Puppet';
 import '../styles/campfire.css';
 
-type Tab = 'rest' | 'gear' | 'level' | 'album';
+const STAT_KEYS: UniversalStatKey[] = ['might', 'agility', 'grit', 'logic', 'sense', 'charm'];
 const badgeOf = (name: string) => name.trim().slice(0, 2).toUpperCase();
 const WALK_STAGGER_MS = 400;
 
@@ -49,11 +47,13 @@ export function CampfireScreen({ store }: { store: GameStore }) {
   const notice = useGame(store, (s) => s.play.notice);
   const g = store.getState();
   const { theme } = cartridge.manifest;
-  const ready = heroesReadyToLevel(slot.party);
-  const [tab, setTab] = useState<Tab>(mode === 'hub' && ready.length > 0 ? 'level' : 'rest');
-  const [cardId, setCardId] = useState<string | null>(null);
+  const [heroId, setHeroId] = useState<string | null>(null);
   const stars = useStars(46);
   useEffect(() => { playSfx('crackle'); }, []);
+  // Phones: the panel sits below the fire, so bring a freshly opened hero page into view.
+  useEffect(() => {
+    if (heroId && window.matchMedia('(max-width: 760px), (max-aspect-ratio: 1/1)').matches) document.querySelector('.camp-panel')?.scrollIntoView?.({ block: 'start' });
+  }, [heroId]);
 
   const scene = cartridge.scenes[slot.currentSceneId];
   const chapter = cartridge.chapters.find((c) => c.id === scene?.chapterId) ?? cartridge.chapters.find((c) => c.sceneIds.includes(slot.currentSceneId));
@@ -61,14 +61,7 @@ export function CampfireScreen({ store }: { store: GameStore }) {
   const intro = chapter ? cartridge.campIntros?.[chapter.id] : undefined;
   const party = [...slot.party.filter((h) => !h.isCompanion), ...slot.party.filter((h) => h.isCompanion)];
   const style = { '--paper': theme.parchmentTintHex, '--accent': theme.accentColorHex } as CSSProperties;
-  const cardHero = party.find((h) => h.id === cardId);
-
-  const tabs: { id: Tab; icon: string; title: string; sub: string; on?: boolean }[] = [
-    { id: 'rest', icon: '🔥', title: t.campRest, sub: mode === 'recap' ? t.campRestRecap : mode === 'hub' ? `${t.campRestHub} · ${t.campSaved}` : t.campSaved },
-    { id: 'gear', icon: '🎒', title: t.campGear, sub: t.campGearSub },
-    { id: 'level', icon: '⭐', title: t.campLevelUp, sub: ready.length > 0 ? t.campHeroReady(ready.length) : t.campLevelUpNone, on: ready.length > 0 },
-    { id: 'album', icon: '📒', title: t.stickerAlbum, sub: `${slot.unlockedStickerIds.length} / ${cartridge.stickers.length}` },
-  ];
+  const selected = party.find((h) => h.id === heroId);
 
   return (
     <main className={`campfire mode-${mode}`} style={style} data-testid="campfire" data-mode={mode}>
@@ -93,7 +86,7 @@ export function CampfireScreen({ store }: { store: GameStore }) {
           return (
             <div key={h.id} className="camp-seat" style={{ left: `${pos.left}%`, top: `${pos.top}%`, zIndex: Math.round(pos.top) }} data-testid={`seat-${h.id}`}>
               <div className="camp-seat-in" style={{ animationDelay: mode === 'new' ? `${i * WALK_STAGGER_MS}ms` : '0ms' }} data-walk={mode === 'new' ? 'yes' : 'no'}>
-                <button className="camp-puppet" onClick={() => setCardId(h.id)} aria-label={`${t.campHeroCard}: ${h.name}`} data-testid={`puppet-${h.id}`}>
+                <button className={`camp-puppet${h.id === heroId ? ' sel' : ''}`} aria-pressed={h.id === heroId} onClick={() => setHeroId(h.id === heroId ? null : h.id)} aria-label={`${t.campHeroCard}: ${h.name}`} data-testid={`puppet-${h.id}`}>
                   {lv && <span className="camp-lv" data-testid={`lv-${h.id}`}>{t.lvl} {h.level + 1}!</span>}
                   {mode === 'hub' && <span className="camp-sparkle" aria-hidden><i /><i /><i /></span>}
                   <Puppet kind="hero" facing={pos.left < 50 ? 'right' : 'left'} motion="idle" motionKey={0} name={h.name} badge={badgeOf(h.name)} primary={h.visuals.primaryColorHex} secondary={h.visuals.secondaryColorHex} mood="friendly" />
@@ -119,28 +112,20 @@ export function CampfireScreen({ store }: { store: GameStore }) {
       </section>
 
       <aside className="camp-panel" aria-label={t.campPanel}>
-        <div className="camp-tabs" role="tablist">
-          {tabs.map((x) => (
-            <button key={x.id} role="tab" aria-selected={tab === x.id} className={`camp-tab${tab === x.id ? ' on' : ''}${x.on ? ' hot' : ''}`} onClick={() => setTab(x.id)} data-testid={`tab-${x.id}`}>
-              <span className="camp-tab-ic" aria-hidden>{x.icon}</span>
-              <span><b>{x.title}</b><small>{x.sub}</small></span>
-            </button>
-          ))}
-        </div>
-        <div className="camp-tabbody" role="tabpanel">
-          {tab === 'rest' && <RestTab mode={mode} />}
-          {tab === 'gear' && <GearTab party={party} cartridge={cartridge} full={notice === 'full'} onGive={g.giveItemTo} />}
-          {tab === 'level' && <LevelUpPanel inline cartridge={cartridge} slot={slot} onPick={g.levelUpHero} onClose={() => setTab('rest')} />}
-          {tab === 'album' && <StickerAlbum inline cartridge={cartridge} slot={slot} onClose={() => setTab('rest')} />}
+        <div className="camp-tabbody">
+          {selected
+            ? <HeroPage key={selected.id} hero={selected} party={party} cartridge={cartridge} slot={slot} full={notice === 'full'} onClose={() => setHeroId(null)} onGive={g.giveItemTo} onLevel={g.levelUpHero} />
+            : (
+              <>
+                <RestTab mode={mode} />
+                <h3 className="camp-album-h">📒 {t.stickerAlbum} {slot.unlockedStickerIds.length}/{cartridge.stickers.length}</h3>
+                <StickerAlbum inline cartridge={cartridge} slot={slot} onClose={() => undefined} />
+              </>
+            )}
         </div>
         <button className="camp-setout" onClick={g.setOut} data-testid="set-out">{t.campSetOut} ▶</button>
       </aside>
 
-      {cardHero && (
-        <div className="camp-modal" role="dialog" aria-modal="true" aria-label={`${t.campHeroCard}: ${cardHero.name}`} onClick={() => setCardId(null)} data-testid="hero-card-overlay">
-          <div onClick={(e) => e.stopPropagation()}><HeroCard hero={cardHero} cartridge={cartridge} onClose={() => setCardId(null)} /></div>
-        </div>
-      )}
     </main>
   );
 }
@@ -178,37 +163,75 @@ function RestTab({ mode }: { mode: 'new' | 'recap' | 'hub' }) {
   );
 }
 
-function GearTab({ party, cartridge, full, onGive }: {
-  party: HeroInstance[]; cartridge: StoryCartridge; full: boolean; onGive(from: string, to: string, itemId: string): void;
+function HeroPage({ hero, party, cartridge, slot, full, onClose, onGive, onLevel }: {
+  hero: HeroInstance; party: HeroInstance[]; cartridge: StoryCartridge; slot: NonNullable<ReturnType<GameStore['getState']>['slot']>; full: boolean;
+  onClose(): void; onGive(from: string, to: string, itemId: string): void; onLevel(heroId: string, stat: UniversalStatKey): void;
 }) {
-  const [pick, setPick] = useState<{ heroId: string; itemId: string } | null>(null);
-  const equipped = (h: HeroInstance) => Object.values(h.equipped).filter(Boolean).map((i) => i!.name);
-  void cartridge;
+  const { theme, stats } = cartridge.manifest;
+  const [levelOpen, setLevelOpen] = useState(false);
+  const [pick, setPick] = useState<string | null>(null);
+  const origin = cartridge.origins.find((o) => o.id === hero.originId)?.name;
+  const role = cartridge.roles.find((r) => r.id === hero.roleId)?.name;
+  const worn = Object.values(hero.equipped).filter(Boolean).map((i) => i!);
+  const others = party.filter((o) => o.id !== hero.id);
+  const can = canLevelUp(hero);
+  const bar = (label: string, cur: number, max: number, cls: string) => (
+    <div className={`camp-bar ${cls}`} role="meter" aria-label={label} aria-valuenow={cur} aria-valuemin={0} aria-valuemax={max}>
+      <span className="camp-bar-fill" style={{ width: `${max > 0 ? Math.max(0, Math.min(100, (cur / max) * 100)) : 0}%` }} />
+      <span className="camp-bar-txt">{label} {cur}/{max}</span>
+    </div>
+  );
   return (
-    <div className="camp-gear" data-testid="gear">
-      <p className="camp-hint">{t.campGearHint}</p>
-      {party.map((h) => (
-        <div key={h.id} className="camp-gear-row">
-          <strong>{h.name}</strong>
-          <div className="camp-items">
-            {equipped(h).map((n, i) => <span key={`e${i}`} className="camp-item worn">{n}</span>)}
-            {h.quickSlots.map((it) => (
-              <button key={it.id} className={`camp-item${pick?.heroId === h.id && pick.itemId === it.id ? ' on' : ''}`} aria-pressed={pick?.heroId === h.id && pick.itemId === it.id}
-                onClick={() => setPick(pick?.heroId === h.id && pick.itemId === it.id ? null : { heroId: h.id, itemId: it.id })} data-testid={`item-${h.id}-${it.id}`}>{it.name}</button>
-            ))}
-            {equipped(h).length + h.quickSlots.length === 0 && <span className="camp-none">{t.campNoItems}</span>}
-          </div>
-          {pick?.heroId === h.id && (
-            <div className="camp-give">
-              <span>{t.campGiveTo}</span>
-              {party.filter((o) => o.id !== h.id).map((o) => (
-                <button key={o.id} onClick={() => { onGive(h.id, o.id, pick.itemId); setPick(null); }} data-testid={`give-${o.id}`}>{o.name}</button>
-              ))}
-            </div>
-          )}
+    <div className="camp-hero" data-testid="hero-page">
+      <header className="camp-hero-head">
+        <div className="camp-hero-puppet">
+          <Puppet kind="hero" facing="right" motion="idle" motionKey={0} name={hero.name} badge={badgeOf(hero.name)} primary={hero.visuals.primaryColorHex} secondary={hero.visuals.secondaryColorHex} mood="friendly" />
         </div>
-      ))}
-      {full && <p className="camp-warn">{t.full}</p>}
+        <div className="camp-hero-who">
+          <h2>{hero.name}</h2>
+          <span>{[origin, role].filter(Boolean).join(' · ') || (hero.isCompanion ? t.campCompanion : '')}</span>
+          <b>{t.lvl} {hero.level}</b>
+        </div>
+        <button className="camp-hero-close" onClick={onClose} aria-label={t.campCloseHero} data-testid="hero-close">✕</button>
+      </header>
+      {can && !levelOpen && <button className="camp-levelup-btn" onClick={() => setLevelOpen(true)} data-testid="hero-levelup">⭐ {t.campLevelUp}</button>}
+      {can && levelOpen && <LevelUpPanel inline heroId={hero.id} cartridge={cartridge} slot={slot} onPick={onLevel} onClose={() => setLevelOpen(false)} />}
+      {bar(theme.vitalityLabel, hero.vitality, hero.maxVitality, 'vit')}
+      {bar(theme.focusPoolLabel, hero.focusPool, hero.maxFocusPool, 'foc')}
+      <ul className="camp-gems" aria-label={t.campStats}>
+        {STAT_KEYS.map((k) => (
+          <li key={k} style={{ borderColor: stats[k].colorHex }}>
+            <span style={{ color: stats[k].colorHex }}>{stats[k].label}</span>
+            <b>{hero.baseStats[k] + (hero.bonusAllocated[k] ?? 0)}</b>
+          </li>
+        ))}
+      </ul>
+      <section className="camp-sec" data-testid="hero-pack">
+        <h3>{t.campPack}</h3>
+        {hero.quickSlots.length > 0 && <p className="camp-hint">{t.campPackHint}</p>}
+        <div className="camp-items">
+          {hero.quickSlots.map((it) => (
+            <button key={it.id} className={`camp-item${pick === it.id ? ' on' : ''}`} aria-pressed={pick === it.id} onClick={() => setPick(pick === it.id ? null : it.id)} data-testid={`item-${hero.id}-${it.id}`}>{it.name}</button>
+          ))}
+          {hero.quickSlots.length === 0 && <span className="camp-none">{t.campNoItems}</span>}
+        </div>
+        {pick && (
+          <div className="camp-give" data-testid="give-picker">
+            <span>{t.campGiveTo}</span>
+            {others.map((o) => (
+              <button key={o.id} onClick={() => { onGive(hero.id, o.id, pick); setPick(null); }} data-testid={`give-${o.id}`}>{o.name}</button>
+            ))}
+          </div>
+        )}
+        {full && <p className="camp-warn">{t.full}</p>}
+      </section>
+      <section className="camp-sec" data-testid="hero-equipped">
+        <h3>{t.campEquipped}</h3>
+        <div className="camp-items">
+          {worn.map((it) => <span key={it.id} className="camp-item worn">{it.name}</span>)}
+          {worn.length === 0 && <span className="camp-none">{t.campNoneEquipped}</span>}
+        </div>
+      </section>
     </div>
   );
 }

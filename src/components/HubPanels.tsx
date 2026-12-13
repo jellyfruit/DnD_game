@@ -18,15 +18,16 @@ function Overlay({ title, onClose, children, testId, inline }: { title: string; 
 }
 
 /** Safe-hub level-up: each hero with an unspent level picks one stat to raise (DESIGN §5). */
-export function LevelUpPanel({ cartridge, slot, onPick, onClose, inline }: {
-  cartridge: StoryCartridge; slot: SaveSlotState; onPick(heroId: string, stat: UniversalStatKey): void; onClose(): void; inline?: boolean;
+export function LevelUpPanel({ cartridge, slot, onPick, onClose, inline, heroId }: {
+  cartridge: StoryCartridge; slot: SaveSlotState; onPick(heroId: string, stat: UniversalStatKey): void; onClose(): void; inline?: boolean; heroId?: string;
 }) {
   const stats = cartridge.manifest.stats;
-  const ready = slot.party.filter((h) => canLevelUp(h));
+  const shown = heroId ? slot.party.filter((h) => h.id === heroId) : slot.party;
+  const ready = shown.filter((h) => canLevelUp(h));
   return (
     <Overlay title={`${cartridge.manifest.theme.hubLabel}: ${t.levelUp}`} onClose={onClose} testId="levelup" inline={inline}>
       {ready.length === 0 && <p className="muted">{t.allLeveled}</p>}
-      {slot.party.map((h) => <LevelRow key={h.id} hero={h} cartridge={cartridge} onPick={onPick} stats={stats} />)}
+      {shown.map((h) => <LevelRow key={h.id} hero={h} cartridge={cartridge} onPick={onPick} stats={stats} />)}
       <div className="row"><button className="primary big" onClick={onClose}>{t.done}</button></div>
     </Overlay>
   );

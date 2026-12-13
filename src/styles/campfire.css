@@ -59,14 +59,7 @@
 
 /* Right panel */
 .camp-panel { grid-area: panel; position: relative; z-index: 3; display: flex; flex-direction: column; gap: 10px; min-height: 0; background: var(--paper); color: var(--ink); border: 4px solid #a9803a; border-radius: 22px; padding: 12px; }
-.camp-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 0 0 auto; }
-.campfire .camp-tab { min-height: 72px; display: flex; align-items: center; gap: 8px; text-align: left; padding: 6px 10px; background: #fffaf0; color: var(--ink); border: 3px solid #cdb27a; border-radius: 16px; }
-.campfire .camp-tab.on { background: #ffe9b8; border-color: #3a2a14; }
-.campfire .camp-tab.hot:not(.on) { border-color: #ffb400; box-shadow: 0 0 10px #ffd34e88; }
-.camp-tab-ic { font-size: 1.6rem; flex: 0 0 auto; }
-.camp-tab b { display: block; font-size: clamp(0.95rem, 1.6vw, 1.15rem); }
-.camp-tab small { display: block; opacity: 0.75; font-size: clamp(0.7rem, 1.2vw, 0.85rem); line-height: 1.15; }
-.camp-tabbody { flex: 1 1 auto; min-height: 0; overflow: auto; border-radius: 14px; }
+.camp-tabbody { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; border-radius: 14px; }
 .campfire .inline-panel { background: #25253a; color: #f6ecd8; border-radius: 14px; }
 .campfire .inline-panel .level-row { grid-template-columns: 1fr; }
 .campfire .inline-panel .level-stats button { min-height: 64px; min-width: 64px; }
@@ -75,9 +68,30 @@
 .camp-rest { display: flex; flex-direction: column; gap: 10px; align-items: center; padding: 16px 8px; text-align: center; }
 .camp-ok { margin: 0; font-size: 1.3rem; font-weight: 800; color: #2f7a3e; }
 .campfire .camp-rest-btn { min-height: 64px; width: 100%; font-size: 1.1rem; color: var(--ink); background: #d9c9a0; border: 3px dashed #a9803a; opacity: 0.8; }
-.camp-gear { display: flex; flex-direction: column; gap: 8px; padding: 4px; }
+.campfire .camp-setout { flex: 0 0 auto; min-height: 84px; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 900; background: #e8a33d; color: #2b1a05; border: 4px solid #2b1a05; border-radius: 20px; }
+
+/* Hero page (right panel, hero mode) */
+.campfire .camp-puppet.sel { outline: 4px solid #ffd34e; outline-offset: 2px; box-shadow: 0 0 18px 4px #ffd34e88; background: #ffd34e22; }
+.camp-hero { display: flex; flex-direction: column; gap: 10px; padding: 2px; min-width: 0; }
+.camp-hero-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.camp-hero-puppet { flex: 0 0 auto; width: 72px; height: 88px; } .camp-hero-puppet .puppet { height: 100%; }
+.camp-hero-who { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.camp-hero-who h2 { margin: 0; font-size: 1.35rem; overflow-wrap: anywhere; }
+.camp-hero-who span { opacity: 0.8; font-size: 0.9rem; }
+.camp-hero-who b { font-size: 1.05rem; }
+.campfire .camp-hero-close { background: #fffaf0; color: var(--ink); border: 3px solid #a9803a; flex: 0 0 auto; width: 64px; min-height: 64px; height: 64px; padding: 0; font-size: 1.5rem; border-radius: 16px; }
+.campfire .camp-levelup-btn { min-height: 64px; font-size: 1.2rem; font-weight: 900; background: #ffd34e; color: #3a2a00; border: 3px solid #8a5a10; border-radius: 16px; box-shadow: 0 0 14px #ffd34e99; }
+.camp-bar { position: relative; height: 34px; border-radius: 999px; background: #d9c9a0; border: 2px solid #a9803a; overflow: hidden; }
+.camp-bar-fill { position: absolute; inset: 0 auto 0 0; }
+.camp-bar.vit .camp-bar-fill { background: #ff8a8e; } .camp-bar.foc .camp-bar-fill { background: #ffd24a; }
+.camp-bar-txt { position: relative; display: block; text-align: center; line-height: 30px; font-weight: 800; font-size: 0.95rem; }
+.camp-gems { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.camp-gems li { display: flex; flex-direction: column; align-items: center; border: 3px solid; border-radius: 12px; padding: 2px 4px; background: #fffaf0; min-width: 0; }
+.camp-gems span { font-weight: 800; font-size: 0.8rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.camp-gems b { font-size: 1.3rem; }
+.camp-sec { display: flex; flex-direction: column; gap: 6px; }
+.camp-sec h3 { margin: 0; font-size: 1.05rem; }
 .camp-hint, .camp-rest p { margin: 0; opacity: 0.8; font-size: 0.95rem; }
-.camp-gear-row { background: #fffaf0; border: 2px solid #cdb27a; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
 .camp-items, .camp-give { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .campfire .camp-item { min-height: 64px; padding: 4px 12px; font-weight: 700; background: #ffe9b8; color: var(--ink); border: 3px solid #cdb27a; border-radius: 12px; }
 .campfire .camp-item.on { border-color: #3a2a14; background: #ffd34e; }
@@ -85,24 +99,6 @@
 .camp-none { opacity: 0.6; }
 .campfire .camp-give button { min-height: 64px; min-width: 64px; background: #2f7a3e; color: #fff; border-color: #1f5a2c; font-weight: 800; }
 .camp-warn { margin: 0; color: #b3261e; font-weight: 700; }
-.campfire .camp-setout { flex: 0 0 auto; min-height: 84px; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 900; background: #e8a33d; color: #2b1a05; border: 4px solid #2b1a05; border-radius: 20px; }
-
-/* Hero card overlay */
-.camp-modal { position: absolute; inset: 0; z-index: 80; background: #000b; display: grid; place-items: center; padding: max(16px, var(--safe-t, 0px)) max(16px, var(--safe-r, 0px)) max(16px, var(--safe-b, 0px)) max(16px, var(--safe-l, 0px)); }
-.hero-card-ro { position: relative; width: min(380px, 92vw); max-height: 94dvh; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 16px 16px; color: #fff; border: 5px solid var(--card-a, #e0a43a); border-radius: 22px; background: linear-gradient(160deg, var(--card-b, #5a4a8a), #1b1830); text-align: center; }
-.hero-card-ro .hc-close { position: absolute; top: 8px; right: 8px; width: 64px; min-height: 64px; height: 64px; padding: 0; font-size: 1.4rem; z-index: 2; }
-.hc-puppet { height: clamp(120px, 26dvh, 220px); display: flex; justify-content: center; }
-.hc-puppet .puppet { height: 100%; }
-.hc-name { margin: 0; font-size: 1.6rem; }
-.hc-sub { opacity: 0.9; }
-.hc-badges { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; justify-items: center; }
-.hc-badge { min-width: 96px; height: 64px; display: grid; place-items: center; padding: 0 10px; color: #2b2118; font-size: 1.2rem; border-radius: 16px; }
-.hc-badge.heart { background: #ff8a8e; } .hc-badge.star { background: #ffd24a; }
-.hc-badges small { opacity: 0.9; }
-.hc-quirk { margin: 0; font-style: italic; opacity: 0.9; }
-.hc-gems { list-style: none; margin: 4px 0 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.hc-gems li { display: flex; flex-direction: column; align-items: center; border: 3px solid; border-radius: 12px; padding: 3px 4px; background: #0003; font-size: 0.8rem; }
-.hc-gems b { font-size: 1.3rem; }
 
 /* Phones and portrait: the panel stacks under the fire and the page scrolls. */
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
@@ -111,7 +107,7 @@
   .camp-scroll { max-height: none; }
   .camp-panel { overflow: visible; }
   .camp-tabbody { overflow: visible; }
-  .campfire .camp-setout { position: sticky; bottom: max(8px, var(--safe-b, 0px)); z-index: 5; }
+  .camp-panel { min-height: 0; }
   .camp-seat { width: clamp(72px, 21cqw, 130px); }
   .camp-seat .camp-puppet { height: clamp(72px, 17cqh, 120px); }
   .camp-sky { position: fixed; }
@@ -122,3 +118,4 @@
   .camp-ember { display: none; }
   .camp-sparkle { display: none; }
 }
+.camp-album-h { margin: 8px 4px 6px; font-size: 1.05rem; }
