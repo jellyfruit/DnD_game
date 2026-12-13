@@ -109,6 +109,7 @@ describe('detective-clocktower: a second cartridge with no engine changes', () =
     g().removeDraft(g().drafts.find((d) => !d.traveler)!.id);
     g().patchDraft(g().drafts[0].id, { roleId: 'sleuth', originId: 'nightOwl' });
     g().startAdventure();
+    g().setOut();
     const joined = g().slot!.party.find((h) => !h.isCompanion)!;
     expect([joined.level, joined.xp, joined.focusStars]).toEqual([4, 18, 1]);
     expect(joined.roleId).toBe('sleuth');

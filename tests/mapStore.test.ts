@@ -436,6 +436,7 @@ describe('saves: map and view (schema 3)', () => {
     const store = createGameStore(createRegistry(), storage, createSeededRng(1), () => 1, 0);
     store.getState().selectCartridge('fantasy-starbell');
     store.getState().continueSlot('old');
+    store.getState().setOut();
     const s = store.getState().slot!;
     expect(s.currentSceneId).toBe('c1-sentry');
     expect(s.view).toBe('encounter');

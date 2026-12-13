@@ -574,3 +574,14 @@ export interface ExpeditionSummary {
   tilesFlipped: number;
   stickersWon: string[];
 }
+
+/** DESIGN §7: campaign.json `campIntros`. What the Storyteller reads at the campfire when a new adventure starts, keyed by chapter id. */
+export interface CampIntro {
+  proseParagraphs: string[];
+  cues?: StoryCue[];
+}
+
+export interface StoryCartridge {
+  /** DESIGN §7: optional campfire openings per chapter. */
+  campIntros?: Record<string, CampIntro>;
+}

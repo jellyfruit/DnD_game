@@ -1,0 +1,124 @@
+/* CAMP_VIEW campfire (ui_layout_spec §3). Everything is scoped under .campfire (stage.css owns a global .chip). */
+.campfire {
+  --paper: #f3e5c4; --accent: #e0a43a; --ink: #3a2a14;
+  position: relative; height: 100vh; height: 100dvh; box-sizing: border-box; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 34vw, 420px); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: 'head panel' 'ring panel' 'scroll panel';
+  gap: clamp(6px, 1.2vh, 12px) clamp(10px, 1.6vw, 20px);
+  padding: max(clamp(8px, 1.6vh, 16px), var(--safe-t, 0px)) max(clamp(10px, 1.6vw, 20px), var(--safe-r, 0px)) max(clamp(8px, 1.6vh, 16px), var(--safe-b, 0px)) max(clamp(10px, 1.6vw, 20px), var(--safe-l, 0px));
+  color: #f6ecd8; background: radial-gradient(120% 90% at 40% 88%, #6a3a22 0%, #2b1a2c 38%, #140f26 72%, #0b0a1a 100%);
+}
+.campfire *, .campfire *::before, .campfire *::after { box-sizing: border-box; }
+.camp-sky { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.camp-star { position: absolute; border-radius: 50%; background: #fff; opacity: 0.8; animation: campTwinkle 3.6s ease-in-out infinite; }
+@keyframes campTwinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.95; } }
+
+.camp-head { grid-area: head; position: relative; z-index: 3; display: flex; align-items: center; gap: 14px; min-width: 0; }
+.camp-head h1 { margin: 0; font-size: clamp(1.15rem, 2.6vw, 1.7rem); line-height: 1.15; text-shadow: 0 2px 6px #000a; }
+.camp-head p { margin: 2px 0 0; opacity: 0.75; font-size: clamp(0.8rem, 1.6vw, 1rem); }
+.campfire .camp-menu { flex: 0 0 auto; width: 64px; min-height: 64px; height: 64px; padding: 0; font-size: 1.6rem; border-radius: 16px; background: #2a2748cc; border: 3px solid #5a5580; color: #fff; }
+
+/* Fire ring */
+.camp-ring { grid-area: ring; position: relative; z-index: 2; min-height: 0; container-type: size; }
+.camp-ground { position: absolute; left: 3%; right: 3%; top: 30%; bottom: 0; border-radius: 50%; background: radial-gradient(closest-side, #5a2f1a66 0%, #2a160f99 55%, #0000 100%); }
+.camp-fire { position: absolute; left: 50%; top: 58%; width: clamp(70px, 24cqh, 150px); height: clamp(90px, 32cqh, 190px); transform: translate(-50%, -78%); z-index: 50; }
+.camp-glow { position: absolute; left: 50%; top: 40%; width: 420%; height: 320%; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, #ff9a3c66, #ff6a1a22 55%, #0000 100%); animation: campGlow 2.4s ease-in-out infinite; pointer-events: none; }
+.camp-flame { position: absolute; left: 50%; bottom: 16%; transform-origin: 50% 100%; border-radius: 50% 50% 46% 46% / 72% 72% 28% 28%; }
+.camp-flame.f3 { width: 86%; height: 92%; margin-left: -43%; background: #e85d22; animation: campFlick 1.1s ease-in-out infinite; }
+.camp-flame.f2 { width: 60%; height: 68%; margin-left: -30%; background: #ff9f36; animation: campFlick 0.9s ease-in-out -0.3s infinite; }
+.camp-flame.f1 { width: 34%; height: 42%; margin-left: -17%; background: #ffe27a; animation: campFlick 0.7s ease-in-out -0.5s infinite; }
+@keyframes campFlick { 0%, 100% { transform: scale(1, 1) skewX(0); } 25% { transform: scale(0.94, 1.06) skewX(3deg); } 55% { transform: scale(1.04, 0.95) skewX(-3deg); } 80% { transform: scale(0.97, 1.04) skewX(2deg); } }
+@keyframes campGlow { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } }
+.camp-logs { position: absolute; left: 4%; right: 4%; bottom: 8%; height: 14%; border-radius: 999px; background: linear-gradient(#5b3a22, #3a2415); box-shadow: 0 6px 0 #0006; }
+.camp-ember { position: absolute; left: 50%; bottom: 55%; width: 6px; height: 6px; border-radius: 50%; background: #ffc15a; opacity: 0; animation: campEmber 2.6s ease-out infinite; }
+.camp-ember.e2 { animation-delay: -0.9s; margin-left: 14px; } .camp-ember.e3 { animation-delay: -1.7s; margin-left: -16px; }
+@keyframes campEmber { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-90px) translateX(10px); } }
+
+/* Seats */
+.camp-seat { position: absolute; transform: translate(-50%, -92%); width: clamp(100px, 30cqh, 200px); }
+.camp-seat-in { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.camp-seat-in[data-walk='yes'] { animation: campWalk 0.9s cubic-bezier(0.3, 0.7, 0.3, 1) backwards; }
+@keyframes campWalk { 0% { opacity: 0; transform: translateX(-90cqw); } 12% { opacity: 1; } 60% { transform: translateX(-6cqw) translateY(-6px); } 75% { transform: translateX(-3cqw) translateY(0); } 100% { opacity: 1; transform: none; } }
+.campfire .camp-puppet { position: relative; background: transparent; border: 0; padding: 0; box-shadow: none; width: 100%; min-height: 64px; height: clamp(110px, 40cqh, 230px); display: flex; justify-content: center; align-items: flex-end; border-radius: 12px; color: inherit; }
+.camp-puppet .puppet { height: 100%; }
+.camp-puppet .puppet-svg { filter: drop-shadow(0 3px 0 #0006) drop-shadow(0 0 10px #ff9a3c33); }
+.camp-name { background: #120c1ccc; border-radius: 999px; padding: 2px 12px; font-weight: 800; font-size: clamp(0.8rem, 1.7vw, 1.05rem); max-width: 150%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.camp-badges { display: flex; gap: 8px; font-weight: 700; font-size: clamp(0.72rem, 1.5vw, 0.95rem); white-space: nowrap; text-shadow: 0 1px 3px #000; }
+.camp-companion { font-size: 0.8rem; opacity: 0.8; font-weight: 700; }
+.camp-lv { position: absolute; top: -6px; left: 50%; transform: translateX(-30%); z-index: 4; background: #ffd34e; color: #3a2a00; border-radius: 999px; padding: 2px 10px; font-weight: 900; font-size: 0.9rem; box-shadow: 0 0 14px 4px #ffd34eaa; animation: campLv 1.6s ease-in-out infinite; white-space: nowrap; }
+@keyframes campLv { 0%, 100% { box-shadow: 0 0 8px 2px #ffd34e88; } 50% { box-shadow: 0 0 20px 7px #ffd34ecc; } }
+.camp-sparkle i { position: absolute; width: 10px; height: 10px; background: #fff7c2; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: campSpark 1.8s ease-out 2 backwards; }
+.camp-sparkle i:nth-child(1) { left: 20%; top: 25%; } .camp-sparkle i:nth-child(2) { left: 72%; top: 10%; animation-delay: 0.3s; } .camp-sparkle i:nth-child(3) { left: 60%; top: 55%; animation-delay: 0.6s; }
+@keyframes campSpark { 0% { opacity: 0; transform: scale(0.2) translateY(10px); } 40% { opacity: 1; transform: scale(1.3); } 100% { opacity: 0; transform: scale(0.6) translateY(-24px); } }
+
+/* Storyteller scroll */
+.camp-scroll { grid-area: scroll; position: relative; z-index: 3; background: #f3e5c4; color: var(--ink); border: 4px solid #a9803a; border-radius: 18px; padding: 10px 16px; max-height: 34dvh; overflow: auto; font-size: clamp(0.95rem, 1.9vw, 1.2rem); line-height: 1.4; }
+.camp-scroll p { margin: 0 0 6px; }
+.camp-scroll-tag { color: #8a5a10; display: block; margin-bottom: 2px; }
+.camp-cues { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.camp-cue { background: #e6d0a0; border-radius: 999px; padding: 2px 10px; font-size: 0.85rem; font-weight: 700; }
+
+/* Right panel */
+.camp-panel { grid-area: panel; position: relative; z-index: 3; display: flex; flex-direction: column; gap: 10px; min-height: 0; background: var(--paper); color: var(--ink); border: 4px solid #a9803a; border-radius: 22px; padding: 12px; }
+.camp-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 0 0 auto; }
+.campfire .camp-tab { min-height: 72px; display: flex; align-items: center; gap: 8px; text-align: left; padding: 6px 10px; background: #fffaf0; color: var(--ink); border: 3px solid #cdb27a; border-radius: 16px; }
+.campfire .camp-tab.on { background: #ffe9b8; border-color: #3a2a14; }
+.campfire .camp-tab.hot:not(.on) { border-color: #ffb400; box-shadow: 0 0 10px #ffd34e88; }
+.camp-tab-ic { font-size: 1.6rem; flex: 0 0 auto; }
+.camp-tab b { display: block; font-size: clamp(0.95rem, 1.6vw, 1.15rem); }
+.camp-tab small { display: block; opacity: 0.75; font-size: clamp(0.7rem, 1.2vw, 0.85rem); line-height: 1.15; }
+.camp-tabbody { flex: 1 1 auto; min-height: 0; overflow: auto; border-radius: 14px; }
+.campfire .inline-panel { background: #25253a; color: #f6ecd8; border-radius: 14px; }
+.campfire .inline-panel .level-row { grid-template-columns: 1fr; }
+.campfire .inline-panel .level-stats button { min-height: 64px; min-width: 64px; }
+.campfire .inline-panel .album { grid-template-columns: repeat(3, 1fr); }
+.campfire .inline-panel .row button { min-height: 64px; }
+.camp-rest { display: flex; flex-direction: column; gap: 10px; align-items: center; padding: 16px 8px; text-align: center; }
+.camp-ok { margin: 0; font-size: 1.3rem; font-weight: 800; color: #2f7a3e; }
+.campfire .camp-rest-btn { min-height: 64px; width: 100%; font-size: 1.1rem; color: var(--ink); background: #d9c9a0; border: 3px dashed #a9803a; opacity: 0.8; }
+.camp-gear { display: flex; flex-direction: column; gap: 8px; padding: 4px; }
+.camp-hint, .camp-rest p { margin: 0; opacity: 0.8; font-size: 0.95rem; }
+.camp-gear-row { background: #fffaf0; border: 2px solid #cdb27a; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.camp-items, .camp-give { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.campfire .camp-item { min-height: 64px; padding: 4px 12px; font-weight: 700; background: #ffe9b8; color: var(--ink); border: 3px solid #cdb27a; border-radius: 12px; }
+.campfire .camp-item.on { border-color: #3a2a14; background: #ffd34e; }
+.campfire .camp-item.worn { display: inline-flex; align-items: center; background: #ece0c4; border-style: dashed; font-weight: 600; }
+.camp-none { opacity: 0.6; }
+.campfire .camp-give button { min-height: 64px; min-width: 64px; background: #2f7a3e; color: #fff; border-color: #1f5a2c; font-weight: 800; }
+.camp-warn { margin: 0; color: #b3261e; font-weight: 700; }
+.campfire .camp-setout { flex: 0 0 auto; min-height: 84px; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 900; background: #e8a33d; color: #2b1a05; border: 4px solid #2b1a05; border-radius: 20px; }
+
+/* Hero card overlay */
+.camp-modal { position: absolute; inset: 0; z-index: 80; background: #000b; display: grid; place-items: center; padding: max(16px, var(--safe-t, 0px)) max(16px, var(--safe-r, 0px)) max(16px, var(--safe-b, 0px)) max(16px, var(--safe-l, 0px)); }
+.hero-card-ro { position: relative; width: min(380px, 92vw); max-height: 94dvh; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 16px 16px; color: #fff; border: 5px solid var(--card-a, #e0a43a); border-radius: 22px; background: linear-gradient(160deg, var(--card-b, #5a4a8a), #1b1830); text-align: center; }
+.hero-card-ro .hc-close { position: absolute; top: 8px; right: 8px; width: 64px; min-height: 64px; height: 64px; padding: 0; font-size: 1.4rem; z-index: 2; }
+.hc-puppet { height: clamp(120px, 26dvh, 220px); display: flex; justify-content: center; }
+.hc-puppet .puppet { height: 100%; }
+.hc-name { margin: 0; font-size: 1.6rem; }
+.hc-sub { opacity: 0.9; }
+.hc-badges { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; justify-items: center; }
+.hc-badge { min-width: 96px; height: 64px; display: grid; place-items: center; padding: 0 10px; color: #2b2118; font-size: 1.2rem; border-radius: 16px; }
+.hc-badge.heart { background: #ff8a8e; } .hc-badge.star { background: #ffd24a; }
+.hc-badges small { opacity: 0.9; }
+.hc-quirk { margin: 0; font-style: italic; opacity: 0.9; }
+.hc-gems { list-style: none; margin: 4px 0 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.hc-gems li { display: flex; flex-direction: column; align-items: center; border: 3px solid; border-radius: 12px; padding: 3px 4px; background: #0003; font-size: 0.8rem; }
+.hc-gems b { font-size: 1.3rem; }
+
+/* Phones and portrait: the panel stacks under the fire and the page scrolls. */
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .campfire { height: 100vh; height: 100dvh; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto; grid-template-areas: 'head' 'ring' 'scroll' 'panel'; align-content: start; }
+  .camp-ring { height: clamp(250px, 38dvh, 400px); }
+  .camp-scroll { max-height: none; }
+  .camp-panel { overflow: visible; }
+  .camp-tabbody { overflow: visible; }
+  .campfire .camp-setout { position: sticky; bottom: max(8px, var(--safe-b, 0px)); z-index: 5; }
+  .camp-seat { width: clamp(72px, 21cqw, 130px); }
+  .camp-seat .camp-puppet { height: clamp(72px, 17cqh, 120px); }
+  .camp-sky { position: fixed; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .camp-star, .camp-flame, .camp-glow, .camp-ember, .camp-lv, .camp-sparkle i, .camp-seat-in[data-walk='yes'] { animation: none !important; }
+  .camp-ember { display: none; }
+  .camp-sparkle { display: none; }
+}
