@@ -69,12 +69,11 @@ export function CheckPanel({ cartridge, hero, choice, session, onRoll, onCancel,
   const sources = [...preview.advantageSources.map((s) => `▲ ${sourceName(s, cartridge)}`), ...preview.disadvantageSources.map((s) => `▼ ${sourceName(s, cartridge)}`)];
   const { focusPoolLabel } = cartridge.manifest.theme;
   const rollKey = `${session.rerolled}`;
-  // Controls stay locked until the dice have landed; a right answer flashes green for 250ms before the check moves on.
+  // Controls stay locked until the dice have landed.
   const [settledKey, setSettledKey] = useState<string | null>(null);
-  const [okPick, setOkPick] = useState<number | null>(null);
   const locked = session.phase !== 'prepare' && settledKey !== rollKey;
-  // Math-to-action chain: a right answer that wins the check hands straight to the action animation after the
-  // sum snaps (~450ms). A failed check keeps the reveal so the free re-roll stays reachable.
+  // Math-to-action chain: a right answer snaps the sum (0-250ms), the pulse flies to the hero (250-450ms), then the
+  // 3-beat action starts at 450ms. A failed check keeps the reveal so the free re-roll stays reachable.
   const committed = useRef(false);
   const autoGo = session.phase === 'reveal' && !!session.quiz && !!result?.success;
   useEffect(() => {
@@ -82,12 +81,7 @@ export function CheckPanel({ cartridge, hero, choice, session, onRoll, onCancel,
     const id = setTimeout(() => { if (!committed.current) { committed.current = true; onContinue(); } }, 450);
     return () => clearTimeout(id);
   }, [autoGo]); // eslint-disable-line react-hooks/exhaustive-deps
-  const pick = (n: number) => {
-    if (n === session.quiz?.target) {
-      setOkPick(n);
-      setTimeout(() => { setOkPick(null); onQuiz(n); }, 250);
-    } else onQuiz(n);
-  };
+  const pick = (n: number) => onQuiz(n);
 
   return (
     <div className="check-panel" data-testid="check-panel" data-phase={session.phase}>
@@ -124,7 +118,7 @@ export function CheckPanel({ cartridge, hero, choice, session, onRoll, onCancel,
               <div className="equation">{result.roll.kept} <span className="mod-fly" key={rollKey}>{modText(session.quiz.modifier).replace('+', '+ ').replace('-', '− ')}</span> = ?</div>
               <div className="quiz-options">
                 {session.quiz.options.map((n) => (
-                  <button key={n} className={`quiz-option${session.wrongAnswers.includes(n) ? ' wrong' : ''}${okPick === n ? ' ok' : ''}`} disabled={session.wrongAnswers.includes(n) || okPick !== null} onClick={() => pick(n)}>{n}</button>
+                  <button key={n} className={`quiz-option${session.wrongAnswers.includes(n) ? ' wrong' : ''}`} disabled={session.wrongAnswers.includes(n)} onClick={() => pick(n)}>{n}</button>
                 ))}
               </div>
               <div className="muted">{session.wrongAnswers.length ? t.tryAgain : t.pickSum}</div>
