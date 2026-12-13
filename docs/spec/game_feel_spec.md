@@ -35,7 +35,7 @@ Total flip sequence ≈ `1.1s`:
 
 ---
 
-## 5. `BattleStage` (Pokémon-Style 3-Beat Action Sequence)
+## 4. `BattleStage` (Pokémon-Style 3-Beat Action Sequence)
 * **Idle Breathing:** Active hero and enemy/target run asynchronous subtle vertical bobbing loops (`2.4s` ease-in-out).
 * **3-Beat Action Sequence (`1.2s` total):**
   1. **Anticipation (`0–250ms`):** Active puppet pulls back slightly (`x: -14px, scaleX: 0.95`).
@@ -46,7 +46,7 @@ Total flip sequence ≈ `1.1s`:
 
 ---
 
-## 6. Zero-Asset Procedural Web Audio (`src/engine/soundEngine.ts`)
+## 5. Zero-Asset Procedural Web Audio (`src/engine/soundEngine.ts`)
 Unlock `AudioContext` on first pointer event. Synthesize lightweight fallback sounds when cartridge audio files are omitted:
 * `sfx_tap`: Crisp `60ms` filtered wood-click transient.
 * `sfx_tile_flip`: `120ms` band-pass noise swoosh + soft thud.
