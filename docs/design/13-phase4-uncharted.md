@@ -1,6 +1,6 @@
 ## 13. 第 4 階補充（Uncharted、旅人、detective-clocktower）
 
-> 以下是依 SPEC §5.3 / §5.2 與 DESIGN §5.2、§12.3 實作時補的小決定，沒有明文的地方我照最小驚訝原則先做，標 ❓ 的請 David 看過。
+> 以下是依 SPEC §5.3 / §5.2 與 DESIGN §5.2、§12.3 實作時補的小決定；標 ❓ 的項目 David 已於 2026-12-13 回覆「同意」核准。
 
 ### 13.1 解鎖
 - 主線走到結局場景（`campaignCompleted`）就解鎖該卡匣的 Uncharted。存檔清單的每個已完成存檔多一顆「Uncharted」鈕（Legend Party：同一批英雄、同一個存檔）；隊伍建立畫面多一顆「Uncharted with a fresh crew」（Fresh Recruits，新存檔、`campaignCompleted` 直接設為真）。測試用覆蓋：網址加 `?unlock`。
