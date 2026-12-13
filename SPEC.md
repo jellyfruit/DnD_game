@@ -113,5 +113,6 @@ Read this core file first. Open ONLY the file for the task at hand; do not read 
 | 8 | `docs/spec/08-roadmap.md` | Phase scope / what to build in a given phase |
 | 9 | `docs/spec/09-map-engine.md` | MapBoard, route/grid map (§9.1–9.6) |
 | feel | `docs/spec/game_feel_spec.md` | ONLY for game-feel/animation/audio work: touch spring, tile-flip/dice/battle timings, procedural Web Audio |
+| art | `docs/spec/art_asset_spec.md` | ONLY for art/puppet/asset work: PuppetRig layers, canvas/anchor rules, missing-asset fallback |
 
 Sections 1, 2, 3 and 6 stay in this file.
