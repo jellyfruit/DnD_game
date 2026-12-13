@@ -238,6 +238,8 @@ export function importTravelerHero(
   originId: string,
   roleId: string,
   newId: string,
+  /** Stickers earned in the hero's home cartridge, kept as cosmetic keepsakes (DESIGN §5.2). */
+  souvenirs: NonNullable<HeroInstance['souvenirs']> = [],
 ): HeroInstance {
   const fresh = createHero(cartridge, { id: newId, name: hero.name, originId, roleId, quirk: hero.quirk, mathMode: hero.mathMode });
   const lvl = hero.level - 1;
@@ -255,6 +257,7 @@ export function importTravelerHero(
     maxFocusPool,
     focusPool: maxFocusPool,
     focusStars: hero.focusStars,
+    souvenirs: [...(hero.souvenirs ?? []), ...souvenirs].slice(0, 12),
     visuals: { ...fresh.visuals, primaryColorHex: hero.visuals.primaryColorHex, secondaryColorHex: hero.visuals.secondaryColorHex },
   };
 }

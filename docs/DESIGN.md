@@ -140,5 +140,6 @@ src/modules/<id>/
 | :-- | :-- | :-- |
 | 11 | `docs/design/11-phase3-starbell.md` | 做/改 fantasy-starbell 卡匣（第 3 階） |
 | 12 | `docs/design/12-map-engine.md` | 做/改 MapBoard、路線圖、格子模式（第 3.5 階、第 4 階 Uncharted） |
+| 13 | `docs/design/13-phase4-uncharted.md` | 做/改 Uncharted 模式、跨卡匣旅人、detective-clocktower（第 4 階） |
 
 §0–10 留在本檔。

@@ -41,6 +41,8 @@ export interface SlotIndexEntry {
   heroNames: string[];
   currentSceneId: string;
   mode: SaveSlotState['mode'];
+  /** DESIGN §13.1: the main campaign was finished, so Uncharted can start from this save. */
+  campaignCompleted?: boolean;
 }
 
 // ───────────── New slot ─────────────
@@ -176,19 +178,23 @@ export function migrateSaveSlot(
     slot.map = map;
     if (raw.view === 'map' || raw.view === 'camp') slot.view = raw.view;
   } else if (raw.map !== undefined) notes.push('saved map was unusable; it will be rebuilt from the current scene');
-  // Expedition state is only kept if it looks like a grid; Phase 4 owns deeper validation.
-  if (mode === 'uncharted' && Array.isArray(raw.expeditionGrid)) {
-    slot.expeditionGrid = raw.expeditionGrid as SaveSlotState['expeditionGrid'];
-    if (typeof raw.activeTileId === 'string') slot.activeTileId = raw.activeTileId;
-    if (Array.isArray(raw.activeModifiers)) {
-      const known = new Set(cartridge.worldModifiers.map((m) => m.id));
-      slot.activeModifiers = cartridge.worldModifiers.filter((m) =>
-        (raw.activeModifiers as unknown[]).some((x) => isObj(x) && x.id === m.id && known.has(m.id)),
-      );
-    }
+  // DESIGN §13.4: an expedition is kept only while its seed and return point are readable. Its board is rebuilt from the seed
+  // by the caller, who must pass the run's cartridge (see SaveManager.peekExpeditionSeed), so currentSceneId is valid here.
+  const run = isObj(raw.expedition) ? raw.expedition : null;
+  if (mode === 'uncharted' && run && typeof run.seed === 'number' && typeof run.returnSceneId === 'string' && cartridge.mapBoards.some((b) => b.id === `ux-${run.seed}`)) {
+    slot.expedition = {
+      seed: run.seed,
+      returnSceneId: sceneIds.has(run.returnSceneId) ? run.returnSceneId : start,
+      returnLastHubSceneId: typeof run.returnLastHubSceneId === 'string' && sceneIds.has(run.returnLastHubSceneId) ? run.returnLastHubSceneId : start,
+      startedAtXp: num(run.startedAtXp, 0),
+      tilesFlipped: Math.max(0, num(run.tilesFlipped, 0)),
+    };
+    const active = Array.isArray(raw.activeModifiers) ? raw.activeModifiers : [];
+    slot.activeModifiers = active.flatMap((x) => (isObj(x) ? cartridge.worldModifiers.filter((m) => m.id === x.id) : []));
   } else if (mode === 'uncharted') {
     slot.mode = 'campaign';
-    notes.push('expedition grid missing; fell back to campaign mode');
+    slot.unbankedLoot = [];
+    notes.push('expedition could not be restored; fell back to campaign mode');
   }
   if (raw.schemaVersion !== SAVE_SCHEMA_VERSION) notes.push(`migrated from schemaVersion ${String(raw.schemaVersion)}`);
   return { slot, report: { notes } };
@@ -286,6 +292,10 @@ function sanitizeHero(
       secondaryColorHex: str(visuals.secondaryColorHex, theme.secondaryColorHex),
       crestId: str(visuals.crestId, role.iconId),
     },
+    // DESIGN §5.2: souvenirs from other cartridges are display-only; keep the well-formed ones.
+    ...(Array.isArray(h.souvenirs)
+      ? { souvenirs: h.souvenirs.filter(isObj).filter((x) => typeof x.cartridgeId === 'string' && typeof x.title === 'string').map((x) => ({ cartridgeId: x.cartridgeId as string, title: x.title as string, iconId: str(x.iconId, 'sticker') })).slice(0, 12) }
+      : {}),
   };
 }
 
@@ -321,14 +331,25 @@ export class SaveManager {
       heroNames: slot.party.filter((h) => !h.isCompanion).map((h) => h.name),
       currentSceneId: slot.currentSceneId,
       mode: slot.mode,
+      campaignCompleted: slot.campaignCompleted,
     };
     const index = this.listSlots().filter((e) => e.slotId !== slot.slotId);
     index.push(entry);
     this.storage.setItem(slotsKey(this.id), JSON.stringify(index));
   }
 
+  /** DESIGN §13.4: the seed of the run saved in a slot, so the caller can rebuild that run's cartridge before loading. */
+  peekExpeditionSeed(slotId: string): number | null {
+    try {
+      const raw = JSON.parse(this.storage.getItem(slotKey(this.id, slotId)) ?? 'null');
+      return isObj(raw) && raw.mode === 'uncharted' && isObj(raw.expedition) && typeof raw.expedition.seed === 'number' ? raw.expedition.seed : null;
+    } catch {
+      return null;
+    }
+  }
+
   /** Loads and migrates. A corrupt slot is reported, never thrown, and never deleted. */
-  load(slotId: string): LoadOutcome {
+  load(slotId: string, runCartridge: StoryCartridge = this.cartridge): LoadOutcome {
     const text = this.storage.getItem(slotKey(this.id, slotId));
     if (text === null) return { ok: false, reason: 'missing' };
     let raw: unknown;
@@ -338,7 +359,7 @@ export class SaveManager {
       return { ok: false, reason: 'corrupt' };
     }
     if (isObj(raw) && raw.cartridgeId !== this.id) return { ok: false, reason: 'wrong_cartridge' };
-    const migrated = migrateSaveSlot(raw, this.cartridge);
+    const migrated = migrateSaveSlot(raw, runCartridge);
     if (!migrated) return { ok: false, reason: 'unusable' };
     return { ok: true, slot: { ...migrated.slot, slotId }, report: migrated.report };
   }

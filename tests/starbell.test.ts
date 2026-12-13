@@ -159,7 +159,7 @@ describe('full playthrough', () => {
     const slot = g().slot!;
     expect(guard).toBeLessThan(3000);
     expect(slot.currentSceneId).toBe('c3-end');
-    expect(slot.unlockedStickerIds.sort()).toEqual(cart.stickers.map((s) => s.id).sort());
+    expect(slot.unlockedStickerIds.sort()).toEqual(cart.stickers.map((s) => s.id).filter((id) => id !== 'st-realm').sort()); // st-realm is an Uncharted reward
     expect(slot.discoveredClueIds).toHaveLength(9);
     expect(slot.campaignCompleted).toBe(true);
     expect(slot.party.every((h) => h.vitality >= 1)).toBe(true);

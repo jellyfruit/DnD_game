@@ -1,4 +1,5 @@
 import { completeScene, enterScene, isEnding, levelUpAtHub, useConsumable } from '../engine/adventure';
+import { applyTileFatigue, endExpedition, leaveKind } from '../engine/expeditionEngine';
 import {
   addAssist, answerQuiz, applyQuizReward, applyVitalityCost, computeCheckBreakdown, finishCheck, freeReroll,
   passItem, quizForCheck, rollD20, spendFocus, type Assist, type CheckBreakdown, type CheckResult, type MathQuiz,
@@ -10,7 +11,7 @@ import {
 } from '../engine/mapEngine';
 import { resolveChoice, resetAssists, startEncounter, type ChoiceResolution } from '../engine/encounterEngine';
 import type { Rng } from '../engine/rng';
-import type { ChoiceSpec, EncounterState, HeroInstance, SaveSlotState, SceneSpec, StoryCartridge, UniversalStatKey, VfxSpec } from '../types/engine';
+import type { ChoiceSpec, EncounterState, ExpeditionSummary, HeroInstance, SaveSlotState, SceneSpec, StoryCartridge, UniversalStatKey, VfxSpec } from '../types/engine';
 import { MAP_EXIT, type PuppetMotionId } from '../types/engine';
 
 /** One thing the stage should play. The store emits them; the stage animates them (DESIGN §2 "stage only plays"). */
@@ -67,8 +68,8 @@ export const emptyPlay = (): PlayState => ({
   encounter: null, check: null, outcome: null, fx: { seq: 0, events: [] }, notice: null, pendingSceneId: null,
 });
 
-type Get = () => { cartridge: StoryCartridge | null; slot: SaveSlotState | null; play: PlayState; travelingTo: string | null };
-type Set = (p: { slot?: SaveSlotState; play?: PlayState; screen?: 'select' | 'party' | 'playing'; selectedNodeId?: string | null; travelingTo?: string | null }) => void;
+type Get = () => { cartridge: StoryCartridge | null; baseCartridge: StoryCartridge | null; slot: SaveSlotState | null; play: PlayState; travelingTo: string | null };
+type Set = (p: { cartridge?: StoryCartridge | null; expeditionSummary?: ExpeditionSummary | null; slot?: SaveSlotState; play?: PlayState; screen?: 'select' | 'party' | 'playing'; selectedNodeId?: string | null; travelingTo?: string | null }) => void;
 
 export interface AdventureActions {
   beginScene(sceneId?: string): void;
@@ -221,6 +222,7 @@ export function createAdventureActions(
       const input = {
         hero: h, stat: choice.stat!, dc: choice.dc ?? 11, choiceTags: choice.tags ?? [], assists: ck.assists, focusBoost: ck.focusBoost,
         supplyEmpty: supplyIsEmpty(board || undefined, slot),
+        worldModifiers: slot.expedition ? slot.activeModifiers : undefined,
       };
       const breakdown = computeCheckBreakdown(input);
       const result = finishCheck(rollD20(rng, breakdown.mode), breakdown, input.dc);
@@ -269,7 +271,9 @@ export function createAdventureActions(
       if (!c || !next) return;
       if (resolveTransition(c.cartridge, c.slot, next).kind === 'stay') return actions.beginScene(next);
       // DESIGN §12.2: the node is done. Mark it cleared, open its neighbours, pay region bonuses, show the map.
+      const wasGuardian = !!c.slot.expedition && !!c.slot.map && boardById(c.cartridge, c.slot.map.boardId)?.nodes.find((n) => n.id === c.slot.map!.partyCurrentNodeId)?.kind === 'boss';
       const fin = finishCurrentNode(c.cartridge, c.slot);
+      if (wasGuardian) return finishExpedition(fin.slot, 'victory');
       const slot: SaveSlotState = { ...fin.slot, view: 'map' };
       persist(slot);
       const events: StageEvent[] = fin.newRegionIds.length ? [{ kind: 'sfx', name: 'win' }] : [{ kind: 'sfx', name: 'tap' }];
@@ -294,6 +298,8 @@ export function createAdventureActions(
       if (!board || !res) return;
       let next: SaveSlotState = { ...slot, map: res.save };
       if (res.flipped) next = { ...next, supply: spendSupply(next.supply, flipCostOf(board)) };
+      // DESIGN §13.4: every flipped tile counts for the run summary and tires the hero who led it.
+      if (res.flipped && next.expedition) next = applyTileFatigue({ ...next, expedition: { ...next.expedition, tilesFlipped: next.expedition.tilesFlipped + 1 } });
       // An empty tile (nothing to play) is cleared by arriving on it.
       const fin = res.clearedNow ? finishCurrentNode(cartridge, next) : null;
       if (fin) next = fin.slot;
@@ -321,6 +327,8 @@ export function createAdventureActions(
     retreat() {
       const { cartridge, slot } = get();
       if (!cartridge || !slot) return;
+      // DESIGN §13.5: leaving an expedition is a safe trip home while supply lasts, an emergency retreat once it is gone.
+      if (slot.expedition) return finishExpedition(slot, leaveKind(slot));
       const banked: SaveSlotState = { ...slot, sharedStash: [...slot.sharedStash, ...slot.unbankedLoot], unbankedLoot: [] };
       persist(banked);
       set({ slot: banked });
@@ -342,7 +350,9 @@ export function createAdventureActions(
       if (!c || c.play.check) return;
       const used = useConsumable(hero(c.slot, c.slot.activeHeroId)!, itemId);
       if (!used) return;
-      const slot = patchHero(c.slot, used);
+      const eaten = hero(c.slot, c.slot.activeHeroId)!.quickSlots.find((i) => i.id === itemId);
+      let slot = patchHero(c.slot, used);
+      if (slot.expedition && eaten?.restoresSupply) slot = { ...slot, supply: Math.min(slot.maxSupply, slot.supply + eaten.restoresSupply) };
       persist(slot);
       set({ slot, play: emit(c.play, [{ kind: 'vfx', spec: { preset: 'radial_burst', colorHex: '#6bd18b' }, from: 'hero', to: 'hero' }, { kind: 'sfx', name: 'win' }]) });
     },
@@ -362,6 +372,15 @@ export function createAdventureActions(
       actions.beginScene(base.slot.lastHubSceneId);
     },
   };
+
+  /** Ends the run: loot is banked or lost, the save goes back to campaign mode and the summary is shown. */
+  function finishExpedition(slotIn: SaveSlotState, kind: ExpeditionSummary['kind']) {
+    const { cartridge, baseCartridge } = get();
+    if (!cartridge || !slotIn.expedition) return;
+    const { slot, summary } = endExpedition(cartridge, slotIn, kind);
+    persist(slot);
+    set({ cartridge: baseCartridge ?? cartridge, slot, expeditionSummary: summary, selectedNodeId: null, travelingTo: null, play: emit(emptyPlay(), [{ kind: 'sfx', name: kind === 'emergency' ? 'tap' : 'win' }]) });
+  }
 
   /** Applies a finished check (or story choice) to encounter, hero, save, and queues the stage events. */
   function finish(

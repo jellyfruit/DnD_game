@@ -37,7 +37,7 @@ describe('SaveManager', () => {
     expect(slotKey('demo-trial', 'one')).toBe('adv:demo-trial:slot:one');
     const out = m.load('one');
     expect(out.ok && out.slot).toEqual(slot);
-    expect(m.listSlots()).toEqual([{ slotId: 'one', updatedAt: '2026-01-02T03:04:05.000Z', heroNames: ['Bruno'], currentSceneId: 'gate', mode: 'campaign' }]);
+    expect(m.listSlots()).toEqual([{ slotId: 'one', updatedAt: '2026-01-02T03:04:05.000Z', heroNames: ['Bruno'], currentSceneId: 'gate', mode: 'campaign', campaignCompleted: false }]);
   });
 
   it('re-saving replaces the index entry; delete removes it', () => {

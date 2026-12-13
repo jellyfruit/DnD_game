@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { heroesReadyToLevel } from '../engine/adventure';
+import { leaveKind } from '../engine/expeditionEngine';
 import { boardById, toBoardState } from '../engine/mapEngine';
 import { createAssetResolver } from '../engine/moduleLoader';
 import { assetUrlsFor } from '../modules';
@@ -7,6 +8,7 @@ import type { GameStore } from '../store/gameStore';
 import { useGame } from '../store/gameStore';
 import { t } from '../ui-text/en';
 import { LevelUpPanel, StickerAlbum } from './HubPanels';
+import { ExpeditionSummaryPanel } from './ExpeditionSummaryPanel';
 import { MapBoard } from './map/MapBoard';
 import { RetreatModal } from './map/RetreatModal';
 import { CheckPanel } from './stage/CheckPanel';
@@ -23,6 +25,7 @@ export function AdventureScreen({ store }: { store: GameStore }) {
   const [muted, setMutedState] = useState(isMuted());
   const [panel, setPanel] = useState<'levelup' | 'album' | null>(null);
   const [retreatOpen, setRetreatOpen] = useState(false);
+  const summary = useGame(store, (s) => s.expeditionSummary);
   const selectedNodeId = useGame(store, (s) => s.selectedNodeId);
   const travelingTo = useGame(store, (s) => s.travelingTo);
   const sceneId = slot?.currentSceneId;
@@ -33,6 +36,7 @@ export function AdventureScreen({ store }: { store: GameStore }) {
   useEffect(() => installAudioUnlock(), []);
   const assets = useMemo(() => createAssetResolver(cartridge ? assetUrlsFor(cartridge.manifest.id) : {}), [cartridge]);
   if (!slot || !cartridge) return null;
+  const mods = slot.expedition ? slot.activeModifiers ?? [] : [];
   const scene = cartridge.scenes[slot.currentSceneId];
   if (!scene) return null;
   const g = store.getState();
@@ -55,17 +59,19 @@ export function AdventureScreen({ store }: { store: GameStore }) {
           onRequestCampOrRetreat={() => (grid ? setRetreatOpen(true) : g.goToCamp())}
           trailing={
             <>
+              {mods.length > 0 && <span className="token mod-pill" title={mods.map((m) => `${m.title}: ${m.summary}`).join('\n')} data-testid="world-mods">🌗 {mods.map((m) => m.title).join(' · ')}</span>}
               <button onClick={() => setPanel('album')} data-testid="open-album">📒 {slot.unlockedStickerIds.length}/{cartridge.stickers.length}</button>
               <button onClick={g.backToSelect} aria-label={t.backToMenu}>☰</button>
             </>
           }
         />
         {panel === 'album' && <StickerAlbum cartridge={cartridge} slot={slot} onClose={() => setPanel(null)} />}
-        {retreatOpen && <RetreatModal theme={cartridge.manifest.theme} onCancel={() => setRetreatOpen(false)} onConfirm={() => { setRetreatOpen(false); g.retreat(); }} />}
+        {retreatOpen && <RetreatModal theme={cartridge.manifest.theme} mode={slot.expedition ? leaveKind(slot) : 'early'} onCancel={() => setRetreatOpen(false)} onConfirm={() => { setRetreatOpen(false); g.retreat(); }} />}
       </main>
     );
   }
   const hero = slot.party.find((h) => h.id === slot.activeHeroId) ?? slot.party[0];
+  const summaryPanel = summary ? <ExpeditionSummaryPanel cartridge={cartridge} summary={summary} onAgain={() => g.startUncharted(slot.slotId)} onMenu={g.backToSelect} /> : null;
   const check = play.check;
   const choice = check ? scene.choices.find((c) => c.id === check.choiceId) : undefined;
   const checkHero = check ? slot.party.find((h) => h.id === check.heroId) ?? hero : hero;
@@ -73,6 +79,7 @@ export function AdventureScreen({ store }: { store: GameStore }) {
 
   return (
     <main className="adventure" data-testid="adventure">
+      {summaryPanel}
       <div className="topbar">
         <button onClick={g.backToSelect} aria-label={t.backToMenu}>☰</button>
         <button onClick={() => { setMuted(!muted); setMutedState(!muted); }} aria-pressed={!muted}>{muted ? '🔇' : '🔊'} {t.sound}</button>

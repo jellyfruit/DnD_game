@@ -5,10 +5,12 @@ import {
   PARTY_MAX, adjustBonus, addSoloCompanions, baselineStats, createHero, emptyStatBlock,
   randomHeroSpec, randomName, validateParty,
 } from '../engine/heroBuilder';
+import { startExpedition, unchartedUnlocked, withExpedition } from '../engine/expeditionEngine';
+import { importTravelerHero } from '../engine/heroBuilder';
 import { createSaveSlot, SaveManager, type SlotIndexEntry, type StorageLike } from '../engine/saveManager';
 import { createAdventureActions, emptyPlay, type AdventureActions, type PlayState } from './adventure';
 import type { Rng } from '../engine/rng';
-import type { HeroInstance, MathAssistMode, SaveSlotState, StatBlock, StoryCartridge, UniversalStatKey } from '../types/engine';
+import type { ExpeditionSummary, HeroInstance, MathAssistMode, SaveSlotState, StatBlock, StoryCartridge, UniversalStatKey } from '../types/engine';
 
 export interface HeroDraft {
   id: string;
@@ -19,6 +21,16 @@ export interface HeroDraft {
   mathMode: MathAssistMode;
   quirk: string;
   visuals?: HeroInstance['visuals'];
+  /** DESIGN §13.6: a hero brought over from another cartridge. Stats, level, XP and focus stars are kept; origin and role are re-picked. */
+  traveler?: Traveler;
+}
+
+/** DESIGN §13.6: a hero found in a save of another cartridge. */
+export interface Traveler {
+  key: string;
+  hero: HeroInstance;
+  fromTitle: string;
+  souvenirs: { cartridgeId: string; title: string; iconId: string }[];
 }
 
 export type Screen = 'select' | 'party' | 'playing';
@@ -28,6 +40,14 @@ export interface GameState extends AdventureActions {
   screen: Screen;
   cartridges: CartridgeSummary[];
   cartridge: StoryCartridge | null;
+  /** The cartridge as authored. `cartridge` is this plus the generated board while an Uncharted run is on (DESIGN §13.4). */
+  baseCartridge: StoryCartridge | null;
+  /** Heroes in saves of other cartridges that can join this party (DESIGN §13.6). */
+  travelers: Traveler[];
+  /** Shown after an expedition ends. */
+  expeditionSummary: ExpeditionSummary | null;
+  /** SPEC §5.3 testing override: Uncharted opens without finishing the campaign (URL ?unlock). */
+  unlockOverride: boolean;
   slots: SlotIndexEntry[];
   drafts: HeroDraft[];
   /** Solo play: 1 or 2 computer companions. */
@@ -54,15 +74,59 @@ export interface GameState extends AdventureActions {
   adjustDraftBonus(id: string, stat: UniversalStatKey, delta: 1 | -1): void;
   setCompanionCount(n: 1 | 2): void;
   startAdventure(): void;
+  addTraveler(key: string): void;
+  /** DESIGN §13.1: can Uncharted start from this saved game? */
+  canStartUncharted(slotId: string): boolean;
+  /** Legend Party: a new expedition with the heroes of a finished save. */
+  startUncharted(slotId: string): void;
+  /** Fresh Recruits: build a party, then go straight out on an expedition. */
+  startUnchartedFresh(): void;
+  dismissExpeditionSummary(): void;
 }
 
 /** Zustand store factory; storage, registry and randomness are injected so tests and the app share one code path. */
 export function createGameStore(
-  registry: CartridgeRegistry, storage: StorageLike, rng: Rng = Math.random, now: () => number = Date.now, travelDelayMs = 450,
+  registry: CartridgeRegistry, storage: StorageLike, rng: Rng = Math.random, now: () => number = Date.now, travelDelayMs = 450, unlockOverride = false,
 ) {
   let counter = 0;
   const newId = (prefix: string) => `${prefix}-${now().toString(36)}-${(counter++).toString(36)}`;
   const saves = (c: StoryCartridge) => new SaveManager(storage, c);
+
+  /** Heroes saved under the other cartridges, best (highest XP) copy of each. */
+  const findTravelers = (current: StoryCartridge): Traveler[] => {
+    const found = new Map<string, Traveler>();
+    for (const sum of registry.list()) {
+      if (!sum.ok || sum.id === current.manifest.id) continue;
+      const other = registry.get(sum.id);
+      if (!other) continue;
+      const mgr = saves(other);
+      for (const entry of mgr.listSlots()) {
+        const seed = mgr.peekExpeditionSeed(entry.slotId);
+        let loaded;
+        try { loaded = mgr.load(entry.slotId, seed === null || !other.unchartedKit ? other : withExpedition(other, seed).cartridge); } catch { continue; }
+        if (!loaded.ok) continue;
+        const souvenirs = loaded.slot.unlockedStickerIds
+          .map((id) => other.stickers.find((st) => st.id === id))
+          .filter((st): st is NonNullable<typeof st> => !!st)
+          .map((st) => ({ cartridgeId: other.manifest.id, title: st.title, iconId: st.iconId }));
+        for (const hero of loaded.slot.party) {
+          if (hero.isCompanion) continue;
+          const key = `${other.manifest.id}:${hero.id}`;
+          const prev = found.get(key);
+          if (!prev || prev.hero.xp < hero.xp) found.set(key, { key, hero, fromTitle: other.manifest.title, souvenirs });
+        }
+      }
+    }
+    return [...found.values()];
+  };
+
+  /** A draft becomes a hero: brand new, or a traveler whose stats come along (DESIGN §13.6). */
+  const buildHero = (c: StoryCartridge, d: HeroDraft): HeroInstance => {
+    if (!d.traveler) return createHero(c, { ...d });
+    const seen = new Set<string>();
+    const souvenirs = d.traveler.souvenirs.filter((x) => !seen.has(x.title) && !!seen.add(x.title));
+    return { ...importTravelerHero(c, { ...d.traveler.hero, name: d.name, quirk: d.quirk }, d.originId, d.roleId, d.id, souvenirs), mathMode: d.mathMode };
+  };
 
   const blankDraft = (c: StoryCartridge): HeroDraft => {
     const spec = randomHeroSpec(rng, c, newId('hero'));
@@ -91,6 +155,10 @@ export function createGameStore(
       screen: 'select',
       cartridges: registry.list(),
       cartridge: null,
+      baseCartridge: null,
+      travelers: [],
+      expeditionSummary: null,
+      unlockOverride,
       slots: [],
       drafts: [],
       companionCount: 1,
@@ -104,17 +172,20 @@ export function createGameStore(
       selectCartridge(id) {
         const c = registry.get(id);
         if (!c) return set({ error: 'unknown or broken cartridge' });
-        set({ cartridge: c, slots: saves(c).listSlots(), drafts: [blankDraft(c)], screen: 'party', error: null, slot: null });
+        set({ cartridge: c, baseCartridge: c, travelers: findTravelers(c), expeditionSummary: null, slots: saves(c).listSlots(), drafts: [blankDraft(c)], screen: 'party', error: null, slot: null });
       },
 
-      backToSelect: () => set({ play: emptyPlay(), screen: 'select', cartridge: null, drafts: [], slot: null, error: null }),
+      backToSelect: () => set({ play: emptyPlay(), screen: 'select', cartridge: null, baseCartridge: null, travelers: [], expeditionSummary: null, drafts: [], slot: null, error: null }),
 
       continueSlot(slotId) {
         const c = get().cartridge;
         if (!c) return;
-        const out = saves(c).load(slotId);
+        // DESIGN §13.4: a saved expedition is rebuilt from its seed before the save is read.
+        const seed = saves(c).peekExpeditionSeed(slotId);
+        const runCartridge = seed === null ? c : withExpedition(c, seed).cartridge;
+        const out = saves(c).load(slotId, runCartridge);
         if (!out.ok) return set({ error: out.reason });
-        set({ slot: out.slot, screen: 'playing', error: null, selectedNodeId: null, travelingTo: null });
+        set({ cartridge: out.slot.expedition ? runCartridge : c, baseCartridge: c, expeditionSummary: null, slot: out.slot, screen: 'playing', error: null, selectedNodeId: null, travelingTo: null });
         // A save made on the map comes back to the map; anything else replays the current scene.
         if (!(out.slot.view === 'map' && out.slot.map)) get().beginScene();
       },
@@ -139,7 +210,7 @@ export function createGameStore(
 
       // Changing origin or role changes the baseline, so spent bonus points reset to stay legal.
       patchDraft: (id, p) =>
-        patch(id, (d) => ({ ...d, ...p, ...(p.originId || p.roleId ? { bonusAllocated: emptyStatBlock(), visuals: undefined } : {}) })),
+        patch(id, (d) => ({ ...d, ...p, ...((p.originId || p.roleId) && !d.traveler ? { bonusAllocated: emptyStatBlock(), visuals: undefined } : {}) })),
 
       applyPreset(id, presetId) {
         const c = get().cartridge;
@@ -165,6 +236,7 @@ export function createGameStore(
 
       adjustDraftBonus(id, stat, delta) {
         patch(id, (d, c) => {
+          if (d.traveler) return d; // a traveler keeps the stats they earned
           const origin = c.origins.find((o) => o.id === d.originId)!;
           const role = c.roles.find((r) => r.id === d.roleId)!;
           return { ...d, bonusAllocated: adjustBonus(baselineStats(origin, role), d.bonusAllocated, stat, delta) };
@@ -173,12 +245,53 @@ export function createGameStore(
 
       setCompanionCount: (n) => set({ companionCount: n }),
 
+      addTraveler(key) {
+        const { cartridge: c, travelers, drafts } = get();
+        const tr = travelers.find((x) => x.key === key);
+        if (!c || !tr || drafts.length >= PARTY_MAX || drafts.some((d) => d.traveler?.key === key)) return;
+        const spec = randomHeroSpec(rng, c, newId('hero'));
+        const draft: HeroDraft = { id: spec.id, name: tr.hero.name, originId: spec.originId, roleId: spec.roleId, bonusAllocated: emptyStatBlock(), mathMode: tr.hero.mathMode, quirk: tr.hero.quirk, traveler: tr };
+        set({ drafts: [...drafts, draft] });
+      },
+
+      canStartUncharted(slotId) {
+        const { baseCartridge: c, slots, unlockOverride: o } = get();
+        const entry = slots.find((e) => e.slotId === slotId);
+        return !!c && !!entry && unchartedUnlocked(c, { campaignCompleted: !!entry.campaignCompleted }, o);
+      },
+
+      startUncharted(slotId) {
+        const { baseCartridge: c } = get();
+        if (!c || !get().canStartUncharted(slotId)) return;
+        const out = saves(c).load(slotId);
+        if (!out.ok) return set({ error: out.reason });
+        const run = startExpedition(c, out.slot, Math.floor(rng() * 2 ** 31));
+        saves(c).save(run.slot, new Date(now()));
+        set({ cartridge: run.cartridge, slot: run.slot, slots: saves(c).listSlots(), screen: 'playing', error: null, expeditionSummary: null, selectedNodeId: null, travelingTo: null });
+        get().beginScene();
+      },
+
+      startUnchartedFresh() {
+        const c = get().baseCartridge;
+        if (!c?.unchartedKit) return;
+        get().startAdventure();
+        const slot = get().slot;
+        if (!slot || get().screen !== 'playing') return;
+        // A fresh crew opens the mode by itself (SPEC §5.3 override); the campaign save they carry stays at its start.
+        const run = startExpedition(c, { ...slot, campaignCompleted: true }, Math.floor(rng() * 2 ** 31));
+        saves(c).save(run.slot, new Date(now()));
+        set({ cartridge: run.cartridge, slot: run.slot, slots: saves(c).listSlots() });
+        get().beginScene();
+      },
+
+      dismissExpeditionSummary: () => set({ expeditionSummary: null }),
+
       startAdventure() {
         const { cartridge: c, drafts, companionCount } = get();
         if (!c) return;
         let party: HeroInstance[];
         try {
-          party = drafts.map((d) => createHero(c, { ...d }));
+          party = drafts.map((d) => buildHero(c, d));
           if (party.length === 1) party = addSoloCompanions(rng, c, party, companionCount);
         } catch (e) {
           return set({ error: e instanceof Error ? e.message : String(e) });
