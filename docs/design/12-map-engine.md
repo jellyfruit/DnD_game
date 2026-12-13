@@ -1,5 +1,7 @@
 ## 12. 地圖引擎補充（SPEC §9；David 2026-12-12 核准「照建議」）
 
+> **2026-12-13：路線模式（`route`、x/y、connections、§12.6 路線圖）已被 §14 統一翻牌地圖 TileBoard 取代。** 本節其餘規則（場景鏈、`"@map"`、補給、地區、目標線索、畫面狀態機）照舊，節點一律視為格子。
+
 > SPEC §9 是 David 的地圖附錄。原文在 `export interface MapBoard` 處被截斷，下面 12.1 的 MapBoard 是暫定形狀，David 補上原文後以原文為準。
 
 ### 12.1 MapBoardDefinition 與 MapBoardState（從 SPEC §9.6 的 props 推導）

@@ -18,7 +18,7 @@ import type {
 } from '../types/engine';
 import { STAT_KEYS } from './diceEngine';
 import { sceneOwners } from './mapEngine';
-import { followUpEntries, validateMapBoards } from './mapValidate';
+import { followUpEntries, validatePathEvents, validateTileBoards } from './mapValidate';
 import { MAP_EXIT } from '../types/engine';
 
 // ───────────── Diagnostics ─────────────
@@ -360,28 +360,30 @@ export function loadCartridge(input: RawCartridgeFiles): LoadResult {
     scenes[s.id] = s;
   });
 
-  // ── map boards (DESIGN §12) ──
+  // ── tile boards and path events (DESIGN §14) ──
   d.at('campaign.json');
-  const mapBoards = validateMapBoards(camp.mapBoards, scenes, {
-    error: (path, message) => d.at('campaign.json').error(path, message),
-    warn: (path, message) => d.at('campaign.json').warn(path, message),
-    asset: (path, id) => checkAsset('campaign.json', path, id),
-  });
-  const boardIds = new Set(mapBoards.map((b) => b.id));
-  const chapterMapBoards: Record<string, string> = {};
+  const report = {
+    error: (path: string, message: string) => d.at('campaign.json').error(path, message),
+    warn: (path: string, message: string) => d.at('campaign.json').warn(path, message),
+    asset: (path: string, id: unknown) => checkAsset('campaign.json', path, id),
+  };
+  const pathEvents = validatePathEvents(camp.pathEvents, items, report);
+  const tileBoards = validateTileBoards(camp.tileBoards, scenes, pathEvents, report);
+  const boardIds = new Set(tileBoards.map((b) => b.id));
+  const chapterTileBoards: Record<string, string> = {};
   chapters.forEach((c, i) => {
-    const id = (c as { mapBoardId?: unknown }).mapBoardId;
+    const id = (c as { tileBoardId?: unknown }).tileBoardId;
     if (id === undefined) return;
-    if (typeof id !== 'string' || !boardIds.has(id)) d.error(`chapters[${i}].mapBoardId`, `unknown map board "${String(id)}"`);
-    else chapterMapBoards[c.id] = id;
+    if (typeof id !== 'string' || !boardIds.has(id)) d.error(`chapters[${i}].tileBoardId`, `unknown tile board "${String(id)}"`);
+    else chapterTileBoards[c.id] = id;
   });
-  const owners = sceneOwners({ mapBoards, scenes });
-  for (const [cid, bid] of Object.entries(chapterMapBoards)) {
+  const owners = sceneOwners({ tileBoards, scenes });
+  for (const [cid, bid] of Object.entries(chapterTileBoards)) {
     const ch = chapters.find((c) => c.id === cid)!;
-    for (const sid of ch.sceneIds) if (scenes[sid] && !owners.has(sid)) d.warn(`chapters.${cid}.sceneIds`, `scene "${sid}" is not on map board "${bid}", so the map can never show it`);
+    for (const sid of ch.sceneIds) if (scenes[sid] && !owners.has(sid)) d.warn(`chapters.${cid}.sceneIds`, `scene "${sid}" is not on tile board "${bid}", so the board can never show it`);
   }
 
-  // Reachability hint: scenes nobody links to. A finished map node also opens its follow-up nodes.
+  // Reachability hint: scenes nobody links to. A finished tile also opens the other tiles of its board.
   const start = chapters[0]?.sceneIds?.[0];
   if (start && scenes[start]) {
     const seen = new Set<string>();
@@ -392,9 +394,8 @@ export function loadCartridge(input: RawCartridgeFiles): LoadResult {
       seen.add(id);
       for (const c of scenes[id].choices) stack.push(c.successNextSceneId, ...(c.failNextSceneId ? [c.failNextSceneId] : []));
       const own = owners.get(id);
-      const board = own && mapBoards.find((b) => b.id === own.boardId);
-      const node = board?.nodes.find((n) => n.id === own!.nodeId);
-      if (board && node) stack.push(...followUpEntries(board, node));
+      const board = own && tileBoards.find((b) => b.id === own.boardId);
+      if (board) stack.push(...followUpEntries(board));
     }
     for (const sid of Object.keys(scenes)) if (!seen.has(sid)) d.at('campaign.json').warn(`scenes.${sid}`, 'cannot be reached from the first scene');
   }
@@ -411,8 +412,9 @@ export function loadCartridge(input: RawCartridgeFiles): LoadResult {
     stickers,
     worldModifiers,
     chapters,
-    mapBoards,
-    chapterMapBoards,
+    tileBoards,
+    chapterTileBoards,
+    pathEvents,
     scenes,
     unchartedConfig,
     ...(unchartedKit ? { unchartedKit } : {}),

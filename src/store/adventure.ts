@@ -7,11 +7,13 @@ import {
 } from '../engine/diceEngine';
 import { choiceAvailability, discoverClue } from "../engine/clues";
 import {
-  boardById, flipCostOf, finishCurrentNode, isSelectable, reachableCamps, resolveTransition, spendSupply, supplyIsEmpty, syncMapToScene, travelTo,
+  boardById, dropPathSceneRecords, eventDeckOf, flipCostOf, finishCurrentTile, isSelectable, reachableCamps, resolveTransition, searchScenes,
+  spendSupply, supplyIsEmpty, syncMapToScene, travelTo, withoutPathScenes, type Direction,
 } from '../engine/mapEngine';
+import { t } from '../ui-text/en';
 import { resolveChoice, resetAssists, startEncounter, type ChoiceResolution } from '../engine/encounterEngine';
 import type { Rng } from '../engine/rng';
-import type { ChoiceSpec, EncounterState, ExpeditionSummary, HeroInstance, SaveSlotState, SceneSpec, StoryCartridge, UniversalStatKey, VfxSpec } from '../types/engine';
+import type { ChoiceSpec, PathEventSpec, EncounterState, ExpeditionSummary, HeroInstance, SaveSlotState, SceneSpec, StoryCartridge, UniversalStatKey, VfxSpec } from '../types/engine';
 import { MAP_EXIT, type PuppetMotionId } from '../types/engine';
 
 /** One thing the stage should play. The store emits them; the stage animates them (DESIGN §2 "stage only plays"). */
@@ -68,8 +70,18 @@ export const emptyPlay = (): PlayState => ({
   encounter: null, check: null, outcome: null, fx: { seq: 0, events: [] }, notice: null, pendingSceneId: null,
 });
 
+/** DESIGN §14.3: what a path tile said when it was flipped; shown in the board banner until the next tap. */
+export interface PathBanner {
+  tileId: string;
+  kind: PathEventSpec['kind'];
+  text: string;
+  iconKey?: string;
+  /** Hint events: where the arrow flashes. */
+  direction?: Direction | null;
+}
+
 type Get = () => { cartridge: StoryCartridge | null; baseCartridge: StoryCartridge | null; slot: SaveSlotState | null; play: PlayState; travelingTo: string | null };
-type Set = (p: { cartridge?: StoryCartridge | null; expeditionSummary?: ExpeditionSummary | null; slot?: SaveSlotState; play?: PlayState; screen?: 'select' | 'party' | 'playing'; selectedNodeId?: string | null; travelingTo?: string | null }) => void;
+type Set = (p: { cartridge?: StoryCartridge | null; expeditionSummary?: ExpeditionSummary | null; slot?: SaveSlotState; play?: PlayState; screen?: 'select' | 'party' | 'playing'; selectedTileId?: string | null; pathBanner?: PathBanner | null; travelingTo?: string | null }) => void;
 
 export interface AdventureActions {
   beginScene(sceneId?: string): void;
@@ -87,13 +99,13 @@ export interface AdventureActions {
   giveItemToActive(fromHeroId: string, itemId: string): void;
   useItem(itemId: string): void;
   restartFromHub(): void;
-  /** DESIGN §12.5, MAP_VIEW: first tap focuses a node and shows the Storyteller banner. Only pickable nodes can be focused. */
-  selectNode(nodeId: string): void;
-  /** MAP_VIEW second tap ("Explore" / "Flip Tile"): moves the token, flips the tile (grid) and opens the scene. */
-  confirmTravel(nodeId: string): void;
-  /** Route map: walk to the nearest camp the party may revisit. */
+  /** DESIGN §12.5, MAP_VIEW: first tap focuses a tile and shows the Storyteller banner. Only tappable tiles can be focused. */
+  selectTile(tileId: string): void;
+  /** MAP_VIEW second tap ("Flip & Explore"): moves the token, flips the tile and opens its scene, or reads its path event. */
+  confirmFlip(tileId: string): void;
+  /** Walk to the nearest camp tile the party may revisit. */
   goToCamp(): void;
-  /** Grid map: Early Retreat. Banks the loot and returns to the last camp. */
+  /** Early Retreat on a board that spends supply. Banks the loot and returns to the last camp. */
   retreat(): void;
   /** DESIGN §5: at a safe hub, take one earned level and put the stat point on `stat`. */
   levelUpHero(heroId: string, stat: UniversalStatKey): void;
@@ -127,7 +139,7 @@ export function createAdventureActions(
       slot = { ...slot, view: slot.map && scene?.isHubCheckpoint ? 'camp' : 'encounter' };
       persist(slot);
       void c;
-      set({ selectedNodeId: null, travelingTo: null, slot, play: { ...emptyPlay(), encounter: scene ? startEncounter(scene) : null, fx: { seq: ++fxSeq, events: [{ kind: 'sfx', name: 'tap' }] } } });
+      set({ selectedTileId: null, pathBanner: null, travelingTo: null, slot, play: { ...emptyPlay(), encounter: scene ? startEncounter(scene) : null, fx: { seq: ++fxSeq, events: [{ kind: 'sfx', name: 'tap' }] } } });
     },
 
     tapHotspot(hotspotId) {
@@ -271,47 +283,73 @@ export function createAdventureActions(
       if (!c || !next) return;
       if (resolveTransition(c.cartridge, c.slot, next).kind === 'stay') return actions.beginScene(next);
       // DESIGN §12.2: the node is done. Mark it cleared, open its neighbours, pay region bonuses, show the map.
-      const wasGuardian = !!c.slot.expedition && !!c.slot.map && boardById(c.cartridge, c.slot.map.boardId)?.nodes.find((n) => n.id === c.slot.map!.partyCurrentNodeId)?.kind === 'boss';
-      const fin = finishCurrentNode(c.cartridge, c.slot);
+      const wasGuardian = !!c.slot.expedition && !!c.slot.map && boardById(c.cartridge, c.slot.map.boardId)?.tiles.find((n) => n.id === c.slot.map!.partyCurrentTileId)?.kind === 'boss';
+      const fin = finishCurrentTile(c.cartridge, c.slot);
       if (wasGuardian) return finishExpedition(fin.slot, 'victory');
-      const slot: SaveSlotState = { ...fin.slot, view: 'map' };
+      // DESIGN §14.7: a finished boss turns into the camp, and the party walks straight into it.
+      if (fin.enterSceneId) {
+        persist(dropPathSceneRecords(fin.slot));
+        set({ slot: dropPathSceneRecords(fin.slot), cartridge: withoutPathScenes(c.cartridge) });
+        return actions.beginScene(fin.enterSceneId);
+      }
+      const slot: SaveSlotState = { ...dropPathSceneRecords(fin.slot), view: 'map' };
       persist(slot);
       const events: StageEvent[] = fin.newRegionIds.length ? [{ kind: 'sfx', name: 'win' }] : [{ kind: 'sfx', name: 'tap' }];
-      set({ slot, selectedNodeId: null, travelingTo: null, play: emit(emptyPlay(), events) });
+      set({ slot, cartridge: withoutPathScenes(c.cartridge), selectedTileId: null, pathBanner: null, travelingTo: null, play: emit(emptyPlay(), events) });
     },
 
-    selectNode(nodeId) {
+    selectTile(tileId) {
       const base = get();
       const { cartridge, slot } = base;
       if (!cartridge || !slot?.map || base.travelingTo) return;
       const board = boardById(cartridge, slot.map.boardId);
-      if (!board || !isSelectable(board, slot.map, nodeId)) return;
-      set({ selectedNodeId: nodeId });
+      if (!board || !isSelectable(board, slot.map, tileId)) return;
+      set({ selectedTileId: tileId, pathBanner: null });
     },
 
-    confirmTravel(nodeId) {
+    confirmFlip(tileId) {
       const base = get();
       const { cartridge, slot } = base;
       if (!cartridge || !slot?.map || base.travelingTo) return;
       const board = boardById(cartridge, slot.map.boardId);
-      const res = board && travelTo(board, slot.map, nodeId);
+      const res = board && travelTo(board, slot.map, tileId, { deck: eventDeckOf(cartridge, board), seedKey: slot.slotId });
       if (!board || !res) return;
       let next: SaveSlotState = { ...slot, map: res.save };
       if (res.flipped) next = { ...next, supply: spendSupply(next.supply, flipCostOf(board)) };
       // DESIGN §13.4: every flipped tile counts for the run summary and tires the hero who led it.
       if (res.flipped && next.expedition) next = applyTileFatigue({ ...next, expedition: { ...next.expedition, tilesFlipped: next.expedition.tilesFlipped + 1 } });
-      // An empty tile (nothing to play) is cleared by arriving on it.
-      const fin = res.clearedNow ? finishCurrentNode(cartridge, next) : null;
+      // DESIGN §14.3: a "look closer" search is a run-time scene chain added to the cartridge until the party leaves the tile.
+      let nextCartridge = cartridge;
+      if (res.pathEvent?.kind === 'search' && res.sceneId) {
+        const from = cartridge.scenes[slot.currentSceneId];
+        const built = searchScenes(board, tileId, res.pathEvent, {
+          items: cartridge.items, fromScene: { chapterId: from?.chapterId ?? '', backdropId: from?.backdropId ?? '' },
+          labels: { title: t.pathSearchTitle, lookLabel: t.lookCloser, goLabel: t.keepWalking, okLabel: t.ok }, seedKey: slot.slotId,
+        });
+        nextCartridge = { ...cartridge, scenes: { ...cartridge.scenes, ...built.scenes } };
+      }
+      // A tile with nothing to play (a bare story tile, a path event read aloud) is cleared by arriving on it.
+      const fin = res.clearedNow ? finishCurrentTile(nextCartridge, next) : null;
       if (fin) next = fin.slot;
       persist(next);
       const sceneId = res.sceneId;
-      if (!sceneId) return set({ slot: next, selectedNodeId: null, travelingTo: null, play: emit(base.play, [{ kind: 'sfx', name: fin?.newRegionIds.length ? 'win' : 'tap' }]) });
+      if (!sceneId) {
+        if (fin?.enterSceneId) {
+          set({ slot: next, selectedTileId: null, pathBanner: null, travelingTo: null });
+          return actions.beginScene(fin.enterSceneId);
+        }
+        const ev = res.pathEvent;
+        const banner: PathBanner | null = ev
+          ? { tileId, kind: ev.kind, iconKey: ev.iconKey, direction: res.direction, text: (res.near && ev.nearText ? ev.nearText : ev.text).replace('{direction}', res.direction ? dirLabel(nextCartridge, res.direction) : '') }
+          : null;
+        return set({ slot: next, selectedTileId: null, pathBanner: banner, travelingTo: null, play: emit(base.play, [{ kind: 'sfx', name: fin?.newRegionIds.length ? 'win' : 'tap' }]) });
+      }
       // The token glides first; the scene opens when it arrives.
       const go = () => {
-        if (get().travelingTo !== nodeId) return;
+        if (get().travelingTo !== tileId) return;
         actions.beginScene(sceneId);
       };
-      set({ slot: next, selectedNodeId: nodeId, travelingTo: nodeId });
+      set({ cartridge: nextCartridge, slot: next, selectedTileId: tileId, pathBanner: null, travelingTo: tileId });
       if (travelDelayMs <= 0) go();
       else setTimeout(go, travelDelayMs);
     },
@@ -321,7 +359,7 @@ export function createAdventureActions(
       if (!cartridge || !slot?.map) return;
       const board = boardById(cartridge, slot.map.boardId);
       const camp = board && reachableCamps(board, slot.map)[0];
-      if (camp) actions.confirmTravel(camp.id);
+      if (camp) actions.confirmFlip(camp.id);
     },
 
     retreat() {
@@ -379,7 +417,7 @@ export function createAdventureActions(
     if (!cartridge || !slotIn.expedition) return;
     const { slot, summary } = endExpedition(cartridge, slotIn, kind);
     persist(slot);
-    set({ cartridge: baseCartridge ?? cartridge, slot, expeditionSummary: summary, selectedNodeId: null, travelingTo: null, play: emit(emptyPlay(), [{ kind: 'sfx', name: kind === 'emergency' ? 'tap' : 'win' }]) });
+    set({ cartridge: baseCartridge ?? cartridge, slot, expeditionSummary: summary, selectedTileId: null, pathBanner: null, travelingTo: null, play: emit(emptyPlay(), [{ kind: 'sfx', name: kind === 'emergency' ? 'tap' : 'win' }]) });
   }
 
   /** Applies a finished check (or story choice) to encounter, hero, save, and queues the stage events. */
@@ -431,5 +469,8 @@ export function createAdventureActions(
 
   return actions;
 }
+
+/** DESIGN §14.3: the cartridge may rename the four directions (theme.directionLabels); the defaults are plain words. */
+const dirLabel = (cartridge: StoryCartridge, d: Direction) => cartridge.manifest.theme.directionLabels?.[d] ?? t.directions[d];
 
 export { isEnding };

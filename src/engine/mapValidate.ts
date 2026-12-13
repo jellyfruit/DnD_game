@@ -1,4 +1,4 @@
-import type { MapBoardDefinition, MapNodeDefinition, MapNodeKind, SceneSpec, UniversalStatKey } from '../types/engine';
+import type { ItemDefinition, PathEventSpec, SceneSpec, TileBoardDefinition, TileDefinition, TileKind } from '../types/engine';
 import { MAP_EXIT } from '../types/engine';
 import { STAT_KEYS } from './diceEngine';
 import { DEFAULT_COLS, DEFAULT_ROWS, ownedScenes, entrySceneId } from './mapEngine';
@@ -10,99 +10,143 @@ export interface MapReport {
   asset(path: string, id: unknown): void;
 }
 
-const NODE_KINDS: readonly MapNodeKind[] = ['start', 'encounter', 'puzzle_clue', 'treasure_boon', 'camp_hub', 'boss'];
+const TILE_KINDS: readonly TileKind[] = ['start', 'encounter', 'puzzle_clue', 'treasure_boon', 'camp_hub', 'boss'];
+const EVENT_KINDS: readonly PathEventSpec['kind'][] = ['atmosphere', 'hint', 'search'];
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isStr = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
 /**
- * Validates campaign.json `mapBoards` (DESIGN §12.2) and returns clean definitions.
- * Errors: broken references, missing coordinates, overlapping tiles, cycles (camps excepted),
- * a scene owned by two nodes, a chain that jumps to a node it is not connected to.
+ * Validates campaign.json `pathEvents` (DESIGN §14.3) and returns clean specs.
+ * Errors: bad kind, missing text, unknown stat, search without a check, unknown reward item.
  */
-export function validateMapBoards(rawBoards: unknown, scenes: Record<string, SceneSpec>, r: MapReport): MapBoardDefinition[] {
-  if (rawBoards === undefined) return [];
-  if (!Array.isArray(rawBoards)) {
-    r.error('mapBoards', 'must be an array');
+export function validatePathEvents(raw: unknown, items: Pick<ItemDefinition, 'id'>[], r: MapReport): PathEventSpec[] {
+  if (raw === undefined) return [];
+  if (!Array.isArray(raw)) {
+    r.error('pathEvents', 'must be an array');
     return [];
   }
-  const boards: MapBoardDefinition[] = [];
+  const itemIds = new Set(items.map((i) => i.id));
+  const seen = new Set<string>();
+  const out: PathEventSpec[] = [];
+  raw.forEach((e, i) => {
+    const p = `pathEvents[${i}]`;
+    if (!isObj(e)) return r.error(p, 'must be an object');
+    const ev = e as unknown as PathEventSpec;
+    if (!isStr(ev.id)) r.error(`${p}.id`, 'required string');
+    else if (seen.has(ev.id)) r.error(`${p}.id`, `duplicate id "${ev.id}"`);
+    else seen.add(ev.id);
+    if (!EVENT_KINDS.includes(ev.kind)) r.error(`${p}.kind`, `must be one of ${EVENT_KINDS.join(', ')}`);
+    if (!isStr(ev.text)) r.error(`${p}.text`, 'required string');
+    if (ev.iconKey !== undefined) r.asset(`${p}.iconKey`, ev.iconKey);
+    if (ev.weight !== undefined && (!isNum(ev.weight) || ev.weight <= 0)) r.error(`${p}.weight`, 'must be a number > 0');
+    if (ev.kind === 'hint' && isStr(ev.text) && !ev.text.includes('{direction}')) r.warn(`${p}.text`, 'a hint should contain {direction}');
+    if (ev.nearText !== undefined && (ev.kind !== 'hint' || !isStr(ev.nearText))) r.error(`${p}.nearText`, 'only a hint may have nearText, and it must be a string');
+    if (ev.kind === 'search') {
+      if (!isObj(ev.check) || !(STAT_KEYS as readonly string[]).includes(ev.check.stat as string) || !isNum(ev.check.dc)) {
+        r.error(`${p}.check`, 'a search event needs check { stat, dc } with a universal stat key');
+      }
+      if (!isStr(ev.successText)) r.warn(`${p}.successText`, 'missing; the found scene will have no read-aloud line');
+      if (!isStr(ev.failText)) r.warn(`${p}.failText`, 'missing; the nothing-found scene will have no read-aloud line');
+      if (!Array.isArray(ev.rewardItemIds) || ev.rewardItemIds.length === 0) r.error(`${p}.rewardItemIds`, 'a search event needs at least one reward item');
+      else for (const id of ev.rewardItemIds) if (!itemIds.has(id)) r.error(`${p}.rewardItemIds`, `unknown item "${id}"`);
+    } else if (ev.check !== undefined || ev.rewardItemIds !== undefined) r.warn(p, 'check and rewardItemIds are only used by search events');
+    out.push(ev);
+  });
+  return out;
+}
+
+/**
+ * Validates campaign.json `tileBoards` (DESIGN §14) and returns clean definitions.
+ * Errors: broken references, coordinates outside the board, overlapping tiles, bad `requires` (unknown, loop, on the start tile),
+ * a scene owned by two tiles, a chain that jumps straight to another tile (it must leave with "@map").
+ */
+export function validateTileBoards(
+  rawBoards: unknown,
+  scenes: Record<string, SceneSpec>,
+  events: PathEventSpec[],
+  r: MapReport,
+): TileBoardDefinition[] {
+  if (rawBoards === undefined) return [];
+  if (!Array.isArray(rawBoards)) {
+    r.error('tileBoards', 'must be an array');
+    return [];
+  }
+  const eventIds = new Set(events.map((e) => e.id));
+  const boards: TileBoardDefinition[] = [];
   const seenBoards = new Set<string>();
   rawBoards.forEach((raw, bi) => {
-    const p = `mapBoards[${bi}]`;
+    const p = `tileBoards[${bi}]`;
     if (!isObj(raw)) return r.error(p, 'must be an object');
-    const b = raw as unknown as MapBoardDefinition;
+    const b = raw as unknown as TileBoardDefinition;
     if (!isStr(b.id)) r.error(`${p}.id`, 'required string');
     else if (seenBoards.has(b.id)) r.error(`${p}.id`, `duplicate id "${b.id}"`);
     else seenBoards.add(b.id);
-    if (b.layoutType !== 'route' && b.layoutType !== 'grid') r.error(`${p}.layoutType`, 'must be "route" or "grid"');
+    if (b.mode !== 'campaign' && b.mode !== 'expedition') r.error(`${p}.mode`, 'must be "campaign" or "expedition"');
     if (!isStr(b.title)) r.error(`${p}.title`, 'required string');
-    for (const k of ['backgroundAssetKey', 'partyTokenIconKey', 'trailIconKey'] as const) if (b[k] !== undefined) r.asset(`${p}.${k}`, b[k]);
-    if (!Array.isArray(b.nodes) || b.nodes.length === 0) {
-      r.error(`${p}.nodes`, 'needs at least one node');
-      b.nodes = [];
+    for (const k of ['backgroundAssetKey', 'partyTokenIconKey', 'trailIconKey', 'tileBackIconKey'] as const) if (b[k] !== undefined) r.asset(`${p}.${k}`, b[k]);
+    if (!Array.isArray(b.tiles) || b.tiles.length === 0) {
+      r.error(`${p}.tiles`, 'needs at least one tile');
+      b.tiles = [];
     }
-    const grid = b.layoutType === 'grid';
-    if (grid) {
-      for (const k of ['rows', 'cols'] as const) {
-        if (b[k] !== undefined && (!Number.isInteger(b[k]) || (b[k] as number) < 1)) r.error(`${p}.${k}`, 'must be a whole number ≥ 1');
-      }
-      if (b.flipCost !== undefined && (!isNum(b.flipCost) || b.flipCost < 0)) r.error(`${p}.flipCost`, 'must be a number ≥ 0');
-      if (b.requiredClues !== undefined && (!isNum(b.requiredClues) || b.requiredClues < 0)) r.error(`${p}.requiredClues`, 'must be a number ≥ 0');
+    for (const k of ['rows', 'cols'] as const) {
+      if (b[k] !== undefined && (!Number.isInteger(b[k]) || (b[k] as number) < 1)) r.error(`${p}.${k}`, 'must be a whole number ≥ 1');
+    }
+    if (b.storyFallbackFlips !== undefined && (!Number.isInteger(b.storyFallbackFlips) || b.storyFallbackFlips < 1)) r.error(`${p}.storyFallbackFlips`, 'must be a whole number ≥ 1');
+    if (b.flipCost !== undefined && (!isNum(b.flipCost) || b.flipCost < 0)) r.error(`${p}.flipCost`, 'must be a number ≥ 0');
+    if (b.requiredClues !== undefined && (!isNum(b.requiredClues) || b.requiredClues < 0)) r.error(`${p}.requiredClues`, 'must be a number ≥ 0');
+    if (b.pathEventIds !== undefined) {
+      if (!Array.isArray(b.pathEventIds)) r.error(`${p}.pathEventIds`, 'must be an array of event ids');
+      else for (const id of b.pathEventIds) if (!eventIds.has(id)) r.error(`${p}.pathEventIds`, `unknown path event "${id}"`);
     }
     const rows = b.rows ?? DEFAULT_ROWS;
     const cols = b.cols ?? DEFAULT_COLS;
     const ids = new Set<string>();
     const cells = new Map<string, string>();
-    b.nodes.forEach((n, i) => {
-      const np = `${p}.nodes[${i}]`;
-      if (!isObj(n)) return r.error(np, 'must be an object');
-      if (!isStr(n.id)) r.error(`${np}.id`, 'required string');
-      else if (ids.has(n.id)) r.error(`${np}.id`, `duplicate id "${n.id}"`);
-      else ids.add(n.id);
-      if (!NODE_KINDS.includes(n.kind)) r.error(`${np}.kind`, `must be one of ${NODE_KINDS.join(', ')}`);
-      if (!isStr(n.title)) r.error(`${np}.title`, 'required string');
-      if (typeof n.storytellerHook !== 'string') {
-        r.warn(`${np}.storytellerHook`, 'missing; the preview banner will have no read-aloud line');
-        n.storytellerHook = '';
+    b.tiles.forEach((t, i) => {
+      const tp = `${p}.tiles[${i}]`;
+      if (!isObj(t)) return r.error(tp, 'must be an object');
+      if (!isStr(t.id)) r.error(`${tp}.id`, 'required string');
+      else if (ids.has(t.id)) r.error(`${tp}.id`, `duplicate id "${t.id}"`);
+      else if (/^p-r\d+c\d+$/.test(t.id)) r.error(`${tp}.id`, 'ids like "p-r1c2" are reserved for path tiles');
+      else ids.add(t.id);
+      if (!TILE_KINDS.includes(t.kind)) r.error(`${tp}.kind`, `must be one of ${TILE_KINDS.join(', ')}`);
+      if (!isStr(t.title)) r.error(`${tp}.title`, 'required string');
+      if (typeof t.storytellerHook !== 'string') {
+        r.warn(`${tp}.storytellerHook`, 'missing; the preview banner will have no read-aloud line');
+        t.storytellerHook = '';
       }
-      n.recommendedStats = Array.isArray(n.recommendedStats) ? n.recommendedStats : [];
-      for (const s of n.recommendedStats) if (!(STAT_KEYS as readonly string[]).includes(s)) r.error(`${np}.recommendedStats`, `"${s}" is not a universal stat key`);
-      if (!isStr(n.iconKey)) {
-        r.warn(`${np}.iconKey`, 'missing; a plain kind symbol will be shown');
-        n.iconKey = '';
-      } else r.asset(`${np}.iconKey`, n.iconKey);
-      if (n.backHintIconKey !== undefined) r.asset(`${np}.backHintIconKey`, n.backHintIconKey);
-      if (n.targetEncounterId !== undefined && !scenes[n.targetEncounterId]) r.error(`${np}.targetEncounterId`, `unknown scene "${n.targetEncounterId}"`);
-      if (n.kind === 'camp_hub') {
-        if (!isStr(n.campId)) r.error(`${np}.campId`, 'a camp_hub node needs campId (a hub checkpoint scene)');
-        else if (!scenes[n.campId]) r.error(`${np}.campId`, `unknown scene "${n.campId}"`);
-        else if (!scenes[n.campId].isHubCheckpoint) r.error(`${np}.campId`, `scene "${n.campId}" is not a hub checkpoint`);
-      } else if (n.campId !== undefined) r.warn(`${np}.campId`, 'only used by camp_hub nodes');
-      if (!grid && n.kind !== 'start' && n.kind !== 'camp_hub' && !n.targetEncounterId) r.error(`${np}.targetEncounterId`, 'a route node needs an entry scene');
-      if (grid) {
-        if (!Number.isInteger(n.row) || !Number.isInteger(n.col) || n.row! < 0 || n.col! < 0 || n.row! >= rows || n.col! >= cols) {
-          r.error(np, `a grid tile needs whole-number row (0-${rows - 1}) and col (0-${cols - 1})`);
-        } else {
-          const key = `${n.row},${n.col}`;
-          if (cells.has(key)) r.error(np, `overlaps tile "${cells.get(key)}" at row ${n.row}, col ${n.col}`);
-          else cells.set(key, String(n.id));
-        }
-        if (n.kind === 'camp_hub') r.warn(np, 'camp tiles are unusual on a grid; use the retreat button');
-      } else if (!isNum(n.x) || !isNum(n.y) || n.x < 0 || n.x > 100 || n.y < 0 || n.y > 100) {
-        r.error(np, 'a route node needs x and y from 0 to 100');
+      t.recommendedStats = Array.isArray(t.recommendedStats) ? t.recommendedStats : [];
+      for (const s of t.recommendedStats) if (!(STAT_KEYS as readonly string[]).includes(s)) r.error(`${tp}.recommendedStats`, `"${s}" is not a universal stat key`);
+      if (!isStr(t.iconKey)) {
+        r.warn(`${tp}.iconKey`, 'missing; a plain kind symbol will be shown');
+        t.iconKey = '';
+      } else r.asset(`${tp}.iconKey`, t.iconKey);
+      if (t.backHintIconKey !== undefined) r.asset(`${tp}.backHintIconKey`, t.backHintIconKey);
+      if (t.targetEncounterId !== undefined && !scenes[t.targetEncounterId]) r.error(`${tp}.targetEncounterId`, `unknown scene "${t.targetEncounterId}"`);
+      if (t.kind === 'camp_hub') {
+        if (!isStr(t.campId)) r.error(`${tp}.campId`, 'a camp_hub tile needs campId (a hub checkpoint scene)');
+        else if (!scenes[t.campId]) r.error(`${tp}.campId`, `unknown scene "${t.campId}"`);
+        else if (!scenes[t.campId].isHubCheckpoint) r.error(`${tp}.campId`, `scene "${t.campId}" is not a hub checkpoint`);
+      } else if (t.campId !== undefined) r.warn(`${tp}.campId`, 'only used by camp_hub tiles');
+      if (t.row === undefined && t.col === undefined) {
+        if (b.mode === 'expedition' && t.id !== b.startTileId) r.error(tp, 'an expedition tile needs row and col');
+      } else if (!Number.isInteger(t.row) || !Number.isInteger(t.col) || t.row! < 0 || t.col! < 0 || t.row! >= rows || t.col! >= cols) {
+        r.error(tp, `needs whole-number row (0-${rows - 1}) and col (0-${cols - 1}) inside the board, or neither`);
+      } else {
+        const key = `${t.row},${t.col}`;
+        if (cells.has(key)) r.error(tp, `overlaps tile "${cells.get(key)}" at row ${t.row}, col ${t.col}`);
+        else cells.set(key, String(t.id));
       }
+      if ((t as { requires?: unknown }).requires !== undefined) r.warn(`${tp}.requires`, 'no longer used; story order is the order of the tiles array');
     });
-    if (!ids.has(b.startNodeId)) r.error(`${p}.startNodeId`, `unknown node "${b.startNodeId}"`);
-    else if (b.nodes.find((n) => n.id === b.startNodeId)?.kind !== 'start') r.warn(`${p}.startNodeId`, 'the start node should have kind "start"');
-    if (grid && b.nodes.filter((n) => n.kind === 'boss').length > 1) r.warn(`${p}.nodes`, 'more than one boss tile; each is sealed by the same clue count');
-    if (!grid) {
-      b.nodes.forEach((n, i) => {
-        n.connections = Array.isArray(n.connections) ? n.connections : [];
-        for (const c of n.connections) if (!ids.has(c)) r.error(`${p}.nodes[${i}].connections`, `unknown node "${c}"`);
-      });
-      checkNoCycles(b, p, r);
+    if (!ids.has(b.startTileId)) r.error(`${p}.startTileId`, `unknown tile "${b.startTileId}"`);
+    else if (b.tiles.find((t) => t.id === b.startTileId)?.kind !== 'start') r.warn(`${p}.startTileId`, 'the start tile should have kind "start"');
+    if (b.tiles.filter((t) => t.kind === 'boss').length > 1) r.warn(`${p}.tiles`, 'more than one boss tile; each is sealed by the same clue count');
+    checkOrder(b, ids, cells, rows, cols, p, r);
+    if (b.mode === 'campaign' && b.tiles.length < rows * cols && events.length === 0) {
+      r.warn(`${p}.tiles`, 'this board has path tiles but the cartridge has no pathEvents; they will be empty ground');
     }
     const rb = b.regionBonus;
     if (rb !== undefined && !isObj(rb)) r.error(`${p}.regionBonus`, 'must be an object');
@@ -113,48 +157,48 @@ export function validateMapBoards(rawBoards: unknown, scenes: Record<string, Sce
   return boards;
 }
 
-/** Route graphs may not loop, except through edges that leave a camp (revisiting a camp is allowed). */
-function checkNoCycles(b: MapBoardDefinition, p: string, r: MapReport) {
-  const state = new Map<string, 1 | 2>();
-  const byId = new Map(b.nodes.map((n) => [n.id, n]));
-  const visit = (id: string): boolean => {
-    if (state.get(id) === 2) return false;
-    if (state.get(id) === 1) return true;
-    state.set(id, 1);
-    const n = byId.get(id);
-    if (n && n.kind !== 'camp_hub') for (const c of n.connections ?? []) if (byId.has(c) && visit(c)) return true;
-    state.set(id, 2);
-    return false;
-  };
-  for (const n of b.nodes) if (visit(n.id)) return void r.error(`${p}.nodes`, 'connections form a loop (only paths leaving a camp may loop back)');
+/**
+ * DESIGN §14.7: the tiles array is the story order: the start first, then the story beats, the boss, the camp last.
+ * Tiles without row/col are placed by the engine, so the board needs room for them.
+ */
+function checkOrder(b: TileBoardDefinition, ids: Set<string>, cells: Map<string, string>, rows: number, cols: number, p: string, r: MapReport) {
+  if (!ids.has(b.startTileId)) return;
+  if (b.tiles[0]?.id !== b.startTileId) r.error(`${p}.tiles`, 'the start tile must be the first tile (the array order is the story order)');
+  const loose = b.tiles.filter((t) => t.row === undefined && t.col === undefined && t.kind !== 'camp_hub');
+  if (loose.length > rows * cols - cells.size) r.error(`${p}.tiles`, `${loose.length} tiles need a spot but the ${rows} × ${cols} board has no room`);
+  b.tiles.forEach((t, i) => {
+    if (t.kind === 'camp_hub' && t.row === undefined && i !== b.tiles.length - 1) r.error(`${p}.tiles[${i}]`, 'a camp tile without row/col must be the last tile (it takes the boss\'s cell)');
+    if (t.kind === 'camp_hub' && t.row === undefined && !b.tiles.some((x) => x.kind === 'boss')) r.error(`${p}.tiles[${i}]`, 'a camp tile without row/col needs a boss tile to take the cell of');
+    if (t.kind === 'boss' && t.row === undefined && i < b.tiles.length - 2 && b.tiles.slice(i + 1).some((x) => x.kind !== 'camp_hub')) r.warn(`${p}.tiles[${i}]`, 'the boss should come after every other story tile');
+  });
 }
 
-/** DESIGN §12.2: each scene belongs to one node; chains end at "@map", a connected node's entry, a chapter start, or an ending. */
-function checkChains(boards: MapBoardDefinition[], scenes: Record<string, SceneSpec>, r: MapReport) {
-  const all = { mapBoards: boards, scenes };
-  const entries = new Map<string, { board: MapBoardDefinition; node: MapNodeDefinition }>();
+/** DESIGN §12.2: each scene belongs to one tile; chains end at "@map", a chapter start, or an ending. */
+function checkChains(boards: TileBoardDefinition[], scenes: Record<string, SceneSpec>, r: MapReport) {
+  const all = { tileBoards: boards, scenes };
+  const entries = new Map<string, { board: TileBoardDefinition; tile: TileDefinition }>();
   boards.forEach((b, bi) =>
-    b.nodes.forEach((n, ni) => {
-      const e = entrySceneId(n);
+    b.tiles.forEach((t, ti) => {
+      const e = entrySceneId(t);
       if (!e || !scenes[e]) return;
       const prev = entries.get(e);
-      if (prev) r.error(`mapBoards[${bi}].nodes[${ni}]`, `entry scene "${e}" is already the entry of node "${prev.node.id}"`);
-      else entries.set(e, { board: b, node: n });
+      if (prev) r.error(`tileBoards[${bi}].tiles[${ti}]`, `entry scene "${e}" is already the entry of tile "${prev.tile.id}"`);
+      else entries.set(e, { board: b, tile: t });
     }),
   );
   const entrySet = new Set(entries.keys());
   const owner = new Map<string, string>();
   boards.forEach((b, bi) =>
-    b.nodes.forEach((n, ni) => {
-      const own = entrySceneId(n);
+    b.tiles.forEach((t, ti) => {
+      const own = entrySceneId(t);
       if (!own || !scenes[own]) return;
-      const path = `mapBoards[${bi}].nodes[${ni}]`;
-      const chain = ownedScenes(all, n, entrySet);
+      const path = `tileBoards[${bi}].tiles[${ti}]`;
+      const chain = ownedScenes(all, t, entrySet);
       let exits = false;
       for (const sid of chain) {
-        const key = `${b.id}/${n.id}`;
+        const key = `${b.id}/${t.id}`;
         const prev = owner.get(sid);
-        if (prev && prev !== key) r.error(path, `scene "${sid}" is reachable from two nodes ("${prev}" and "${key}"); split the chains`);
+        if (prev && prev !== key) r.error(path, `scene "${sid}" is reachable from two tiles ("${prev}" and "${key}"); split the chains`);
         else owner.set(sid, key);
         const scene = scenes[sid];
         if (scene.choices.length === 0) exits = true;
@@ -168,24 +212,20 @@ function checkChains(boards: MapBoardDefinition[], scenes: Record<string, SceneS
             const hit = entries.get(target);
             if (!hit || target === own) continue;
             exits = true;
-            if (hit.board.id === b.id) {
-              if (b.layoutType === 'grid') r.error(`${path}`, `scene "${sid}" jumps straight to tile "${hit.node.id}"; a grid scene must leave with "${MAP_EXIT}"`);
-              else if (!(n.connections ?? []).includes(hit.node.id)) r.error(path, `scene "${sid}" jumps to node "${hit.node.id}", which "${n.id}" does not connect to`);
-            } else if (hit.node.id !== hit.board.startNodeId) {
-              r.error(path, `scene "${sid}" enters board "${hit.board.id}" at "${hit.node.id}"; a chapter must be entered at its start node`);
-            }
+            if (hit.board.id === b.id) r.error(path, `scene "${sid}" jumps straight to tile "${hit.tile.id}"; a tile scene must leave with "${MAP_EXIT}"`);
+            else if (hit.tile.id !== hit.board.startTileId) r.error(path, `scene "${sid}" enters board "${hit.board.id}" at "${hit.tile.id}"; a chapter must be entered at its start tile`);
           }
         }
       }
-      if (!exits) r.warn(path, 'no scene in this node leads out of it (no "@map", no other node entry, no ending)');
+      if (!exits) r.warn(path, 'no scene in this tile leads out of it (no "@map", no other tile entry, no ending)');
     }),
   );
 }
 
-/** Used by the loader's reachability hint: entries the party can open once `nodeKey` is finished. */
-export function followUpEntries(board: MapBoardDefinition, node: MapNodeDefinition): string[] {
-  const ids = board.layoutType === 'grid' ? board.nodes.map((n) => n.id) : (node.connections ?? []);
-  return ids.map((id) => board.nodes.find((n) => n.id === id)).flatMap((n) => (n && entrySceneId(n) ? [entrySceneId(n)!] : []));
+/** Used by the loader's reachability hint: every entry on the board can open once a tile is finished. */
+export function followUpEntries(board: TileBoardDefinition): string[] {
+  return board.tiles.flatMap((t) => {
+    const e = entrySceneId(t);
+    return e ? [e] : [];
+  });
 }
-
-export type { UniversalStatKey };

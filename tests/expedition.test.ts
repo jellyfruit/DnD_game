@@ -4,7 +4,7 @@ import {
 } from '../src/engine/expeditionEngine';
 import { layerCountered } from '../src/engine/encounterEngine';
 import { createHeroFromPreset } from '../src/engine/heroBuilder';
-import { adjacentIds, boardById, nodeById } from '../src/engine/mapEngine';
+import { adjacentIds, boardById, tileById } from '../src/engine/mapEngine';
 import { loadCartridge } from '../src/engine/moduleLoader';
 import { createSeededRng } from '../src/engine/rng';
 import { createMemoryStorage, createSaveSlot, SaveManager } from '../src/engine/saveManager';
@@ -19,7 +19,7 @@ describe('generator', () => {
   it('the same seed gives exactly the same expedition; other seeds give other maps', () => {
     const a = generateExpedition(cart, 42);
     expect(generateExpedition(cart, 42)).toEqual(a);
-    const layouts = new Set([1, 2, 3, 4, 5, 6].map((s) => JSON.stringify(generateExpedition(cart, s).board.nodes.map((n) => [n.kind, n.terrainTag]))));
+    const layouts = new Set([1, 2, 3, 4, 5, 6].map((s) => JSON.stringify(generateExpedition(cart, s).board.tiles.map((n) => [n.kind, n.terrainTag]))));
     expect(layouts.size).toBeGreaterThan(3);
   });
 
@@ -29,17 +29,17 @@ describe('generator', () => {
     expect(JSON.stringify(cart)).toBe(before);
   });
 
-  it('every seed gives a fair board: full grid, hub left, guardian right, enough relic clues, reachable', () => {
+  it('every seed gives a fair board: full grid, hub in the middle, guardian far out, enough relic clues, reachable', () => {
     for (let seed = 1; seed <= 150; seed++) {
       const { board, scenes, modifiers } = generateExpedition(cart, seed);
       const { rows, cols } = cart.unchartedConfig;
-      expect(board.nodes).toHaveLength(rows * cols);
-      const start = nodeById(board, board.startNodeId)!;
-      const boss = board.nodes.filter((n) => n.kind === 'boss');
-      expect(start.col).toBe(0);
+      expect(board.tiles).toHaveLength(rows * cols);
+      const start = tileById(board, board.startTileId)!;
+      const boss = board.tiles.filter((n) => n.kind === 'boss');
+      expect([start.row, start.col]).toEqual([Math.floor(rows / 2), Math.floor(cols / 2)]);
       expect(boss).toHaveLength(1);
-      expect(boss[0].col).toBe(cols - 1);
-      expect(board.nodes.filter((n) => n.grantsObjectiveClue).length).toBeGreaterThanOrEqual(cart.unchartedConfig.relicsRequired);
+      expect(Math.abs(boss[0].row! - start.row!) + Math.abs(boss[0].col! - start.col!)).toBeGreaterThanOrEqual(4);
+      expect(board.tiles.filter((n) => n.grantsObjectiveClue).length).toBeGreaterThanOrEqual(cart.unchartedConfig.relicsRequired);
       expect(board.requiredClues).toBe(cart.unchartedConfig.relicsRequired);
       expect(modifiers.length).toBeGreaterThanOrEqual(1);
       expect(modifiers.length).toBeLessThanOrEqual(2);
@@ -47,8 +47,8 @@ describe('generator', () => {
       const seen = new Set([start.id]);
       const stack = [start.id];
       while (stack.length) for (const nb of adjacentIds(board, stack.pop()!)) if (!seen.has(nb)) { seen.add(nb); stack.push(nb); }
-      expect(seen.size).toBe(board.nodes.length);
-      for (const n of board.nodes) {
+      expect(seen.size).toBe(board.tiles.length);
+      for (const n of board.tiles) {
         const scene = scenes[n.targetEncounterId!];
         expect(scene, `${n.id} has a scene`).toBeTruthy();
         expect(scene.choices.length).toBeGreaterThan(0);
@@ -117,13 +117,13 @@ function runBot(g: () => any, maxSteps = 4000) {
     if (slot.view === 'map') {
       const m = slot.map;
       const board = boardById(c, m.boardId)!;
-      const open = board.nodes.filter((n) => m.nodeStatus[n.id] === 'available');
+      const open = board.tiles.filter((n) => m.tileStatus[n.id] === 'available');
       expect(open.length, 'something is open').toBeGreaterThan(0);
       const boss = open.find((n) => n.kind === 'boss');
-      const targets = board.nodes.filter((n) => (n.grantsObjectiveClue && m.nodeStatus[n.id] !== 'cleared') || (m.objectiveCluesFound >= (board.requiredClues ?? 0) && n.kind === 'boss'));
+      const targets = board.tiles.filter((n) => (n.grantsObjectiveClue && m.tileStatus[n.id] !== 'cleared') || (m.objectiveCluesFound >= (board.requiredClues ?? 0) && n.kind === 'boss'));
       const pick = boss ?? [...open].sort((a, b) => Math.min(...targets.map((t) => dist(a, t))) - Math.min(...targets.map((t) => dist(b, t))))[0];
-      g().selectNode(pick.id);
-      g().confirmTravel(pick.id);
+      g().selectTile(pick.id);
+      g().confirmFlip(pick.id);
       continue;
     }
     const scene = c.scenes[slot.currentSceneId];
@@ -258,9 +258,9 @@ describe('Uncharted through the store', () => {
     g().chooseOption('set-off');
     g().advance();
     const m = g().slot!.map!;
-    const open = Object.entries(m.nodeStatus).find(([, st]) => st === 'available')![0];
-    g().selectNode(open);
-    g().confirmTravel(open);
+    const open = Object.entries(m.tileStatus).find(([, st]) => st === 'available')![0];
+    g().selectTile(open);
+    g().confirmFlip(open);
     const saved = g().slot!;
     // new app session over the same storage
     const store2 = createGameStore(createRegistry(), storage, createSeededRng(1), () => 1, 0);
@@ -271,9 +271,9 @@ describe('Uncharted through the store', () => {
     expect(back.expedition!.seed).toBe(saved.expedition!.seed);
     expect(back.expedition!.tilesFlipped).toBe(1);
     expect(back.currentSceneId).toBe(saved.currentSceneId);
-    expect(back.map!.nodeStatus).toEqual(saved.map!.nodeStatus);
+    expect(back.map!.tileStatus).toEqual(saved.map!.tileStatus);
     expect(back.activeModifiers!.map((x) => x.id)).toEqual(saved.activeModifiers!.map((x) => x.id));
-    expect(store2.getState().cartridge!.mapBoards.some((b) => b.id === `ux-${saved.expedition!.seed}`)).toBe(true);
+    expect(store2.getState().cartridge!.tileBoards.some((b) => b.id === `ux-${saved.expedition!.seed}`)).toBe(true);
     void store;
   });
 

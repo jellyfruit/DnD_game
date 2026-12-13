@@ -6,7 +6,7 @@ import { createSeededRng } from '../src/engine/rng';
 import { createMemoryStorage, createSaveSlot, SaveManager } from '../src/engine/saveManager';
 import { createRegistry } from '../src/modules';
 import { createGameStore } from '../src/store/gameStore';
-import { starbellCartridge } from './helpers';
+import { nextTileToFlip, starbellCartridge } from './helpers';
 
 const cart = createRegistry().get('detective-clocktower')!;
 
@@ -14,7 +14,7 @@ describe('detective-clocktower: a second cartridge with no engine changes', () =
   it('loads cleanly: 3 chapters, a route map each, a boss with two shield layers per chapter', () => {
     expect(cart).toBeTruthy();
     expect(cart.chapters.map((c) => c.id)).toEqual(['c1', 'c2', 'c3']);
-    expect(cart.mapBoards.map((b) => b.layoutType)).toEqual(['route', 'route', 'route']);
+    expect(cart.tileBoards.map((b) => b.mode)).toEqual(['campaign', 'campaign', 'campaign']);
     const bosses = Object.values(cart.scenes).filter((s) => s.targetEntity && (s.shieldLayers?.length ?? 0) === 2);
     expect(bosses.map((s) => s.id)).toEqual(['c1-roof', 'c2-tower', 'c3-fogsby']);
   });
@@ -46,13 +46,13 @@ describe('detective-clocktower: a second cartridge with no engine changes', () =
       const slot = g().slot!;
       if (slot.view === 'map') {
         const m = slot.map!;
-        const next = cart.mapBoards.find((b) => b.id === m.boardId)!.nodes.find((n) => m.nodeStatus[n.id] === 'available');
+        const next = nextTileToFlip(cart, m);
         expect(next, `a node is open on ${m.boardId}`).toBeTruthy();
-        g().selectNode(next!.id);
-        g().confirmTravel(next!.id);
+        g().selectTile(next!);
+        g().confirmFlip(next!);
         continue;
       }
-      const scene = cart.scenes[slot.currentSceneId];
+      const scene = g().cartridge!.scenes[slot.currentSceneId];
       if (scene.isHubCheckpoint) for (const h of heroesReadyToLevel(slot.party)) g().levelUpHero(h.id, 'logic');
       const hero = slot.party.find((h) => h.id === slot.activeHeroId)!;
       const open = (g().play.encounter?.shieldLayers ?? []).find((l) => !l.isBroken);

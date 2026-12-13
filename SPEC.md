@@ -111,7 +111,7 @@ Read this core file first. Open ONLY the file for the task at hand; do not read 
 | 5.3 | `docs/spec/05c-uncharted-mode.md` | Phase 4 replayable expedition (uncharted.json) |
 | 7 | `docs/spec/07-types.md` | Almost never: the verbatim copy lives in `src/types/engine.ts` section A — read that file instead |
 | 8 | `docs/spec/08-roadmap.md` | Phase scope / what to build in a given phase |
-| 9 | `docs/spec/09-map-engine.md` | MapBoard, route/grid map (§9.1–9.6) |
+| 9 | `docs/spec/09-map-engine.md` | TileBoard: unified tile-flip map for campaign + Uncharted (§9.1–9.6) |
 | feel | `docs/spec/game_feel_spec.md` | ONLY for game-feel/animation/audio work: touch spring, tile-flip/dice/battle timings, procedural Web Audio |
 | art | `docs/spec/art_asset_spec.md` | ONLY for art/puppet/asset work: PuppetRig layers, canvas/anchor rules, missing-asset fallback |
 | layout | `docs/spec/ui_layout_spec.md` | ONLY for screen/layout work: MAP_VIEW, ENCOUNTER_VIEW, CAMP_VIEW iPad landscape zones |

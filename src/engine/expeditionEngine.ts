@@ -5,8 +5,8 @@ import {
   type ExpeditionSummary,
   type HeroInstance,
   type ItemDefinition,
-  type MapBoardDefinition,
-  type MapNodeDefinition,
+  type TileBoardDefinition,
+  type TileDefinition,
   type SaveSlotState,
   type SceneSpec,
   type StoryCartridge,
@@ -22,7 +22,7 @@ import { createSeededRng, pick, shuffle, type Rng } from './rng';
 
 /**
  * Uncharted Realms (SPEC §5.3, DESIGN §13): a seeded generator that turns a cartridge's `unchartedKit` into one
- * tile-flip MapBoard plus every scene on it. Pure and genre-neutral: all words come from the cartridge.
+ * tile-flip TileBoard plus every scene on it. Pure and genre-neutral: all words come from the cartridge.
  * The same seed always produces the same expedition, so a save only stores the seed.
  */
 
@@ -44,7 +44,7 @@ export function unchartedUnlocked(cartridge: Pick<StoryCartridge, 'unchartedKit'
 }
 
 export interface GeneratedExpedition {
-  board: MapBoardDefinition;
+  board: TileBoardDefinition;
   scenes: Record<string, SceneSpec>;
   modifiers: WorldModifierSpec[];
   /** Stats that counter the Realm Guardian's shield layers (shown on the map as hints). */
@@ -60,6 +60,8 @@ interface Cell {
 }
 
 const cellId = (r: number, c: number) => `t${r}-${c}`;
+/** DESIGN §14.7. */
+export const GUARDIAN_MIN_DISTANCE = 4;
 const manhattan = (a: Cell, b: Cell) => Math.abs(a.row - b.row) + Math.abs(a.col - b.col);
 
 /** Splits the free cells into connected blobs around random seed cells (nearest seed wins). */
@@ -114,11 +116,14 @@ export function generateExpedition(base: StoryCartridge, seed: number): Generate
     return shuffle(rng, base.worldModifiers).slice(0, n);
   })();
 
-  // Hub on the left edge, Realm Guardian on the right edge.
-  const startRow = Math.floor(rng() * rows);
-  const startCell: Cell = { id: cellId(startRow, 0), row: startRow, col: 0 };
-  const bossRow = Math.floor(rng() * rows);
-  const bossCell: Cell = { id: cellId(bossRow, cols - 1), row: bossRow, col: cols - 1 };
+  // DESIGN §14.7: the hub is in the middle and the Realm Guardian is far out, at least GUARDIAN_MIN_DISTANCE steps away.
+  const startCell: Cell = { id: cellId(Math.floor(rows / 2), Math.floor(cols / 2)), row: Math.floor(rows / 2), col: Math.floor(cols / 2) };
+  const faraway: Cell[] = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    if (manhattan({ id: '', row: r, col: c }, startCell) >= GUARDIAN_MIN_DISTANCE) faraway.push({ id: cellId(r, c), row: r, col: c });
+  }
+  if (faraway.length === 0) throw new Error(`The ${rows} × ${cols} board is too small for an Uncharted realm.`);
+  const bossCell: Cell = pick(rng, faraway);
   const free: Cell[] = [];
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     const id = cellId(r, c);
@@ -155,7 +160,7 @@ export function generateExpedition(base: StoryCartridge, seed: number): Generate
   const cueText = () => (frag.cues.length ? pick(rng, frag.cues) : '');
 
   const scenes: Record<string, SceneSpec> = {};
-  const nodes: MapNodeDefinition[] = [];
+  const tiles: TileDefinition[] = [];
 
   const baseScene = (cell: Cell, title: string, detail: string, extraProse: string[], modifierIndex: number): SceneSpec => {
     const lead = modifiers.length ? modifiers[modifierIndex % modifiers.length].atmosphereLead : '';
@@ -189,7 +194,7 @@ export function generateExpedition(base: StoryCartridge, seed: number): Generate
     xpReward: 0,
   };
   scenes[hubScene.id] = hubScene;
-  nodes.push({
+  tiles.push({
     id: startCell.id, kind: 'start', title: kit.hub.title, storytellerHook: kit.hub.prose[0] ?? '', recommendedStats: [],
     iconKey: 'ux-hub_start', targetEncounterId: hubScene.id, revisitable: true, row: startCell.row, col: startCell.col,
   });
@@ -198,7 +203,7 @@ export function generateExpedition(base: StoryCartridge, seed: number): Generate
     const archetype = plan[i];
     const region = regions.length ? regions[regionOf[i] % regions.length] : undefined;
     const common = { row: cell.row, col: cell.col, terrainTag: region?.id, backHintIconKey: region?.biomeHintId };
-    let node: MapNodeDefinition;
+    let node: TileDefinition;
     if (archetype === 'encounter_trial') {
       const ent = entityById.get(pick(rng, kit.encounterEntityIds))!;
       const dc = dcAt(cell);
@@ -239,7 +244,7 @@ export function generateExpedition(base: StoryCartridge, seed: number): Generate
       scenes[scene.id] = scene;
       node = { id: cell.id, kind: 'treasure_boon', title, storytellerHook: scene.proseParagraphs[1] ?? title, recommendedStats: [], iconKey: 'ux-blessing_site', targetEncounterId: scene.id, ...common };
     }
-    nodes.push(node);
+    tiles.push(node);
   });
 
   // Realm Guardian: two shield layers, sealed until enough relic clues are found.
@@ -251,21 +256,21 @@ export function generateExpedition(base: StoryCartridge, seed: number): Generate
   bossScene.choices = fightStats(rng, boss, kit.actions).map((s) => choiceFor(s, kit.actions[s]!, bossDc, { failVitalityCost: 2 }));
   bossScene.xpReward = 3;
   scenes[bossScene.id] = bossScene;
-  nodes.push({
+  tiles.push({
     id: bossCell.id, kind: 'boss', title: boss.name, storytellerHook: bossScene.proseParagraphs[1] ?? boss.description,
     recommendedStats: statsOf(boss).slice(0, 2), iconKey: 'ux-guardian_boss', targetEncounterId: bossScene.id, row: bossCell.row, col: bossCell.col,
   });
 
-  const board: MapBoardDefinition = {
+  const board: TileBoardDefinition = {
     id: `${EXPEDITION_SCENE_PREFIX}${seed}`,
-    layoutType: 'grid',
+    mode: 'expedition',
     title: base.manifest.title,
-    startNodeId: startCell.id,
+    startTileId: startCell.id,
     rows,
     cols,
     flipCost: 1,
     requiredClues: cfg.relicsRequired,
-    nodes: nodes.sort((a, b) => a.row! - b.row! || a.col! - b.col!),
+    tiles: tiles.sort((a, b) => a.row! - b.row! || a.col! - b.col!),
   };
   return { board, scenes, modifiers, bossId: boss.id };
 }
@@ -276,9 +281,9 @@ export function withExpedition(base: StoryCartridge, seed: number): { cartridge:
   const cartridge: StoryCartridge = {
     ...base,
     scenes: { ...base.scenes, ...gen.scenes },
-    mapBoards: [...base.mapBoards, gen.board],
+    tileBoards: [...base.tileBoards, gen.board],
     chapters: [...base.chapters, { id: EXPEDITION_CHAPTER_ID, title: base.manifest.title, sceneIds: [EXPEDITION_HUB_SCENE_ID, ...Object.keys(gen.scenes).filter((id) => id !== EXPEDITION_HUB_SCENE_ID)] }],
-    chapterMapBoards: { ...base.chapterMapBoards, [EXPEDITION_CHAPTER_ID]: gen.board.id },
+    chapterTileBoards: { ...base.chapterTileBoards, [EXPEDITION_CHAPTER_ID]: gen.board.id },
   };
   return { cartridge, modifiers: gen.modifiers };
 }
