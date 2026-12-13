@@ -142,9 +142,9 @@ export function TitleScreen({ store, storage }: { store: GameStore; storage: Sto
         )}
         <nav className="title-strip" aria-label={t.storyStrip}>
           {cartridges.map((c) => (
-            <button key={c.id} className={`title-chip${c.id === focused?.id ? ' on' : ''}${c.ok ? '' : ' broken'}`} aria-pressed={c.id === focused?.id}
+            <button key={c.id} className={`title-chip${c.id === focused?.id ? ' on' : ''}${c.ok ? '' : ' broken'}`} aria-pressed={c.id === focused?.id} title={c.title}
               style={{ '--dot': c.accentColorHex } as CSSProperties} onClick={() => focus(c.id)}>
-              <i aria-hidden /> {c.title}
+              <i aria-hidden /> {c.shortTitle}
             </button>
           ))}
         </nav>

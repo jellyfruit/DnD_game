@@ -136,6 +136,24 @@ describe('CartridgeRegistry', () => {
     expect(reg.get('broken-one')).toBeUndefined();
     expect(reg.diagnostics('broken-one').length).toBeGreaterThan(0);
   });
+
+  it('uses manifest shortTitle for the strip, falling back to title (DESIGN §7)', () => {
+    const reg = new CartridgeRegistry();
+    reg.register('demo-trial', demoRaw());
+    const short = demoRaw() as any;
+    short.manifest.id = 'short-one';
+    short.manifest.shortTitle = 'Short';
+    reg.register('short-one', short);
+    const list = reg.list();
+    expect(list[0].shortTitle).toBe(list[0].title);
+    expect(list[1].shortTitle).toBe('Short');
+  });
+
+  it('rejects a non-string shortTitle', () => {
+    const raw = demoRaw() as any;
+    raw.manifest.shortTitle = 42;
+    expect(loadCartridge(raw).cartridge).toBeUndefined();
+  });
 });
 
 describe('asset resolver', () => {
