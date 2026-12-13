@@ -172,6 +172,76 @@
       "category": "clue_item",
       "description": "A clue: Program Scrap.",
       "iconId": "item-clue-card"
+    },
+    {
+      "id": "brass-cog",
+      "name": "Brass Cog",
+      "category": "gear",
+      "description": "A tiny gear that once turned a great clock.",
+      "iconId": "item-brass-cog",
+      "tags": [
+        "trinket"
+      ]
+    },
+    {
+      "id": "ticket-stub",
+      "name": "Ticket Stub",
+      "category": "gear",
+      "description": "A ticket to a show long ago. Row C, seat 4.",
+      "iconId": "item-ticket-stub",
+      "tags": [
+        "trinket"
+      ]
+    },
+    {
+      "id": "marble",
+      "name": "Cat-Eye Marble",
+      "category": "gear",
+      "description": "A glass marble with a swirl inside.",
+      "iconId": "item-marble",
+      "tags": [
+        "trinket"
+      ]
+    },
+    {
+      "id": "silver-thimble",
+      "name": "Silver Thimble",
+      "category": "gear",
+      "description": "Fits your finger like a tiny helmet.",
+      "iconId": "item-silver-thimble",
+      "tags": [
+        "trinket"
+      ]
+    },
+    {
+      "id": "pressed-flower",
+      "name": "Pressed Flower",
+      "category": "gear",
+      "description": "A flat, dry flower that still smells a little sweet.",
+      "iconId": "item-pressed-flower",
+      "tags": [
+        "trinket"
+      ]
+    },
+    {
+      "id": "old-stamp",
+      "name": "Old Stamp",
+      "category": "gear",
+      "description": "A stamp from a faraway place. Zip, zap, post!",
+      "iconId": "item-old-stamp",
+      "tags": [
+        "trinket"
+      ]
+    },
+    {
+      "id": "key-charm",
+      "name": "Key Charm",
+      "category": "gear",
+      "description": "A key-shaped charm that opens nothing, but looks great.",
+      "iconId": "item-key-charm",
+      "tags": [
+        "trinket"
+      ]
     }
   ],
   "stickers": [

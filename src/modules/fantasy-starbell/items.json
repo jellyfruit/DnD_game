@@ -198,6 +198,76 @@
       "category": "clue_item",
       "description": "The green crystal tinkles like rain. It sings LAST.",
       "iconId": "item-echo-green"
+    },
+    {
+      "id": "glow-pebble",
+      "name": "Glow Pebble",
+      "category": "gear",
+      "description": "A pebble that glows a soft green in the dark.",
+      "iconId": "item-glow-pebble",
+      "tags": [
+        "trinket"
+      ]
+    },
+    {
+      "id": "owl-feather",
+      "name": "Owl Feather",
+      "category": "gear",
+      "description": "Soft and silent. Just nice to hold.",
+      "iconId": "item-owl-feather",
+      "tags": [
+        "trinket"
+      ]
+    },
+    {
+      "id": "acorn-cap",
+      "name": "Acorn Cap",
+      "category": "gear",
+      "description": "A tiny hat for a tiny squirrel. Or a very tiny hero.",
+      "iconId": "item-acorn-cap",
+      "tags": [
+        "trinket"
+      ]
+    },
+    {
+      "id": "star-button",
+      "name": "Star Button",
+      "category": "gear",
+      "description": "A button shaped like a star. Where is the coat?",
+      "iconId": "item-star-button",
+      "tags": [
+        "trinket"
+      ]
+    },
+    {
+      "id": "tiny-bell",
+      "name": "Tiny Bell",
+      "category": "gear",
+      "description": "Ting! It rings softly, like a little star.",
+      "iconId": "item-tiny-bell",
+      "tags": [
+        "trinket"
+      ]
+    },
+    {
+      "id": "ribbon-scrap",
+      "name": "Ribbon Scrap",
+      "category": "gear",
+      "description": "A bit of bright ribbon, perfect for a bookmark.",
+      "iconId": "item-ribbon-scrap",
+      "tags": [
+        "trinket"
+      ]
+    },
+    {
+      "id": "blue-shell",
+      "name": "Blue Shell",
+      "category": "gear",
+      "description": "A shell the color of a calm lake.",
+      "iconId": "item-blue-shell",
+      "tags": [
+        "trinket"
+      ]
     }
   ],
   "stickers": [

@@ -2,4 +2,4 @@
 
 Phase 1: `moduleLoader.ts`, `diceEngine.ts`, `saveManager.ts`. Phase 4: `expeditionEngine.ts`.
 Pure functions with injected RNG; every rule is unit-tested in `tests/`.
-Phase 3.5: `mapEngine.ts` (route/grid rules, scene ownership, region bonus, supply) and `mapValidate.ts` (campaign.json `mapBoards` checks, called by the loader). DESIGN §12.
+Phase 4.5: `mapEngine.ts` (unified tile-flip board: seals, path tiles and path events, scene ownership, region bonus, supply) and `mapValidate.ts` (campaign.json `tileBoards` and `pathEvents` checks, called by the loader). See docs/design/14-tileboard.md.

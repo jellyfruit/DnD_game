@@ -23,183 +23,7 @@
         "gx-boss",
         "gx-end"
       ],
-      "mapBoardId": "maze"
-    }
-  ],
-  "mapBoards": [
-    {
-      "id": "maze",
-      "layoutType": "grid",
-      "title": "The Paper Maze",
-      "rows": 3,
-      "cols": 4,
-      "flipCost": 1,
-      "requiredClues": 2,
-      "partyTokenIconKey": "map-token",
-      "startNodeId": "t00",
-      "nodes": [
-        {
-          "id": "t00",
-          "kind": "start",
-          "title": "The Maze Gate",
-          "storytellerHook": "You stand at the gate. Paper grass crinkles underfoot.",
-          "recommendedStats": [],
-          "iconKey": "tile-start",
-          "row": 0,
-          "col": 0,
-          "terrainTag": "meadow",
-          "backHintIconKey": "hint-meadow",
-          "targetEncounterId": "gx-start"
-        },
-        {
-          "id": "t01",
-          "kind": "encounter",
-          "title": "Something Napping",
-          "storytellerHook": "Something round and jelly-like snores in the hedge.",
-          "recommendedStats": [
-            "agility",
-            "charm"
-          ],
-          "iconKey": "tile-encounter",
-          "row": 0,
-          "col": 1,
-          "terrainTag": "meadow",
-          "backHintIconKey": "hint-meadow",
-          "targetEncounterId": "gx-blob"
-        },
-        {
-          "id": "t02",
-          "kind": "puzzle_clue",
-          "title": "A Torn Map",
-          "storytellerHook": "A scrap of paper flutters on a twig. It might be a clue!",
-          "recommendedStats": [
-            "logic"
-          ],
-          "iconKey": "tile-puzzle_clue",
-          "row": 0,
-          "col": 2,
-          "terrainTag": "grove",
-          "backHintIconKey": "hint-grove",
-          "targetEncounterId": "gx-clue1",
-          "grantsObjectiveClue": true
-        },
-        {
-          "id": "t03",
-          "kind": "treasure_boon",
-          "title": "Shiny Corner",
-          "storytellerHook": "Something glints at the edge of the pond.",
-          "recommendedStats": [],
-          "iconKey": "tile-treasure_boon",
-          "row": 0,
-          "col": 3,
-          "terrainTag": "pond",
-          "backHintIconKey": "hint-pond"
-        },
-        {
-          "id": "t10",
-          "kind": "treasure_boon",
-          "title": "Soft Grass",
-          "storytellerHook": "A quiet corner with a snack hiding in the grass.",
-          "recommendedStats": [],
-          "iconKey": "tile-treasure_boon",
-          "row": 1,
-          "col": 0,
-          "terrainTag": "meadow",
-          "backHintIconKey": "hint-meadow"
-        },
-        {
-          "id": "t11",
-          "kind": "treasure_boon",
-          "title": "Leafy Nook",
-          "storytellerHook": "A leafy nook, nice for a rest.",
-          "recommendedStats": [],
-          "iconKey": "tile-treasure_boon",
-          "row": 1,
-          "col": 1,
-          "terrainTag": "grove",
-          "backHintIconKey": "hint-grove"
-        },
-        {
-          "id": "t12",
-          "kind": "treasure_boon",
-          "title": "Whispering Hedge",
-          "storytellerHook": "The hedge whispers a secret. Shh!",
-          "recommendedStats": [],
-          "iconKey": "tile-treasure_boon",
-          "row": 1,
-          "col": 2,
-          "terrainTag": "grove",
-          "backHintIconKey": "hint-grove"
-        },
-        {
-          "id": "t13",
-          "kind": "puzzle_clue",
-          "title": "A Floating Note",
-          "storytellerHook": "A note drifts on the paper pond.",
-          "recommendedStats": [
-            "sense"
-          ],
-          "iconKey": "tile-puzzle_clue",
-          "row": 1,
-          "col": 3,
-          "terrainTag": "pond",
-          "backHintIconKey": "hint-pond",
-          "targetEncounterId": "gx-clue2",
-          "grantsObjectiveClue": true
-        },
-        {
-          "id": "t20",
-          "kind": "treasure_boon",
-          "title": "Sandy Step",
-          "storytellerHook": "Crunchy paper sand all around.",
-          "recommendedStats": [],
-          "iconKey": "tile-treasure_boon",
-          "row": 2,
-          "col": 0,
-          "terrainTag": "dunes",
-          "backHintIconKey": "hint-dunes"
-        },
-        {
-          "id": "t21",
-          "kind": "treasure_boon",
-          "title": "Dune Top",
-          "storytellerHook": "From up here you can see the middle of the maze.",
-          "recommendedStats": [],
-          "iconKey": "tile-treasure_boon",
-          "row": 2,
-          "col": 1,
-          "terrainTag": "dunes",
-          "backHintIconKey": "hint-dunes"
-        },
-        {
-          "id": "t22",
-          "kind": "boss",
-          "title": "The Maze Keeper",
-          "storytellerHook": "A tall paper guardian waits in the middle. It looks like it guards something.",
-          "recommendedStats": [
-            "might",
-            "logic"
-          ],
-          "iconKey": "tile-boss",
-          "row": 2,
-          "col": 2,
-          "terrainTag": "dunes",
-          "backHintIconKey": "hint-dunes",
-          "targetEncounterId": "gx-boss"
-        },
-        {
-          "id": "t23",
-          "kind": "treasure_boon",
-          "title": "Quiet Water",
-          "storytellerHook": "The pond is still and shiny.",
-          "recommendedStats": [],
-          "iconKey": "tile-treasure_boon",
-          "row": 2,
-          "col": 3,
-          "terrainTag": "pond",
-          "backHintIconKey": "hint-pond"
-        }
-      ]
+      "tileBoardId": "maze"
     }
   ],
   "scenes": [
@@ -832,6 +656,182 @@
       "choices": [],
       "grantsStickerIds": [
         "paper-hero"
+      ]
+    }
+  ],
+  "tileBoards": [
+    {
+      "id": "maze",
+      "title": "The Paper Maze",
+      "rows": 3,
+      "cols": 4,
+      "flipCost": 1,
+      "requiredClues": 2,
+      "partyTokenIconKey": "map-token",
+      "mode": "campaign",
+      "startTileId": "t00",
+      "tiles": [
+        {
+          "id": "t00",
+          "kind": "start",
+          "title": "The Maze Gate",
+          "storytellerHook": "You stand at the gate. Paper grass crinkles underfoot.",
+          "recommendedStats": [],
+          "iconKey": "tile-start",
+          "row": 0,
+          "col": 0,
+          "terrainTag": "meadow",
+          "backHintIconKey": "hint-meadow",
+          "targetEncounterId": "gx-start"
+        },
+        {
+          "id": "t01",
+          "kind": "encounter",
+          "title": "Something Napping",
+          "storytellerHook": "Something round and jelly-like snores in the hedge.",
+          "recommendedStats": [
+            "agility",
+            "charm"
+          ],
+          "iconKey": "tile-encounter",
+          "row": 0,
+          "col": 1,
+          "terrainTag": "meadow",
+          "backHintIconKey": "hint-meadow",
+          "targetEncounterId": "gx-blob"
+        },
+        {
+          "id": "t02",
+          "kind": "puzzle_clue",
+          "title": "A Torn Map",
+          "storytellerHook": "A scrap of paper flutters on a twig. It might be a clue!",
+          "recommendedStats": [
+            "logic"
+          ],
+          "iconKey": "tile-puzzle_clue",
+          "row": 0,
+          "col": 2,
+          "terrainTag": "grove",
+          "backHintIconKey": "hint-grove",
+          "targetEncounterId": "gx-clue1",
+          "grantsObjectiveClue": true
+        },
+        {
+          "id": "t03",
+          "kind": "treasure_boon",
+          "title": "Shiny Corner",
+          "storytellerHook": "Something glints at the edge of the pond.",
+          "recommendedStats": [],
+          "iconKey": "tile-treasure_boon",
+          "row": 0,
+          "col": 3,
+          "terrainTag": "pond",
+          "backHintIconKey": "hint-pond"
+        },
+        {
+          "id": "t10",
+          "kind": "treasure_boon",
+          "title": "Soft Grass",
+          "storytellerHook": "A quiet corner with a snack hiding in the grass.",
+          "recommendedStats": [],
+          "iconKey": "tile-treasure_boon",
+          "row": 1,
+          "col": 0,
+          "terrainTag": "meadow",
+          "backHintIconKey": "hint-meadow"
+        },
+        {
+          "id": "t11",
+          "kind": "treasure_boon",
+          "title": "Leafy Nook",
+          "storytellerHook": "A leafy nook, nice for a rest.",
+          "recommendedStats": [],
+          "iconKey": "tile-treasure_boon",
+          "row": 1,
+          "col": 1,
+          "terrainTag": "grove",
+          "backHintIconKey": "hint-grove"
+        },
+        {
+          "id": "t12",
+          "kind": "treasure_boon",
+          "title": "Whispering Hedge",
+          "storytellerHook": "The hedge whispers a secret. Shh!",
+          "recommendedStats": [],
+          "iconKey": "tile-treasure_boon",
+          "row": 1,
+          "col": 2,
+          "terrainTag": "grove",
+          "backHintIconKey": "hint-grove"
+        },
+        {
+          "id": "t13",
+          "kind": "puzzle_clue",
+          "title": "A Floating Note",
+          "storytellerHook": "A note drifts on the paper pond.",
+          "recommendedStats": [
+            "sense"
+          ],
+          "iconKey": "tile-puzzle_clue",
+          "row": 1,
+          "col": 3,
+          "terrainTag": "pond",
+          "backHintIconKey": "hint-pond",
+          "targetEncounterId": "gx-clue2",
+          "grantsObjectiveClue": true
+        },
+        {
+          "id": "t20",
+          "kind": "treasure_boon",
+          "title": "Sandy Step",
+          "storytellerHook": "Crunchy paper sand all around.",
+          "recommendedStats": [],
+          "iconKey": "tile-treasure_boon",
+          "row": 2,
+          "col": 0,
+          "terrainTag": "dunes",
+          "backHintIconKey": "hint-dunes"
+        },
+        {
+          "id": "t21",
+          "kind": "treasure_boon",
+          "title": "Dune Top",
+          "storytellerHook": "From up here you can see the middle of the maze.",
+          "recommendedStats": [],
+          "iconKey": "tile-treasure_boon",
+          "row": 2,
+          "col": 1,
+          "terrainTag": "dunes",
+          "backHintIconKey": "hint-dunes"
+        },
+        {
+          "id": "t22",
+          "kind": "boss",
+          "title": "The Maze Keeper",
+          "storytellerHook": "A tall paper guardian waits in the middle. It looks like it guards something.",
+          "recommendedStats": [
+            "might",
+            "logic"
+          ],
+          "iconKey": "tile-boss",
+          "row": 2,
+          "col": 2,
+          "terrainTag": "dunes",
+          "backHintIconKey": "hint-dunes",
+          "targetEncounterId": "gx-boss"
+        },
+        {
+          "id": "t23",
+          "kind": "treasure_boon",
+          "title": "Quiet Water",
+          "storytellerHook": "The pond is still and shiny.",
+          "recommendedStats": [],
+          "iconKey": "tile-treasure_boon",
+          "row": 2,
+          "col": 3,
+          "terrainTag": "pond",
+          "backHintIconKey": "hint-pond"
+        }
       ]
     }
   ]

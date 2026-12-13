@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { createHeroFromPreset } from '../src/engine/heroBuilder';
-import { boardById } from '../src/engine/mapEngine';
+import { boardById, pathSceneId, pathTileId } from '../src/engine/mapEngine';
 import { createSeededRng } from '../src/engine/rng';
 import { createMemoryStorage, createSaveSlot, migrateSaveSlot, SaveManager } from '../src/engine/saveManager';
 import { createRegistry } from '../src/modules';
 import { createGameStore } from '../src/store/gameStore';
-import type { SaveSlotState } from '../src/types/engine';
+import type { PathEventSpec, SaveSlotState } from '../src/types/engine';
 import { starbellCartridge, stageCartridge } from './helpers';
 
 type Store = ReturnType<typeof createGameStore>;
@@ -38,8 +38,8 @@ function solve(store: Store, ...ids: string[]) {
 }
 
 const tap = (store: Store, nodeId: string) => {
-  store.getState().selectNode(nodeId);
-  store.getState().confirmTravel(nodeId);
+  store.getState().selectTile(nodeId);
+  store.getState().confirmFlip(nodeId);
 };
 
 /** stage-trial: from the first scene to the opening of the grid maze (c2). */
@@ -51,14 +51,14 @@ function intoMaze(seed = 5) {
   return run;
 }
 
-describe('grid map through the store', () => {
+describe('expedition-style board through the store (stage-trial maze)', () => {
   it('entering the maze plays its start scene first, with a full supply and the map ready behind it', () => {
     const { g } = intoMaze();
     const s = g().slot!;
     expect(s.currentSceneId).toBe('gx-start');
     expect(s.view).toBe('encounter');
-    expect(s.map).toMatchObject({ boardId: 'maze', partyCurrentNodeId: 't00' });
-    expect(s.map!.nodeStatus.t00).toBe('revealed');
+    expect(s.map).toMatchObject({ boardId: 'maze', partyCurrentTileId: 't00' });
+    expect(s.map!.tileStatus.t00).toBe('revealed');
     expect(s.supply).toBe(s.maxSupply);
   });
 
@@ -69,7 +69,7 @@ describe('grid map through the store', () => {
     g().advance();
     const s = g().slot!;
     expect(s.view).toBe('map');
-    expect(s.map!.nodeStatus).toMatchObject({ t00: 'cleared', t01: 'available', t10: 'available', t11: 'locked', t02: 'locked' });
+    expect(s.map!.tileStatus).toMatchObject({ t00: 'cleared', t01: 'available', t10: 'available', t11: 'locked', t02: 'locked' });
     expect(g().play.pendingSceneId).toBeNull();
   });
 
@@ -77,19 +77,19 @@ describe('grid map through the store', () => {
     const { g } = intoMaze();
     g().chooseOption('start-on');
     g().advance();
-    g().selectNode('t11');
-    expect(g().selectedNodeId).toBeNull(); // locked: ignored
-    g().selectNode('t10');
-    expect(g().selectedNodeId).toBe('t10');
+    g().selectTile('t11');
+    expect(g().selectedTileId).toBeNull(); // locked: ignored
+    g().selectTile('t10');
+    expect(g().selectedTileId).toBe('t10');
     const before = g().slot!.supply;
-    g().confirmTravel('t10'); // empty tile: cleared on arrival, no scene
+    g().confirmFlip('t10'); // empty tile: cleared on arrival, no scene
     const s = g().slot!;
     expect(s.supply).toBe(before - 1);
     expect(s.view).toBe('map');
-    expect(s.map).toMatchObject({ partyCurrentNodeId: 't10' });
-    expect(s.map!.nodeStatus.t10).toBe('cleared');
-    expect(g().selectedNodeId).toBeNull();
-    g().confirmTravel('t10'); // already cleared and not revisitable: nothing happens, nothing is charged
+    expect(s.map).toMatchObject({ partyCurrentTileId: 't10' });
+    expect(s.map!.tileStatus.t10).toBe('cleared');
+    expect(g().selectedTileId).toBeNull();
+    g().confirmFlip('t10'); // already cleared and not revisitable: nothing happens, nothing is charged
     expect(g().slot!.supply).toBe(before - 1);
   });
 
@@ -100,25 +100,25 @@ describe('grid map through the store', () => {
     tap(store, 't01'); // the napping blob
     expect(g().slot!.currentSceneId).toBe('gx-blob');
     expect(g().slot!.view).toBe('encounter');
-    expect(g().slot!.map!.nodeStatus.t01).toBe('revealed');
+    expect(g().slot!.map!.tileStatus.t01).toBe('revealed');
     store.setState({ slot: { ...g().slot!, party: g().slot!.party.map((h) => ({ ...h, focusPool: 0 })) } });
     solve(store, 'hello', 'poke');
     const s = g().slot!;
     expect(s.view).toBe('map');
-    expect(s.map!.nodeStatus.t01).toBe('cleared');
+    expect(s.map!.tileStatus.t01).toBe('cleared');
     // meadow = t00 + t01 + t10 is all cleared: +1 focus for everyone, paid once
     expect(s.map!.completedRegionIds).toEqual(['meadow#t00']);
     expect(s.party.every((h) => h.focusPool === Math.min(1, h.maxFocusPool))).toBe(true);
-    expect(s.map!.nodeStatus.t02).toBe('available');
+    expect(s.map!.tileStatus.t02).toBe('available');
 
     tap(store, 't02'); solve(store, 'read');
     expect(g().slot!.map!.objectiveCluesFound).toBe(1);
     // the boss is sealed with one clue, even with open ground around it
     tap(store, 't12'); tap(store, 't03'); // empty tiles lead round to the pond
-    expect(g().slot!.map!.nodeStatus.t22).toBe('locked');
+    expect(g().slot!.map!.tileStatus.t22).toBe('locked');
     tap(store, 't13'); solve(store, 'spot');
     expect(g().slot!.map!.objectiveCluesFound).toBe(2);
-    expect(g().slot!.map!.nodeStatus.t22).toBe('available');
+    expect(g().slot!.map!.tileStatus.t22).toBe('available');
     // grove (t02, t11, t12) needs t11 too
     expect(g().slot!.map!.completedRegionIds).not.toContain('grove#t02');
     tap(store, 't11');
@@ -134,7 +134,7 @@ describe('grid map through the store', () => {
     expect(g().slot!.unlockedStickerIds).toContain('paper-hero');
   });
 
-  it('with an empty supply the next check has Disadvantage (grid only)', () => {
+  it('with an empty supply the next check has Disadvantage (boards that charge for flips)', () => {
     const { store, g } = intoMaze();
     g().chooseOption('start-on'); g().advance();
     store.setState({ slot: { ...g().slot!, supply: 0 } });
@@ -181,59 +181,63 @@ describe('grid map through the store', () => {
     store.getState().beginScene('rest');
     store.getState().chooseOption('explore'); store.getState().advance();
     store.getState().chooseOption('start-on'); store.getState().advance();
-    store.getState().selectNode('t01');
-    store.getState().confirmTravel('t01');
+    store.getState().selectTile('t01');
+    store.getState().confirmFlip('t01');
     expect(store.getState().travelingTo).toBe('t01');
     const supply = store.getState().slot!.supply;
-    store.getState().confirmTravel('t10');
-    store.getState().selectNode('t10');
+    store.getState().confirmFlip('t10');
+    store.getState().selectTile('t10');
     expect(store.getState().slot!.supply).toBe(supply);
-    expect(store.getState().selectedNodeId).toBe('t01');
+    expect(store.getState().selectedTileId).toBe('t01');
   });
 });
 
-describe('route map through the store (starbell)', () => {
+const P = pathTileId;
+
+describe('story board through the store (starbell)', () => {
   const cart = starbellCartridge();
 
-  it('a new game plays the start node (opening + bridge), then shows the chapter map with the next stop open', () => {
+  it('a new game plays the start tile (opening + bridge), then shows the board with the path around it open', () => {
     const { store, g } = start('fantasy-starbell');
-    expect(g().slot!.map).toMatchObject({ boardId: 'c1-route', partyCurrentNodeId: 'mouth' });
+    expect(g().slot!.map).toMatchObject({ boardId: 'c1-route', partyCurrentTileId: 'mouth' });
     g().chooseOption('enter');
     g().advance();
-    expect(g().slot!.currentSceneId).toBe('c1-bridge'); // same node: no map yet
+    expect(g().slot!.currentSceneId).toBe('c1-bridge'); // same tile: no map yet
     expect(g().slot!.view).toBe('encounter');
     solve(store, 'hop');
     expect(g().slot!.view).toBe('map');
-    expect(g().slot!.map!.nodeStatus).toMatchObject({ mouth: 'cleared', slime: 'available', door: 'locked' });
-    // route maps never touch the supply
+    expect(g().slot!.map!.tileStatus).toMatchObject({ mouth: 'cleared', [P(2, 0)]: 'available', [P(3, 1)]: 'available', slime: 'locked', door: 'locked' });
+    // story boards cost no supply
     expect(g().slot!.supply).toBe(g().slot!.maxSupply);
   });
 
-  it('a node can own several scenes: the cage chain (cage -> freed Bram) returns to the map only at the next node', () => {
+  it('a tile can own several scenes: the cage chain (cage -> freed Bram) returns to the board only when it ends', () => {
     const { store, g } = start('fantasy-starbell');
     g().beginScene('c1-prison');
-    expect(g().slot!.map!.partyCurrentNodeId).toBe('cage');
+    expect(g().slot!.map!.partyCurrentTileId).toBe('cage');
     solve(store, 'pick');
     expect(g().slot!.currentSceneId).toBe('c1-bram');
     expect(g().slot!.view).toBe('encounter');
     g().chooseOption('on');
-    g().advance(); // c1-sentry is another node's entry
+    expect(g().play.pendingSceneId).toBe('@map');
+    g().advance();
     expect(g().slot!.view).toBe('map');
-    expect(g().slot!.map!.nodeStatus).toMatchObject({ cage: 'cleared', sentry: 'available' });
+    expect(g().slot!.map!.tileStatus.cage).toBe('cleared');
+    expect(g().slot!.map!.tileStatus.sentry).toBe('locked'); // two cells away: walk the path first
   });
 
-  it('the camp is CAMP_VIEW; leaving it for the next chapter loads that chapter\'s map and plays its start', () => {
+  it('the camp is CAMP_VIEW; leaving it for the next chapter loads that chapter\'s board and plays its start', () => {
     const { g } = start('fantasy-starbell');
     g().beginScene('c1-camp');
     expect(g().slot!.view).toBe('camp');
-    expect(g().slot!.map!.partyCurrentNodeId).toBe('camp');
+    expect(g().slot!.map!.partyCurrentTileId).toBe('camp');
     g().chooseOption('wood');
     g().advance();
     const s = g().slot!;
     expect(s.currentSceneId).toBe('c2-start');
     expect(s.view).toBe('encounter');
-    expect(s.map).toMatchObject({ boardId: 'c2-route', partyCurrentNodeId: 'edge' });
-    expect(s.map!.nodeStatus.fox).toBe('locked');
+    expect(s.map).toMatchObject({ boardId: 'c2-route', partyCurrentTileId: 'edge' });
+    expect(s.map!.tileStatus.fox).toBe('locked');
   });
 
   it('the camp button only has somewhere to go once a camp has been reached', () => {
@@ -245,17 +249,131 @@ describe('route map through the store (starbell)', () => {
     expect(g().slot!).toBe(before); // camp not open yet: nothing happens
   });
 
-  it('restarting from the hub rebuilds the map around the hub', () => {
+  it('restarting from the hub rebuilds the board around the hub', () => {
     const { g } = start('fantasy-starbell');
     g().beginScene('c1-camp');
     g().restartFromHub();
-    expect(g().slot!.map).toMatchObject({ boardId: 'c1-route', partyCurrentNodeId: 'camp' });
-    expect(g().slot!.map!.nodeStatus.mouth).toBe('cleared');
+    expect(g().slot!.map).toMatchObject({ boardId: 'c1-route', partyCurrentTileId: 'camp' });
+    expect(g().slot!.map!.tileStatus.mouth).toBe('cleared');
     expect(boardById(cart, 'c1-route')).toBeTruthy();
+  });
+
+  /** On the board with the first path tile beside the start open, and the cartridge's deck replaced by `deck`. */
+  function onBoard(deck: PathEventSpec[]) {
+    const run = start('fantasy-starbell');
+    run.g().chooseOption('enter'); run.g().advance();
+    solve(run.store, 'hop');
+    const c = run.g().cartridge!;
+    run.store.setState({ cartridge: { ...c, pathEvents: deck, tileBoards: c.tileBoards.map(({ pathEventIds: _p, ...b }) => b) } });
+    return run;
+  }
+  const atm: PathEventSpec = { id: 'atm', kind: 'atmosphere', text: 'Quiet drums.', iconKey: 'x' };
+  const hint: PathEventSpec = { id: 'hint', kind: 'hint', text: 'Drums to the {direction}.' };
+  const find: PathEventSpec = { id: 'find', kind: 'search', text: 'Look?', check: { stat: 'sense', dc: 2 }, successText: 'Found it.', failText: 'Nothing.', rewardItemIds: ['glow-pebble'] };
+
+  it('an atmosphere path tile is read in the banner and cleared on the spot; no scene opens', () => {
+    const { store, g } = onBoard([atm]);
+    const supply = g().slot!.supply;
+    tap(store, P(2, 0));
+    expect(g().pathBanner).toMatchObject({ tileId: P(2, 0), kind: 'atmosphere', text: 'Quiet drums.' });
+    expect(g().slot!.view).toBe('map');
+    expect(g().slot!.map!.tileStatus[P(2, 0)]).toBe('cleared');
+    expect(g().slot!.map!.pathEvents[P(2, 0)]).toBe('atm');
+    expect(g().slot!.supply).toBe(supply);
+    expect(g().slot!.map!.tileStatus.slime).toBe('available'); // the way carves on
+    g().selectTile('slime');
+    expect(g().pathBanner).toBeNull(); // the next tap replaces the banner
+  });
+
+  it('a hint fills in the direction of the nearest open story tile (slime sits up the path)', () => {
+    const { store, g } = onBoard([hint]);
+    tap(store, P(2, 0));
+    expect(g().pathBanner).toMatchObject({ kind: 'hint', direction: 'up', text: 'Drums to the up.' });
+    expect(g().pathBanner!.text).not.toContain('{direction}');
+  });
+
+  it('the cartridge can rename the four directions', () => {
+    const { store, g } = onBoard([hint]);
+    const c = g().cartridge!;
+    store.setState({ cartridge: { ...c, manifest: { ...c.manifest, theme: { ...c.manifest.theme, directionLabels: { up: 'north' } } } } });
+    tap(store, P(2, 0));
+    expect(g().pathBanner!.text).toBe('Drums to the north.');
+  });
+
+  it('a search is a run-time scene: keep walking returns to the board, scenes and records are cleaned up', () => {
+    const { store, g } = onBoard([find]);
+    tap(store, P(2, 0));
+    const id = pathSceneId('c1-route', P(2, 0));
+    expect(g().slot!.currentSceneId).toBe(id);
+    expect(g().cartridge!.scenes[id]).toBeTruthy();
+    const before = g().slot!;
+    expect(g().slot!.map!.searched).toEqual([P(2, 0)]);
+    g().chooseOption('go');
+    g().advance();
+    const s = g().slot!;
+    expect(s.view).toBe('map');
+    expect(s.map!.tileStatus[P(2, 0)]).toBe('cleared');
+    expect(Object.keys(g().cartridge!.scenes).some((k) => k.startsWith('pe-'))).toBe(false);
+    expect(s.visitedSceneIds.some((k) => k.startsWith('pe-'))).toBe(false);
+    expect(s.sharedStash).toEqual(before.sharedStash);
+    expect(s.party.map((h) => h.quickSlots)).toEqual(before.party.map((h) => h.quickSlots));
+  });
+
+  it('look closer rolls the check; a find puts the trinket in the pocket, a miss costs nothing', () => {
+    const { store, g } = onBoard([find]);
+    tap(store, P(2, 0));
+    const before = g().slot!;
+    const carried = (s: SaveSlotState) => [...s.sharedStash, ...s.party.flatMap((h) => [...h.quickSlots, ...Object.values(h.equipped)])].filter((i) => i?.id === 'glow-pebble').length;
+    g().chooseOption('look');
+    g().rollCheck();
+    if (g().play.check!.phase === 'quiz') g().answerQuizOption(g().play.check!.quiz!.target);
+    g().commitCheck();
+    const id = pathSceneId('c1-route', P(2, 0));
+    const hp = (s: SaveSlotState) => s.party.map((h) => h.vitality);
+    g().advance();
+    const here = g().slot!.currentSceneId;
+    expect([`${id}-found`, `${id}-none`]).toContain(here);
+    g().chooseOption(`ok-${here}`);
+    g().advance();
+    const after = g().slot!;
+    expect(after.view).toBe('map');
+    expect(carried(after)).toBe(here.endsWith('found') ? 1 : 0);
+    expect(hp(after)).toEqual(hp(before));
+    expect(after.map!.tileStatus[P(2, 0)]).toBe('cleared');
+  });
+
+  it('a search reloaded mid-scene is simply finished: the board comes back, no penalty', () => {
+    const { store, g, storage } = onBoard([find]);
+    tap(store, P(2, 0));
+    const saved = g().slot!;
+    expect(saved.currentSceneId.startsWith('pe-')).toBe(true);
+    const other = createGameStore(createRegistry(), storage, createSeededRng(1), () => 1, 0);
+    other.getState().selectCartridge('fantasy-starbell');
+    other.getState().continueSlot(saved.slotId);
+    const s = other.getState().slot!;
+    expect(s.view).toBe('map');
+    expect(s.currentSceneId.startsWith('pe-')).toBe(false);
+    expect(s.map!.tileStatus[P(2, 0)]).toBe('cleared');
+  });
+
+  it('a sealed story tile can be selected for its banner but never flipped', () => {
+    const { store, g } = onBoard([atm]);
+    // walk (2,0) -> (1,0): slime sits at (1,0) and requires the start tile, which is cleared, so it opens
+    tap(store, P(2, 0));
+    expect(g().slot!.map!.tileStatus.slime).toBe('available');
+    // door (0,2) requires slime; reach (0,1)'s neighbours is not possible yet, so test the seal on the board directly
+    const slot = g().slot!;
+    store.setState({ slot: { ...slot, map: { ...slot.map!, tileStatus: { ...slot.map!.tileStatus, [P(0, 1)]: 'cleared' } } } });
+    g().selectTile('door');
+    expect(g().selectedTileId).toBe('door');
+    const before = g().slot!;
+    g().confirmFlip('door');
+    expect(g().slot!).toBe(before);
+    expect(g().travelingTo).toBeNull();
   });
 });
 
-describe('saves: map and view (schema 2)', () => {
+describe('saves: map and view (schema 3)', () => {
   const cart = starbellCartridge();
   const party = () => [createHeroFromPreset(cart, cart.presets[0], 'h0')];
 
@@ -275,29 +393,53 @@ describe('saves: map and view (schema 2)', () => {
     const s = store.getState().slot!;
     expect(s.currentSceneId).toBe('c1-sentry');
     expect(s.view).toBe('encounter');
-    expect(s.map!.nodeStatus).toMatchObject({ mouth: 'cleared', slime: 'cleared', door: 'cleared', cage: 'cleared', sentry: 'revealed', throne: 'locked' });
+    expect(s.map!.tileStatus).toMatchObject({ mouth: 'cleared', slime: 'cleared', door: 'cleared', cage: 'cleared', sentry: 'revealed', throne: 'locked' });
   });
 
-  it('a stored map is cleaned: unknown nodes dropped, bad statuses locked, an unknown board or party node discards it', () => {
+  it('a schema 2 route save is rebuilt: story tiles keep their progress, "available" is recomputed, path tiles start locked', () => {
+    const base = createSaveSlot(cart, 's', party());
+    const old = {
+      ...base, schemaVersion: 2, view: 'map',
+      map: { boardId: 'c1-route', partyCurrentNodeId: 'slime', objectiveCluesFound: 0, completedRegionIds: [],
+        nodeStatus: { mouth: 'cleared', slime: 'cleared', door: 'available', cage: 'locked', sentry: 'locked', throne: 'locked', camp: 'locked' } },
+    };
+    const out = migrateSaveSlot(old, cart)!;
+    expect(out.slot.schemaVersion).toBe(3);
+    expect(out.slot.view).toBe('map');
+    const m = out.slot.map!;
+    expect(m.partyCurrentTileId).toBe('slime');
+    expect(m.tileStatus).toMatchObject({ mouth: 'cleared', slime: 'cleared', door: 'locked' }); // door was only "next stop"
+    expect(m.tileStatus[P(0, 0)]).toBe('available'); // beside the cleared slime tile at (1,0)
+    expect(m.pathEvents).toEqual({});
+    expect(m.searched).toEqual([]);
+    expect(out.report.notes.join('\n')).toContain('route layout');
+  });
+
+  it('a stored map is cleaned: unknown tiles dropped, bad statuses locked, an unknown board or party tile discards it', () => {
     const base = { ...createSaveSlot(cart, 's', party()) };
     const withMap = (map: unknown, view: unknown = 'map') => migrateSaveSlot({ ...base, map, view }, cart)!.slot;
-    const good = withMap({ boardId: 'c1-route', partyCurrentNodeId: 'slime', objectiveCluesFound: 2.5, completedRegionIds: ['x'],
-      nodeStatus: { mouth: 'cleared', slime: 'available', door: 'bogus', ghost: 'cleared' } });
+    const good = withMap({ boardId: 'c1-route', partyCurrentTileId: 'slime', objectiveCluesFound: 2.5, completedRegionIds: ['x'],
+      tileStatus: { mouth: 'cleared', slime: 'revealed', door: 'bogus', ghost: 'cleared', [P(2, 0)]: 'cleared' },
+      pathEvents: { [P(2, 0)]: 'a-drip', slime: 'a-drip', [P(3, 1)]: 'nope' }, searched: [P(2, 0), 'slime', 'zzz'] });
     expect(good.view).toBe('map');
-    expect(good.map!.nodeStatus).toEqual({ mouth: 'cleared', slime: 'available', door: 'locked', cage: 'locked', sentry: 'locked', throne: 'locked', camp: 'locked' });
+    expect(good.map!.tileStatus.door).toBe('locked');
+    expect(good.map!.tileStatus.ghost).toBeUndefined();
+    expect(good.map!.tileStatus[P(2, 0)]).toBe('cleared');
     expect(good.map!.completedRegionIds).toEqual([]);
-    for (const bad of [{ boardId: 'nope', partyCurrentNodeId: 'slime', nodeStatus: {} }, { boardId: 'c1-route', partyCurrentNodeId: 'ghost', nodeStatus: {} }, 'junk']) {
+    expect(good.map!.pathEvents).toEqual({ [P(2, 0)]: 'a-drip' }); // unknown event and story-tile entries dropped
+    expect(good.map!.searched).toEqual([P(2, 0)]);
+    for (const bad of [{ boardId: 'nope', partyCurrentTileId: 'slime', tileStatus: {} }, { boardId: 'c1-route', partyCurrentTileId: 'ghost', tileStatus: {} }, 'junk']) {
       const s = withMap(bad);
       expect(s.map).toBeUndefined();
       expect(s.view).toBe('encounter'); // no map to show
     }
-    expect(withMap({ boardId: 'c1-route', partyCurrentNodeId: 'slime', nodeStatus: {} }, 'weird').view).toBe('encounter');
+    expect(withMap({ boardId: 'c1-route', partyCurrentTileId: 'slime', tileStatus: {} }, 'weird').view).toBe('encounter');
   });
 
-  it('a new slot carries the start node map and the encounter view', () => {
+  it('a new slot carries the start tile board and the encounter view', () => {
     const s = createSaveSlot(cart, 'n', party());
     expect(s.view).toBe('encounter');
-    expect(s.map).toMatchObject({ boardId: 'c1-route', partyCurrentNodeId: 'mouth' });
+    expect(s.map).toMatchObject({ boardId: 'c1-route', partyCurrentTileId: 'mouth' });
     expect(createSaveSlot(stageCartridge(), 'n2', [createHeroFromPreset(stageCartridge(), stageCartridge().presets[0], 'h')]).map).toBeUndefined();
   });
 });

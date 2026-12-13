@@ -11,7 +11,7 @@
         "c1-roof",
         "c1-camp"
       ],
-      "mapBoardId": "c1-route"
+      "tileBoardId": "c1-route"
     },
     {
       "id": "c2",
@@ -25,7 +25,7 @@
         "c2-tower",
         "c2-camp"
       ],
-      "mapBoardId": "c2-route"
+      "tileBoardId": "c2-route"
     },
     {
       "id": "c3",
@@ -40,368 +40,7 @@
         "c3-camp",
         "c3-end"
       ],
-      "mapBoardId": "c3-route"
-    }
-  ],
-  "mapBoards": [
-    {
-      "id": "c1-route",
-      "layoutType": "route",
-      "title": "Hotel Marmalade",
-      "backgroundAssetKey": "map-bg-c1",
-      "partyTokenIconKey": "map-token",
-      "trailIconKey": "map-footprints",
-      "startNodeId": "office",
-      "nodes": [
-        {
-          "id": "office",
-          "kind": "start",
-          "title": "The Office",
-          "storytellerHook": "Rain on the window. Inspector Biscuit points a paw at the door.",
-          "recommendedStats": [
-            "sense",
-            "logic"
-          ],
-          "iconKey": "map-office",
-          "x": 8,
-          "y": 68,
-          "targetEncounterId": "c1-start",
-          "connections": [
-            "lobby"
-          ]
-        },
-        {
-          "id": "lobby",
-          "kind": "encounter",
-          "title": "The Lobby",
-          "storytellerHook": "A very loud parrot guards the desk.",
-          "recommendedStats": [
-            "charm",
-            "grit"
-          ],
-          "iconKey": "map-lobby",
-          "x": 24,
-          "y": 32,
-          "targetEncounterId": "c1-lobby",
-          "connections": [
-            "room"
-          ]
-        },
-        {
-          "id": "room",
-          "kind": "puzzle_clue",
-          "title": "Room 7",
-          "storytellerHook": "Something shiny, something inky, something brass. Three clues are hiding.",
-          "recommendedStats": [
-            "sense",
-            "logic"
-          ],
-          "iconKey": "map-room",
-          "x": 42,
-          "y": 62,
-          "targetEncounterId": "c1-clues",
-          "connections": [
-            "stairs"
-          ]
-        },
-        {
-          "id": "stairs",
-          "kind": "encounter",
-          "title": "The Stairs",
-          "storytellerHook": "A tin bellhop marches up and down.",
-          "recommendedStats": [
-            "might",
-            "logic"
-          ],
-          "iconKey": "map-stairs",
-          "x": 58,
-          "y": 30,
-          "targetEncounterId": "c1-bot",
-          "connections": [
-            "roof"
-          ]
-        },
-        {
-          "id": "roof",
-          "kind": "boss",
-          "title": "The Roof",
-          "storytellerHook": "A magpie on a nest of shiny things.",
-          "recommendedStats": [
-            "charm",
-            "sense"
-          ],
-          "iconKey": "map-roof",
-          "x": 76,
-          "y": 62,
-          "targetEncounterId": "c1-roof",
-          "connections": [
-            "camp"
-          ]
-        },
-        {
-          "id": "camp",
-          "kind": "camp_hub",
-          "title": "Rooftop Tea",
-          "storytellerHook": "Hot tea and a torn paper. A good place to rest.",
-          "recommendedStats": [],
-          "iconKey": "map-camp",
-          "x": 92,
-          "y": 28,
-          "campId": "c1-camp",
-          "revisitable": true,
-          "connections": []
-        }
-      ]
-    },
-    {
-      "id": "c2-route",
-      "layoutType": "route",
-      "title": "Tick-Tock Street",
-      "backgroundAssetKey": "map-bg-c2",
-      "partyTokenIconKey": "map-token",
-      "trailIconKey": "map-footprints",
-      "startNodeId": "street",
-      "nodes": [
-        {
-          "id": "street",
-          "kind": "start",
-          "title": "The Street",
-          "storytellerHook": "Every clock says five to twelve.",
-          "recommendedStats": [
-            "sense"
-          ],
-          "iconKey": "map-street",
-          "x": 8,
-          "y": 68,
-          "targetEncounterId": "c2-start",
-          "connections": [
-            "bakery"
-          ]
-        },
-        {
-          "id": "bakery",
-          "kind": "puzzle_clue",
-          "title": "The Bakery",
-          "storytellerHook": "A baker is stuck in the cold room.",
-          "recommendedStats": [
-            "agility",
-            "might"
-          ],
-          "iconKey": "map-bakery",
-          "x": 24,
-          "y": 32,
-          "targetEncounterId": "c2-bakery",
-          "connections": [
-            "shop"
-          ]
-        },
-        {
-          "id": "shop",
-          "kind": "encounter",
-          "title": "The Clock Shop",
-          "storytellerHook": "A tiny imp rings and rings.",
-          "recommendedStats": [
-            "grit",
-            "logic"
-          ],
-          "iconKey": "map-shop",
-          "x": 40,
-          "y": 62,
-          "targetEncounterId": "c2-imp",
-          "connections": [
-            "wall"
-          ]
-        },
-        {
-          "id": "wall",
-          "kind": "puzzle_clue",
-          "title": "The Clock Wall",
-          "storytellerHook": "Four clocks, one real time.",
-          "recommendedStats": [
-            "logic",
-            "sense"
-          ],
-          "iconKey": "map-wall",
-          "x": 56,
-          "y": 30,
-          "targetEncounterId": "c2-clocks",
-          "connections": [
-            "alley"
-          ]
-        },
-        {
-          "id": "alley",
-          "kind": "encounter",
-          "title": "The Alley",
-          "storytellerHook": "A cat with a stolen croissant.",
-          "recommendedStats": [
-            "charm",
-            "agility"
-          ],
-          "iconKey": "map-alley",
-          "x": 70,
-          "y": 64,
-          "targetEncounterId": "c2-cat",
-          "connections": [
-            "tower"
-          ]
-        },
-        {
-          "id": "tower",
-          "kind": "boss",
-          "title": "The Clock Tower",
-          "storytellerHook": "A tall figure in too many hats.",
-          "recommendedStats": [
-            "sense",
-            "logic"
-          ],
-          "iconKey": "map-tower",
-          "x": 84,
-          "y": 36,
-          "targetEncounterId": "c2-tower",
-          "connections": [
-            "camp"
-          ]
-        },
-        {
-          "id": "camp",
-          "kind": "camp_hub",
-          "title": "Tower Cocoa",
-          "storytellerHook": "A quiet corner by the gears. Time to rest.",
-          "recommendedStats": [],
-          "iconKey": "map-camp",
-          "x": 92,
-          "y": 76,
-          "campId": "c2-camp",
-          "revisitable": true,
-          "connections": []
-        }
-      ]
-    },
-    {
-      "id": "c3-route",
-      "layoutType": "route",
-      "title": "The Grand Theatre",
-      "backgroundAssetKey": "map-bg-c3",
-      "partyTokenIconKey": "map-token",
-      "trailIconKey": "map-footprints",
-      "startNodeId": "door",
-      "nodes": [
-        {
-          "id": "door",
-          "kind": "start",
-          "title": "The Stage Door",
-          "storytellerHook": "Midnight. The whole town is quiet.",
-          "recommendedStats": [
-            "sense"
-          ],
-          "iconKey": "map-door",
-          "x": 8,
-          "y": 68,
-          "targetEncounterId": "c3-start",
-          "connections": [
-            "backstage"
-          ]
-        },
-        {
-          "id": "backstage",
-          "kind": "puzzle_clue",
-          "title": "Backstage",
-          "storytellerHook": "Props everywhere, and a magician's hat somewhere.",
-          "recommendedStats": [
-            "sense",
-            "logic"
-          ],
-          "iconKey": "map-backstage",
-          "x": 24,
-          "y": 34,
-          "targetEncounterId": "c3-backstage",
-          "connections": [
-            "wings"
-          ]
-        },
-        {
-          "id": "wings",
-          "kind": "encounter",
-          "title": "The Wings",
-          "storytellerHook": "A stiff dummy on guard.",
-          "recommendedStats": [
-            "might",
-            "agility"
-          ],
-          "iconKey": "map-wings",
-          "x": 40,
-          "y": 64,
-          "targetEncounterId": "c3-dummy",
-          "connections": [
-            "cups"
-          ]
-        },
-        {
-          "id": "cups",
-          "kind": "puzzle_clue",
-          "title": "Three Cups",
-          "storytellerHook": "Three cups, one ball, one secret.",
-          "recommendedStats": [
-            "sense",
-            "logic"
-          ],
-          "iconKey": "map-cups",
-          "x": 56,
-          "y": 32,
-          "targetEncounterId": "c3-cups",
-          "connections": [
-            "balcony"
-          ]
-        },
-        {
-          "id": "balcony",
-          "kind": "encounter",
-          "title": "The Balcony",
-          "storytellerHook": "A dazzling little light.",
-          "recommendedStats": [
-            "grit",
-            "sense"
-          ],
-          "iconKey": "map-balcony",
-          "x": 70,
-          "y": 64,
-          "targetEncounterId": "c3-sprite",
-          "connections": [
-            "stage"
-          ]
-        },
-        {
-          "id": "stage",
-          "kind": "boss",
-          "title": "The Stage",
-          "storytellerHook": "A lonely magician in curling fog.",
-          "recommendedStats": [
-            "logic",
-            "sense"
-          ],
-          "iconKey": "map-stage",
-          "x": 84,
-          "y": 36,
-          "targetEncounterId": "c3-fogsby",
-          "connections": [
-            "camp"
-          ]
-        },
-        {
-          "id": "camp",
-          "kind": "camp_hub",
-          "title": "Curtain Call",
-          "storytellerHook": "The whole town claps. A lovely place to rest.",
-          "recommendedStats": [],
-          "iconKey": "map-camp",
-          "x": 92,
-          "y": 76,
-          "campId": "c3-camp",
-          "revisitable": true,
-          "connections": []
-        }
-      ]
+      "tileBoardId": "c3-route"
     }
   ],
   "scenes": [
@@ -463,7 +102,7 @@
             "preset": "radial_burst",
             "colorHex": "#c9a227"
           },
-          "successNextSceneId": "c1-lobby"
+          "successNextSceneId": "@map"
         }
       ],
       "grantsItemIds": [
@@ -530,7 +169,7 @@
             "colorHex": "#ff8fb1",
             "iconId": "heart"
           },
-          "successNextSceneId": "c1-clues",
+          "successNextSceneId": "@map",
           "stat": "charm",
           "dc": 8,
           "tags": [
@@ -547,7 +186,7 @@
             "colorHex": "#d9a066",
             "iconId": "gear"
           },
-          "successNextSceneId": "c1-clues",
+          "successNextSceneId": "@map",
           "stat": "grit",
           "dc": 8,
           "failVitalityCost": 1
@@ -561,7 +200,7 @@
             "colorHex": "#7cd0ff",
             "iconId": "magnifier"
           },
-          "successNextSceneId": "c1-clues",
+          "successNextSceneId": "@map",
           "stat": "sense",
           "dc": 8,
           "tags": [
@@ -578,7 +217,7 @@
             "colorHex": "#6bd18b",
             "iconId": "spark"
           },
-          "successNextSceneId": "c1-clues",
+          "successNextSceneId": "@map",
           "stat": "agility",
           "dc": 8,
           "tags": [
@@ -709,7 +348,7 @@
             "preset": "radial_burst",
             "colorHex": "#c9a227"
           },
-          "successNextSceneId": "c1-bot",
+          "successNextSceneId": "@map",
           "requiresClues": true
         }
       ],
@@ -780,7 +419,7 @@
             "preset": "radial_burst",
             "colorHex": "#e0833a"
           },
-          "successNextSceneId": "c1-roof",
+          "successNextSceneId": "@map",
           "stat": "might",
           "dc": 8,
           "tags": [
@@ -797,7 +436,7 @@
             "colorHex": "#6fb4ff",
             "iconId": "spark"
           },
-          "successNextSceneId": "c1-roof",
+          "successNextSceneId": "@map",
           "stat": "logic",
           "dc": 8,
           "tags": [
@@ -814,7 +453,7 @@
             "colorHex": "#6bd18b",
             "iconId": "spark"
           },
-          "successNextSceneId": "c1-roof",
+          "successNextSceneId": "@map",
           "stat": "agility",
           "dc": 8,
           "tags": [
@@ -831,7 +470,7 @@
             "colorHex": "#ff8fb1",
             "iconId": "heart"
           },
-          "successNextSceneId": "c1-roof",
+          "successNextSceneId": "@map",
           "stat": "charm",
           "dc": 8,
           "tags": [
@@ -903,7 +542,7 @@
             "colorHex": "#ff8fb1",
             "iconId": "heart"
           },
-          "successNextSceneId": "c1-camp",
+          "successNextSceneId": "@map",
           "stat": "charm",
           "dc": 11,
           "tags": [
@@ -921,7 +560,7 @@
             "colorHex": "#7cd0ff",
             "iconId": "magnifier"
           },
-          "successNextSceneId": "c1-camp",
+          "successNextSceneId": "@map",
           "stat": "sense",
           "dc": 11,
           "tags": [
@@ -938,7 +577,7 @@
             "colorHex": "#6bd18b",
             "iconId": "spark"
           },
-          "successNextSceneId": "c1-camp",
+          "successNextSceneId": "@map",
           "stat": "agility",
           "dc": 11,
           "tags": [
@@ -954,7 +593,7 @@
             "preset": "radial_burst",
             "colorHex": "#e0833a"
           },
-          "successNextSceneId": "c1-camp",
+          "successNextSceneId": "@map",
           "stat": "might",
           "dc": 11,
           "tags": [
@@ -1096,7 +735,7 @@
             "preset": "radial_burst",
             "colorHex": "#c9a227"
           },
-          "successNextSceneId": "c2-bakery"
+          "successNextSceneId": "@map"
         }
       ]
     },
@@ -1159,7 +798,7 @@
             "colorHex": "#6bd18b",
             "iconId": "spark"
           },
-          "successNextSceneId": "c2-imp",
+          "successNextSceneId": "@map",
           "stat": "agility",
           "dc": 8,
           "tags": [
@@ -1175,7 +814,7 @@
             "preset": "radial_burst",
             "colorHex": "#e0833a"
           },
-          "successNextSceneId": "c2-imp",
+          "successNextSceneId": "@map",
           "stat": "might",
           "dc": 8,
           "tags": [
@@ -1192,7 +831,7 @@
             "colorHex": "#ff8fb1",
             "iconId": "heart"
           },
-          "successNextSceneId": "c2-imp",
+          "successNextSceneId": "@map",
           "stat": "charm",
           "dc": 8,
           "tags": [
@@ -1265,7 +904,7 @@
             "colorHex": "#d9a066",
             "iconId": "gear"
           },
-          "successNextSceneId": "c2-clocks",
+          "successNextSceneId": "@map",
           "stat": "grit",
           "dc": 8,
           "failVitalityCost": 1
@@ -1279,7 +918,7 @@
             "colorHex": "#6bd18b",
             "iconId": "spark"
           },
-          "successNextSceneId": "c2-clocks",
+          "successNextSceneId": "@map",
           "stat": "agility",
           "dc": 8,
           "tags": [
@@ -1296,7 +935,7 @@
             "colorHex": "#6fb4ff",
             "iconId": "spark"
           },
-          "successNextSceneId": "c2-clocks",
+          "successNextSceneId": "@map",
           "stat": "logic",
           "dc": 8,
           "tags": [
@@ -1313,7 +952,7 @@
             "colorHex": "#ff8fb1",
             "iconId": "heart"
           },
-          "successNextSceneId": "c2-clocks",
+          "successNextSceneId": "@map",
           "stat": "charm",
           "dc": 8,
           "tags": [
@@ -1441,7 +1080,7 @@
             "preset": "radial_burst",
             "colorHex": "#c9a227"
           },
-          "successNextSceneId": "c2-cat",
+          "successNextSceneId": "@map",
           "requiresClues": true
         }
       ],
@@ -1513,7 +1152,7 @@
             "colorHex": "#ff8fb1",
             "iconId": "heart"
           },
-          "successNextSceneId": "c2-tower",
+          "successNextSceneId": "@map",
           "stat": "charm",
           "dc": 8,
           "tags": [
@@ -1530,7 +1169,7 @@
             "colorHex": "#6bd18b",
             "iconId": "spark"
           },
-          "successNextSceneId": "c2-tower",
+          "successNextSceneId": "@map",
           "stat": "agility",
           "dc": 8,
           "tags": [
@@ -1547,7 +1186,7 @@
             "colorHex": "#7cd0ff",
             "iconId": "magnifier"
           },
-          "successNextSceneId": "c2-tower",
+          "successNextSceneId": "@map",
           "stat": "sense",
           "dc": 8,
           "tags": [
@@ -1563,7 +1202,7 @@
             "preset": "radial_burst",
             "colorHex": "#e0833a"
           },
-          "successNextSceneId": "c2-tower",
+          "successNextSceneId": "@map",
           "stat": "might",
           "dc": 8,
           "tags": [
@@ -1635,7 +1274,7 @@
             "colorHex": "#7cd0ff",
             "iconId": "magnifier"
           },
-          "successNextSceneId": "c2-camp",
+          "successNextSceneId": "@map",
           "stat": "sense",
           "dc": 11,
           "tags": [
@@ -1652,7 +1291,7 @@
             "colorHex": "#6fb4ff",
             "iconId": "spark"
           },
-          "successNextSceneId": "c2-camp",
+          "successNextSceneId": "@map",
           "stat": "logic",
           "dc": 11,
           "tags": [
@@ -1669,7 +1308,7 @@
             "colorHex": "#ff8fb1",
             "iconId": "heart"
           },
-          "successNextSceneId": "c2-camp",
+          "successNextSceneId": "@map",
           "stat": "charm",
           "dc": 11,
           "tags": [
@@ -1686,7 +1325,7 @@
             "colorHex": "#6bd18b",
             "iconId": "spark"
           },
-          "successNextSceneId": "c2-camp",
+          "successNextSceneId": "@map",
           "stat": "agility",
           "dc": 11,
           "tags": [
@@ -1829,7 +1468,7 @@
             "preset": "radial_burst",
             "colorHex": "#c9a227"
           },
-          "successNextSceneId": "c3-backstage"
+          "successNextSceneId": "@map"
         }
       ]
     },
@@ -1892,7 +1531,7 @@
             "colorHex": "#7cd0ff",
             "iconId": "magnifier"
           },
-          "successNextSceneId": "c3-dummy",
+          "successNextSceneId": "@map",
           "stat": "sense",
           "dc": 8,
           "tags": [
@@ -1909,7 +1548,7 @@
             "colorHex": "#6fb4ff",
             "iconId": "spark"
           },
-          "successNextSceneId": "c3-dummy",
+          "successNextSceneId": "@map",
           "stat": "logic",
           "dc": 8,
           "tags": [
@@ -1926,7 +1565,7 @@
             "colorHex": "#6bd18b",
             "iconId": "spark"
           },
-          "successNextSceneId": "c3-dummy",
+          "successNextSceneId": "@map",
           "stat": "agility",
           "dc": 8,
           "tags": [
@@ -1995,7 +1634,7 @@
             "preset": "radial_burst",
             "colorHex": "#e0833a"
           },
-          "successNextSceneId": "c3-cups",
+          "successNextSceneId": "@map",
           "stat": "might",
           "dc": 8,
           "tags": [
@@ -2012,7 +1651,7 @@
             "colorHex": "#6bd18b",
             "iconId": "spark"
           },
-          "successNextSceneId": "c3-cups",
+          "successNextSceneId": "@map",
           "stat": "agility",
           "dc": 8,
           "tags": [
@@ -2029,7 +1668,7 @@
             "colorHex": "#ff8fb1",
             "iconId": "heart"
           },
-          "successNextSceneId": "c3-cups",
+          "successNextSceneId": "@map",
           "stat": "charm",
           "dc": 8,
           "tags": [
@@ -2157,7 +1796,7 @@
             "preset": "radial_burst",
             "colorHex": "#c9a227"
           },
-          "successNextSceneId": "c3-sprite",
+          "successNextSceneId": "@map",
           "requiresClues": true
         }
       ],
@@ -2229,7 +1868,7 @@
             "colorHex": "#d9a066",
             "iconId": "gear"
           },
-          "successNextSceneId": "c3-fogsby",
+          "successNextSceneId": "@map",
           "stat": "grit",
           "dc": 8,
           "failVitalityCost": 1
@@ -2243,7 +1882,7 @@
             "colorHex": "#7cd0ff",
             "iconId": "magnifier"
           },
-          "successNextSceneId": "c3-fogsby",
+          "successNextSceneId": "@map",
           "stat": "sense",
           "dc": 8,
           "tags": [
@@ -2260,7 +1899,7 @@
             "colorHex": "#ff8fb1",
             "iconId": "heart"
           },
-          "successNextSceneId": "c3-fogsby",
+          "successNextSceneId": "@map",
           "stat": "charm",
           "dc": 8,
           "tags": [
@@ -2332,7 +1971,7 @@
             "colorHex": "#6fb4ff",
             "iconId": "spark"
           },
-          "successNextSceneId": "c3-camp",
+          "successNextSceneId": "@map",
           "stat": "logic",
           "dc": 11,
           "tags": [
@@ -2349,7 +1988,7 @@
             "colorHex": "#7cd0ff",
             "iconId": "magnifier"
           },
-          "successNextSceneId": "c3-camp",
+          "successNextSceneId": "@map",
           "stat": "sense",
           "dc": 11,
           "tags": [
@@ -2366,7 +2005,7 @@
             "colorHex": "#ff8fb1",
             "iconId": "heart"
           },
-          "successNextSceneId": "c3-camp",
+          "successNextSceneId": "@map",
           "stat": "charm",
           "dc": 11,
           "tags": [
@@ -2383,7 +2022,7 @@
             "colorHex": "#d9a066",
             "iconId": "gear"
           },
-          "successNextSceneId": "c3-camp",
+          "successNextSceneId": "@map",
           "stat": "grit",
           "dc": 11,
           "failVitalityCost": 2
@@ -2504,6 +2143,503 @@
       "choices": [],
       "grantsStickerIds": [
         "st-curtain"
+      ]
+    }
+  ],
+  "tileBoards": [
+    {
+      "id": "c1-route",
+      "mode": "campaign",
+      "title": "Hotel Marmalade",
+      "backgroundAssetKey": "map-bg-c1",
+      "partyTokenIconKey": "map-token",
+      "trailIconKey": "map-footprints",
+      "pathBackIconKey": "map-path",
+      "startTileId": "office",
+      "pathEventIds": [
+        "a-tick",
+        "a-perfume",
+        "a-rain",
+        "h-tick",
+        "h-prints",
+        "h-perfume",
+        "s-rug",
+        "s-drawer"
+      ],
+      "tiles": [
+        {
+          "id": "office",
+          "kind": "start",
+          "title": "The Office",
+          "storytellerHook": "Rain on the window. Inspector Biscuit points a paw at the door.",
+          "recommendedStats": [
+            "sense",
+            "logic"
+          ],
+          "iconKey": "map-office",
+          "targetEncounterId": "c1-start",
+          "row": 3,
+          "col": 0
+        },
+        {
+          "id": "lobby",
+          "kind": "encounter",
+          "title": "The Lobby",
+          "storytellerHook": "A very loud parrot guards the desk.",
+          "recommendedStats": [
+            "charm",
+            "grit"
+          ],
+          "iconKey": "map-lobby",
+          "targetEncounterId": "c1-lobby",
+          "row": 3,
+          "col": 2,
+          "requires": [
+            "office"
+          ]
+        },
+        {
+          "id": "room",
+          "kind": "puzzle_clue",
+          "title": "Room 7",
+          "storytellerHook": "Something shiny, something inky, something brass. Three clues are hiding.",
+          "recommendedStats": [
+            "sense",
+            "logic"
+          ],
+          "iconKey": "map-room",
+          "targetEncounterId": "c1-clues",
+          "row": 1,
+          "col": 1,
+          "requires": [
+            "lobby"
+          ]
+        },
+        {
+          "id": "stairs",
+          "kind": "encounter",
+          "title": "The Stairs",
+          "storytellerHook": "A tin bellhop marches up and down.",
+          "recommendedStats": [
+            "might",
+            "logic"
+          ],
+          "iconKey": "map-stairs",
+          "targetEncounterId": "c1-bot",
+          "row": 0,
+          "col": 3,
+          "requires": [
+            "room"
+          ]
+        },
+        {
+          "id": "roof",
+          "kind": "boss",
+          "title": "The Roof",
+          "storytellerHook": "A magpie on a nest of shiny things.",
+          "recommendedStats": [
+            "charm",
+            "sense"
+          ],
+          "iconKey": "map-roof",
+          "targetEncounterId": "c1-roof",
+          "row": 1,
+          "col": 5,
+          "requires": [
+            "stairs"
+          ]
+        },
+        {
+          "id": "camp",
+          "kind": "camp_hub",
+          "title": "Rooftop Tea",
+          "storytellerHook": "Hot tea and a torn paper. A good place to rest.",
+          "recommendedStats": [],
+          "iconKey": "map-camp",
+          "campId": "c1-camp",
+          "revisitable": true,
+          "row": 2,
+          "col": 5,
+          "requires": [
+            "roof"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c2-route",
+      "mode": "campaign",
+      "title": "Tick-Tock Street",
+      "backgroundAssetKey": "map-bg-c2",
+      "partyTokenIconKey": "map-token",
+      "trailIconKey": "map-footprints",
+      "pathBackIconKey": "map-path",
+      "startTileId": "street",
+      "pathEventIds": [
+        "a-tick",
+        "a-rain",
+        "a-violin",
+        "h-tick",
+        "h-prints",
+        "h-paper",
+        "s-gutter",
+        "s-drawer"
+      ],
+      "tiles": [
+        {
+          "id": "street",
+          "kind": "start",
+          "title": "The Street",
+          "storytellerHook": "Every clock says five to twelve.",
+          "recommendedStats": [
+            "sense"
+          ],
+          "iconKey": "map-street",
+          "targetEncounterId": "c2-start",
+          "row": 2,
+          "col": 0
+        },
+        {
+          "id": "bakery",
+          "kind": "puzzle_clue",
+          "title": "The Bakery",
+          "storytellerHook": "A baker is stuck in the cold room.",
+          "recommendedStats": [
+            "agility",
+            "might"
+          ],
+          "iconKey": "map-bakery",
+          "targetEncounterId": "c2-bakery",
+          "row": 0,
+          "col": 1,
+          "requires": [
+            "street"
+          ]
+        },
+        {
+          "id": "shop",
+          "kind": "encounter",
+          "title": "The Clock Shop",
+          "storytellerHook": "A tiny imp rings and rings.",
+          "recommendedStats": [
+            "grit",
+            "logic"
+          ],
+          "iconKey": "map-shop",
+          "targetEncounterId": "c2-imp",
+          "row": 2,
+          "col": 2,
+          "requires": [
+            "bakery"
+          ]
+        },
+        {
+          "id": "wall",
+          "kind": "puzzle_clue",
+          "title": "The Clock Wall",
+          "storytellerHook": "Four clocks, one real time.",
+          "recommendedStats": [
+            "logic",
+            "sense"
+          ],
+          "iconKey": "map-wall",
+          "targetEncounterId": "c2-clocks",
+          "row": 0,
+          "col": 3,
+          "requires": [
+            "shop"
+          ]
+        },
+        {
+          "id": "alley",
+          "kind": "encounter",
+          "title": "The Alley",
+          "storytellerHook": "A cat with a stolen croissant.",
+          "recommendedStats": [
+            "charm",
+            "agility"
+          ],
+          "iconKey": "map-alley",
+          "targetEncounterId": "c2-cat",
+          "row": 2,
+          "col": 4,
+          "requires": [
+            "wall"
+          ]
+        },
+        {
+          "id": "tower",
+          "kind": "boss",
+          "title": "The Clock Tower",
+          "storytellerHook": "A tall figure in too many hats.",
+          "recommendedStats": [
+            "sense",
+            "logic"
+          ],
+          "iconKey": "map-tower",
+          "targetEncounterId": "c2-tower",
+          "row": 0,
+          "col": 5,
+          "requires": [
+            "alley"
+          ]
+        },
+        {
+          "id": "camp",
+          "kind": "camp_hub",
+          "title": "Tower Cocoa",
+          "storytellerHook": "A quiet corner by the gears. Time to rest.",
+          "recommendedStats": [],
+          "iconKey": "map-camp",
+          "campId": "c2-camp",
+          "revisitable": true,
+          "row": 1,
+          "col": 5,
+          "requires": [
+            "tower"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c3-route",
+      "mode": "campaign",
+      "title": "The Grand Theatre",
+      "backgroundAssetKey": "map-bg-c3",
+      "partyTokenIconKey": "map-token",
+      "trailIconKey": "map-footprints",
+      "pathBackIconKey": "map-path",
+      "startTileId": "door",
+      "pathEventIds": [
+        "a-violin",
+        "a-perfume",
+        "a-tick",
+        "h-paper",
+        "h-perfume",
+        "h-tick",
+        "s-curtain",
+        "s-rug"
+      ],
+      "tiles": [
+        {
+          "id": "door",
+          "kind": "start",
+          "title": "The Stage Door",
+          "storytellerHook": "Midnight. The whole town is quiet.",
+          "recommendedStats": [
+            "sense"
+          ],
+          "iconKey": "map-door",
+          "targetEncounterId": "c3-start",
+          "row": 3,
+          "col": 0
+        },
+        {
+          "id": "backstage",
+          "kind": "puzzle_clue",
+          "title": "Backstage",
+          "storytellerHook": "Props everywhere, and a magician's hat somewhere.",
+          "recommendedStats": [
+            "sense",
+            "logic"
+          ],
+          "iconKey": "map-backstage",
+          "targetEncounterId": "c3-backstage",
+          "row": 1,
+          "col": 0,
+          "requires": [
+            "door"
+          ]
+        },
+        {
+          "id": "wings",
+          "kind": "encounter",
+          "title": "The Wings",
+          "storytellerHook": "A stiff dummy on guard.",
+          "recommendedStats": [
+            "might",
+            "agility"
+          ],
+          "iconKey": "map-wings",
+          "targetEncounterId": "c3-dummy",
+          "row": 0,
+          "col": 2,
+          "requires": [
+            "backstage"
+          ]
+        },
+        {
+          "id": "cups",
+          "kind": "puzzle_clue",
+          "title": "Three Cups",
+          "storytellerHook": "Three cups, one ball, one secret.",
+          "recommendedStats": [
+            "sense",
+            "logic"
+          ],
+          "iconKey": "map-cups",
+          "targetEncounterId": "c3-cups",
+          "row": 2,
+          "col": 2,
+          "requires": [
+            "wings"
+          ]
+        },
+        {
+          "id": "balcony",
+          "kind": "encounter",
+          "title": "The Balcony",
+          "storytellerHook": "A dazzling little light.",
+          "recommendedStats": [
+            "grit",
+            "sense"
+          ],
+          "iconKey": "map-balcony",
+          "targetEncounterId": "c3-sprite",
+          "row": 3,
+          "col": 4,
+          "requires": [
+            "cups"
+          ]
+        },
+        {
+          "id": "stage",
+          "kind": "boss",
+          "title": "The Stage",
+          "storytellerHook": "A lonely magician in curling fog.",
+          "recommendedStats": [
+            "logic",
+            "sense"
+          ],
+          "iconKey": "map-stage",
+          "targetEncounterId": "c3-fogsby",
+          "row": 1,
+          "col": 4,
+          "requires": [
+            "balcony"
+          ]
+        },
+        {
+          "id": "camp",
+          "kind": "camp_hub",
+          "title": "Curtain Call",
+          "storytellerHook": "The whole town claps. A lovely place to rest.",
+          "recommendedStats": [],
+          "iconKey": "map-camp",
+          "campId": "c3-camp",
+          "revisitable": true,
+          "row": 1,
+          "col": 5,
+          "requires": [
+            "stage"
+          ]
+        }
+      ]
+    }
+  ],
+  "pathEvents": [
+    {
+      "id": "a-tick",
+      "kind": "atmosphere",
+      "text": "Tick-tock, tick-tock. Somewhere a clock is counting very politely."
+    },
+    {
+      "id": "a-perfume",
+      "kind": "atmosphere",
+      "text": "A flowery perfume hangs in the air, as if a fancy guest just left."
+    },
+    {
+      "id": "a-rain",
+      "kind": "atmosphere",
+      "text": "Rain taps the window: pit, pat, pit-pit-pat. It sounds like a tiny drum solo."
+    },
+    {
+      "id": "a-violin",
+      "kind": "atmosphere",
+      "text": "A faraway violin plays three sleepy notes, then stops."
+    },
+    {
+      "id": "h-tick",
+      "kind": "hint",
+      "text": "Tick-tock! A loud clock is ticking somewhere to the {direction}."
+    },
+    {
+      "id": "h-prints",
+      "kind": "hint",
+      "text": "Muddy shoe prints lead off to the {direction}. Whose shoes are they?"
+    },
+    {
+      "id": "h-perfume",
+      "kind": "hint",
+      "text": "A whiff of perfume floats in from the {direction}."
+    },
+    {
+      "id": "h-paper",
+      "kind": "hint",
+      "text": "A scrap of paper with an arrow points {direction}."
+    },
+    {
+      "id": "s-rug",
+      "kind": "search",
+      "text": "The corner of the rug is bumpy. Something could be hiding under it.",
+      "check": {
+        "stat": "sense",
+        "dc": 9
+      },
+      "successText": "Under the rug: a small treasure! You tuck it in your pocket.",
+      "failText": "Only dust bunnies. They hop away, embarrassed.",
+      "rewardItemIds": [
+        "brass-cog",
+        "ticket-stub",
+        "marble"
+      ]
+    },
+    {
+      "id": "s-drawer",
+      "kind": "search",
+      "text": "A little drawer is slightly open. Peek inside?",
+      "check": {
+        "stat": "agility",
+        "dc": 10
+      },
+      "successText": "Tucked at the back of the drawer, a lovely little thing!",
+      "failText": "Just a lonely paperclip. You leave it company.",
+      "rewardItemIds": [
+        "silver-thimble",
+        "old-stamp",
+        "key-charm"
+      ]
+    },
+    {
+      "id": "s-curtain",
+      "kind": "search",
+      "text": "The curtain is swaying, though there is no wind. Check behind it?",
+      "check": {
+        "stat": "sense",
+        "dc": 10
+      },
+      "successText": "Behind the curtain, something glints. Yours now!",
+      "failText": "Just a curtain being a curtain.",
+      "rewardItemIds": [
+        "marble",
+        "pressed-flower",
+        "ticket-stub"
+      ]
+    },
+    {
+      "id": "s-gutter",
+      "kind": "search",
+      "text": "Something shiny sits in the gutter by the street.",
+      "check": {
+        "stat": "agility",
+        "dc": 10
+      },
+      "successText": "You fish it out. A treasure, a little wet but fine!",
+      "failText": "It was only a bottle cap, and it rolled away.",
+      "rewardItemIds": [
+        "brass-cog",
+        "old-stamp",
+        "pressed-flower"
       ]
     }
   ]

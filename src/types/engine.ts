@@ -285,13 +285,13 @@ export interface SaveSlotState {
   unlockedStickerIds: string[];
 }
 
-// ── SPEC.md §9.5 (Universal Map Engine, added to section A by SPEC itself) ──
+// ── SPEC.md §9.5 (Unified Tile-Flip Board, added to section A by SPEC itself) ──
 
-export type MapLayoutType = 'route' | 'grid';
+export type TileBoardMode = 'campaign' | 'expedition';
 
-export type MapNodeStatus = 'locked' | 'available' | 'revealed' | 'cleared';
+export type TileStatus = 'locked' | 'available' | 'revealed' | 'cleared';
 
-export type MapNodeKind =
+export type TileKind =
   | 'start'
   | 'encounter'
   | 'puzzle_clue'
@@ -299,28 +299,52 @@ export type MapNodeKind =
   | 'camp_hub'
   | 'boss';
 
-export interface MapNodeDefinition {
+export interface TileDefinition {
   id: string;
-  kind: MapNodeKind;
+  kind: TileKind;
+  row: number;
+  col: number;
   title: string;
-  storytellerHook: string;        // Short atmospheric prompt read aloud before entering
-  recommendedStats: UniversalStatKey[]; // Circular icon hints on the map
+  storytellerHook: string;        // Read aloud in the preview banner
+  recommendedStats: UniversalStatKey[]; // Up to 2 circular icon hints
   iconKey: string;
-  targetEncounterId?: string;     // Links to an encounter/beat definition in the cartridge
-  campId?: string;                // Links to camp/hub configuration if kind === 'camp_hub'
+  backHintIconKey?: string;       // Subtle clue on the face-down back
+  targetEncounterId?: string;     // Entry scene id
+  campId?: string;                // isHubCheckpoint scene when kind === 'camp_hub'
   revisitable?: boolean;
+  requires?: string[];            // campaign: sealed until these tiles are cleared
+  terrainTag?: string;            // Region completion bonus
+  grantsObjectiveClue?: boolean;  // Counts toward unlocking the boss tile
+}
 
-  // Used when layoutType === 'route'
-  x?: number;                     // Percentage 0-100
-  y?: number;                     // Percentage 0-100
-  connections?: string[];         // IDs of connected next nodes
+export interface PathEventSpec {
+  id: string;
+  kind: 'atmosphere' | 'hint' | 'search';
+  text: string;                   // hint text may contain {direction}
+  iconKey?: string;
+  check?: { stat: UniversalStatKey; dc: number }; // search only
+  successText?: string;
+  failText?: string;
+  rewardItemIds?: string[];       // search success: one of these
+  weight?: number;                // default 1
+}
 
-  // Used when layoutType === 'grid'
-  row?: number;
-  col?: number;
-  terrainTag?: string;            // Used for connected region completion bonuses
-  backHintIconKey?: string;       // Subtle clue shown on the face-down tile back
-  grantsObjectiveClue?: boolean;  // Counts toward unlocking the Boss tile
+export interface TileBoardDefinition {
+  id: string;
+  mode: TileBoardMode;
+  title: string;
+  rows?: number;                  // default 4
+  cols?: number;                  // default 6
+  startTileId: string;
+  tiles: TileDefinition[];        // campaign: story tiles only; other cells are path tiles
+  flipCost?: number;              // campaign default 0, expedition default 1
+  requiredClues?: number;         // boss seal by objective clues (expedition)
+  pathHook?: string;              // banner hook for face-down path tiles
+  pathEventIds?: string[];        // subset of campaign.json pathEvents; default all
+  backgroundAssetKey?: string;
+  partyTokenIconKey?: string;
+  trailIconKey?: string;
+  regionBonus?: { restoreFocus?: number; restoreSupply?: number; grantItemIds?: string[] };
 }
 
 // ───────────────────── B. v2 design additions (docs/DESIGN.md) ─────────────────────
@@ -401,62 +425,62 @@ export interface EncounterState {
   assistsThisCheck: string[];
 }
 
-// ───────────── Phase 3.5: map engine (SPEC §9, docs/DESIGN.md §12) ─────────────
+// ───────────── Tile board (SPEC §9, docs/design/14-tileboard.md; replaces the Phase 3.5 route + grid MapBoard) ─────────────
 
-/** DESIGN §12.2: a choice whose successNextSceneId is this value leaves the node and returns to the map. */
+/** DESIGN §12.2: a choice whose successNextSceneId is this value leaves the tile and returns to the board. */
 export const MAP_EXIT = '@map';
 
-/** DESIGN §12.1: static board from the cartridge (campaign.json `mapBoards[]`, or an Uncharted generator's output). */
-export interface MapBoardDefinition {
-  id: string;
-  layoutType: MapLayoutType;
-  title: string;
-  /** Asset id; without art the parchment/grid fallback is drawn from theme.parchmentTintHex. */
-  backgroundAssetKey?: string;
-  partyTokenIconKey?: string;
-  /** Footprints or thruster sparks shown while the token moves. */
-  trailIconKey?: string;
-  startNodeId: string;
-  nodes: MapNodeDefinition[];
-  /** grid only; default 4 rows × 6 cols. */
-  rows?: number;
-  cols?: number;
-  /** grid: supply spent per flipped tile, default 1. */
-  flipCost?: number;
-  /** grid: objective clues that unlock the Boss tile. Default 2 when any tile grants a clue, else 0 (no seal). */
-  requiredClues?: number;
-  /** Region completion reward. Default (omitted): +1 focus for every hero. */
-  regionBonus?: { restoreFocus?: number; restoreSupply?: number; grantItemIds?: string[] };
+/** DESIGN §14.3: items tagged "trinket" are small collectibles from path searches. */
+export interface ItemDefinition {
+  tags?: string[];
 }
 
-/** DESIGN §12.1: the part of MapBoardState that is saved (the definition is found again by boardId). */
-export interface MapBoardSave {
+/** DESIGN §14.3: board-level extras for path tiles (section A's TileBoardDefinition stays untouched). */
+export interface TileBoardDefinition {
+  /** Icon drawn on the back of path tiles. */
+  pathBackIconKey?: string;
+}
+
+/** DESIGN §14.3: manifest.theme may override the four direction words used in hint events. */
+export interface CartridgeThemeConfig {
+  directionLabels?: Partial<Record<'up' | 'down' | 'left' | 'right', string>>;
+}
+
+/** DESIGN §14.4: the part of TileBoardState that is saved (the definition is found again by boardId). */
+export interface TileBoardSave {
   boardId: string;
-  nodeStatus: Record<string, MapNodeStatus>;
-  partyCurrentNodeId: string;
+  /** Status of every cell: story tiles by their id, path tiles by `p-r<row>c<col>`. */
+  tileStatus: Record<string, TileStatus>;
+  partyCurrentTileId: string;
   objectiveCluesFound: number;
   /** Regions whose bonus was already paid (never paid twice). */
   completedRegionIds: string[];
+  /** Path tile id -> the path event drawn for it (a reload does not redraw). */
+  pathEvents: Record<string, string>;
+  /** Path tiles whose "look closer" search was already offered. */
+  searched: string[];
 }
 
-/** DESIGN §12.1: runtime state handed to the MapBoard component. */
-export interface MapBoardState extends Omit<MapBoardSave, 'boardId'> {
-  definition: MapBoardDefinition;
+/** DESIGN §12.1: runtime state handed to the TileBoard component. */
+export interface TileBoardState extends Omit<TileBoardSave, 'boardId'> {
+  definition: TileBoardDefinition;
 }
 
 /** DESIGN §12.5: which screen the play area shows. */
 export type PlayView = 'map' | 'encounter' | 'camp';
 
 export interface StoryCartridge {
-  /** DESIGN §12.1: campaign.json `mapBoards`. Empty when the cartridge has no map (the play screen then never shows MAP_VIEW). */
-  mapBoards: MapBoardDefinition[];
-  /** chapter id -> map board id, from campaign.json `chapters[].mapBoardId` (section A's chapter type stays untouched). */
-  chapterMapBoards: Record<string, string>;
+  /** DESIGN §14: campaign.json `tileBoards`. Empty when the cartridge has no board (the play screen then never shows MAP_VIEW). */
+  tileBoards: TileBoardDefinition[];
+  /** chapter id -> board id, from campaign.json `chapters[].tileBoardId`. */
+  chapterTileBoards: Record<string, string>;
+  /** DESIGN §14.3: campaign.json `pathEvents`; the deck path tiles draw from. */
+  pathEvents: PathEventSpec[];
 }
 
 export interface SaveSlotState {
-  /** DESIGN §12.1: current map. Missing in old saves; rebuilt from currentSceneId. */
-  map?: MapBoardSave;
+  /** DESIGN §14.4: current board. Missing in old saves; rebuilt from currentSceneId. */
+  map?: TileBoardSave;
   /** DESIGN §12.1/§12.5: defaults to "encounter". */
   view: PlayView;
 }

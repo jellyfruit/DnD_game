@@ -54,3 +54,14 @@
 3. `MapBoard.tsx`→`TileBoard.tsx`，拿掉路線畫法，加鎖頭、提示箭頭、小路事件橫幅。
 4. 兩個卡匣的 6 張板子照 14.5 改寫，各加小路事件和小飾品；stage-trial Paper Maze 改 `mode`。
 5. 存檔 v2→v3 遷移與測試。
+
+### 14.7 實作時的小決定（Sonnet，待 David 看過）
+
+- 板子 id 沿用 `c1-route` 等舊名（改名會讓舊存檔找不到板子）；只有型別與欄位改名。
+- 搜查事件用三個執行期場景：`pe-<board>-<tile>`（提供）、`…-found`（給小飾品）、`…-none`。小飾品由種子從 `rewardItemIds` 挑一個。
+- 在搜查場景裡存檔再讀檔：這格直接算完成（沒有懲罰），回到地圖。
+- 舊存檔的故事格 `available` 不沿用（舊路線的「下一站」現在要走小路才到），重新算；`revealed`／`cleared` 沿用。
+- 小路事件的種子用存檔 slotId；同一張板子抽完一輪才重複（依已抽次數，不是洗牌）。
+- 地圖上的按鈕：有可回的營地格就是「營地」，否則板子會花補給（`flipCost>0`）就是「撤退」，其他不顯示。
+- 小路背面圖示用板子的 `pathBackIconKey`（B 區加的欄位）；卡匣沒給圖就顯示「·」。方向字詞可由 `manifest.theme.directionLabels` 覆蓋。
+- 物品新增選填 `tags`，小飾品標 `trinket`。

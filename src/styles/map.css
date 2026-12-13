@@ -1,6 +1,6 @@
-/* MapBoard (SPEC §9.6): status bar 10% / canvas 72% / Storyteller banner 18%. iPad landscape 1194 x 834. */
+/* TileBoard (SPEC §9.6): status bar 10% / canvas 70% / Storyteller banner 20% (ui_layout_spec). iPad landscape 1194 x 834. */
 .mapboard {
-  height: 100vh; height: 100dvh; display: grid; grid-template-rows: 10fr 72fr 18fr; background: #14141f; color: #f4efe2;
+  height: 100vh; height: 100dvh; display: grid; grid-template-rows: 10fr 70fr 20fr; background: #14141f; color: #f4efe2;
   position: relative; overflow: hidden; --mb-ring: var(--mb-accent, #e0a43a);
 }
 .mapboard * { -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -23,40 +23,8 @@
 /* canvas */
 .mb-canvas { position: relative; min-height: 0; display: grid; place-items: center; padding: 8px; }
 .mb-field { position: relative; }
-.mb-field.route { width: 100%; height: 100%; border-radius: 18px; overflow: hidden; box-shadow: inset 0 0 0 3px #0007; }
-.mb-bg {
-  position: absolute; inset: 0; background-size: cover; background-position: center;
-  background-color: var(--mb-parchment, #f3e7c8);
-  background-image:
-    repeating-linear-gradient(0deg, #8a6d3b22 0 1px, transparent 1px 48px),
-    repeating-linear-gradient(90deg, #8a6d3b22 0 1px, transparent 1px 48px),
-    radial-gradient(ellipse at center, #fff4 0%, #8a6d3b55 100%);
-}
-.mb-paths { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.mb-paths line { stroke: #5b4526; stroke-width: 4; stroke-linecap: round; }
-.mb-paths line.ahead { stroke-dasharray: 2 10; opacity: 0.55; }
-.mb-paths line.walked { stroke: var(--mb-second); stroke-dasharray: 1 9; opacity: 0.95; stroke-width: 6; }
-
-/* route nodes: 72px discs (>= 64px touch target) */
-.mb-node {
-  position: absolute; transform: translate(-50%, -50%); width: 84px; min-width: 84px; min-height: 84px; padding: 0; background: none; border: 0;
-  display: flex; flex-direction: column; align-items: center; gap: 2px; color: #2a2118; transition: transform 0.2s;
-}
-.mb-disc {
-  position: relative; width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; font-size: 2rem; overflow: hidden;
-  background: #fffaf0; border: 4px solid #8a6d3b; box-shadow: 0 3px 0 #0005;
-}
 .mb-art { width: 100%; height: 100%; object-fit: cover; }
 .mb-glyph { line-height: 1; }
-.mb-label { position: absolute; top: 76px; width: 140px; text-align: center; font-weight: 800; font-size: 0.8rem; line-height: 1.1; text-shadow: 0 1px 0 #fff9; pointer-events: none; }
-.mb-node.locked .mb-disc { border-style: dashed; background: #e2d6b6; border-color: #b9a77f; color: #0005; }
-.mb-mist { position: absolute; inset: 0; background: radial-gradient(circle, #fffc, #fff6 70%, transparent); filter: blur(4px); }
-.mb-node.available .mb-disc { border-color: var(--mb-ring); animation: mbpulse 1.4s ease-in-out infinite; }
-.mb-node.revealed .mb-disc { border-color: var(--mb-second); box-shadow: 0 0 0 4px #fff8, 0 3px 0 #0005; }
-.mb-node.cleared .mb-disc { border-color: #4f9a5b; }
-.mb-node.selected { transform: translate(-50%, -50%) scale(1.15); z-index: 3; }
-.mb-node.selected .mb-disc { box-shadow: 0 0 0 6px #fff, 0 0 18px 8px var(--mb-ring); }
-.mb-node.kind-boss .mb-disc { border-width: 6px; }
 .mb-stamp { position: absolute; right: 2px; bottom: 2px; background: #4f9a5b; color: #fff; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 1rem; font-weight: 900; }
 @keyframes mbpulse { 0%, 100% { box-shadow: 0 0 0 0 var(--mb-ring), 0 3px 0 #0005; } 50% { box-shadow: 0 0 0 10px #ffffff00, 0 0 14px 4px var(--mb-ring); } }
 
@@ -67,8 +35,8 @@
 .mb-stat { background: #666; }
 
 /* party token and footprints */
-.mb-token { position: absolute; z-index: 4; width: 44px; height: 44px; transform: translate(-50%, -140%); transition: left 0.4s ease-out, top 0.4s ease-out; pointer-events: none; filter: drop-shadow(0 4px 2px #0006); }
-.is-grid .mb-token { transform: translate(-50%, -50%); margin: calc(100% / var(--cols) * 0.26) 0 0 calc(100% / var(--cols) * 0.26); }
+.mb-token { position: absolute; z-index: 4; width: 44px; height: 44px; transition: left 0.4s ease-out, top 0.4s ease-out; pointer-events: none; filter: drop-shadow(0 4px 2px #0006); }
+.mb-token { transform: translate(-50%, -50%); margin: calc(100% / var(--cols) * 0.26) 0 0 calc(100% / var(--cols) * 0.26); }
 .mb-pawn { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; border: 3px solid #fff; font-weight: 900; box-sizing: border-box; }
 .mb-token.moving .mb-pawn { animation: mbhop 0.4s ease-out; }
 @keyframes mbhop { 50% { transform: translateY(-10px); } }
@@ -76,7 +44,7 @@
 @keyframes mbfoot { 0% { opacity: 0.95; transform: scale(1); } 100% { opacity: 0; transform: scale(0.4); } }
 
 /* grid */
-.mb-field.grid {
+.mb-field {
   display: grid; grid-template-columns: repeat(var(--cols), 1fr); grid-template-rows: repeat(var(--rows), 1fr);
   height: 100%; aspect-ratio: calc(var(--cols) / var(--rows)); max-width: 100%; min-width: calc(var(--cols) * 72px); perspective: 900px;
 }
@@ -130,3 +98,14 @@
 /* keep the album and menu buttons on screen when the status bar is crowded */
 .mb-title { overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
 .mb-status > button, .mb-status > .mb-counters, .mb-status > .mb-counter { flex-shrink: 0; }
+
+/* DESIGN §14: path tiles, sealed story tiles, direction arrow, path event banner */
+.mb-face.back.path { background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--mb-second) 55%, #444) 0 10px, color-mix(in srgb, var(--mb-second) 45%, #333) 10px 20px); }
+.mb-lock { position: absolute; top: 4px; left: 4px; width: 28px; height: 28px; border-radius: 50%; background: #000b; display: grid; place-items: center; font-size: 0.95rem; }
+.mb-card.sealed .mb-face.back { filter: saturate(0.6) brightness(0.8); border-style: dashed; }
+.mb-card.sealed.pickable .mb-face.back { animation: none; border-color: #fff9; }
+.mb-arrow { position: absolute; z-index: 5; width: 56px; height: 56px; margin: -28px 0 0 -28px; display: grid; place-items: center; font-size: 2.6rem; font-weight: 900; color: var(--mb-accent); text-shadow: 0 0 10px #000, 0 0 4px #fff; pointer-events: none; animation: mbarrow 1.8s ease-out both; }
+@keyframes mbarrow { 0% { opacity: 0; transform: scale(0.5); } 20%, 70% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(1); } }
+.mb-path-event { display: flex; align-items: center; gap: 14px; width: 100%; }
+.mb-path-event p { margin: 0; font-size: 1.15rem; line-height: 1.3; font-style: italic; flex: 1; }
+.mb-path-event .mb-art, .mb-path-event .mb-glyph { width: 48px; height: 48px; font-size: 2rem; display: grid; place-items: center; }
