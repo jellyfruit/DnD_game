@@ -1,0 +1,218 @@
+{
+  "config": {
+    "rows": 5,
+    "cols": 7,
+    "relicsRequired": 2,
+    "startingSupply": 10,
+    "maxSupply": 10,
+    "regions": [
+      {
+        "id": "r-cave",
+        "name": "Goblin Caves",
+        "biomeHintId": "cave"
+      },
+      {
+        "id": "r-wood",
+        "name": "Whispering Wood",
+        "biomeHintId": "forest"
+      },
+      {
+        "id": "r-mine",
+        "name": "Dwarf Mine",
+        "biomeHintId": "mine"
+      }
+    ],
+    "proseFragments": {
+      "encounterDetails": {
+        "encounter_trial": [
+          "Something rustles ahead and does NOT want to share the path.",
+          "A wobbly shape steps out. It looks as surprised as you are.",
+          "The ground shivers. Somebody is in a very grumpy mood."
+        ],
+        "puzzle_shrine": [
+          "A little stone shrine hums. Three glowing marks wait to be understood.",
+          "Old paintings cover the wall. One of them is winking."
+        ],
+        "relic_clue": [
+          "Something small and golden glints in the dust: a piece of the old Lantern map!",
+          "A moss-covered shrine holds a shining relic. It is stuck fast."
+        ],
+        "treasure_cache": [
+          "Under a pile of leaves sits a little chest with a crooked lid.",
+          "A sparkly bundle hangs from a branch, just out of reach."
+        ],
+        "blessing_site": [
+          "Warm light pools under a tiny old lantern. It feels like a hug.",
+          "A friendly spring bubbles quietly. Everything feels easier here."
+        ],
+        "guardian_boss": [
+          "A huge shape fills the end of the path. This is the Guardian of the realm!"
+        ]
+      },
+      "cues": [
+        "Do your best dramatic whisper",
+        "Wiggle your fingers like magic",
+        "Make a tiny gasp",
+        "Tiptoe on the spot",
+        "Pretend to hold a very heavy lantern"
+      ]
+    },
+    "kit": {
+      "backdropId": "bg-uncharted",
+      "hub": {
+        "title": "The Last Campfire",
+        "prose": [
+          "Pip the owl lands on your shoulder. \"Past this fire, the map is blank! Nobody has been here before.\"",
+          "Pack your torchlight. Every new tile you flip uses a little. Find the golden relics to wake the Guardian of the realm."
+        ],
+        "leaveLabel": "Step into the unknown"
+      },
+      "takeLabel": "Grab it!",
+      "restLabel": "Rest a moment",
+      "encounterEntityIds": [
+        "cave-slime",
+        "goblin-sentry",
+        "shadow-sprite",
+        "rock-beetle",
+        "soot-imp"
+      ],
+      "bossEntityIds": [
+        "realm-gloomwing",
+        "realm-grumble"
+      ],
+      "treasureItemIds": [
+        "healing-potion",
+        "honey-bread",
+        "sparkle-dust",
+        "lucky-clover",
+        "shiny-coin"
+      ],
+      "actions": {
+        "might": {
+          "label": "Give it a big WHACK",
+          "motion": "lunge",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#e0833a"
+          },
+          "tags": [
+            "smash"
+          ]
+        },
+        "agility": {
+          "label": "Dart in and poke it",
+          "motion": "lunge",
+          "vfx": {
+            "preset": "projectile_arc",
+            "colorHex": "#6bd18b",
+            "iconId": "spark"
+          },
+          "tags": [
+            "ranged"
+          ]
+        },
+        "grit": {
+          "label": "Plant your feet and push",
+          "motion": "shield_up",
+          "vfx": {
+            "preset": "status_float",
+            "colorHex": "#d9a066",
+            "iconId": "gear"
+          }
+        },
+        "logic": {
+          "label": "Zap it with a spark",
+          "motion": "cast_channel",
+          "vfx": {
+            "preset": "projectile_arc",
+            "colorHex": "#6fb4ff",
+            "iconId": "spark"
+          },
+          "tags": [
+            "magic"
+          ]
+        },
+        "sense": {
+          "label": "Spot its weak spot",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#7cd0ff",
+            "iconId": "magnifier"
+          }
+        },
+        "charm": {
+          "label": "Sing it a lullaby",
+          "motion": "celebrate",
+          "vfx": {
+            "preset": "status_float",
+            "colorHex": "#ff8fb1",
+            "iconId": "heart"
+          },
+          "tags": [
+            "talk"
+          ]
+        }
+      },
+      "titles": {
+        "relic_clue": [
+          "The Golden Relic",
+          "The Glinting Shrine"
+        ],
+        "puzzle_shrine": [
+          "The Humming Shrine",
+          "The Winking Wall"
+        ],
+        "treasure_cache": [
+          "A Crooked Chest",
+          "The Sparkly Bundle"
+        ],
+        "blessing_site": [
+          "The Warm Lantern",
+          "The Friendly Spring"
+        ]
+      },
+      "baseDc": 9,
+      "victoryStickerId": "st-realm",
+      "victoryXp": 2
+    }
+  },
+  "worldModifiers": [
+    {
+      "id": "mist",
+      "title": "Misty Morning",
+      "summary": "Quick, sneaky moves get Advantage.",
+      "atmosphereLead": "A soft mist hangs over everything, and your footsteps go quiet.",
+      "advantageStats": [
+        "agility"
+      ]
+    },
+    {
+      "id": "sparkle",
+      "title": "Sparkle Day",
+      "summary": "Brainy checks get +1.",
+      "atmosphereLead": "The air glitters with tiny floating lights.",
+      "statAdjustments": {
+        "logic": 1
+      }
+    },
+    {
+      "id": "rumble",
+      "title": "Grumbly Ground",
+      "summary": "Smashing is harder today.",
+      "atmosphereLead": "The ground rumbles and grumbles under your boots.",
+      "disadvantageTags": [
+        "smash"
+      ]
+    },
+    {
+      "id": "song",
+      "title": "Singing Wind",
+      "summary": "Charming folks get Advantage.",
+      "atmosphereLead": "A friendly wind hums a tune you almost know.",
+      "advantageStats": [
+        "charm"
+      ]
+    }
+  ]
+}

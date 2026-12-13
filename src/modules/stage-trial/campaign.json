@@ -1,0 +1,838 @@
+{
+  "chapters": [
+    {
+      "id": "c1",
+      "title": "The Paper Playground",
+      "sceneIds": [
+        "start",
+        "bouncy-blob",
+        "clue-yard",
+        "twin-guardian",
+        "rest",
+        "end"
+      ]
+    },
+    {
+      "id": "c2",
+      "title": "The Paper Maze",
+      "sceneIds": [
+        "gx-start",
+        "gx-blob",
+        "gx-clue1",
+        "gx-clue2",
+        "gx-boss",
+        "gx-end"
+      ],
+      "tileBoardId": "maze"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "start",
+      "chapterId": "c1",
+      "title": "The Paper Playground",
+      "backdropId": "bg-start",
+      "proseParagraphs": [
+        "Everything here is cut from card and glued with sticky tape. A path of paper flowers leads on.",
+        "Tap the glowing circles to poke the world while the Storyteller reads."
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Gentle and curious"
+        },
+        {
+          "type": "action_prompt",
+          "text": "Tiptoe on the spot"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "flower",
+          "xPercent": 18,
+          "yPercent": 40,
+          "label": "Flower",
+          "motion": "cast_channel",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ff8fb1",
+            "iconId": "heart"
+          }
+        },
+        {
+          "id": "cloud",
+          "xPercent": 50,
+          "yPercent": 16,
+          "label": "Cloud",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "status_float",
+            "colorHex": "#9ad0ff",
+            "iconId": "music_note"
+          }
+        },
+        {
+          "id": "rock",
+          "xPercent": 84,
+          "yPercent": 52,
+          "label": "Rock",
+          "motion": "stumble",
+          "vfx": {
+            "preset": "screen_shake",
+            "colorHex": "#ffffff"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "label": "Follow the paper path",
+          "motion": "sneak",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#e0a43a"
+          },
+          "successNextSceneId": "bouncy-blob"
+        }
+      ],
+      "grantsItemIds": [
+        "lucky-charm"
+      ]
+    },
+    {
+      "id": "bouncy-blob",
+      "chapterId": "c1",
+      "title": "Something Bouncy",
+      "backdropId": "bg-bouncy-blob",
+      "proseParagraphs": [
+        "A big jelly blob wobbles across the path. Its squishy skin makes everything bounce off.",
+        "Who will pop its wobble, and how?"
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Silly"
+        },
+        {
+          "type": "sound_effect",
+          "text": "Boing, boing!"
+        }
+      ],
+      "hotspots": [],
+      "choices": [
+        {
+          "id": "poke",
+          "label": "Quick jab at the wobbly bit",
+          "motion": "lunge",
+          "vfx": {
+            "preset": "projectile_arc",
+            "colorHex": "#ff9a3c",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "clue-yard",
+          "stat": "agility",
+          "dc": 8,
+          "damage": 1,
+          "failVitalityCost": 1,
+          "tags": [
+            "quick"
+          ]
+        },
+        {
+          "id": "smash",
+          "label": "Smash it with a big swing",
+          "motion": "lunge",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#e0a43a"
+          },
+          "successNextSceneId": "clue-yard",
+          "stat": "might",
+          "dc": 11,
+          "damage": 1,
+          "failVitalityCost": 1,
+          "tags": [
+            "shove"
+          ]
+        },
+        {
+          "id": "hello",
+          "label": "Wave and say hello",
+          "motion": "celebrate",
+          "vfx": {
+            "preset": "status_float",
+            "colorHex": "#ff8fb1",
+            "iconId": "heart"
+          },
+          "successNextSceneId": "clue-yard",
+          "stat": "charm",
+          "dc": 11,
+          "damage": 0,
+          "tags": [
+            "talk"
+          ]
+        }
+      ],
+      "targetEntity": {
+        "id": "blob"
+      },
+      "xpReward": 2,
+      "grantsItemIds": [
+        "sturdy-stick"
+      ]
+    },
+    {
+      "id": "clue-yard",
+      "chapterId": "c1",
+      "title": "The Muddy Yard",
+      "backdropId": "bg-clue-yard",
+      "proseParagraphs": [
+        "Someone left in a hurry. A muddy footprint and a torn ribbon may be clues to who opened the gate.",
+        "Gather the clues, then say who did it."
+      ],
+      "cues": [
+        {
+          "type": "action_prompt",
+          "text": "Squint like a detective"
+        }
+      ],
+      "hotspots": [],
+      "choices": [
+        {
+          "id": "look-ground",
+          "label": "Look at the ground",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#7cd0ff",
+            "iconId": "magnifier"
+          },
+          "successNextSceneId": "clue-yard",
+          "stat": "sense",
+          "dc": 8,
+          "damage": 0,
+          "grantsClueId": "clue-a"
+        },
+        {
+          "id": "look-fence",
+          "label": "Check the fence",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#7cd0ff",
+            "iconId": "magnifier"
+          },
+          "successNextSceneId": "clue-yard",
+          "stat": "sense",
+          "dc": 8,
+          "damage": 0,
+          "grantsClueId": "clue-b"
+        },
+        {
+          "id": "reveal",
+          "label": "It was the gate keeper!",
+          "motion": "celebrate",
+          "vfx": {
+            "preset": "status_float",
+            "colorHex": "#ffd34e",
+            "iconId": "star"
+          },
+          "successNextSceneId": "twin-guardian",
+          "requiresClues": true
+        }
+      ],
+      "clueMystery": {
+        "targetName": "Who opened the gate?",
+        "cluesNeeded": 2,
+        "discoveredClueIds": []
+      },
+      "xpReward": 1
+    },
+    {
+      "id": "twin-guardian",
+      "chapterId": "c1",
+      "title": "The Gate Keeper",
+      "backdropId": "bg-twin-guardian",
+      "proseParagraphs": [
+        "A tall paper guardian blocks the gate. A stone shell covers its front and a shimmering veil floats above.",
+        "Crack the shell first, then the veil. After that it has nowhere to hide!"
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "A bit grand"
+        }
+      ],
+      "hotspots": [],
+      "choices": [
+        {
+          "id": "hammer",
+          "label": "Hammer the stone shell",
+          "motion": "lunge",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#e0a43a"
+          },
+          "successNextSceneId": "rest",
+          "stat": "might",
+          "dc": 11,
+          "damage": 1,
+          "breaksShieldLayerId": "shell",
+          "failVitalityCost": 1,
+          "tags": [
+            "shove"
+          ]
+        },
+        {
+          "id": "puzzle",
+          "label": "Solve the veil riddle",
+          "motion": "cast_channel",
+          "vfx": {
+            "preset": "projectile_arc",
+            "colorHex": "#a58bff",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "rest",
+          "stat": "logic",
+          "dc": 11,
+          "damage": 1,
+          "breaksShieldLayerId": "veil",
+          "failVitalityCost": 1
+        },
+        {
+          "id": "charm",
+          "label": "Sweet-talk the veil",
+          "motion": "cast_channel",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ff8fb1",
+            "iconId": "heart"
+          },
+          "successNextSceneId": "rest",
+          "stat": "charm",
+          "dc": 14,
+          "damage": 1,
+          "breaksShieldLayerId": "veil",
+          "failVitalityCost": 1
+        },
+        {
+          "id": "strike",
+          "label": "Strike the gate keeper",
+          "motion": "lunge",
+          "vfx": {
+            "preset": "projectile_arc",
+            "colorHex": "#ff9a3c",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "rest",
+          "stat": "agility",
+          "dc": 11,
+          "damage": 1,
+          "failVitalityCost": 2
+        }
+      ],
+      "targetEntity": {
+        "id": "keeper"
+      },
+      "xpReward": 3,
+      "grantsItemIds": [
+        "snack"
+      ]
+    },
+    {
+      "id": "rest",
+      "chapterId": "c1",
+      "title": "A Place to Rest",
+      "backdropId": "bg-rest",
+      "proseParagraphs": [
+        "The gate swings open. Everyone sits on the soft paper grass and catches their breath."
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Calm"
+        }
+      ],
+      "hotspots": [],
+      "choices": [
+        {
+          "id": "onward",
+          "label": "Step through the gate",
+          "motion": "celebrate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#e0a43a"
+          },
+          "successNextSceneId": "end"
+        },
+        {
+          "id": "explore",
+          "label": "Peek into the Paper Maze",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#e0a43a"
+          },
+          "successNextSceneId": "gx-start"
+        }
+      ],
+      "isHubCheckpoint": true
+    },
+    {
+      "id": "end",
+      "chapterId": "c1",
+      "title": "The End",
+      "backdropId": "bg-end",
+      "proseParagraphs": [
+        "You made it through the Paper Playground. High fives all round!"
+      ],
+      "cues": [
+        {
+          "type": "action_prompt",
+          "text": "Everyone high-five!"
+        }
+      ],
+      "hotspots": [],
+      "choices": [],
+      "grantsStickerIds": [
+        "paper-hero"
+      ]
+    },
+    {
+      "id": "gx-start",
+      "chapterId": "c2",
+      "title": "The Paper Maze",
+      "backdropId": "bg-gx-start",
+      "proseParagraphs": [
+        "Paper hedges stand in squares, each one face-down like a card.",
+        "Tap a glowing square, then press Flip Tile. Find two clues to open the big square."
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Curious"
+        }
+      ],
+      "hotspots": [],
+      "choices": [
+        {
+          "id": "start-on",
+          "label": "Look around the maze",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#e0a43a"
+          },
+          "successNextSceneId": "@map"
+        }
+      ]
+    },
+    {
+      "id": "gx-blob",
+      "chapterId": "c2",
+      "title": "Another Bouncy Blob",
+      "backdropId": "bg-gx-blob",
+      "proseParagraphs": [
+        "A smaller blob is napping in the hedge. It wobbles in its sleep."
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Curious"
+        }
+      ],
+      "hotspots": [],
+      "choices": [
+        {
+          "id": "poke",
+          "label": "Quick jab at the wobbly bit",
+          "motion": "lunge",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#e0a43a"
+          },
+          "successNextSceneId": "@map",
+          "stat": "agility",
+          "dc": 8,
+          "damage": 1,
+          "failVitalityCost": 1,
+          "tags": [
+            "quick"
+          ]
+        },
+        {
+          "id": "hello",
+          "label": "Wave and say hello",
+          "motion": "celebrate",
+          "vfx": {
+            "preset": "status_float",
+            "colorHex": "#ff8fb1",
+            "iconId": "heart"
+          },
+          "successNextSceneId": "@map",
+          "stat": "charm",
+          "dc": 11,
+          "damage": 0,
+          "tags": [
+            "talk"
+          ]
+        }
+      ],
+      "targetEntity": {
+        "id": "blob"
+      },
+      "xpReward": 2
+    },
+    {
+      "id": "gx-clue1",
+      "chapterId": "c2",
+      "title": "The Torn Map",
+      "backdropId": "bg-gx-clue1",
+      "proseParagraphs": [
+        "A scrap of paper map is stuck on a twig. The ink is smudged."
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Curious"
+        }
+      ],
+      "hotspots": [],
+      "choices": [
+        {
+          "id": "read",
+          "label": "Piece the smudges together",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "status_float",
+            "colorHex": "#a58bff",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "@map",
+          "stat": "logic",
+          "dc": 8,
+          "damage": 0,
+          "failVitalityCost": 0
+        }
+      ],
+      "xpReward": 1
+    },
+    {
+      "id": "gx-clue2",
+      "chapterId": "c2",
+      "title": "The Pond Note",
+      "backdropId": "bg-gx-clue2",
+      "proseParagraphs": [
+        "A note floats on a paper pond. It says something about a gate."
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Curious"
+        }
+      ],
+      "hotspots": [],
+      "choices": [
+        {
+          "id": "spot",
+          "label": "Spot the writing under the ripples",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "status_float",
+            "colorHex": "#9ad0ff",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "@map",
+          "stat": "sense",
+          "dc": 8,
+          "damage": 0
+        }
+      ],
+      "xpReward": 1
+    },
+    {
+      "id": "gx-boss",
+      "chapterId": "c2",
+      "title": "The Maze Keeper",
+      "backdropId": "bg-gx-boss",
+      "proseParagraphs": [
+        "A tall paper guardian stands at the heart of the maze. A stone shell covers its front and a shimmering veil floats above.",
+        "Crack the shell first, then the veil!"
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "A bit grand"
+        }
+      ],
+      "hotspots": [],
+      "choices": [
+        {
+          "id": "hammer",
+          "label": "Hammer the stone shell",
+          "motion": "lunge",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#e0a43a"
+          },
+          "successNextSceneId": "gx-end",
+          "stat": "might",
+          "dc": 11,
+          "damage": 1,
+          "breaksShieldLayerId": "shell",
+          "failVitalityCost": 1,
+          "tags": [
+            "shove"
+          ]
+        },
+        {
+          "id": "puzzle",
+          "label": "Solve the veil riddle",
+          "motion": "cast_channel",
+          "vfx": {
+            "preset": "projectile_arc",
+            "colorHex": "#a58bff",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "gx-end",
+          "stat": "logic",
+          "dc": 11,
+          "damage": 1,
+          "breaksShieldLayerId": "veil",
+          "failVitalityCost": 1
+        },
+        {
+          "id": "charm",
+          "label": "Sweet-talk the veil",
+          "motion": "cast_channel",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ff8fb1",
+            "iconId": "heart"
+          },
+          "successNextSceneId": "gx-end",
+          "stat": "charm",
+          "dc": 14,
+          "damage": 1,
+          "breaksShieldLayerId": "veil",
+          "failVitalityCost": 1
+        },
+        {
+          "id": "strike",
+          "label": "Strike the gate keeper",
+          "motion": "lunge",
+          "vfx": {
+            "preset": "projectile_arc",
+            "colorHex": "#ff9a3c",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "gx-end",
+          "stat": "agility",
+          "dc": 11,
+          "damage": 1,
+          "failVitalityCost": 2
+        }
+      ],
+      "targetEntity": {
+        "id": "keeper"
+      },
+      "xpReward": 3
+    },
+    {
+      "id": "gx-end",
+      "chapterId": "c2",
+      "title": "The Maze Is Open!",
+      "backdropId": "bg-gx-end",
+      "proseParagraphs": [
+        "The hedges fold flat and a path of paper stars appears. You solved the Paper Maze!"
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Curious"
+        }
+      ],
+      "hotspots": [],
+      "choices": [],
+      "grantsStickerIds": [
+        "paper-hero"
+      ]
+    }
+  ],
+  "tileBoards": [
+    {
+      "id": "maze",
+      "title": "The Paper Maze",
+      "rows": 5,
+      "cols": 7,
+      "flipCost": 1,
+      "requiredClues": 2,
+      "partyTokenIconKey": "map-token",
+      "mode": "expedition",
+      "startTileId": "t00",
+      "tiles": [
+        {
+          "id": "t00",
+          "kind": "start",
+          "title": "The Maze Gate",
+          "storytellerHook": "You stand at the gate. Paper grass crinkles underfoot.",
+          "recommendedStats": [],
+          "iconKey": "tile-start",
+          "row": 2,
+          "col": 3,
+          "terrainTag": "meadow",
+          "backHintIconKey": "hint-meadow",
+          "targetEncounterId": "gx-start"
+        },
+        {
+          "id": "t01",
+          "kind": "encounter",
+          "title": "Something Napping",
+          "storytellerHook": "Something round and jelly-like snores in the hedge.",
+          "recommendedStats": [
+            "agility",
+            "charm"
+          ],
+          "iconKey": "tile-encounter",
+          "row": 2,
+          "col": 4,
+          "terrainTag": "meadow",
+          "backHintIconKey": "hint-meadow",
+          "targetEncounterId": "gx-blob"
+        },
+        {
+          "id": "t02",
+          "kind": "puzzle_clue",
+          "title": "A Torn Map",
+          "storytellerHook": "A scrap of paper flutters on a twig. It might be a clue!",
+          "recommendedStats": [
+            "logic"
+          ],
+          "iconKey": "tile-puzzle_clue",
+          "row": 2,
+          "col": 5,
+          "terrainTag": "grove",
+          "backHintIconKey": "hint-grove",
+          "targetEncounterId": "gx-clue1",
+          "grantsObjectiveClue": true
+        },
+        {
+          "id": "t03",
+          "kind": "treasure_boon",
+          "title": "Shiny Corner",
+          "storytellerHook": "Something glints at the edge of the pond.",
+          "recommendedStats": [],
+          "iconKey": "tile-treasure_boon",
+          "row": 2,
+          "col": 6,
+          "terrainTag": "pond",
+          "backHintIconKey": "hint-pond"
+        },
+        {
+          "id": "t10",
+          "kind": "treasure_boon",
+          "title": "Soft Grass",
+          "storytellerHook": "A quiet corner with a snack hiding in the grass.",
+          "recommendedStats": [],
+          "iconKey": "tile-treasure_boon",
+          "row": 3,
+          "col": 3,
+          "terrainTag": "meadow",
+          "backHintIconKey": "hint-meadow"
+        },
+        {
+          "id": "t11",
+          "kind": "treasure_boon",
+          "title": "Leafy Nook",
+          "storytellerHook": "A leafy nook, nice for a rest.",
+          "recommendedStats": [],
+          "iconKey": "tile-treasure_boon",
+          "row": 3,
+          "col": 4,
+          "terrainTag": "grove",
+          "backHintIconKey": "hint-grove"
+        },
+        {
+          "id": "t12",
+          "kind": "treasure_boon",
+          "title": "Whispering Hedge",
+          "storytellerHook": "The hedge whispers a secret. Shh!",
+          "recommendedStats": [],
+          "iconKey": "tile-treasure_boon",
+          "row": 3,
+          "col": 5,
+          "terrainTag": "grove",
+          "backHintIconKey": "hint-grove"
+        },
+        {
+          "id": "t13",
+          "kind": "puzzle_clue",
+          "title": "A Floating Note",
+          "storytellerHook": "A note drifts on the paper pond.",
+          "recommendedStats": [
+            "sense"
+          ],
+          "iconKey": "tile-puzzle_clue",
+          "row": 3,
+          "col": 6,
+          "terrainTag": "pond",
+          "backHintIconKey": "hint-pond",
+          "targetEncounterId": "gx-clue2",
+          "grantsObjectiveClue": true
+        },
+        {
+          "id": "t20",
+          "kind": "treasure_boon",
+          "title": "Sandy Step",
+          "storytellerHook": "Crunchy paper sand all around.",
+          "recommendedStats": [],
+          "iconKey": "tile-treasure_boon",
+          "row": 4,
+          "col": 3,
+          "terrainTag": "dunes",
+          "backHintIconKey": "hint-dunes"
+        },
+        {
+          "id": "t21",
+          "kind": "treasure_boon",
+          "title": "Dune Top",
+          "storytellerHook": "From up here you can see the middle of the maze.",
+          "recommendedStats": [],
+          "iconKey": "tile-treasure_boon",
+          "row": 4,
+          "col": 4,
+          "terrainTag": "dunes",
+          "backHintIconKey": "hint-dunes"
+        },
+        {
+          "id": "t22",
+          "kind": "boss",
+          "title": "The Maze Keeper",
+          "storytellerHook": "A tall paper guardian waits in the middle. It looks like it guards something.",
+          "recommendedStats": [
+            "might",
+            "logic"
+          ],
+          "iconKey": "tile-boss",
+          "row": 4,
+          "col": 5,
+          "terrainTag": "dunes",
+          "backHintIconKey": "hint-dunes",
+          "targetEncounterId": "gx-boss"
+        },
+        {
+          "id": "t23",
+          "kind": "treasure_boon",
+          "title": "Quiet Water",
+          "storytellerHook": "The pond is still and shiny.",
+          "recommendedStats": [],
+          "iconKey": "tile-treasure_boon",
+          "row": 4,
+          "col": 6,
+          "terrainTag": "pond",
+          "backHintIconKey": "hint-pond"
+        }
+      ]
+    }
+  ]
+}

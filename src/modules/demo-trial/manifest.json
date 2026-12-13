@@ -1,0 +1,64 @@
+{
+  "id": "demo-trial",
+  "version": "0.1.0",
+  "title": "Demo Trial",
+  "genreTag": "demo",
+  "ageRecommendation": "7+",
+  "description": "A tiny plain-language cartridge used to test the engine. Not a real story.",
+  "coverImageId": "cover",
+  "theme": {
+    "originLabel": "Origin",
+    "roleLabel": "Role",
+    "vitalityLabel": "Health",
+    "focusPoolLabel": "Focus",
+    "supplyLabel": "Supply",
+    "hubLabel": "Rest Stop",
+    "accentColorHex": "#e0a43a",
+    "secondaryColorHex": "#3a6fb0",
+    "parchmentTintHex": "#f3e7c8"
+  },
+  "stats": {
+    "might": {
+      "key": "might",
+      "label": "Strength",
+      "shortCode": "STR",
+      "iconId": "stat-might",
+      "colorHex": "#c0392b"
+    },
+    "agility": {
+      "key": "agility",
+      "label": "Quickness",
+      "shortCode": "QUI",
+      "iconId": "stat-agility",
+      "colorHex": "#27ae60"
+    },
+    "grit": {
+      "key": "grit",
+      "label": "Toughness",
+      "shortCode": "TOU",
+      "iconId": "stat-grit",
+      "colorHex": "#8e5a2b"
+    },
+    "logic": {
+      "key": "logic",
+      "label": "Thinking",
+      "shortCode": "THK",
+      "iconId": "stat-logic",
+      "colorHex": "#2980b9"
+    },
+    "sense": {
+      "key": "sense",
+      "label": "Noticing",
+      "shortCode": "NOT",
+      "iconId": "stat-sense",
+      "colorHex": "#16a085"
+    },
+    "charm": {
+      "key": "charm",
+      "label": "Charm",
+      "shortCode": "CHM",
+      "iconId": "stat-charm",
+      "colorHex": "#d35400"
+    }
+  }
+}

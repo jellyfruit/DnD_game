@@ -1,0 +1,305 @@
+{
+  "origins": [
+    {
+      "id": "cityKid",
+      "name": "City Kid",
+      "summary": "Knows every alley and shortcut.",
+      "statAdjustments": {
+        "agility": 1
+      },
+      "grantedTags": [
+        "streetwise"
+      ],
+      "iconId": "origin-cityKid"
+    },
+    {
+      "id": "nightOwl",
+      "name": "Night Owl",
+      "summary": "Does the best thinking after dark.",
+      "statAdjustments": {
+        "sense": 1
+      },
+      "grantedTags": [
+        "nocturnal"
+      ],
+      "iconId": "origin-nightOwl"
+    },
+    {
+      "id": "oldHand",
+      "name": "Old Hand",
+      "summary": "Seen it all. Hard to rattle.",
+      "statAdjustments": {
+        "grit": 1
+      },
+      "grantedTags": [
+        "steady"
+      ],
+      "iconId": "origin-oldHand"
+    },
+    {
+      "id": "newcomer",
+      "name": "Newcomer",
+      "summary": "Just arrived, with fresh eyes and a big smile.",
+      "statAdjustments": {
+        "charm": 1
+      },
+      "grantedTags": [
+        "fresh"
+      ],
+      "iconId": "origin-newcomer"
+    }
+  ],
+  "roles": [
+    {
+      "id": "sleuth",
+      "name": "Sleuth",
+      "summary": "Clever and careful. Puts clues together.",
+      "recommendedStats": {
+        "might": 8,
+        "agility": 10,
+        "grit": 10,
+        "logic": 14,
+        "sense": 12,
+        "charm": 10
+      },
+      "baseVitality": 8,
+      "baseFocusPool": 3,
+      "grantedTags": [
+        "clever"
+      ],
+      "defaultMotion": "investigate",
+      "iconId": "role-sleuth"
+    },
+    {
+      "id": "lookout",
+      "name": "Lookout",
+      "summary": "Sharp eyes. Notices what others miss.",
+      "recommendedStats": {
+        "might": 8,
+        "agility": 12,
+        "grit": 10,
+        "logic": 10,
+        "sense": 14,
+        "charm": 10
+      },
+      "baseVitality": 9,
+      "baseFocusPool": 2,
+      "grantedTags": [
+        "keen"
+      ],
+      "defaultMotion": "investigate",
+      "iconId": "role-lookout"
+    },
+    {
+      "id": "charmer",
+      "name": "Smooth Talker",
+      "summary": "Can chat with anybody, even a grumpy parrot.",
+      "recommendedStats": {
+        "might": 8,
+        "agility": 10,
+        "grit": 10,
+        "logic": 10,
+        "sense": 10,
+        "charm": 14
+      },
+      "baseVitality": 9,
+      "baseFocusPool": 3,
+      "grantedTags": [
+        "friendly"
+      ],
+      "defaultMotion": "celebrate",
+      "iconId": "role-charmer"
+    },
+    {
+      "id": "fixer",
+      "name": "Fixer",
+      "summary": "Strong hands. Opens stuck doors and jammed clocks.",
+      "recommendedStats": {
+        "might": 14,
+        "agility": 10,
+        "grit": 13,
+        "logic": 8,
+        "sense": 10,
+        "charm": 10
+      },
+      "baseVitality": 12,
+      "baseFocusPool": 2,
+      "grantedTags": [
+        "handy"
+      ],
+      "defaultMotion": "lunge",
+      "iconId": "role-fixer"
+    },
+    {
+      "id": "runner",
+      "name": "Runner",
+      "summary": "Quick feet. Gets there first and sneaks past.",
+      "recommendedStats": {
+        "might": 10,
+        "agility": 14,
+        "grit": 10,
+        "logic": 8,
+        "sense": 12,
+        "charm": 10
+      },
+      "baseVitality": 10,
+      "baseFocusPool": 2,
+      "grantedTags": [
+        "quick"
+      ],
+      "defaultMotion": "sneak",
+      "iconId": "role-runner"
+    },
+    {
+      "id": "reporter",
+      "name": "Reporter",
+      "summary": "Asks the right questions. Writes everything down.",
+      "recommendedStats": {
+        "might": 8,
+        "agility": 10,
+        "grit": 10,
+        "logic": 12,
+        "sense": 12,
+        "charm": 12
+      },
+      "baseVitality": 9,
+      "baseFocusPool": 3,
+      "grantedTags": [
+        "curious"
+      ],
+      "defaultMotion": "cast_channel",
+      "iconId": "role-reporter"
+    }
+  ],
+  "presets": [
+    {
+      "id": "p-hazel",
+      "name": "Hazel",
+      "originId": "nightOwl",
+      "roleId": "sleuth",
+      "quirk": "Writes notes on her sleeve",
+      "bonusAllocated": {
+        "logic": 2,
+        "sense": 1
+      },
+      "visuals": {
+        "primaryColorHex": "#3d4a6b",
+        "secondaryColorHex": "#e8c37a",
+        "crestId": "crest-1"
+      }
+    },
+    {
+      "id": "p-gus",
+      "name": "Gus",
+      "originId": "oldHand",
+      "roleId": "fixer",
+      "quirk": "Fixes every squeaky door",
+      "bonusAllocated": {
+        "might": 2,
+        "grit": 1
+      },
+      "visuals": {
+        "primaryColorHex": "#7a4b2b",
+        "secondaryColorHex": "#d9a066",
+        "crestId": "crest-2"
+      }
+    },
+    {
+      "id": "p-pepper",
+      "name": "Pepper",
+      "originId": "cityKid",
+      "roleId": "runner",
+      "quirk": "Never walks when she can run",
+      "bonusAllocated": {
+        "agility": 2,
+        "sense": 1
+      },
+      "visuals": {
+        "primaryColorHex": "#b5472f",
+        "secondaryColorHex": "#f2d492",
+        "crestId": "crest-3"
+      }
+    },
+    {
+      "id": "p-milo",
+      "name": "Milo",
+      "originId": "newcomer",
+      "roleId": "charmer",
+      "quirk": "Says hello to every pigeon",
+      "bonusAllocated": {
+        "charm": 2,
+        "logic": 1
+      },
+      "visuals": {
+        "primaryColorHex": "#2f7a6d",
+        "secondaryColorHex": "#f0e2a8",
+        "crestId": "crest-4"
+      }
+    },
+    {
+      "id": "p-ivy",
+      "name": "Ivy",
+      "originId": "nightOwl",
+      "roleId": "lookout",
+      "quirk": "Squints at everything",
+      "bonusAllocated": {
+        "sense": 2,
+        "agility": 1
+      },
+      "visuals": {
+        "primaryColorHex": "#5c4a8a",
+        "secondaryColorHex": "#e8e0b0",
+        "crestId": "crest-5"
+      }
+    },
+    {
+      "id": "p-teddy",
+      "name": "Teddy",
+      "originId": "cityKid",
+      "roleId": "reporter",
+      "quirk": "Interviews his own shoes",
+      "bonusAllocated": {
+        "charm": 1,
+        "logic": 1,
+        "sense": 1
+      },
+      "visuals": {
+        "primaryColorHex": "#a05a2c",
+        "secondaryColorHex": "#f4e6c3",
+        "crestId": "crest-6"
+      }
+    }
+  ],
+  "namePool": [
+    "Ada",
+    "Basil",
+    "Clementine",
+    "Dot",
+    "Ernie",
+    "Fern",
+    "Gideon",
+    "Hattie",
+    "Iggy",
+    "Juno",
+    "Kit",
+    "Lottie",
+    "Max",
+    "Nell",
+    "Otis",
+    "Poppy",
+    "Quill",
+    "Rosa",
+    "Sid",
+    "Tilda"
+  ],
+  "quirkPool": [
+    "Collects bus tickets",
+    "Whistles when nervous",
+    "Always has a biscuit",
+    "Hums detective music",
+    "Walks on tiptoe",
+    "Wears two hats",
+    "Draws moustaches on everything",
+    "Says 'Aha!' too early"
+  ]
+}

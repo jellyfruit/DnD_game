@@ -1,0 +1,21 @@
+{
+  "config": {
+    "rows": 5,
+    "cols": 7,
+    "relicsRequired": 2,
+    "startingSupply": 10,
+    "maxSupply": 10,
+    "regions": [
+      {
+        "id": "r-hotel",
+        "name": "Marmalade Quarter",
+        "biomeHintId": "hotel"
+      }
+    ],
+    "proseFragments": {
+      "encounterDetails": {},
+      "cues": []
+    }
+  },
+  "worldModifiers": []
+}

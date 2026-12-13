@@ -1,0 +1,2562 @@
+{
+  "chapters": [
+    {
+      "id": "c1",
+      "title": "Hotel Marmalade",
+      "sceneIds": [
+        "c1-start",
+        "c1-lobby",
+        "c1-clues",
+        "c1-bot",
+        "c1-roof",
+        "c1-camp"
+      ],
+      "tileBoardId": "c1-route"
+    },
+    {
+      "id": "c2",
+      "title": "Tick-Tock Street",
+      "sceneIds": [
+        "c2-start",
+        "c2-bakery",
+        "c2-imp",
+        "c2-clocks",
+        "c2-cat",
+        "c2-tower",
+        "c2-camp"
+      ],
+      "tileBoardId": "c2-route"
+    },
+    {
+      "id": "c3",
+      "title": "The Grand Theatre",
+      "sceneIds": [
+        "c3-start",
+        "c3-backstage",
+        "c3-dummy",
+        "c3-cups",
+        "c3-sprite",
+        "c3-fogsby",
+        "c3-camp",
+        "c3-end"
+      ],
+      "tileBoardId": "c3-route"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "c1-start",
+      "chapterId": "c1",
+      "title": "Inspector Biscuit's Office",
+      "backdropId": "bg-office",
+      "proseParagraphs": [
+        "Rain taps the window. Inspector Biscuit, a very old dog in a very old coat, holds an empty hook. \"My silver whistle! Gone! Without it I cannot call a single officer.\"",
+        "Nibs the notebook mouse squeaks: \"Last seen at Hotel Marmalade. Bring a magnifying glass!\""
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Noir and a little silly"
+        },
+        {
+          "type": "action_prompt",
+          "text": "Do your best tired-detective voice"
+        },
+        {
+          "type": "sound_effect",
+          "text": "Rain, rain, rain"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "whistle-hook",
+          "xPercent": 50,
+          "yPercent": 22,
+          "label": "Empty whistle hook",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffd34e",
+            "iconId": "star"
+          }
+        },
+        {
+          "id": "nibs",
+          "xPercent": 46,
+          "yPercent": 42,
+          "label": "Nibs the mouse",
+          "motion": "celebrate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ff8fb1",
+            "iconId": "heart"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "label": "Put on your hat and head out",
+          "motion": "sneak",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#c9a227"
+          },
+          "successNextSceneId": "@map"
+        }
+      ],
+      "grantsItemIds": [
+        "magnifier",
+        "biscuit"
+      ]
+    },
+    {
+      "id": "c1-lobby",
+      "chapterId": "c1",
+      "title": "The Lobby Parrot",
+      "backdropId": "bg-lobby",
+      "proseParagraphs": [
+        "The lobby of Hotel Marmalade smells of orange peel. A parrot in a bellhop cap blocks the desk. \"WRONG ROOM!\" it squawks. \"WRONG ROOM!\"",
+        "It is not angry. It is just very, very loud."
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Silly"
+        },
+        {
+          "type": "action_prompt",
+          "text": "Squawk like a parrot"
+        },
+        {
+          "type": "sound_effect",
+          "text": "Squawk! Squawk!"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "desk",
+          "xPercent": 50,
+          "yPercent": 22,
+          "label": "Front desk bell",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffd34e",
+            "iconId": "star"
+          }
+        },
+        {
+          "id": "plant",
+          "xPercent": 46,
+          "yPercent": 42,
+          "label": "Potted fern",
+          "motion": "stumble",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffffff",
+            "iconId": "star"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "charm",
+          "label": "Smile and say \"Right room, thank you!\"",
+          "motion": "celebrate",
+          "vfx": {
+            "preset": "status_float",
+            "colorHex": "#ff8fb1",
+            "iconId": "heart"
+          },
+          "successNextSceneId": "@map",
+          "stat": "charm",
+          "dc": 8,
+          "tags": [
+            "talk"
+          ],
+          "failVitalityCost": 1
+        },
+        {
+          "id": "grit",
+          "label": "Wait it out until it runs out of squawks",
+          "motion": "shield_up",
+          "vfx": {
+            "preset": "status_float",
+            "colorHex": "#d9a066",
+            "iconId": "gear"
+          },
+          "successNextSceneId": "@map",
+          "stat": "grit",
+          "dc": 8,
+          "failVitalityCost": 1
+        },
+        {
+          "id": "sense",
+          "label": "Spot the cracker in its pocket",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#7cd0ff",
+            "iconId": "magnifier"
+          },
+          "successNextSceneId": "@map",
+          "stat": "sense",
+          "dc": 8,
+          "tags": [
+            "spot"
+          ],
+          "failVitalityCost": 1
+        },
+        {
+          "id": "agility",
+          "label": "Tiptoe round the desk",
+          "motion": "sneak",
+          "vfx": {
+            "preset": "projectile_arc",
+            "colorHex": "#6bd18b",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "@map",
+          "stat": "agility",
+          "dc": 8,
+          "tags": [
+            "sneak"
+          ],
+          "failVitalityCost": 1
+        }
+      ],
+      "targetEntity": {
+        "id": "lobby-parrot"
+      },
+      "grantsStickerIds": [
+        "st-parrot"
+      ]
+    },
+    {
+      "id": "c1-clues",
+      "chapterId": "c1",
+      "title": "Room 7: Who Took the Whistle?",
+      "backdropId": "bg-hotel-room",
+      "proseParagraphs": [
+        "Room 7 is empty, but not quite. Something shiny, something inky and something small and brass is hiding in here.",
+        "Find three clues. Then say who did it."
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Mysterious"
+        },
+        {
+          "type": "action_prompt",
+          "text": "Squint like a detective"
+        },
+        {
+          "type": "sound_effect",
+          "text": "Tick, tick, tick"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "lamp",
+          "xPercent": 50,
+          "yPercent": 22,
+          "label": "Desk lamp",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffd34e",
+            "iconId": "star"
+          }
+        },
+        {
+          "id": "curtain",
+          "xPercent": 46,
+          "yPercent": 42,
+          "label": "Fluttering curtain",
+          "motion": "stumble",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#c9b8ff",
+            "iconId": "zzz"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "feather",
+          "label": "Check the windowsill",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#7cd0ff",
+            "iconId": "magnifier"
+          },
+          "successNextSceneId": "c1-clues",
+          "stat": "sense",
+          "dc": 8,
+          "tags": [
+            "spot"
+          ],
+          "failVitalityCost": 1,
+          "damage": 0,
+          "grantsClueId": "clue-feather"
+        },
+        {
+          "id": "ink",
+          "label": "Follow the little inky footprints",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#6fb4ff",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "c1-clues",
+          "stat": "logic",
+          "dc": 8,
+          "tags": [
+            "deduce"
+          ],
+          "failVitalityCost": 1,
+          "damage": 0,
+          "grantsClueId": "clue-ink"
+        },
+        {
+          "id": "key",
+          "label": "Crawl under the bed",
+          "motion": "sneak",
+          "vfx": {
+            "preset": "projectile_arc",
+            "colorHex": "#6bd18b",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "c1-clues",
+          "stat": "agility",
+          "dc": 8,
+          "tags": [
+            "sneak"
+          ],
+          "failVitalityCost": 1,
+          "damage": 0,
+          "grantsClueId": "clue-key"
+        },
+        {
+          "id": "reveal",
+          "label": "\"The thief is... a magpie!\"",
+          "motion": "sneak",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#c9a227"
+          },
+          "successNextSceneId": "@map",
+          "requiresClues": true
+        }
+      ],
+      "clueMystery": {
+        "targetName": "Who took the silver whistle?",
+        "cluesNeeded": 3,
+        "discoveredClueIds": []
+      },
+      "grantsStickerIds": [
+        "st-case1"
+      ]
+    },
+    {
+      "id": "c1-bot",
+      "chapterId": "c1",
+      "title": "The Wind-up Bellhop",
+      "backdropId": "bg-stairs",
+      "proseParagraphs": [
+        "On the stairs a tin bellhop marches up and down with one suitcase. \"Luggage for the roof,\" it creaks. \"Luggage for the roof.\"",
+        "Somebody wound it up and sent it to stop you."
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Funny"
+        },
+        {
+          "type": "action_prompt",
+          "text": "March stiffly like a robot"
+        },
+        {
+          "type": "sound_effect",
+          "text": "Clank, clank"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "case",
+          "xPercent": 50,
+          "yPercent": 22,
+          "label": "Suitcase",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffd34e",
+            "iconId": "star"
+          }
+        },
+        {
+          "id": "key",
+          "xPercent": 46,
+          "yPercent": 42,
+          "label": "Big wind-up key",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffd34e",
+            "iconId": "gear"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "might",
+          "label": "Hold its spring still",
+          "motion": "lunge",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#e0833a"
+          },
+          "successNextSceneId": "@map",
+          "stat": "might",
+          "dc": 8,
+          "tags": [
+            "heave"
+          ],
+          "failVitalityCost": 1
+        },
+        {
+          "id": "logic",
+          "label": "Work out which gear to jam",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#6fb4ff",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "@map",
+          "stat": "logic",
+          "dc": 8,
+          "tags": [
+            "deduce"
+          ],
+          "failVitalityCost": 1
+        },
+        {
+          "id": "agility",
+          "label": "Dart in and unclip its cap",
+          "motion": "sneak",
+          "vfx": {
+            "preset": "projectile_arc",
+            "colorHex": "#6bd18b",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "@map",
+          "stat": "agility",
+          "dc": 8,
+          "tags": [
+            "sneak"
+          ],
+          "failVitalityCost": 1
+        },
+        {
+          "id": "charm",
+          "label": "Say thank you for the luggage",
+          "motion": "celebrate",
+          "vfx": {
+            "preset": "status_float",
+            "colorHex": "#ff8fb1",
+            "iconId": "heart"
+          },
+          "successNextSceneId": "@map",
+          "stat": "charm",
+          "dc": 8,
+          "tags": [
+            "talk"
+          ],
+          "failVitalityCost": 1
+        }
+      ],
+      "targetEntity": {
+        "id": "bellhop-bot"
+      }
+    },
+    {
+      "id": "c1-roof",
+      "chapterId": "c1",
+      "title": "Mr. Magpie",
+      "backdropId": "bg-roof",
+      "proseParagraphs": [
+        "On the roof, among chimney pots, Mr. Magpie sits on a nest of shiny things: spoons, buttons and one silver whistle. \"Mine,\" he says, a bit sadly. \"Nobody ever gives me anything.\"",
+        "He hugs a sack of loot. He just wants something sparkly of his own."
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Gentle and dramatic"
+        },
+        {
+          "type": "action_prompt",
+          "text": "Do your best sad-bird voice"
+        },
+        {
+          "type": "sound_effect",
+          "text": "Chirp"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "nest",
+          "xPercent": 50,
+          "yPercent": 22,
+          "label": "Shiny nest",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffd34e",
+            "iconId": "star"
+          }
+        },
+        {
+          "id": "sack",
+          "xPercent": 46,
+          "yPercent": 42,
+          "label": "Loot sack",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#d9a066",
+            "iconId": "gear"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "charm",
+          "label": "Offer a trade: a shiny button for the whistle",
+          "motion": "celebrate",
+          "vfx": {
+            "preset": "status_float",
+            "colorHex": "#ff8fb1",
+            "iconId": "heart"
+          },
+          "successNextSceneId": "@map",
+          "stat": "charm",
+          "dc": 11,
+          "tags": [
+            "talk",
+            "shiny"
+          ],
+          "failVitalityCost": 2
+        },
+        {
+          "id": "sense",
+          "label": "Notice what he loves best",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#7cd0ff",
+            "iconId": "magnifier"
+          },
+          "successNextSceneId": "@map",
+          "stat": "sense",
+          "dc": 11,
+          "tags": [
+            "spot"
+          ],
+          "failVitalityCost": 2
+        },
+        {
+          "id": "agility",
+          "label": "Loosen the sack with a quick hook",
+          "motion": "sneak",
+          "vfx": {
+            "preset": "projectile_arc",
+            "colorHex": "#6bd18b",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "@map",
+          "stat": "agility",
+          "dc": 11,
+          "tags": [
+            "sneak"
+          ],
+          "failVitalityCost": 2
+        },
+        {
+          "id": "might",
+          "label": "Lift the heavy sack down",
+          "motion": "lunge",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#e0833a"
+          },
+          "successNextSceneId": "@map",
+          "stat": "might",
+          "dc": 11,
+          "tags": [
+            "heave"
+          ],
+          "failVitalityCost": 2
+        }
+      ],
+      "targetEntity": {
+        "id": "mr-magpie"
+      },
+      "xpReward": 3
+    },
+    {
+      "id": "c1-camp",
+      "chapterId": "c1",
+      "title": "Rooftop Tea",
+      "backdropId": "bg-rooftop-camp",
+      "proseParagraphs": [
+        "Mr. Magpie hands back the whistle. \"Sorry. Can I... can I keep a spoon?\" You say yes, and he beams.",
+        "Tucked in the whistle is a torn paper: \"ACT TWO: The Clock Street, noon.\" Somebody is putting on a show..."
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Warm and curious"
+        },
+        {
+          "type": "action_prompt",
+          "text": "Take a sip of imaginary tea"
+        },
+        {
+          "type": "sound_effect",
+          "text": "Clink"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "tea",
+          "xPercent": 50,
+          "yPercent": 22,
+          "label": "Teacup",
+          "motion": "celebrate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ff8fb1",
+            "iconId": "heart"
+          }
+        },
+        {
+          "id": "program",
+          "xPercent": 46,
+          "yPercent": 42,
+          "label": "Torn program",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffd34e",
+            "iconId": "magnifier"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "label": "Walk to Tick-Tock Street",
+          "motion": "sneak",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#c9a227"
+          },
+          "successNextSceneId": "c2-start"
+        }
+      ],
+      "isHubCheckpoint": true,
+      "grantsItemIds": [
+        "notebook"
+      ],
+      "grantsStickerIds": [
+        "st-whistle"
+      ],
+      "xpReward": 0
+    },
+    {
+      "id": "c2-start",
+      "chapterId": "c2",
+      "title": "Tick-Tock Street",
+      "backdropId": "bg-clock-street",
+      "proseParagraphs": [
+        "Every clock on Tick-Tock Street has stopped at five to twelve. The bakery oven timer will not ring. Even the pigeons look confused.",
+        "Nibs reads the torn paper: \"Somebody wants the whole street to stand still.\""
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Strange and quiet"
+        },
+        {
+          "type": "action_prompt",
+          "text": "Hold your breath and listen"
+        },
+        {
+          "type": "sound_effect",
+          "text": "...no tick"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "clock",
+          "xPercent": 50,
+          "yPercent": 22,
+          "label": "Stopped clock",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffd34e",
+            "iconId": "star"
+          }
+        },
+        {
+          "id": "pigeon",
+          "xPercent": 46,
+          "yPercent": 42,
+          "label": "Confused pigeon",
+          "motion": "stumble",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffffff",
+            "iconId": "star"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "label": "Walk down the street",
+          "motion": "sneak",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#c9a227"
+          },
+          "successNextSceneId": "@map"
+        }
+      ]
+    },
+    {
+      "id": "c2-bakery",
+      "chapterId": "c2",
+      "title": "The Cold Room",
+      "backdropId": "bg-bakery",
+      "proseParagraphs": [
+        "The baker banged on the cold-room door, and now it is stuck shut. \"My croissants are getting chilly!\" he calls through the keyhole.",
+        "There are three ways in. Pick the one you like."
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Silly and urgent"
+        },
+        {
+          "type": "action_prompt",
+          "text": "Knock three times"
+        },
+        {
+          "type": "sound_effect",
+          "text": "Thump thump"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "oven",
+          "xPercent": 50,
+          "yPercent": 22,
+          "label": "Silent oven",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffd34e",
+            "iconId": "star"
+          }
+        },
+        {
+          "id": "flour",
+          "xPercent": 46,
+          "yPercent": 42,
+          "label": "Flour sack",
+          "motion": "stumble",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffffff",
+            "iconId": "star"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "pick",
+          "label": "Pick the lock",
+          "motion": "sneak",
+          "vfx": {
+            "preset": "projectile_arc",
+            "colorHex": "#6bd18b",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "@map",
+          "stat": "agility",
+          "dc": 8,
+          "tags": [
+            "lock"
+          ],
+          "failVitalityCost": 1
+        },
+        {
+          "id": "heave",
+          "label": "Lift the door off its hinges",
+          "motion": "lunge",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#e0833a"
+          },
+          "successNextSceneId": "@map",
+          "stat": "might",
+          "dc": 8,
+          "tags": [
+            "heave"
+          ],
+          "failVitalityCost": 1
+        },
+        {
+          "id": "chat",
+          "label": "Talk the baker through the latch",
+          "motion": "celebrate",
+          "vfx": {
+            "preset": "status_float",
+            "colorHex": "#ff8fb1",
+            "iconId": "heart"
+          },
+          "successNextSceneId": "@map",
+          "stat": "charm",
+          "dc": 8,
+          "tags": [
+            "talk"
+          ],
+          "failVitalityCost": 1
+        }
+      ],
+      "grantsStickerIds": [
+        "st-bakery"
+      ],
+      "xpReward": 1
+    },
+    {
+      "id": "c2-imp",
+      "chapterId": "c2",
+      "title": "The Alarm Clock Imp",
+      "backdropId": "bg-clock-shop",
+      "proseParagraphs": [
+        "In the clock shop, a tiny imp made of springs rings and rings. \"RING RING! Nobody gets past!\"",
+        "He is not mean. He is just very, very loud."
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Funny"
+        },
+        {
+          "type": "action_prompt",
+          "text": "Ring ring! Be the imp"
+        },
+        {
+          "type": "sound_effect",
+          "text": "BRRRING!"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "clocks",
+          "xPercent": 50,
+          "yPercent": 22,
+          "label": "Wall of clocks",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffd34e",
+            "iconId": "star"
+          }
+        },
+        {
+          "id": "gear",
+          "xPercent": 46,
+          "yPercent": 42,
+          "label": "Loose gear",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffd34e",
+            "iconId": "gear"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "grit",
+          "label": "Cover your ears and push through",
+          "motion": "shield_up",
+          "vfx": {
+            "preset": "status_float",
+            "colorHex": "#d9a066",
+            "iconId": "gear"
+          },
+          "successNextSceneId": "@map",
+          "stat": "grit",
+          "dc": 8,
+          "failVitalityCost": 1
+        },
+        {
+          "id": "agility",
+          "label": "Duck under his bell",
+          "motion": "sneak",
+          "vfx": {
+            "preset": "projectile_arc",
+            "colorHex": "#6bd18b",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "@map",
+          "stat": "agility",
+          "dc": 8,
+          "tags": [
+            "sneak"
+          ],
+          "failVitalityCost": 1
+        },
+        {
+          "id": "logic",
+          "label": "Work out when he rings",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#6fb4ff",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "@map",
+          "stat": "logic",
+          "dc": 8,
+          "tags": [
+            "deduce"
+          ],
+          "failVitalityCost": 1
+        },
+        {
+          "id": "charm",
+          "label": "Ask him nicely to stop",
+          "motion": "celebrate",
+          "vfx": {
+            "preset": "status_float",
+            "colorHex": "#ff8fb1",
+            "iconId": "heart"
+          },
+          "successNextSceneId": "@map",
+          "stat": "charm",
+          "dc": 8,
+          "tags": [
+            "talk"
+          ],
+          "failVitalityCost": 1
+        }
+      ],
+      "targetEntity": {
+        "id": "alarm-imp"
+      }
+    },
+    {
+      "id": "c2-clocks",
+      "chapterId": "c2",
+      "title": "The Clock Wall",
+      "backdropId": "bg-clock-shop",
+      "proseParagraphs": [
+        "Four clocks, four different times. Only one is the real time. Three marks on the wall hint at it.",
+        "Find the clues, then set the clocks right."
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Puzzle-y"
+        },
+        {
+          "type": "action_prompt",
+          "text": "Tap your chin like a thinker"
+        },
+        {
+          "type": "sound_effect",
+          "text": "Tick... tock..."
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "pendulum",
+          "xPercent": 50,
+          "yPercent": 22,
+          "label": "Pendulum",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffd34e",
+            "iconId": "star"
+          }
+        },
+        {
+          "id": "dust",
+          "xPercent": 46,
+          "yPercent": 42,
+          "label": "Dust trail",
+          "motion": "stumble",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#c9b8ff",
+            "iconId": "zzz"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "hat",
+          "label": "Read the hat tag on the hook",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#7cd0ff",
+            "iconId": "magnifier"
+          },
+          "successNextSceneId": "c2-clocks",
+          "stat": "sense",
+          "dc": 8,
+          "tags": [
+            "spot"
+          ],
+          "failVitalityCost": 1,
+          "damage": 0,
+          "grantsClueId": "clue-hat"
+        },
+        {
+          "id": "coat",
+          "label": "Check the coat button by the door",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#6fb4ff",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "c2-clocks",
+          "stat": "logic",
+          "dc": 8,
+          "tags": [
+            "deduce"
+          ],
+          "failVitalityCost": 1,
+          "damage": 0,
+          "grantsClueId": "clue-coat"
+        },
+        {
+          "id": "shoe",
+          "label": "Follow the mismatched shoe prints",
+          "motion": "sneak",
+          "vfx": {
+            "preset": "projectile_arc",
+            "colorHex": "#6bd18b",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "c2-clocks",
+          "stat": "agility",
+          "dc": 8,
+          "tags": [
+            "sneak"
+          ],
+          "failVitalityCost": 1,
+          "damage": 0,
+          "grantsClueId": "clue-shoe"
+        },
+        {
+          "id": "reveal",
+          "label": "Set every clock to the right time",
+          "motion": "sneak",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#c9a227"
+          },
+          "successNextSceneId": "@map",
+          "requiresClues": true
+        }
+      ],
+      "clueMystery": {
+        "targetName": "Who is stopping the clocks?",
+        "cluesNeeded": 6,
+        "discoveredClueIds": []
+      },
+      "grantsStickerIds": [
+        "st-clocks"
+      ]
+    },
+    {
+      "id": "c2-cat",
+      "chapterId": "c2",
+      "title": "The Croissant Cat",
+      "backdropId": "bg-alley",
+      "proseParagraphs": [
+        "A cat sits on a hatbox with a stolen croissant. She looks at you. She takes a bite. She does NOT look sorry.",
+        "Behind her, the hatbox is full of wigs and moustaches."
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Cheeky"
+        },
+        {
+          "type": "action_prompt",
+          "text": "Say 'meeow' sternly"
+        },
+        {
+          "type": "sound_effect",
+          "text": "Munch"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "hatbox",
+          "xPercent": 50,
+          "yPercent": 22,
+          "label": "Hatbox",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffd34e",
+            "iconId": "star"
+          }
+        },
+        {
+          "id": "crumbs",
+          "xPercent": 46,
+          "yPercent": 42,
+          "label": "Crumb trail",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffd34e",
+            "iconId": "star"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "charm",
+          "label": "Offer her a fresh croissant",
+          "motion": "celebrate",
+          "vfx": {
+            "preset": "status_float",
+            "colorHex": "#ff8fb1",
+            "iconId": "heart"
+          },
+          "successNextSceneId": "@map",
+          "stat": "charm",
+          "dc": 8,
+          "tags": [
+            "talk"
+          ],
+          "failVitalityCost": 1
+        },
+        {
+          "id": "agility",
+          "label": "Snatch the hatbox lid",
+          "motion": "sneak",
+          "vfx": {
+            "preset": "projectile_arc",
+            "colorHex": "#6bd18b",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "@map",
+          "stat": "agility",
+          "dc": 8,
+          "tags": [
+            "sneak"
+          ],
+          "failVitalityCost": 1
+        },
+        {
+          "id": "sense",
+          "label": "Spot where she hides the crumbs",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#7cd0ff",
+            "iconId": "magnifier"
+          },
+          "successNextSceneId": "@map",
+          "stat": "sense",
+          "dc": 8,
+          "tags": [
+            "spot"
+          ],
+          "failVitalityCost": 1
+        },
+        {
+          "id": "might",
+          "label": "Shoo her off the box",
+          "motion": "lunge",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#e0833a"
+          },
+          "successNextSceneId": "@map",
+          "stat": "might",
+          "dc": 8,
+          "tags": [
+            "heave"
+          ],
+          "failVitalityCost": 1
+        }
+      ],
+      "targetEntity": {
+        "id": "bread-cat"
+      }
+    },
+    {
+      "id": "c2-tower",
+      "chapterId": "c2",
+      "title": "Madame Mimic",
+      "backdropId": "bg-tower",
+      "proseParagraphs": [
+        "In the clock tower, a tall figure in six hats and three coats turns slowly. \"I am NOBODY,\" says Madame Mimic in a deep voice. \"Do not look.\"",
+        "Her left shoe peeks out. It does not match the right. She is much shyer than she sounds."
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Dramatic and a little funny"
+        },
+        {
+          "type": "action_prompt",
+          "text": "Do a deep spooky voice"
+        },
+        {
+          "type": "sound_effect",
+          "text": "Gong!"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "gears",
+          "xPercent": 50,
+          "yPercent": 22,
+          "label": "Giant gears",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffd34e",
+            "iconId": "gear"
+          }
+        },
+        {
+          "id": "hats",
+          "xPercent": 46,
+          "yPercent": 42,
+          "label": "Pile of hats",
+          "motion": "stumble",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffffff",
+            "iconId": "star"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "sense",
+          "label": "Point at the hat that does not fit",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#7cd0ff",
+            "iconId": "magnifier"
+          },
+          "successNextSceneId": "@map",
+          "stat": "sense",
+          "dc": 11,
+          "tags": [
+            "spot"
+          ],
+          "failVitalityCost": 2
+        },
+        {
+          "id": "logic",
+          "label": "Work out which coat is the costume",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#6fb4ff",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "@map",
+          "stat": "logic",
+          "dc": 11,
+          "tags": [
+            "deduce"
+          ],
+          "failVitalityCost": 2
+        },
+        {
+          "id": "charm",
+          "label": "Say \"We loved your show. Take a bow!\"",
+          "motion": "celebrate",
+          "vfx": {
+            "preset": "status_float",
+            "colorHex": "#ff8fb1",
+            "iconId": "heart"
+          },
+          "successNextSceneId": "@map",
+          "stat": "charm",
+          "dc": 11,
+          "tags": [
+            "talk"
+          ],
+          "failVitalityCost": 2
+        },
+        {
+          "id": "agility",
+          "label": "Pull the loose sleeve",
+          "motion": "sneak",
+          "vfx": {
+            "preset": "projectile_arc",
+            "colorHex": "#6bd18b",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "@map",
+          "stat": "agility",
+          "dc": 11,
+          "tags": [
+            "sneak"
+          ],
+          "failVitalityCost": 2
+        }
+      ],
+      "targetEntity": {
+        "id": "madame-mimic"
+      },
+      "xpReward": 3
+    },
+    {
+      "id": "c2-camp",
+      "chapterId": "c2",
+      "title": "Clock Tower Cocoa",
+      "backdropId": "bg-tower-camp",
+      "proseParagraphs": [
+        "Madame Mimic peels off the last hat. She is a small owl with big round glasses. \"I was practising a play,\" she whispers. \"I took the street's clocks so nobody would disturb me.\" She sets them going again with a happy click.",
+        "A new paper scrap falls out of her hat: \"ACT THREE: The Grand Theatre, midnight.\""
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Relieved and warm"
+        },
+        {
+          "type": "action_prompt",
+          "text": "Take a big happy breath"
+        },
+        {
+          "type": "sound_effect",
+          "text": "Tick, tock! Tick, tock!"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "cocoa",
+          "xPercent": 50,
+          "yPercent": 22,
+          "label": "Hot cocoa",
+          "motion": "celebrate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ff8fb1",
+            "iconId": "heart"
+          }
+        },
+        {
+          "id": "paper",
+          "xPercent": 46,
+          "yPercent": 42,
+          "label": "Paper scrap",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffd34e",
+            "iconId": "magnifier"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "label": "Head to the Grand Theatre",
+          "motion": "sneak",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#c9a227"
+          },
+          "successNextSceneId": "c3-start"
+        }
+      ],
+      "isHubCheckpoint": true,
+      "grantsItemIds": [
+        "hot-cocoa",
+        "flashlight"
+      ],
+      "grantsStickerIds": [
+        "st-unmask"
+      ],
+      "xpReward": 0
+    },
+    {
+      "id": "c3-start",
+      "chapterId": "c3",
+      "title": "The Grand Theatre",
+      "backdropId": "bg-theatre",
+      "proseParagraphs": [
+        "Midnight. The Grand Theatre is dark, and the whole town is quiet. A red curtain waits. Somebody has taken all the sounds of Foggy Harbor and put them backstage.",
+        "Nibs whispers: \"The whistle, the clocks... This is all one big show!\""
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Hushed and exciting"
+        },
+        {
+          "type": "action_prompt",
+          "text": "Whisper everything"
+        },
+        {
+          "type": "sound_effect",
+          "text": "Creak"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "curtain",
+          "xPercent": 50,
+          "yPercent": 22,
+          "label": "Red curtain",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffd34e",
+            "iconId": "star"
+          }
+        },
+        {
+          "id": "seat",
+          "xPercent": 46,
+          "yPercent": 42,
+          "label": "Empty seats",
+          "motion": "stumble",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#c9b8ff",
+            "iconId": "zzz"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "in",
+          "label": "Slip through the stage door",
+          "motion": "sneak",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#c9a227"
+          },
+          "successNextSceneId": "@map"
+        }
+      ]
+    },
+    {
+      "id": "c3-backstage",
+      "chapterId": "c3",
+      "title": "Backstage Muddle",
+      "backdropId": "bg-backstage",
+      "proseParagraphs": [
+        "Props are piled everywhere: swords made of cardboard, a moon on a stick, a hundred hats. The magician's top hat is somewhere in here.",
+        "Choose how to search."
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Silly"
+        },
+        {
+          "type": "action_prompt",
+          "text": "Wiggle like you're searching"
+        },
+        {
+          "type": "sound_effect",
+          "text": "Rustle"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "moon",
+          "xPercent": 50,
+          "yPercent": 22,
+          "label": "Paper moon",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffd34e",
+            "iconId": "star"
+          }
+        },
+        {
+          "id": "hats",
+          "xPercent": 46,
+          "yPercent": 42,
+          "label": "Hat pile",
+          "motion": "stumble",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffffff",
+            "iconId": "star"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "look",
+          "label": "Scan the shelves slowly",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#7cd0ff",
+            "iconId": "magnifier"
+          },
+          "successNextSceneId": "@map",
+          "stat": "sense",
+          "dc": 8,
+          "tags": [
+            "spot"
+          ],
+          "failVitalityCost": 1
+        },
+        {
+          "id": "sort",
+          "label": "Sort the props by size and shape",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#6fb4ff",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "@map",
+          "stat": "logic",
+          "dc": 8,
+          "tags": [
+            "deduce"
+          ],
+          "failVitalityCost": 1
+        },
+        {
+          "id": "dive",
+          "label": "Dive into the hat pile",
+          "motion": "sneak",
+          "vfx": {
+            "preset": "projectile_arc",
+            "colorHex": "#6bd18b",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "@map",
+          "stat": "agility",
+          "dc": 8,
+          "tags": [
+            "sneak"
+          ],
+          "failVitalityCost": 1
+        }
+      ],
+      "xpReward": 1
+    },
+    {
+      "id": "c3-dummy",
+      "chapterId": "c3",
+      "title": "The Stage Dummy",
+      "backdropId": "bg-stage-wings",
+      "proseParagraphs": [
+        "A tailor's dummy marches out in a spotlight, arms stiff. \"I am the guard,\" it creaks. \"Guarding... things.\"",
+        "One of its arms is on backwards."
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Funny"
+        },
+        {
+          "type": "action_prompt",
+          "text": "Walk like a stiff dummy"
+        },
+        {
+          "type": "sound_effect",
+          "text": "Clunk, clunk"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "spot",
+          "xPercent": 50,
+          "yPercent": 22,
+          "label": "Spotlight",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffd34e",
+            "iconId": "star"
+          }
+        },
+        {
+          "id": "pins",
+          "xPercent": 46,
+          "yPercent": 42,
+          "label": "Pincushion",
+          "motion": "stumble",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffffff",
+            "iconId": "star"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "might",
+          "label": "Turn it gently around",
+          "motion": "lunge",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#e0833a"
+          },
+          "successNextSceneId": "@map",
+          "stat": "might",
+          "dc": 8,
+          "tags": [
+            "heave"
+          ],
+          "failVitalityCost": 1
+        },
+        {
+          "id": "agility",
+          "label": "Slip behind it and swap its arm",
+          "motion": "sneak",
+          "vfx": {
+            "preset": "projectile_arc",
+            "colorHex": "#6bd18b",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "@map",
+          "stat": "agility",
+          "dc": 8,
+          "tags": [
+            "sneak"
+          ],
+          "failVitalityCost": 1
+        },
+        {
+          "id": "charm",
+          "label": "Give it a polite round of applause",
+          "motion": "celebrate",
+          "vfx": {
+            "preset": "status_float",
+            "colorHex": "#ff8fb1",
+            "iconId": "heart"
+          },
+          "successNextSceneId": "@map",
+          "stat": "charm",
+          "dc": 8,
+          "tags": [
+            "talk"
+          ],
+          "failVitalityCost": 1
+        }
+      ],
+      "targetEntity": {
+        "id": "puppet-dummy"
+      }
+    },
+    {
+      "id": "c3-cups",
+      "chapterId": "c3",
+      "title": "Three Cups",
+      "backdropId": "bg-stage",
+      "proseParagraphs": [
+        "Three cups, one ball. A magician's trick! But every trick has a secret.",
+        "Find three clues about how it works, then point to the right cup."
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Puzzle-y"
+        },
+        {
+          "type": "action_prompt",
+          "text": "Wiggle your fingers like a magician"
+        },
+        {
+          "type": "sound_effect",
+          "text": "Ta-daaa!"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "wand",
+          "xPercent": 50,
+          "yPercent": 22,
+          "label": "Magic wand",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffd34e",
+            "iconId": "star"
+          }
+        },
+        {
+          "id": "rabbit",
+          "xPercent": 46,
+          "yPercent": 42,
+          "label": "Sleepy rabbit",
+          "motion": "celebrate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ff8fb1",
+            "iconId": "heart"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "string",
+          "label": "Spot the thin string above the cups",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#7cd0ff",
+            "iconId": "magnifier"
+          },
+          "successNextSceneId": "c3-cups",
+          "stat": "sense",
+          "dc": 8,
+          "tags": [
+            "spot"
+          ],
+          "failVitalityCost": 1,
+          "damage": 0,
+          "grantsClueId": "clue-string"
+        },
+        {
+          "id": "mirror",
+          "label": "Work out the trick mirror",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#6fb4ff",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "c3-cups",
+          "stat": "logic",
+          "dc": 8,
+          "tags": [
+            "deduce"
+          ],
+          "failVitalityCost": 1,
+          "damage": 0,
+          "grantsClueId": "clue-mirror"
+        },
+        {
+          "id": "card",
+          "label": "Charm the stagehand for a program scrap",
+          "motion": "celebrate",
+          "vfx": {
+            "preset": "status_float",
+            "colorHex": "#ff8fb1",
+            "iconId": "heart"
+          },
+          "successNextSceneId": "c3-cups",
+          "stat": "charm",
+          "dc": 8,
+          "tags": [
+            "talk"
+          ],
+          "failVitalityCost": 1,
+          "damage": 0,
+          "grantsClueId": "clue-card"
+        },
+        {
+          "id": "reveal",
+          "label": "Point to the right cup",
+          "motion": "sneak",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#c9a227"
+          },
+          "successNextSceneId": "@map",
+          "requiresClues": true
+        }
+      ],
+      "clueMystery": {
+        "targetName": "Where is the ball?",
+        "cluesNeeded": 9,
+        "discoveredClueIds": []
+      },
+      "grantsStickerIds": [
+        "st-cups"
+      ]
+    },
+    {
+      "id": "c3-sprite",
+      "chapterId": "c3",
+      "title": "The Spotlight Sprite",
+      "backdropId": "bg-balcony",
+      "proseParagraphs": [
+        "A bright little light drifts after you and dazzles. \"Look at me,\" it says. \"Everybody look at me!\"",
+        "It wants attention. Doesn't everybody, sometimes?"
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Sparkly"
+        },
+        {
+          "type": "action_prompt",
+          "text": "Cover your eyes and peek"
+        },
+        {
+          "type": "sound_effect",
+          "text": "Zing!"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "beam",
+          "xPercent": 50,
+          "yPercent": 22,
+          "label": "Spotlight beam",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffd34e",
+            "iconId": "star"
+          }
+        },
+        {
+          "id": "rail",
+          "xPercent": 46,
+          "yPercent": 42,
+          "label": "Balcony rail",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffd34e",
+            "iconId": "gear"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "grit",
+          "label": "Squint and walk through the glare",
+          "motion": "shield_up",
+          "vfx": {
+            "preset": "status_float",
+            "colorHex": "#d9a066",
+            "iconId": "gear"
+          },
+          "successNextSceneId": "@map",
+          "stat": "grit",
+          "dc": 8,
+          "failVitalityCost": 1
+        },
+        {
+          "id": "sense",
+          "label": "Find the shadow it casts",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#7cd0ff",
+            "iconId": "magnifier"
+          },
+          "successNextSceneId": "@map",
+          "stat": "sense",
+          "dc": 8,
+          "tags": [
+            "spot"
+          ],
+          "failVitalityCost": 1
+        },
+        {
+          "id": "charm",
+          "label": "Say \"You are very bright!\"",
+          "motion": "celebrate",
+          "vfx": {
+            "preset": "status_float",
+            "colorHex": "#ff8fb1",
+            "iconId": "heart"
+          },
+          "successNextSceneId": "@map",
+          "stat": "charm",
+          "dc": 8,
+          "tags": [
+            "talk"
+          ],
+          "failVitalityCost": 1
+        }
+      ],
+      "targetEntity": {
+        "id": "spotlight-sprite"
+      }
+    },
+    {
+      "id": "c3-fogsby",
+      "chapterId": "c3",
+      "title": "The Great Fogsby",
+      "backdropId": "bg-stage",
+      "proseParagraphs": [
+        "On the stage, in curling fog, stands the Great Fogsby, a magician in a silver cape. \"Behold!\" he says, and his voice wobbles. \"Watch my trick... please? Please watch?\"",
+        "The seats are empty. Every trick he knows is for an audience he does not have."
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Grand and a little sad"
+        },
+        {
+          "type": "action_prompt",
+          "text": "Do a big magician's bow"
+        },
+        {
+          "type": "sound_effect",
+          "text": "Fanfare!"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "hat",
+          "xPercent": 50,
+          "yPercent": 22,
+          "label": "Magician's hat",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffd34e",
+            "iconId": "star"
+          }
+        },
+        {
+          "id": "cape",
+          "xPercent": 46,
+          "yPercent": 42,
+          "label": "Silver cape",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#c9b8ff",
+            "iconId": "zzz"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "logic",
+          "label": "Explain how the fog trick works",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#6fb4ff",
+            "iconId": "spark"
+          },
+          "successNextSceneId": "@map",
+          "stat": "logic",
+          "dc": 11,
+          "tags": [
+            "deduce"
+          ],
+          "failVitalityCost": 2
+        },
+        {
+          "id": "sense",
+          "label": "Spot the hidden string",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#7cd0ff",
+            "iconId": "magnifier"
+          },
+          "successNextSceneId": "@map",
+          "stat": "sense",
+          "dc": 11,
+          "tags": [
+            "spot"
+          ],
+          "failVitalityCost": 2
+        },
+        {
+          "id": "charm",
+          "label": "Say \"We are your audience. Do your best show!\"",
+          "motion": "celebrate",
+          "vfx": {
+            "preset": "status_float",
+            "colorHex": "#ff8fb1",
+            "iconId": "heart"
+          },
+          "successNextSceneId": "@map",
+          "stat": "charm",
+          "dc": 11,
+          "tags": [
+            "talk"
+          ],
+          "failVitalityCost": 2
+        },
+        {
+          "id": "grit",
+          "label": "Stay in your seat and clap",
+          "motion": "shield_up",
+          "vfx": {
+            "preset": "status_float",
+            "colorHex": "#d9a066",
+            "iconId": "gear"
+          },
+          "successNextSceneId": "@map",
+          "stat": "grit",
+          "dc": 11,
+          "failVitalityCost": 2
+        }
+      ],
+      "targetEntity": {
+        "id": "great-fogsby"
+      },
+      "xpReward": 3
+    },
+    {
+      "id": "c3-camp",
+      "chapterId": "c3",
+      "title": "The Curtain Call",
+      "backdropId": "bg-theatre",
+      "proseParagraphs": [
+        "The fog lifts. The Great Fogsby laughs, a big warm laugh. \"I only wanted someone to watch,\" he says. He gives back every sound, and the whole town of Foggy Harbor comes to sit in the seats and clap.",
+        "Inspector Biscuit blows his silver whistle. Nobody is arrested. Fogsby is asked to run the theatre."
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Warm and happy"
+        },
+        {
+          "type": "action_prompt",
+          "text": "Clap as loud as you can"
+        },
+        {
+          "type": "sound_effect",
+          "text": "Applause!"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "seats",
+          "xPercent": 50,
+          "yPercent": 22,
+          "label": "Full seats",
+          "motion": "celebrate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ff8fb1",
+            "iconId": "heart"
+          }
+        },
+        {
+          "id": "lights",
+          "xPercent": 46,
+          "yPercent": 42,
+          "label": "Stage lights",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffd34e",
+            "iconId": "star"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "end",
+          "label": "Take a bow",
+          "motion": "sneak",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#c9a227"
+          },
+          "successNextSceneId": "c3-end"
+        }
+      ],
+      "isHubCheckpoint": true,
+      "grantsItemIds": [
+        "lucky-penny"
+      ],
+      "grantsStickerIds": [
+        "st-trick"
+      ],
+      "xpReward": 0
+    },
+    {
+      "id": "c3-end",
+      "chapterId": "c3",
+      "title": "Case Closed",
+      "backdropId": "bg-office",
+      "proseParagraphs": [
+        "The silver whistle is back, the clocks are ticking and the theatre is full every night. Biscuit's office has a new sign: \"Mysteries Solved. Friends Welcome.\"",
+        "Well done, detectives. More cases are waiting in the fog."
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Proud and cosy"
+        },
+        {
+          "type": "action_prompt",
+          "text": "Everyone high-five!"
+        },
+        {
+          "type": "sound_effect",
+          "text": "Cheers!"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "sign",
+          "xPercent": 50,
+          "yPercent": 22,
+          "label": "New sign",
+          "motion": "investigate",
+          "vfx": {
+            "preset": "radial_burst",
+            "colorHex": "#ffd34e",
+            "iconId": "star"
+          }
+        }
+      ],
+      "choices": [],
+      "grantsStickerIds": [
+        "st-curtain"
+      ]
+    }
+  ],
+  "tileBoards": [
+    {
+      "id": "c1-route",
+      "mode": "campaign",
+      "title": "Hotel Marmalade",
+      "backgroundAssetKey": "map-bg-c1",
+      "partyTokenIconKey": "map-token",
+      "trailIconKey": "map-footprints",
+      "startTileId": "office",
+      "pathEventIds": [
+        "a-tick",
+        "a-perfume",
+        "a-rain",
+        "h-tick",
+        "h-prints",
+        "h-perfume",
+        "s-rug",
+        "s-drawer"
+      ],
+      "tiles": [
+        {
+          "id": "office",
+          "kind": "start",
+          "title": "The Office",
+          "storytellerHook": "Rain on the window. Inspector Biscuit points a paw at the door.",
+          "recommendedStats": [
+            "sense",
+            "logic"
+          ],
+          "iconKey": "map-office",
+          "targetEncounterId": "c1-start"
+        },
+        {
+          "id": "lobby",
+          "kind": "encounter",
+          "title": "The Lobby",
+          "storytellerHook": "A very loud parrot guards the desk.",
+          "recommendedStats": [
+            "charm",
+            "grit"
+          ],
+          "iconKey": "map-lobby",
+          "targetEncounterId": "c1-lobby"
+        },
+        {
+          "id": "room",
+          "kind": "puzzle_clue",
+          "title": "Room 7",
+          "storytellerHook": "Something shiny, something inky, something brass. Three clues are hiding.",
+          "recommendedStats": [
+            "sense",
+            "logic"
+          ],
+          "iconKey": "map-room",
+          "targetEncounterId": "c1-clues"
+        },
+        {
+          "id": "stairs",
+          "kind": "encounter",
+          "title": "The Stairs",
+          "storytellerHook": "A tin bellhop marches up and down.",
+          "recommendedStats": [
+            "might",
+            "logic"
+          ],
+          "iconKey": "map-stairs",
+          "targetEncounterId": "c1-bot"
+        },
+        {
+          "id": "roof",
+          "kind": "boss",
+          "title": "The Roof",
+          "storytellerHook": "A magpie on a nest of shiny things.",
+          "recommendedStats": [
+            "charm",
+            "sense"
+          ],
+          "iconKey": "map-roof",
+          "targetEncounterId": "c1-roof"
+        },
+        {
+          "id": "camp",
+          "kind": "camp_hub",
+          "title": "Rooftop Tea",
+          "storytellerHook": "Hot tea and a torn paper. A good place to rest.",
+          "recommendedStats": [],
+          "iconKey": "map-camp",
+          "campId": "c1-camp",
+          "revisitable": true
+        }
+      ],
+      "tileBackIconKey": "tile-back",
+      "pathHook": "Fog swallows the street. You cannot tell what is hiding there... ready to look?"
+    },
+    {
+      "id": "c2-route",
+      "mode": "campaign",
+      "title": "Tick-Tock Street",
+      "backgroundAssetKey": "map-bg-c2",
+      "partyTokenIconKey": "map-token",
+      "trailIconKey": "map-footprints",
+      "startTileId": "street",
+      "pathEventIds": [
+        "a-tick",
+        "a-rain",
+        "a-violin",
+        "h-tick",
+        "h-prints",
+        "h-paper",
+        "s-gutter",
+        "s-drawer"
+      ],
+      "tiles": [
+        {
+          "id": "street",
+          "kind": "start",
+          "title": "The Street",
+          "storytellerHook": "Every clock says five to twelve.",
+          "recommendedStats": [
+            "sense"
+          ],
+          "iconKey": "map-street",
+          "targetEncounterId": "c2-start"
+        },
+        {
+          "id": "bakery",
+          "kind": "puzzle_clue",
+          "title": "The Bakery",
+          "storytellerHook": "A baker is stuck in the cold room.",
+          "recommendedStats": [
+            "agility",
+            "might"
+          ],
+          "iconKey": "map-bakery",
+          "targetEncounterId": "c2-bakery"
+        },
+        {
+          "id": "shop",
+          "kind": "encounter",
+          "title": "The Clock Shop",
+          "storytellerHook": "A tiny imp rings and rings.",
+          "recommendedStats": [
+            "grit",
+            "logic"
+          ],
+          "iconKey": "map-shop",
+          "targetEncounterId": "c2-imp"
+        },
+        {
+          "id": "wall",
+          "kind": "puzzle_clue",
+          "title": "The Clock Wall",
+          "storytellerHook": "Four clocks, one real time.",
+          "recommendedStats": [
+            "logic",
+            "sense"
+          ],
+          "iconKey": "map-wall",
+          "targetEncounterId": "c2-clocks"
+        },
+        {
+          "id": "alley",
+          "kind": "encounter",
+          "title": "The Alley",
+          "storytellerHook": "A cat with a stolen croissant.",
+          "recommendedStats": [
+            "charm",
+            "agility"
+          ],
+          "iconKey": "map-alley",
+          "targetEncounterId": "c2-cat"
+        },
+        {
+          "id": "tower",
+          "kind": "boss",
+          "title": "The Clock Tower",
+          "storytellerHook": "A tall figure in too many hats.",
+          "recommendedStats": [
+            "sense",
+            "logic"
+          ],
+          "iconKey": "map-tower",
+          "targetEncounterId": "c2-tower"
+        },
+        {
+          "id": "camp",
+          "kind": "camp_hub",
+          "title": "Tower Cocoa",
+          "storytellerHook": "A quiet corner by the gears. Time to rest.",
+          "recommendedStats": [],
+          "iconKey": "map-camp",
+          "campId": "c2-camp",
+          "revisitable": true
+        }
+      ],
+      "tileBackIconKey": "tile-back",
+      "pathHook": "Fog swallows the street. You cannot tell what is hiding there... ready to look?"
+    },
+    {
+      "id": "c3-route",
+      "mode": "campaign",
+      "title": "The Grand Theatre",
+      "backgroundAssetKey": "map-bg-c3",
+      "partyTokenIconKey": "map-token",
+      "trailIconKey": "map-footprints",
+      "startTileId": "door",
+      "pathEventIds": [
+        "a-violin",
+        "a-perfume",
+        "a-tick",
+        "h-paper",
+        "h-perfume",
+        "h-tick",
+        "s-curtain",
+        "s-rug"
+      ],
+      "tiles": [
+        {
+          "id": "door",
+          "kind": "start",
+          "title": "The Stage Door",
+          "storytellerHook": "Midnight. The whole town is quiet.",
+          "recommendedStats": [
+            "sense"
+          ],
+          "iconKey": "map-door",
+          "targetEncounterId": "c3-start"
+        },
+        {
+          "id": "backstage",
+          "kind": "puzzle_clue",
+          "title": "Backstage",
+          "storytellerHook": "Props everywhere, and a magician's hat somewhere.",
+          "recommendedStats": [
+            "sense",
+            "logic"
+          ],
+          "iconKey": "map-backstage",
+          "targetEncounterId": "c3-backstage"
+        },
+        {
+          "id": "wings",
+          "kind": "encounter",
+          "title": "The Wings",
+          "storytellerHook": "A stiff dummy on guard.",
+          "recommendedStats": [
+            "might",
+            "agility"
+          ],
+          "iconKey": "map-wings",
+          "targetEncounterId": "c3-dummy"
+        },
+        {
+          "id": "cups",
+          "kind": "puzzle_clue",
+          "title": "Three Cups",
+          "storytellerHook": "Three cups, one ball, one secret.",
+          "recommendedStats": [
+            "sense",
+            "logic"
+          ],
+          "iconKey": "map-cups",
+          "targetEncounterId": "c3-cups"
+        },
+        {
+          "id": "balcony",
+          "kind": "encounter",
+          "title": "The Balcony",
+          "storytellerHook": "A dazzling little light.",
+          "recommendedStats": [
+            "grit",
+            "sense"
+          ],
+          "iconKey": "map-balcony",
+          "targetEncounterId": "c3-sprite"
+        },
+        {
+          "id": "stage",
+          "kind": "boss",
+          "title": "The Stage",
+          "storytellerHook": "A lonely magician in curling fog.",
+          "recommendedStats": [
+            "logic",
+            "sense"
+          ],
+          "iconKey": "map-stage",
+          "targetEncounterId": "c3-fogsby"
+        },
+        {
+          "id": "camp",
+          "kind": "camp_hub",
+          "title": "Curtain Call",
+          "storytellerHook": "The whole town claps. A lovely place to rest.",
+          "recommendedStats": [],
+          "iconKey": "map-camp",
+          "campId": "c3-camp",
+          "revisitable": true
+        }
+      ],
+      "tileBackIconKey": "tile-back",
+      "pathHook": "Fog swallows the street. You cannot tell what is hiding there... ready to look?"
+    }
+  ],
+  "pathEvents": [
+    {
+      "id": "a-tick",
+      "kind": "atmosphere",
+      "text": "Tick-tock, tick-tock. Somewhere a clock is counting very politely."
+    },
+    {
+      "id": "a-perfume",
+      "kind": "atmosphere",
+      "text": "A flowery perfume hangs in the air, as if a fancy guest just left."
+    },
+    {
+      "id": "a-rain",
+      "kind": "atmosphere",
+      "text": "Rain taps the window: pit, pat, pit-pit-pat. It sounds like a tiny drum solo."
+    },
+    {
+      "id": "a-violin",
+      "kind": "atmosphere",
+      "text": "A faraway violin plays three sleepy notes, then stops."
+    },
+    {
+      "id": "h-tick",
+      "kind": "hint",
+      "text": "Tick-tock! A loud clock is ticking somewhere to the {direction}.",
+      "nearText": "TICK-TOCK! It is right next to you, to the {direction}!"
+    },
+    {
+      "id": "h-prints",
+      "kind": "hint",
+      "text": "Muddy shoe prints lead off to the {direction}. Whose shoes are they?",
+      "nearText": "The shoe prints are fresh! Something is just a step to the {direction}!"
+    },
+    {
+      "id": "h-perfume",
+      "kind": "hint",
+      "text": "A whiff of perfume floats in from the {direction}.",
+      "nearText": "The perfume is strong! Whoever it is stands next to you, to the {direction}!"
+    },
+    {
+      "id": "h-paper",
+      "kind": "hint",
+      "text": "A scrap of paper with an arrow points {direction}.",
+      "nearText": "The arrow is scribbled twice! It is very near, to the {direction}!"
+    },
+    {
+      "id": "s-rug",
+      "kind": "search",
+      "text": "The corner of the rug is bumpy. Something could be hiding under it.",
+      "check": {
+        "stat": "sense",
+        "dc": 9
+      },
+      "successText": "Under the rug: a small treasure! You tuck it in your pocket.",
+      "failText": "Only dust bunnies. They hop away, embarrassed.",
+      "rewardItemIds": [
+        "brass-cog",
+        "ticket-stub",
+        "marble"
+      ]
+    },
+    {
+      "id": "s-drawer",
+      "kind": "search",
+      "text": "A little drawer is slightly open. Peek inside?",
+      "check": {
+        "stat": "agility",
+        "dc": 10
+      },
+      "successText": "Tucked at the back of the drawer, a lovely little thing!",
+      "failText": "Just a lonely paperclip. You leave it company.",
+      "rewardItemIds": [
+        "silver-thimble",
+        "old-stamp",
+        "key-charm"
+      ]
+    },
+    {
+      "id": "s-curtain",
+      "kind": "search",
+      "text": "The curtain is swaying, though there is no wind. Check behind it?",
+      "check": {
+        "stat": "sense",
+        "dc": 10
+      },
+      "successText": "Behind the curtain, something glints. Yours now!",
+      "failText": "Just a curtain being a curtain.",
+      "rewardItemIds": [
+        "marble",
+        "pressed-flower",
+        "ticket-stub"
+      ]
+    },
+    {
+      "id": "s-gutter",
+      "kind": "search",
+      "text": "Something shiny sits in the gutter by the street.",
+      "check": {
+        "stat": "agility",
+        "dc": 10
+      },
+      "successText": "You fish it out. A treasure, a little wet but fine!",
+      "failText": "It was only a bottle cap, and it rolled away.",
+      "rewardItemIds": [
+        "brass-cog",
+        "old-stamp",
+        "pressed-flower"
+      ]
+    }
+  ]
+}

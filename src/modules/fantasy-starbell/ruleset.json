@@ -1,0 +1,300 @@
+{
+  "origins": [
+    {
+      "id": "human",
+      "name": "Human",
+      "summary": "Brave and friendly. Good at making friends.",
+      "statAdjustments": {
+        "charm": 1
+      },
+      "grantedTags": [
+        "hopeful"
+      ],
+      "iconId": "origin-human"
+    },
+    {
+      "id": "elf",
+      "name": "Elf",
+      "summary": "Quick and sharp-eyed.",
+      "statAdjustments": {
+        "agility": 1
+      },
+      "grantedTags": [
+        "keen"
+      ],
+      "iconId": "origin-elf"
+    },
+    {
+      "id": "dwarf",
+      "name": "Dwarf",
+      "summary": "Tough as a boot. Loves rocks.",
+      "statAdjustments": {
+        "grit": 1
+      },
+      "grantedTags": [
+        "sturdy"
+      ],
+      "iconId": "origin-dwarf"
+    },
+    {
+      "id": "halfling",
+      "name": "Halfling",
+      "summary": "Small, lucky and very good at sneaking.",
+      "statAdjustments": {
+        "agility": 1
+      },
+      "grantedTags": [
+        "lucky"
+      ],
+      "iconId": "origin-halfling"
+    }
+  ],
+  "roles": [
+    {
+      "id": "fighter",
+      "name": "Fighter",
+      "summary": "Strong and brave. Smashes things.",
+      "recommendedStats": {
+        "might": 14,
+        "agility": 10,
+        "grit": 13,
+        "logic": 8,
+        "sense": 10,
+        "charm": 10
+      },
+      "baseVitality": 12,
+      "baseFocusPool": 2,
+      "grantedTags": [
+        "brave"
+      ],
+      "defaultMotion": "lunge",
+      "iconId": "role-fighter"
+    },
+    {
+      "id": "rogue",
+      "name": "Rogue",
+      "summary": "Quiet and quick. Picks locks.",
+      "recommendedStats": {
+        "might": 8,
+        "agility": 14,
+        "grit": 10,
+        "logic": 10,
+        "sense": 12,
+        "charm": 12
+      },
+      "baseVitality": 9,
+      "baseFocusPool": 2,
+      "grantedTags": [
+        "sneaky"
+      ],
+      "defaultMotion": "sneak",
+      "iconId": "role-rogue"
+    },
+    {
+      "id": "wizard",
+      "name": "Wizard",
+      "summary": "Clever and sparkly. Zaps things.",
+      "recommendedStats": {
+        "might": 8,
+        "agility": 10,
+        "grit": 10,
+        "logic": 14,
+        "sense": 12,
+        "charm": 10
+      },
+      "baseVitality": 8,
+      "baseFocusPool": 3,
+      "grantedTags": [
+        "magic"
+      ],
+      "defaultMotion": "cast_channel",
+      "iconId": "role-wizard"
+    },
+    {
+      "id": "cleric",
+      "name": "Cleric",
+      "summary": "Kind and tough. Makes light.",
+      "recommendedStats": {
+        "might": 10,
+        "agility": 8,
+        "grit": 12,
+        "logic": 10,
+        "sense": 14,
+        "charm": 12
+      },
+      "baseVitality": 10,
+      "baseFocusPool": 3,
+      "grantedTags": [
+        "light"
+      ],
+      "defaultMotion": "shield_up",
+      "iconId": "role-cleric"
+    },
+    {
+      "id": "ranger",
+      "name": "Ranger",
+      "summary": "A great tracker. Hits from far away.",
+      "recommendedStats": {
+        "might": 10,
+        "agility": 14,
+        "grit": 10,
+        "logic": 8,
+        "sense": 13,
+        "charm": 10
+      },
+      "baseVitality": 10,
+      "baseFocusPool": 2,
+      "grantedTags": [
+        "tracker"
+      ],
+      "defaultMotion": "sneak",
+      "iconId": "role-ranger"
+    },
+    {
+      "id": "bard",
+      "name": "Bard",
+      "summary": "Sings and tells jokes. Charms everyone.",
+      "recommendedStats": {
+        "might": 8,
+        "agility": 12,
+        "grit": 10,
+        "logic": 10,
+        "sense": 10,
+        "charm": 14
+      },
+      "baseVitality": 9,
+      "baseFocusPool": 2,
+      "grantedTags": [
+        "musical"
+      ],
+      "defaultMotion": "celebrate",
+      "iconId": "role-bard"
+    }
+  ],
+  "presets": [
+    {
+      "id": "p-dunstan",
+      "name": "Dunstan",
+      "originId": "dwarf",
+      "roleId": "fighter",
+      "quirk": "Names every rock he meets",
+      "bonusAllocated": {
+        "might": 2,
+        "grit": 1
+      },
+      "visuals": {
+        "primaryColorHex": "#b5472f",
+        "secondaryColorHex": "#e8c37a",
+        "crestId": "crest-1"
+      }
+    },
+    {
+      "id": "p-tilly",
+      "name": "Tilly",
+      "originId": "halfling",
+      "roleId": "rogue",
+      "quirk": "Always has a snack in her pocket",
+      "bonusAllocated": {
+        "agility": 2,
+        "sense": 1
+      },
+      "visuals": {
+        "primaryColorHex": "#2e8b57",
+        "secondaryColorHex": "#f0e68c",
+        "crestId": "crest-2"
+      }
+    },
+    {
+      "id": "p-elowen",
+      "name": "Elowen",
+      "originId": "elf",
+      "roleId": "wizard",
+      "quirk": "Talks to her spellbook",
+      "bonusAllocated": {
+        "logic": 2,
+        "sense": 1
+      },
+      "visuals": {
+        "primaryColorHex": "#5b4fb5",
+        "secondaryColorHex": "#f4efe2",
+        "crestId": "crest-3"
+      }
+    },
+    {
+      "id": "p-sunny",
+      "name": "Sunny",
+      "originId": "human",
+      "roleId": "cleric",
+      "quirk": "Hums when she is nervous",
+      "bonusAllocated": {
+        "sense": 2,
+        "charm": 1
+      },
+      "visuals": {
+        "primaryColorHex": "#e0a43a",
+        "secondaryColorHex": "#fff4d6",
+        "crestId": "crest-4"
+      }
+    },
+    {
+      "id": "p-lark",
+      "name": "Lark",
+      "originId": "elf",
+      "roleId": "bard",
+      "quirk": "Turns everything into a song",
+      "bonusAllocated": {
+        "charm": 2,
+        "agility": 1
+      },
+      "visuals": {
+        "primaryColorHex": "#c2477f",
+        "secondaryColorHex": "#ffd9e8",
+        "crestId": "crest-5"
+      }
+    },
+    {
+      "id": "p-willow",
+      "name": "Willow",
+      "originId": "human",
+      "roleId": "ranger",
+      "quirk": "Can imitate any bird",
+      "bonusAllocated": {
+        "agility": 2,
+        "sense": 1
+      },
+      "visuals": {
+        "primaryColorHex": "#3b7a57",
+        "secondaryColorHex": "#d9ecc0",
+        "crestId": "crest-6"
+      }
+    }
+  ],
+  "namePool": [
+    "Ash",
+    "Birch",
+    "Cleo",
+    "Dax",
+    "Ember",
+    "Finn",
+    "Gus",
+    "Hana",
+    "Iris",
+    "Juno",
+    "Kip",
+    "Luna",
+    "Moss",
+    "Nell",
+    "Otto",
+    "Poppy"
+  ],
+  "quirkPool": [
+    "Collects shiny buttons",
+    "Never finishes a sentence",
+    "Naps at odd times",
+    "Names every rock",
+    "Waves at every bird",
+    "Always hungry",
+    "Hums out of tune",
+    "Walks backwards when happy"
+  ]
+}

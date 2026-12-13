@@ -1,0 +1,303 @@
+{
+  "items": [
+    {
+      "id": "magnifier",
+      "name": "Magnifying Glass",
+      "category": "weapon",
+      "description": "+1 OBS. Great for tiny details.",
+      "iconId": "item-magnifier",
+      "equipSlot": "main_hand",
+      "statBonuses": {
+        "sense": 1
+      },
+      "advantageTags": [
+        "spot"
+      ]
+    },
+    {
+      "id": "notebook",
+      "name": "Detective Notebook",
+      "category": "weapon",
+      "description": "+1 DED. Everything makes sense on paper.",
+      "iconId": "item-notebook",
+      "equipSlot": "main_hand",
+      "statBonuses": {
+        "logic": 1
+      },
+      "advantageTags": [
+        "deduce"
+      ]
+    },
+    {
+      "id": "spanner",
+      "name": "Trusty Spanner",
+      "category": "weapon",
+      "description": "+1 MUS. Loosens stuck things.",
+      "iconId": "item-spanner",
+      "equipSlot": "main_hand",
+      "statBonuses": {
+        "might": 1
+      },
+      "advantageTags": [
+        "heave"
+      ]
+    },
+    {
+      "id": "lockpicks",
+      "name": "Lock Picks",
+      "category": "gear",
+      "description": "Advantage on locks.",
+      "iconId": "item-lockpicks",
+      "equipSlot": "off_hand",
+      "advantageTags": [
+        "lock"
+      ]
+    },
+    {
+      "id": "flashlight",
+      "name": "Flashlight",
+      "category": "gear",
+      "description": "Advantage in the dark.",
+      "iconId": "item-flashlight",
+      "equipSlot": "off_hand",
+      "advantageTags": [
+        "dark"
+      ]
+    },
+    {
+      "id": "lucky-penny",
+      "name": "Lucky Penny",
+      "category": "gear",
+      "description": "Advantage when talking things out.",
+      "iconId": "item-lucky-penny",
+      "equipSlot": "trinket",
+      "advantageTags": [
+        "talk"
+      ]
+    },
+    {
+      "id": "shiny-button",
+      "name": "Shiny Button",
+      "category": "gear",
+      "description": "Shiny things catch some eyes.",
+      "iconId": "item-shiny-button",
+      "equipSlot": "trinket",
+      "advantageTags": [
+        "shiny"
+      ]
+    },
+    {
+      "id": "biscuit",
+      "name": "Biscuit",
+      "category": "consumable",
+      "description": "Restores 2 Nerve.",
+      "iconId": "item-biscuit",
+      "restoresVitality": 2
+    },
+    {
+      "id": "hot-cocoa",
+      "name": "Hot Cocoa",
+      "category": "consumable",
+      "description": "Restores 4 Nerve.",
+      "iconId": "item-hot-cocoa",
+      "restoresVitality": 4
+    },
+    {
+      "id": "hunch-drop",
+      "name": "Hunch Drop",
+      "category": "consumable",
+      "description": "Restores 1 Hunch.",
+      "iconId": "item-hunch-drop",
+      "restoresFocusPool": 1
+    },
+    {
+      "id": "clue-feather",
+      "name": "Shiny Feather",
+      "category": "clue_item",
+      "description": "A clue: Shiny Feather.",
+      "iconId": "item-clue-feather"
+    },
+    {
+      "id": "clue-ink",
+      "name": "Inky Footprint",
+      "category": "clue_item",
+      "description": "A clue: Inky Footprint.",
+      "iconId": "item-clue-ink"
+    },
+    {
+      "id": "clue-key",
+      "name": "Brass Key",
+      "category": "clue_item",
+      "description": "A clue: Brass Key.",
+      "iconId": "item-clue-key"
+    },
+    {
+      "id": "clue-hat",
+      "name": "Hat Tag",
+      "category": "clue_item",
+      "description": "A clue: Hat Tag.",
+      "iconId": "item-clue-hat"
+    },
+    {
+      "id": "clue-coat",
+      "name": "Coat Button",
+      "category": "clue_item",
+      "description": "A clue: Coat Button.",
+      "iconId": "item-clue-coat"
+    },
+    {
+      "id": "clue-shoe",
+      "name": "Mismatched Shoe",
+      "category": "clue_item",
+      "description": "A clue: Mismatched Shoe.",
+      "iconId": "item-clue-shoe"
+    },
+    {
+      "id": "clue-string",
+      "name": "Hidden String",
+      "category": "clue_item",
+      "description": "A clue: Hidden String.",
+      "iconId": "item-clue-string"
+    },
+    {
+      "id": "clue-mirror",
+      "name": "Trick Mirror",
+      "category": "clue_item",
+      "description": "A clue: Trick Mirror.",
+      "iconId": "item-clue-mirror"
+    },
+    {
+      "id": "clue-card",
+      "name": "Program Scrap",
+      "category": "clue_item",
+      "description": "A clue: Program Scrap.",
+      "iconId": "item-clue-card"
+    },
+    {
+      "id": "brass-cog",
+      "name": "Brass Cog",
+      "category": "gear",
+      "description": "A tiny gear that once turned a great clock.",
+      "iconId": "item-brass-cog",
+      "tags": [
+        "trinket"
+      ]
+    },
+    {
+      "id": "ticket-stub",
+      "name": "Ticket Stub",
+      "category": "gear",
+      "description": "A ticket to a show long ago. Row C, seat 4.",
+      "iconId": "item-ticket-stub",
+      "tags": [
+        "trinket"
+      ]
+    },
+    {
+      "id": "marble",
+      "name": "Cat-Eye Marble",
+      "category": "gear",
+      "description": "A glass marble with a swirl inside.",
+      "iconId": "item-marble",
+      "tags": [
+        "trinket"
+      ]
+    },
+    {
+      "id": "silver-thimble",
+      "name": "Silver Thimble",
+      "category": "gear",
+      "description": "Fits your finger like a tiny helmet.",
+      "iconId": "item-silver-thimble",
+      "tags": [
+        "trinket"
+      ]
+    },
+    {
+      "id": "pressed-flower",
+      "name": "Pressed Flower",
+      "category": "gear",
+      "description": "A flat, dry flower that still smells a little sweet.",
+      "iconId": "item-pressed-flower",
+      "tags": [
+        "trinket"
+      ]
+    },
+    {
+      "id": "old-stamp",
+      "name": "Old Stamp",
+      "category": "gear",
+      "description": "A stamp from a faraway place. Zip, zap, post!",
+      "iconId": "item-old-stamp",
+      "tags": [
+        "trinket"
+      ]
+    },
+    {
+      "id": "key-charm",
+      "name": "Key Charm",
+      "category": "gear",
+      "description": "A key-shaped charm that opens nothing, but looks great.",
+      "iconId": "item-key-charm",
+      "tags": [
+        "trinket"
+      ]
+    }
+  ],
+  "stickers": [
+    {
+      "id": "st-parrot",
+      "title": "Parrot Whisperer",
+      "description": "Calmed the lobby parrot.",
+      "iconId": "sticker-parrot"
+    },
+    {
+      "id": "st-case1",
+      "title": "Case Cracker",
+      "description": "Solved who took the silver whistle.",
+      "iconId": "sticker-case1"
+    },
+    {
+      "id": "st-whistle",
+      "title": "Silver Whistle",
+      "description": "Got the whistle back from Mr. Magpie.",
+      "iconId": "sticker-whistle"
+    },
+    {
+      "id": "st-bakery",
+      "title": "Bakery Hero",
+      "description": "Rescued the baker from the cold room.",
+      "iconId": "sticker-bakery"
+    },
+    {
+      "id": "st-clocks",
+      "title": "Clock Whisperer",
+      "description": "Set the street clocks right.",
+      "iconId": "sticker-clocks"
+    },
+    {
+      "id": "st-unmask",
+      "title": "Master of Disguise Spotter",
+      "description": "Saw through Madame Mimic's costume.",
+      "iconId": "sticker-unmask"
+    },
+    {
+      "id": "st-cups",
+      "title": "Cup Champion",
+      "description": "Found the ball under the cup.",
+      "iconId": "sticker-cups"
+    },
+    {
+      "id": "st-trick",
+      "title": "Trick Spotter",
+      "description": "Saw through every trick of the Great Fogsby.",
+      "iconId": "sticker-trick"
+    },
+    {
+      "id": "st-curtain",
+      "title": "Curtain Call",
+      "description": "Brought the whole town to the show.",
+      "iconId": "sticker-curtain"
+    }
+  ]
+}
