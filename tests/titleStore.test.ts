@@ -20,7 +20,7 @@ describe('title screen store', () => {
     expect(peek.saves).toEqual([]);
     expect(peek.puppets.length).toBeGreaterThan(0);
     expect(peek.puppets.length).toBeLessThanOrEqual(4);
-    expect(g(store).screen).toBe('select');
+    expect(g(store).screen).toBe('cover');
     expect(g(store).cartridge).toBeNull();
     expect(g(store).peekCartridge('nope')).toEqual({ saves: [], puppets: [] });
   });
@@ -39,7 +39,7 @@ describe('title screen store', () => {
     expect(peek.saves).toHaveLength(2);
     expect(peek.saves[0].heroNames).toEqual(['Zed']);
     expect(peek.puppets.map((p) => p.name)).toContain('Zed');
-    expect(g(store).screen).toBe('select');
+    expect(g(store).screen).toBe('library');
   });
 
   it('continueSaved opens the save of any cartridge; a missing save stays on the title', () => {
@@ -49,7 +49,7 @@ describe('title screen store', () => {
     const slotId = g(store).slot!.slotId;
     g(store).backToSelect();
     g(store).continueSaved('demo-trial', 'missing');
-    expect(g(store).screen).toBe('select');
+    expect(g(store).screen).toBe('library');
     expect(g(store).cartridge).toBeNull();
     g(store).continueSaved('demo-trial', slotId);
     expect(g(store).screen).toBe('playing');
@@ -64,7 +64,7 @@ describe('title screen store', () => {
     g(store).backToSelect();
     g(store).deleteSaved('demo-trial', slotId);
     expect(g(store).peekCartridge('demo-trial').saves).toEqual([]);
-    expect(g(store).screen).toBe('select');
+    expect(g(store).screen).toBe('library');
   });
 
   it('startUnchartedSaved is refused while locked', () => {
@@ -75,7 +75,7 @@ describe('title screen store', () => {
     g(store).backToSelect();
     expect(g(store).peekCartridge('demo-trial').saves[0].unchartedReady).toBe(false);
     g(store).startUnchartedSaved('demo-trial', slotId);
-    expect(g(store).screen).toBe('select');
+    expect(g(store).screen).toBe('library');
   });
 
   it('the table-wide math default applies to new drafts only; heroes can still override', () => {
@@ -89,6 +89,43 @@ describe('title screen store', () => {
     g(store).setDefaultMathMode('math_quiz');
     expect(g(store).drafts[0].mathMode).toBe('auto_calc');
     expect(g(store).drafts[1].mathMode).toBe('math_quiz');
+  });
+});
+
+describe('entry flow navigation', () => {
+  it('starts on the cover; library, party builder and back actions move between screens', () => {
+    const { store } = make();
+    expect(g(store).screen).toBe('cover');
+    g(store).backToSelect();
+    expect(g(store).screen).toBe('library');
+    g(store).selectCartridge('demo-trial');
+    expect(g(store).screen).toBe('party');
+    g(store).backToSelect();
+    expect(g(store).screen).toBe('library');
+    expect(g(store).cartridge).toBeNull();
+    g(store).toCover();
+    expect(g(store).screen).toBe('cover');
+  });
+
+  it('listAllSaves is empty without saves and lists saves newest first with party badges', () => {
+    const { store } = make();
+    expect(g(store).listAllSaves()).toEqual([]);
+    g(store).selectCartridge('demo-trial');
+    g(store).patchDraft(g(store).drafts[0].id, { name: 'Aaa' });
+    g(store).startAdventure();
+    g(store).backToSelect();
+    g(store).selectCartridge('demo-trial');
+    g(store).patchDraft(g(store).drafts[0].id, { name: 'Zed' });
+    g(store).startAdventure();
+    g(store).toCover();
+    const all = g(store).listAllSaves();
+    expect(all).toHaveLength(2);
+    expect(all[0].heroNames).toEqual(['Zed']);
+    expect(all[0].updatedAt >= all[1].updatedAt).toBe(true);
+    expect(all[0].cartridgeId).toBe('demo-trial');
+    expect(all[0].shortTitle.length).toBeGreaterThan(0);
+    expect(all[0].puppets.map((p) => p.name)).toEqual(['Zed']);
+    expect(g(store).screen).toBe('cover');
   });
 });
 

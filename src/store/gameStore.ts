@@ -46,7 +46,16 @@ export interface TitleSave {
 }
 export interface TitlePeek { saves: TitleSave[]; puppets: TitlePuppet[] }
 
-export type Screen = 'select' | 'party' | 'playing';
+/** ui_layout_spec §3 entry flow: 'cover' (COVER_VIEW) -> 'library' (LIBRARY_VIEW) -> 'party' -> 'playing'. */
+export type Screen = 'cover' | 'library' | 'party' | 'playing';
+
+/** A save plus the cartridge it belongs to and its party badges (cover Continue and save picker). */
+export interface AllSave extends TitleSave {
+  cartridgeId: string;
+  cartridgeTitle: string;
+  shortTitle: string;
+  puppets: TitlePuppet[];
+}
 
 export interface GameState extends AdventureActions {
   play: PlayState;
@@ -78,7 +87,12 @@ export interface GameState extends AdventureActions {
 
   refreshCartridges(): void;
   selectCartridge(id: string): void;
+  /** Back to the library (story picker). Clears the open cartridge. */
   backToSelect(): void;
+  /** Back to the Taleverse cover. */
+  toCover(): void;
+  /** Every save of every working cartridge, newest first (ui_layout_spec COVER_VIEW Continue). */
+  listAllSaves(): AllSave[];
   setDefaultMathMode(mode: MathAssistMode): void;
   /** Title screen: saves (newest first) and puppets of a cartridge. Never changes screen or selection. */
   peekCartridge(id: string): TitlePeek;
@@ -180,7 +194,7 @@ export function createGameStore(
     return {
       ...adventure,
       play: emptyPlay(),
-      screen: 'select',
+      screen: 'cover',
       cartridges: registry.list(),
       cartridge: null,
       baseCartridge: null,
@@ -204,7 +218,37 @@ export function createGameStore(
         set({ cartridge: c, baseCartridge: c, travelers: findTravelers(c), expeditionSummary: null, slots: saves(c).listSlots(), drafts: [blankDraft(c)], screen: 'party', error: null, slot: null });
       },
 
-      backToSelect: () => set({ play: emptyPlay(), screen: 'select', cartridge: null, baseCartridge: null, travelers: [], expeditionSummary: null, drafts: [], slot: null, error: null }),
+      backToSelect: () => set({ play: emptyPlay(), screen: 'library', cartridge: null, baseCartridge: null, travelers: [], expeditionSummary: null, drafts: [], slot: null, error: null }),
+
+      toCover: () => set({ play: emptyPlay(), screen: 'cover', cartridge: null, baseCartridge: null, travelers: [], expeditionSummary: null, drafts: [], slot: null, error: null }),
+
+      listAllSaves() {
+        const out: AllSave[] = [];
+        for (const sum of registry.list()) {
+          if (!sum.ok) continue;
+          const c = registry.get(sum.id);
+          if (!c) continue;
+          const mgr = saves(c);
+          for (const e of mgr.listSlots()) {
+            let party: HeroInstance[] = [];
+            try {
+              const seed = mgr.peekExpeditionSeed(e.slotId);
+              const res = mgr.load(e.slotId, seed === null || !c.unchartedKit ? c : withExpedition(c, seed).cartridge);
+              if (res.ok) party = res.slot.party;
+            } catch { /* a damaged save still lists, without badges */ }
+            const humans = party.filter((h) => !h.isCompanion);
+            const shown = (humans.length > 0 ? humans : party).slice(0, PARTY_MAX);
+            out.push({
+              slotId: e.slotId, updatedAt: e.updatedAt, heroNames: e.heroNames, mode: e.mode,
+              chapterTitle: c.chapters.find((ch) => ch.id === c.scenes[e.currentSceneId]?.chapterId)?.title ?? null,
+              unchartedReady: unchartedUnlocked(c, { campaignCompleted: !!e.campaignCompleted }, get().unlockOverride),
+              cartridgeId: sum.id, cartridgeTitle: sum.title, shortTitle: sum.shortTitle,
+              puppets: shown.map((h) => ({ id: h.id, name: h.name, primary: h.visuals.primaryColorHex, secondary: h.visuals.secondaryColorHex, badge: badgeOf(h.name) })),
+            });
+          }
+        }
+        return out.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0));
+      },
 
       setDefaultMathMode(mode) { defaultMath = mode; set({ defaultMathMode: mode }); },
 
