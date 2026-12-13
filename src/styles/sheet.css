@@ -51,7 +51,7 @@
 .preset-card.traveler { border-style: dashed; }
 
 .sheet-full { display: grid; grid-template-columns: minmax(180px, 32%) minmax(0, 1fr); gap: clamp(12px, 3vw, 32px); }
-.sheet-preview { display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center; }
+.sheet-preview { position: sticky; top: 0; align-self: start; display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center; }
 .preview-puppet { height: clamp(180px, 42vh, 380px); display: flex; }
 .preview-puppet .puppet { height: 100%; }
 .preview-name { font-size: 1.3rem; overflow-wrap: anywhere; }
@@ -62,8 +62,8 @@
 .icon-btn { min-width: 64px; min-height: 64px; font-size: 1.5rem; }
 .chips { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .chips legend { font-weight: 700; padding: 0; margin-bottom: 6px; }
-.chip { min-height: 64px; padding: 0 18px; }
-.chip.on { background: var(--accent) !important; color: #fff !important; border-color: transparent !important; }
+.sheet-screen .chips .chip { min-height: 64px; padding: 0 18px; font-size: 1rem; border-radius: 12px; }
+.sheet-screen .chips .chip.on { background: var(--accent) !important; color: #fff !important; border-color: transparent !important; }
 .sheet-vitals { margin: 0; }
 .stats-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .badge { background: var(--accent); color: #fff; border-radius: 999px; padding: 6px 14px; font-weight: 700; }
@@ -84,6 +84,7 @@
 @media (max-width: 720px) {
   .sheet-full { grid-template-columns: 1fr; }
   .preview-puppet { height: clamp(120px, 22vh, 200px); }
+  .sheet-preview { position: static; }
   .stat-row { grid-template-columns: minmax(70px, 1fr) 64px 2.2ch 64px; }
   .stat-bar { display: none; }
   .sheet-foot { justify-content: stretch; }
