@@ -260,6 +260,12 @@
       "title": "Starbell Hero",
       "description": "Finished chapters 1 to 3.",
       "iconId": "sticker-hero"
+    },
+    {
+      "id": "st-realm",
+      "title": "Realm Explorer",
+      "description": "Beat a Realm Guardian in the Uncharted lands.",
+      "iconId": "sticker-realm"
     }
   ]
 }

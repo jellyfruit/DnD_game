@@ -14,7 +14,7 @@ const make = (seed = 1) => {
 describe('game store: selector and party builder', () => {
   it('lists the discovered cartridges', () => {
     const { store } = make();
-    expect(store.getState().cartridges.map((c) => [c.id, c.ok])).toEqual([['demo-trial', true], ['fantasy-starbell', true], ['stage-trial', true]]);
+    expect(store.getState().cartridges.map((c) => [c.id, c.ok])).toEqual([['demo-trial', true], ['detective-clocktower', true], ['fantasy-starbell', true], ['stage-trial', true]]);
   });
 
   it('selecting a cartridge opens the builder with one random hero', () => {

@@ -16,7 +16,7 @@ function HeroCard({ store, cartridge, draft, index, canRemove }: {
   const { theme, stats } = cartridge.manifest;
   const origin = cartridge.origins.find((o) => o.id === draft.originId)!;
   const role = cartridge.roles.find((r) => r.id === draft.roleId)!;
-  const base = baselineStats(origin, role);
+  const base = draft.traveler ? draft.traveler.hero.baseStats : baselineStats(origin, role);
   const left = bonusPointsLeft(draft.bonusAllocated);
   return (
     <section className="hero-card">
@@ -25,6 +25,12 @@ function HeroCard({ store, cartridge, draft, index, canRemove }: {
         {canRemove && <button onClick={() => s.removeDraft(draft.id)}>{t.removeHero}</button>}
       </header>
 
+      {draft.traveler && (
+        <p className="muted" data-testid="traveler-badge">
+          {t.traveler} {t.from} {draft.traveler.fromTitle} · {t.lvl} {draft.traveler.hero.level} · {draft.traveler.hero.xp} XP. {t.statsKept}
+          {draft.traveler.souvenirs.length > 0 && <> {t.souvenirs}: {draft.traveler.souvenirs.map((x) => x.title).join(', ')}</>}
+        </p>
+      )}
       <div className="row">
         <label>{t.presets}
           <select value="" onChange={(e) => e.target.value && s.applyPreset(draft.id, e.target.value)}>
@@ -62,7 +68,7 @@ function HeroCard({ store, cartridge, draft, index, canRemove }: {
         <input value={draft.quirk} maxLength={60} onFocus={scrollIntoView} onChange={(e) => s.patchDraft(draft.id, { quirk: e.target.value })} />
       </label>
 
-      <h3>{t.bonusPoints}: {left} {t.left}</h3>
+      <h3>{draft.traveler ? t.statsKept : `${t.bonusPoints}: ${left} ${t.left}`}</h3>
       <ul className="stats">
         {STAT_KEYS.map((k) => {
           const bonus = draft.bonusAllocated[k];
@@ -70,10 +76,10 @@ function HeroCard({ store, cartridge, draft, index, canRemove }: {
           return (
             <li key={k} style={{ borderColor: def.colorHex }}>
               <span className="stat-name">{def.label} <small>{def.shortCode}</small></span>
-              <button aria-label={`${t.minus}: ${def.label}`} disabled={!canRemoveBonus(draft.bonusAllocated, k)}
+              <button aria-label={`${t.minus}: ${def.label}`} disabled={!!draft.traveler || !canRemoveBonus(draft.bonusAllocated, k)}
                 onClick={() => s.adjustDraftBonus(draft.id, k, -1)}>−</button>
-              <strong className="stat-value">{base[k] + bonus}</strong>
-              <button aria-label={`${t.plus}: ${def.label}`} disabled={!canAddBonus(base, draft.bonusAllocated, k)}
+              <strong className="stat-value">{base[k] + (draft.traveler ? draft.traveler.hero.bonusAllocated[k] : bonus)}</strong>
+              <button aria-label={`${t.plus}: ${def.label}`} disabled={!!draft.traveler || !canAddBonus(base, draft.bonusAllocated, k)}
                 onClick={() => s.adjustDraftBonus(draft.id, k, 1)}>+</button>
             </li>
           );
@@ -95,7 +101,10 @@ export function PartyBuilder({ store }: { store: GameStore }) {
   const slots = useGame(store, (s) => s.slots);
   const companions = useGame(store, (s) => s.companionCount);
   const error = useGame(store, (s) => s.error);
+  const travelers = useGame(store, (s) => s.travelers);
+  useGame(store, (s) => s.unlockOverride);
   const s = store.getState();
+  const canUncharted = !!cartridge.unchartedKit && (s.unlockOverride || slots.some((e) => e.campaignCompleted));
 
   return (
     <main className="screen">
@@ -112,7 +121,23 @@ export function PartyBuilder({ store }: { store: GameStore }) {
               <li key={e.slotId}>
                 <span>{e.heroNames.join(', ')}</span>
                 <button className="primary" onClick={() => s.continueSlot(e.slotId)}>{t.continue}</button>
+                {s.canStartUncharted(e.slotId) && e.mode !== 'uncharted' && <button onClick={() => s.startUncharted(e.slotId)} data-testid={`uncharted-${e.slotId}`}>🧭 {t.uncharted}</button>}
                 <button onClick={() => s.deleteSlot(e.slotId)}>{t.delete}</button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {travelers.length > 0 && (
+        <section className="saved" data-testid="travelers">
+          <h2>{t.travelers}</h2>
+          <p className="muted">{t.travelersHint}</p>
+          <ul>
+            {travelers.map((tr) => (
+              <li key={tr.key}>
+                <span>{tr.hero.name} · {t.lvl} {tr.hero.level} · {tr.fromTitle}</span>
+                <button onClick={() => s.addTraveler(tr.key)} disabled={drafts.length >= PARTY_MAX || drafts.some((d) => d.traveler?.key === tr.key)} data-testid={`bring-${tr.key}`}>{t.bringTraveler}</button>
               </li>
             ))}
           </ul>
@@ -135,6 +160,7 @@ export function PartyBuilder({ store }: { store: GameStore }) {
             ))}
           </div>
         )}
+        {canUncharted && <button onClick={s.startUnchartedFresh} title={t.unchartedHint} data-testid="uncharted-fresh">🧭 {t.unchartedFresh}</button>}
         <button className="primary big" onClick={s.startAdventure}>{t.startAdventure}</button>
         {error && <span className="warn">{error}</span>}
       </footer>

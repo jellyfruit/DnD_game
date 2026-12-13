@@ -187,5 +187,63 @@
         "maxHp": 1
       }
     ]
+  },
+  {
+    "id": "realm-gloomwing",
+    "name": "Gloomwing the Shadow Moth",
+    "kind": "enemy",
+    "visualId": "entity-gloomwing",
+    "maxVitality": 4,
+    "mood": "mysterious",
+    "description": "A huge moth whose dusty wings drink up the light. She only wants somewhere bright to land.",
+    "shieldLayers": [
+      {
+        "id": "cloak",
+        "name": "Dark Cloak",
+        "counterStats": [
+          "sense",
+          "logic"
+        ],
+        "maxHp": 1
+      },
+      {
+        "id": "dust",
+        "name": "Dusty Wings",
+        "counterStats": [
+          "might",
+          "agility"
+        ],
+        "maxHp": 1
+      }
+    ]
+  },
+  {
+    "id": "realm-grumble",
+    "name": "Grumble the Rock Giant",
+    "kind": "enemy",
+    "visualId": "entity-grumble",
+    "maxVitality": 4,
+    "mood": "wary",
+    "description": "A mossy giant who is cross because nobody ever visits. His belly grumbles louder than his voice.",
+    "shieldLayers": [
+      {
+        "id": "moss",
+        "name": "Mossy Coat",
+        "counterStats": [
+          "agility",
+          "charm"
+        ],
+        "maxHp": 1
+      },
+      {
+        "id": "belly",
+        "name": "Stony Belly",
+        "counterStats": [
+          "might",
+          "grit"
+        ],
+        "maxHp": 1
+      }
+    ]
   }
 ]

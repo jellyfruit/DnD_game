@@ -190,7 +190,7 @@ export function migrateSaveSlot(
       tilesFlipped: Math.max(0, num(run.tilesFlipped, 0)),
     };
     const active = Array.isArray(raw.activeModifiers) ? raw.activeModifiers : [];
-    slot.activeModifiers = cartridge.worldModifiers.filter((m) => active.some((x) => isObj(x) && x.id === m.id));
+    slot.activeModifiers = active.flatMap((x) => (isObj(x) ? cartridge.worldModifiers.filter((m) => m.id === x.id) : []));
   } else if (mode === 'uncharted') {
     slot.mode = 'campaign';
     slot.unbankedLoot = [];
