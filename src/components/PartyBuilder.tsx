@@ -1,10 +1,12 @@
-import { useState, type CSSProperties } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { STAT_KEYS } from '../engine/diceEngine';
 import { PARTY_MAX, baselineStats, bonusPointsLeft, canAddBonus, canRemoveBonus } from '../engine/heroBuilder';
 import type { GameStore, HeroDraft, Traveler } from '../store/gameStore';
 import { useGame } from '../store/gameStore';
 import { t } from '../ui-text/en';
 import type { StoryCartridge } from '../types/engine';
+import { createAssetResolver, type AssetResolver } from '../engine/moduleLoader';
+import { assetUrlsFor } from '../modules';
 import { Puppet } from './stage/Puppet';
 import '../styles/sheet.css';
 
@@ -70,84 +72,93 @@ function PresetStep({ store, cartridge, draft, onCustomize, travelers, drafts }:
   );
 }
 
+/** Icon from the cartridge asset resolver; falls back to the label's first letter in a coloured circle. */
+function IconOrLetter({ resolver, iconId, label, color }: { resolver: AssetResolver; iconId: string; label: string; color?: string }) {
+  const img = resolver.image(iconId);
+  if (img.kind === 'image') return <img className="gem-icon" src={img.url} alt="" aria-hidden />;
+  return <span className="gem-icon letter" style={color ? ({ '--ic': color } as CSSProperties) : undefined} aria-hidden>{label.trim().charAt(0).toUpperCase()}</span>;
+}
+
 function SheetStep({ store, cartridge, draft, onPresets }: { store: GameStore; cartridge: StoryCartridge; draft: HeroDraft; onPresets(): void }) {
   const s = store.getState();
   const { theme, stats } = cartridge.manifest;
+  const resolver = useMemo(() => createAssetResolver(assetUrlsFor(cartridge.manifest.id)), [cartridge]);
   const origin = cartridge.origins.find((o) => o.id === draft.originId)!;
   const role = cartridge.roles.find((r) => r.id === draft.roleId)!;
   const base = draft.traveler ? draft.traveler.hero.baseStats : baselineStats(origin, role);
   const left = bonusPointsLeft(draft.bonusAllocated);
   return (
-    <section className="sheet-step sheet-full" aria-label={t.hero}>
-      <div className="sheet-preview" aria-label={t.heroPreview}>
-        <div className="preview-puppet"><DraftPuppet cartridge={cartridge} draft={draft} /></div>
-        <strong className="preview-name">{draft.name}</strong>
-        <span className="preview-sub">{origin.name} · {role.name}</span>
+    <section className="sheet-full" aria-label={t.hero}>
+      <div className="hero-card" aria-label={t.heroPreview}>
+        <button className="link-btn" onClick={onPresets}>← {t.presets}</button>
+        <div className="hero-puppet"><DraftPuppet cartridge={cartridge} draft={draft} /></div>
+        <div className="hero-name-row">
+          <input className="hero-name" aria-label={t.name} value={draft.name} maxLength={20} enterKeyHint="done" onFocus={scrollIntoView}
+            onChange={(e) => s.patchDraft(draft.id, { name: e.target.value })} />
+          <button className="icon-btn" aria-label={t.randomName} title={t.randomName} onClick={() => s.rerollName(draft.id)}>🎲</button>
+          <button className="icon-btn" aria-label={t.randomize} title={t.randomize} onClick={() => s.randomizeDraft(draft.id)}>🔀</button>
+        </div>
+        <span className="hero-sub">{origin.name} · {role.name}</span>
+        <div className="hero-badges">
+          <span className="hero-badge heart"><b>{role.baseVitality}</b></span>
+          <span className="hero-badge star"><b>{role.baseFocusPool}</b></span>
+          <small>{theme.vitalityLabel}</small>
+          <small>{theme.focusPoolLabel}</small>
+        </div>
+        <input className="hero-quirk" aria-label={t.quirk} value={draft.quirk} maxLength={60} onFocus={scrollIntoView} onChange={(e) => s.patchDraft(draft.id, { quirk: e.target.value })} />
       </div>
 
-      <div className="sheet-fields">
-        <button className="link-btn" onClick={onPresets}>← {t.presets}</button>
+      <div className="sheet-panel">
         {draft.traveler && (
           <p className="sheet-hint" data-testid="traveler-badge">
             {t.traveler} {t.from} {draft.traveler.fromTitle} · {t.lvl} {draft.traveler.hero.level} · {draft.traveler.hero.xp} XP. {t.statsKept}
             {draft.traveler.souvenirs.length > 0 && <> {t.souvenirs}: {draft.traveler.souvenirs.map((x) => x.title).join(', ')}</>}
           </p>
         )}
-        <div className="field-row">
-          <label className="grow">{t.name}
-            <input value={draft.name} maxLength={20} enterKeyHint="done" onFocus={scrollIntoView}
-              onChange={(e) => s.patchDraft(draft.id, { name: e.target.value })} />
-          </label>
-          <button className="icon-btn" aria-label={t.randomName} title={t.randomName} onClick={() => s.rerollName(draft.id)}>🎲</button>
-          <button className="icon-btn" aria-label={t.randomize} title={t.randomize} onClick={() => s.randomizeDraft(draft.id)}>🔀</button>
-        </div>
-
         <fieldset className="chips"><legend>{theme.originLabel}</legend>
           {cartridge.origins.map((o) => (
-            <button key={o.id} className={`chip${o.id === draft.originId ? ' on' : ''}`} aria-pressed={o.id === draft.originId}
-              onClick={() => s.patchDraft(draft.id, { originId: o.id })}>{o.name}</button>
+            <button key={o.id} className={`pick-chip${o.id === draft.originId ? ' on' : ''}`} aria-pressed={o.id === draft.originId}
+              onClick={() => s.patchDraft(draft.id, { originId: o.id })}><IconOrLetter resolver={resolver} iconId={o.iconId} label={o.name} />{o.name}</button>
           ))}
         </fieldset>
         <fieldset className="chips"><legend>{theme.roleLabel}</legend>
           {cartridge.roles.map((r) => (
-            <button key={r.id} className={`chip${r.id === draft.roleId ? ' on' : ''}`} aria-pressed={r.id === draft.roleId}
-              onClick={() => s.patchDraft(draft.id, { roleId: r.id })}>{r.name}</button>
+            <button key={r.id} className={`pick-chip${r.id === draft.roleId ? ' on' : ''}`} aria-pressed={r.id === draft.roleId}
+              onClick={() => s.patchDraft(draft.id, { roleId: r.id })}><IconOrLetter resolver={resolver} iconId={r.iconId} label={r.name} />{r.name}</button>
           ))}
         </fieldset>
-        <p className="sheet-hint">{origin.summary} {role.summary}</p>
-        <p className="sheet-vitals">{theme.vitalityLabel} <b>{role.baseVitality}</b> · {theme.focusPoolLabel} <b>{role.baseFocusPool}</b></p>
-
-        <label>{t.quirk}
-          <input value={draft.quirk} maxLength={60} onFocus={scrollIntoView} onChange={(e) => s.patchDraft(draft.id, { quirk: e.target.value })} />
-        </label>
 
         <div className="stats-head">
           <h3>{draft.traveler ? t.statsKept : t.bonusPoints}</h3>
           {!draft.traveler && <span className="badge" data-testid="bonus-left">{left} {t.left}</span>}
+          <div className="field-row math-row" role="group" aria-label={t.mathMode}>
+          <span>{t.mathMode}</span>
+          <button className={`chip${draft.mathMode === 'math_quiz' ? ' on' : ''}`} onClick={() => s.patchDraft(draft.id, { mathMode: 'math_quiz' })}>{t.mathQuiz}</button>
+          <button className={`chip${draft.mathMode === 'auto_calc' ? ' on' : ''}`} onClick={() => s.patchDraft(draft.id, { mathMode: 'auto_calc' })}>{t.autoCalc}</button>
         </div>
-        <ul className="sheet-stats">
+        </div>
+        <ul className="gem-grid">
           {STAT_KEYS.map((k) => {
             const def = stats[k];
             const value = base[k] + (draft.traveler ? draft.traveler.hero.bonusAllocated[k] : draft.bonusAllocated[k]);
+            const noMinus = !!draft.traveler || !canRemoveBonus(draft.bonusAllocated, k);
+            const noPlus = !!draft.traveler || !canAddBonus(base, draft.bonusAllocated, k);
             return (
-              <li key={k} className="stat-row" style={{ '--stat': def.colorHex, '--pct': `${Math.min(100, (value / 18) * 100)}%` } as CSSProperties}>
-                <span className="stat-name">{def.label} <small>{def.shortCode}</small></span>
-                <span className="stat-bar" aria-hidden><i /></span>
-                <button className="step-btn" aria-label={`${t.minus}: ${def.label}`} disabled={!!draft.traveler || !canRemoveBonus(draft.bonusAllocated, k)}
+              <li key={k} className="gem" style={{ '--stat': def.colorHex } as CSSProperties}>
+                <span className="gem-head">
+                  <IconOrLetter resolver={resolver} iconId={def.iconId} label={def.label} color={def.colorHex} />
+                  <span className="gem-label">{def.label}</span>
+                </span>
+                <button className={`gem-btn${noMinus ? ' off' : ''}`} aria-label={`${t.minus}: ${def.label}`} disabled={noMinus}
                   onClick={() => s.adjustDraftBonus(draft.id, k, -1)}>−</button>
-                <strong className="stat-value">{value}</strong>
-                <button className="step-btn" aria-label={`${t.plus}: ${def.label}`} disabled={!!draft.traveler || !canAddBonus(base, draft.bonusAllocated, k)}
+                <strong className="gem-value">{value}</strong>
+                <button className={`gem-btn${noPlus ? ' off' : ''}`} aria-label={`${t.plus}: ${def.label}`} disabled={noPlus}
                   onClick={() => s.adjustDraftBonus(draft.id, k, 1)}>+</button>
               </li>
             );
           })}
         </ul>
 
-        <div className="field-row" role="group" aria-label={t.mathMode}>
-          <span>{t.mathMode}</span>
-          <button className={`chip${draft.mathMode === 'math_quiz' ? ' on' : ''}`} onClick={() => s.patchDraft(draft.id, { mathMode: 'math_quiz' })}>{t.mathQuiz}</button>
-          <button className={`chip${draft.mathMode === 'auto_calc' ? ' on' : ''}`} onClick={() => s.patchDraft(draft.id, { mathMode: 'auto_calc' })}>{t.autoCalc}</button>
-        </div>
       </div>
     </section>
   );
@@ -170,7 +181,7 @@ export function PartyBuilder({ store }: { store: GameStore }) {
   const active = drafts.find((d) => d.id === activeId) ?? drafts[drafts.length - 1] ?? drafts[0];
   // Travelers carry fixed stats, so they open straight on the sheet.
   const isCustom = !!active && (custom[active.id] || !!active.traveler);
-  const style = { '--paper': theme.parchmentTintHex, '--accent': theme.accentColorHex, '--second': theme.secondaryColorHex } as CSSProperties;
+  const style = { '--paper': theme.parchmentTintHex, '--accent': theme.accentColorHex, '--second': theme.secondaryColorHex, '--paper-tint': theme.parchmentTintHex } as CSSProperties;
 
   const addHero = () => { s.addDraft(); setActiveId(null); setArmed(null); };
   const removeHero = (id: string) => {
@@ -204,7 +215,7 @@ export function PartyBuilder({ store }: { store: GameStore }) {
       </div>
 
       <div className="sheet-body">
-        <div className="sheet-paper">
+        <div className={`sheet-paper${isCustom ? ' bare' : ''}`}>
           {active && (isCustom
             ? <SheetStep key={active.id} store={store} cartridge={cartridge} draft={active} onPresets={() => setCustom({ ...custom, [active.id]: false })} />
             : <PresetStep key={active.id} store={store} cartridge={cartridge} draft={active} travelers={travelers} drafts={drafts}
