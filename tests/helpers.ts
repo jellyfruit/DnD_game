@@ -26,14 +26,14 @@ export function starbellCartridge(): StoryCartridge {
 }
 
 /**
- * A kid tapping the glowing tile that gets closest to the next story tile (path tiles in between are flipped on the way).
- * Returns null when nothing glows.
+ * A kid tapping the glowing tile that is closest to where the hidden story beat feels to be. The bot cheats only by knowing
+ * the anchor; the fallback flips make sure it never needs more than a few taps. Returns null when nothing glows.
  */
 export function nextTileToFlip(cart: StoryCartridge, map: TileBoardSave): string | null {
   const board = cart.tileBoards.find((b) => b.id === map.boardId)!;
-  const target = board.tiles.find((t) => map.tileStatus[t.id] !== 'cleared' && t.kind !== 'start') ?? board.tiles[0];
-  const open = cellsOf(board).filter((c) => map.tileStatus[c.id] === 'available');
+  const open = cellsOf(board, map).filter((c) => map.tileStatus[c.id] === 'available');
   if (open.length === 0) return null;
-  const dist = (c: { row: number; col: number }) => Math.abs(c.row - target.row) + Math.abs(c.col - target.col);
+  const goal = map.anchor ?? open[0];
+  const dist = (c: { row: number; col: number }) => Math.abs(c.row - goal.row) + Math.abs(c.col - goal.col);
   return open.sort((a, b) => dist(a) - dist(b))[0].id;
 }

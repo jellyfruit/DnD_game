@@ -6,7 +6,7 @@
 
 ### **9.1 Single Map Component (`TileBoard`)**
 
-* Renders a fog-shrouded grid (`cols × rows`, default **6 × 4**) of face-down tiles around a revealed `start` tile.
+* Renders a fog-shrouded grid (`cols × rows`, default **7 × 5**) of face-down tiles; the party starts on the center cell and only adjacent cells are drawn (DESIGN §14.7).
 * Only tiles **orthogonally adjacent** to an already `cleared` tile become `available` (glowing) to flip next, creating a step-by-step path-carving feel. No diagonals, no per-tile doorways (v1 of this mode).
 * Tile states: `locked` | `available` | `revealed` | `cleared`. A `revealed` tile is one the party entered but has not finished (reload resumes there).
 * Face-down tiles show a subtle back pattern (`backHintIconKey`) so kids and the Storyteller can guess what lies ahead.
@@ -16,7 +16,7 @@
 ### **9.2 Two Board Generation Modes (driven by cartridge data)**
 
 * **`campaign` (Story-Guided Layout):** tiles are placed at fixed `(row, col)` coordinates defined in `campaign.json` `tileBoards[]`, preserving narrative pacing, camp checkpoints and chapter boss progression. Shared expedition resource cost per flip is optional (`flipCost`, **0 by default** in story chapters).
-  * **Story order gate:** a story tile may list `requires` (tile ids). It stays sealed (lock badge on its back, not flippable) until every required tile is `cleared`, even if a neighbour is cleared. The boss tile requires the last story tile; the camp tile requires the boss.
+  * **Story order:** campaign story tiles have no `row/col`; `tiles` array order is the story order. Each beat hides on a seeded unflipped cell 2–3 steps away (fallback after `storyFallbackFlips`, default 4). No lock badges; `requires` is no longer used.
   * **Path tiles:** every grid cell not listed in the layout is a **path tile**. Flipping it draws one **path event** (§9.4) from the cartridge deck, then the tile is `cleared`.
 * **`expedition` (Procedural Deck Shuffle):** tiles are drawn and shuffled from a weighted tile pool in `uncharted.json` with biome/world modifiers, shared resource cost per flip (**1** unit), connected-terrain region bonuses, and clue-gated boss tiles (`requiredClues`). Rules as in §5.3 and docs/design/13-phase4-uncharted.md.
 * Mode only sets defaults: a hand-placed `campaign` board may still set `flipCost`, `requiredClues` and `terrainTag` if a chapter wants them.
@@ -53,8 +53,8 @@ export type TileKind =
 export interface TileDefinition {
   id: string;
   kind: TileKind;
-  row: number;
-  col: number;
+  row?: number;                   // omit for campaign story tiles (placed at run time)
+  col?: number;
   title: string;
   storytellerHook: string;        // Read aloud in the preview banner
   recommendedStats: UniversalStatKey[]; // Up to 2 circular icon hints
@@ -63,7 +63,6 @@ export interface TileDefinition {
   targetEncounterId?: string;     // Entry scene id
   campId?: string;                // isHubCheckpoint scene when kind === 'camp_hub'
   revisitable?: boolean;
-  requires?: string[];            // campaign: sealed until these tiles are cleared
   terrainTag?: string;            // Region completion bonus
   grantsObjectiveClue?: boolean;  // Counts toward unlocking the boss tile
 }
@@ -84,8 +83,8 @@ export interface TileBoardDefinition {
   id: string;
   mode: TileBoardMode;
   title: string;
-  rows?: number;                  // default 4
-  cols?: number;                  // default 6
+  rows?: number;                  // default 5
+  cols?: number;                  // default 7
   startTileId: string;
   tiles: TileDefinition[];        // campaign: story tiles only; other cells are path tiles
   flipCost?: number;              // campaign default 0, expedition default 1

@@ -286,6 +286,12 @@ export function createAdventureActions(
       const wasGuardian = !!c.slot.expedition && !!c.slot.map && boardById(c.cartridge, c.slot.map.boardId)?.tiles.find((n) => n.id === c.slot.map!.partyCurrentTileId)?.kind === 'boss';
       const fin = finishCurrentTile(c.cartridge, c.slot);
       if (wasGuardian) return finishExpedition(fin.slot, 'victory');
+      // DESIGN §14.7: a finished boss turns into the camp, and the party walks straight into it.
+      if (fin.enterSceneId) {
+        persist(dropPathSceneRecords(fin.slot));
+        set({ slot: dropPathSceneRecords(fin.slot), cartridge: withoutPathScenes(c.cartridge) });
+        return actions.beginScene(fin.enterSceneId);
+      }
       const slot: SaveSlotState = { ...dropPathSceneRecords(fin.slot), view: 'map' };
       persist(slot);
       const events: StageEvent[] = fin.newRegionIds.length ? [{ kind: 'sfx', name: 'win' }] : [{ kind: 'sfx', name: 'tap' }];
@@ -328,9 +334,13 @@ export function createAdventureActions(
       persist(next);
       const sceneId = res.sceneId;
       if (!sceneId) {
+        if (fin?.enterSceneId) {
+          set({ slot: next, selectedTileId: null, pathBanner: null, travelingTo: null });
+          return actions.beginScene(fin.enterSceneId);
+        }
         const ev = res.pathEvent;
         const banner: PathBanner | null = ev
-          ? { tileId, kind: ev.kind, iconKey: ev.iconKey, direction: res.direction, text: ev.text.replace('{direction}', res.direction ? dirLabel(nextCartridge, res.direction) : '') }
+          ? { tileId, kind: ev.kind, iconKey: ev.iconKey, direction: res.direction, text: (res.near && ev.nearText ? ev.nearText : ev.text).replace('{direction}', res.direction ? dirLabel(nextCartridge, res.direction) : '') }
           : null;
         return set({ slot: next, selectedTileId: null, pathBanner: banner, travelingTo: null, play: emit(base.play, [{ kind: 'sfx', name: fin?.newRegionIds.length ? 'win' : 'tap' }]) });
       }

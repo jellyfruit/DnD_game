@@ -302,17 +302,16 @@ export type TileKind =
 export interface TileDefinition {
   id: string;
   kind: TileKind;
-  row: number;
-  col: number;
+  row?: number;                   // fixed position; campaign story tiles leave it out (DESIGN §14.7)
+  col?: number;
   title: string;
-  storytellerHook: string;        // Read aloud in the preview banner
+  storytellerHook: string;        // Read aloud once the tile is flipped
   recommendedStats: UniversalStatKey[]; // Up to 2 circular icon hints
   iconKey: string;
   backHintIconKey?: string;       // Subtle clue on the face-down back
   targetEncounterId?: string;     // Entry scene id
   campId?: string;                // isHubCheckpoint scene when kind === 'camp_hub'
   revisitable?: boolean;
-  requires?: string[];            // campaign: sealed until these tiles are cleared
   terrainTag?: string;            // Region completion bonus
   grantsObjectiveClue?: boolean;  // Counts toward unlocking the boss tile
 }
@@ -333,10 +332,10 @@ export interface TileBoardDefinition {
   id: string;
   mode: TileBoardMode;
   title: string;
-  rows?: number;                  // default 4
-  cols?: number;                  // default 6
+  rows?: number;                  // default 5
+  cols?: number;                  // default 7
   startTileId: string;
-  tiles: TileDefinition[];        // campaign: story tiles only; other cells are path tiles
+  tiles: TileDefinition[];        // campaign: start, story beats in order, boss, camp (no row/col); expedition: every tile placed
   flipCost?: number;              // campaign default 0, expedition default 1
   requiredClues?: number;         // boss seal by objective clues (expedition)
   pathHook?: string;              // banner hook for face-down path tiles
@@ -435,10 +434,17 @@ export interface ItemDefinition {
   tags?: string[];
 }
 
-/** DESIGN §14.3: board-level extras for path tiles (section A's TileBoardDefinition stays untouched). */
+/** DESIGN §14.7: board-level extras for the fog board (section A's TileBoardDefinition stays untouched). */
 export interface TileBoardDefinition {
-  /** Icon drawn on the back of path tiles. */
-  pathBackIconKey?: string;
+  /** Icon drawn on every face-down tile of a campaign board (they all look the same). */
+  tileBackIconKey?: string;
+  /** Path flips since the last story beat after which the next flip is the next beat. Default 4. */
+  storyFallbackFlips?: number;
+}
+
+/** DESIGN §14.7: a hint uses this text instead of `text` when the hidden story tile is right next door. May contain {direction}. */
+export interface PathEventSpec {
+  nearText?: string;
 }
 
 /** DESIGN §14.3: manifest.theme may override the four direction words used in hint events. */
@@ -449,7 +455,7 @@ export interface CartridgeThemeConfig {
 /** DESIGN §14.4: the part of TileBoardState that is saved (the definition is found again by boardId). */
 export interface TileBoardSave {
   boardId: string;
-  /** Status of every cell: story tiles by their id, path tiles by `p-r<row>c<col>`. */
+  /** Status by cell id: placed tiles by their id, path cells by `p-r<row>c<col>`. A cell that is not listed is locked (dark). */
   tileStatus: Record<string, TileStatus>;
   partyCurrentTileId: string;
   objectiveCluesFound: number;
@@ -459,6 +465,12 @@ export interface TileBoardSave {
   pathEvents: Record<string, string>;
   /** Path tiles whose "look closer" search was already offered. */
   searched: string[];
+  /** DESIGN §14.7: where each campaign tile without a fixed position ended up (the start sits in the center). */
+  placed: Record<string, { row: number; col: number }>;
+  /** The hidden spot of the next story beat. Never shown. Absent when no beat is left. */
+  anchor?: { tileId: string; row: number; col: number };
+  /** Path tiles flipped since the anchor was set; at `storyFallbackFlips` the next flip becomes the beat. */
+  flipsSinceAnchor: number;
 }
 
 /** DESIGN §12.1: runtime state handed to the TileBoard component. */

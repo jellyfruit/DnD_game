@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import {
-  cellsOf, colsOf, flipCostOf, isSelectable, regionBonusOf, requiredCluesOf, rowsOf, sealOf, terrainRegions, tileById,
+  cellsOf, colsOf, flipCostOf, isSelectable, regionBonusOf, requiredCluesOf, rowsOf, sealOf, terrainRegions,
   type Cell, type Direction,
 } from '../../engine/mapEngine';
 import { placeholderColor, type AssetResolver } from '../../engine/moduleLoader';
 import type {
-  CartridgeManifest, CartridgeThemeConfig, HeroInstance, PathEventSpec, TileBoardSave, TileBoardState, TileDefinition, TileKind, TileStatus,
+  CartridgeManifest, CartridgeThemeConfig, HeroInstance, PathEventSpec, TileBoardSave, TileBoardState, TileKind, TileStatus,
   UniversalStatKey,
 } from '../../types/engine';
 import { t } from '../../ui-text/en';
@@ -62,8 +62,8 @@ export function TileBoard(props: TileBoardProps) {
   const board = bs.definition;
   const rows = rowsOf(board);
   const cols = colsOf(board);
-  const cells = useMemo(() => cellsOf(board), [board]);
   const save: TileBoardSave = useMemo(() => ({ ...bs, boardId: board.id }), [bs, board.id]);
+  const cells = useMemo(() => cellsOf(board, save), [board, save]);
   const selectedCell = selectedTileId ? cells.find((c) => c.id === selectedTileId) : undefined;
   const needClues = requiredCluesOf(board);
   const eventById = useMemo(() => new Map((props.pathEvents ?? []).map((e) => [e.id, e])), [props.pathEvents]);
@@ -113,12 +113,15 @@ export function TileBoard(props: TileBoardProps) {
             const pickable = isSelectable(board, save, c.id);
             const open = pickable && !props.busy;
             const seal = c.tile && status === 'locked' ? sealOf(board, save, c.tile) : null;
+            // DESIGN §14.7: fog. Only tiles already visited, and the cells next to them, are drawn; everything else stays dark.
+            if (status === 'locked' && !pickable) return <div key={c.id} className="mb-cell fog" style={{ gridRow: c.row + 1, gridColumn: c.col + 1 }} aria-hidden />;
             const ev = c.tile ? undefined : eventById.get(bs.pathEvents[c.id] ?? '');
             return (
               <TileCard
-                key={c.id} cell={c} status={status} assets={assets} stats={stats} theme={theme} selected={selectedTileId === c.id}
-                pickable={open} sealed={!!seal} missing={seal?.cluesMissing ?? 0} here={c.id === bs.partyCurrentTileId}
-                wave={celebrating.get(c.id)} pathIconKey={ev?.iconKey ?? board.pathBackIconKey}
+                key={c.id} cell={c} status={status} assets={assets} theme={theme} selected={selectedTileId === c.id}
+                pickable={open} sealed={!!seal} missing={seal?.cluesMissing ?? 0} wave={celebrating.get(c.id)}
+                backIconKey={board.mode === 'expedition' ? c.tile?.backHintIconKey : board.tileBackIconKey}
+                faceIconKey={ev?.iconKey ?? board.tileBackIconKey}
                 onTap={() => open && props.onSelectTile(c.id)}
               />
             );
@@ -134,7 +137,6 @@ export function TileBoard(props: TileBoardProps) {
         {selectedCell ? (
           <Banner
             cell={selectedCell} board={board} save={save} stats={stats} assets={assets} supply={props.expeditionResource}
-            sealed={!!selectedCell.tile && (bs.tileStatus[selectedCell.id] ?? 'locked') === 'locked'}
             busy={!!props.busy} onGo={() => props.onConfirmFlip(selectedCell.id)}
           />
         ) : props.pathBanner ? (
@@ -195,28 +197,18 @@ interface TileViewProps {
   cell: Cell;
   status: TileStatus;
   assets: AssetResolver;
-  stats: TileBoardProps['stats'];
   theme: CartridgeThemeConfig;
   selected: boolean;
   pickable: boolean;
-  /** Story tile locked by `requires` or the boss clue gate. */
+  /** A boss tile still waiting for objective clues. */
   sealed: boolean;
   missing: number;
-  here: boolean;
   wave?: number;
-  /** Path tile: icon for the back (cartridge) or the front (the drawn event's icon). */
-  pathIconKey?: string;
+  /** Icon on a face-down tile: the same on every campaign tile, a terrain hint in an expedition. */
+  backIconKey?: string;
+  /** Icon on a path tile once flipped (the drawn event's icon). */
+  faceIconKey?: string;
   onTap: () => void;
-}
-
-/** Up to two small badges: what kind of place it is, then the stat that fits best (DESIGN §12.5). */
-function Badges({ tile, stats, assets }: { tile: TileDefinition; stats: TileBoardProps['stats']; assets: AssetResolver }) {
-  return (
-    <span className="mb-badges">
-      <span className="mb-kind" title={tile.kind}>{KIND_GLYPH[tile.kind]}</span>
-      {tile.recommendedStats[0] && <StatChip stat={tile.recommendedStats[0]} stats={stats} assets={assets} />}
-    </span>
-  );
 }
 
 function TileCard(p: TileViewProps) {
@@ -231,21 +223,19 @@ function TileCard(p: TileViewProps) {
         style={{ '--terrain': terrain, '--wave': `${(p.wave ?? 0) * 140}ms` } as CSSProperties}
         onClick={p.onTap}
         aria-disabled={!p.pickable}
-        aria-label={faceUp ? (tile?.title ?? t.pathTitle) : (tile?.terrainTag ?? '').trim() || t.flipTile}
+        aria-label={faceUp ? (tile?.title ?? t.pathTitle) : t.flipTile}
         data-testid={`tile-${cell.id}`}
         data-status={status}
       >
         <span className="mb-flip">
-          <span className={`mb-face back ${tile ? '' : 'path'}`}>
+          <span className="mb-face back">
             <span className="mb-hint-icon" style={{ background: terrain }}>
-              <TileArt iconKey={tile ? tile.backHintIconKey : p.pathIconKey} fallback={tile ? (tile.terrainTag ?? '?').slice(0, 1).toUpperCase() : '·'} assets={p.assets} />
+              <TileArt iconKey={p.backIconKey} fallback={tile?.terrainTag ? tile.terrainTag.slice(0, 1).toUpperCase() : '?'} assets={p.assets} />
             </span>
-            {p.sealed && <span className="mb-lock" aria-hidden>🔒</span>}
             {p.sealed && p.missing > 0 && <span className="mb-seal">{t.sealed} · {t.cluesMissing(p.missing)}</span>}
-            {tile && p.pickable && !p.sealed && <Badges tile={tile} stats={p.stats} assets={p.assets} />}
           </span>
           <span className="mb-face front">
-            <TileArt iconKey={tile ? tile.iconKey : p.pathIconKey} fallback={tile ? KIND_GLYPH[tile.kind] : '·'} assets={p.assets} />
+            <TileArt iconKey={tile ? tile.iconKey : p.faceIconKey} fallback={tile ? KIND_GLYPH[tile.kind] : '·'} assets={p.assets} />
             {tile && <span className="mb-tile-title">{tile.title}</span>}
             {status === 'cleared' && <span className="mb-stamp" aria-hidden>✓</span>}
           </span>
@@ -270,53 +260,45 @@ function PartyToken({ at, party, assets, iconKey, moving }: { at: Pt; party: Her
 
 function Banner(p: {
   cell: Cell; board: TileBoardState['definition']; save: TileBoardSave; stats: TileBoardProps['stats'];
-  assets: AssetResolver; supply?: TileBoardProps['expeditionResource']; sealed: boolean; busy: boolean; onGo: () => void;
+  assets: AssetResolver; supply?: TileBoardProps['expeditionResource']; busy: boolean; onGo: () => void;
 }) {
   const { cell } = p;
   const tile = cell.tile;
-  if (!tile) {
-    const cost = p.supply ? `−${flipCostOf(p.board)} ${p.supply.label}` : '';
+  const status = p.save.tileStatus[cell.id] ?? 'locked';
+  // DESIGN §14.7: a tile nobody has flipped yet is a mystery: only the generic hook, never the title or the stats.
+  if (!tile || status === 'available' || status === 'locked') {
+    const seal = tile && status === 'locked' ? sealOf(p.board, p.save, tile) : null;
+    const cost = p.supply && !seal ? `−${flipCostOf(p.board)} ${p.supply.label}` : '';
     return (
       <div className="mb-banner-row">
         <div className="mb-banner-text">
           <h2>{t.pathTitle}</h2>
-          <p className="mb-hook" data-testid="mb-hook">{p.board.pathHook ?? t.pathHook}</p>
+          <p className="mb-hook" data-testid="mb-hook">{seal ? t.cluesMissing(seal.cluesMissing) : (p.board.pathHook ?? t.pathHook)}</p>
         </div>
-        <button className="mb-go primary big" onClick={p.onGo} disabled={p.busy} data-testid="mb-go">
-          {t.flipExplore}
-          {cost && <small>{cost}</small>}
-        </button>
+        {!seal && (
+          <button className="mb-go primary big" onClick={p.onGo} disabled={p.busy} data-testid="mb-go">
+            {t.flipExplore}
+            {cost && <small>{cost}</small>}
+          </button>
+        )}
       </div>
     );
   }
-  const seal = p.sealed ? sealOf(p.board, p.save, tile) : null;
-  const faceDown = tile.kind !== 'camp_hub' && (p.save.tileStatus[tile.id] ?? 'locked') !== 'cleared';
-  const label = tile.kind === 'camp_hub' ? t.enter : faceDown ? t.flipExplore : t.explore;
-  const cost = faceDown && p.supply ? `−${flipCostOf(p.board)} ${p.supply.label}` : '';
-  const why = seal && [
-    ...seal.requires.map((id) => tileById(p.board, id)?.title ?? id),
-    ...(seal.cluesMissing > 0 ? [t.cluesMissing(seal.cluesMissing)] : []),
-  ].join(', ');
+  // A tile that is already open again (the camp).
   return (
     <div className="mb-banner-row">
       <div className="mb-banner-text">
-        <h2>{seal ? <><span aria-hidden>🔒</span> {tile.title}</> : tile.title}</h2>
-        {seal ? <p className="mb-hook" data-testid="mb-sealed">{t.sealedUntil(why ?? '')}</p>
-          : tile.storytellerHook && <p className="mb-hook" data-testid="mb-hook">{tile.storytellerHook}</p>}
+        <h2>{tile.title}</h2>
+        {tile.storytellerHook && <p className="mb-hook" data-testid="mb-hook">{tile.storytellerHook}</p>}
       </div>
-      {!seal && (
-        <>
-          <div className="mb-banner-stats">
-            {tile.recommendedStats.slice(0, 2).map((s) => (
-              <span key={s} className="mb-stat-big"><StatChip stat={s} stats={p.stats} assets={p.assets} /><small>{p.stats[s].label}</small></span>
-            ))}
-          </div>
-          <button className="mb-go primary big" onClick={p.onGo} disabled={p.busy} data-testid="mb-go">
-            {label}
-            {cost && <small>{cost}</small>}
-          </button>
-        </>
-      )}
+      <div className="mb-banner-stats">
+        {tile.recommendedStats.slice(0, 2).map((s) => (
+          <span key={s} className="mb-stat-big"><StatChip stat={s} stats={p.stats} assets={p.assets} /><small>{p.stats[s].label}</small></span>
+        ))}
+      </div>
+      <button className="mb-go primary big" onClick={p.onGo} disabled={p.busy} data-testid="mb-go">
+        {tile.kind === 'camp_hub' ? t.enter : t.explore}
+      </button>
     </div>
   );
 }

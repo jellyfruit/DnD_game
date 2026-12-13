@@ -663,12 +663,12 @@
     {
       "id": "maze",
       "title": "The Paper Maze",
-      "rows": 3,
-      "cols": 4,
+      "rows": 5,
+      "cols": 7,
       "flipCost": 1,
       "requiredClues": 2,
       "partyTokenIconKey": "map-token",
-      "mode": "campaign",
+      "mode": "expedition",
       "startTileId": "t00",
       "tiles": [
         {
@@ -678,8 +678,8 @@
           "storytellerHook": "You stand at the gate. Paper grass crinkles underfoot.",
           "recommendedStats": [],
           "iconKey": "tile-start",
-          "row": 0,
-          "col": 0,
+          "row": 2,
+          "col": 3,
           "terrainTag": "meadow",
           "backHintIconKey": "hint-meadow",
           "targetEncounterId": "gx-start"
@@ -694,8 +694,8 @@
             "charm"
           ],
           "iconKey": "tile-encounter",
-          "row": 0,
-          "col": 1,
+          "row": 2,
+          "col": 4,
           "terrainTag": "meadow",
           "backHintIconKey": "hint-meadow",
           "targetEncounterId": "gx-blob"
@@ -709,8 +709,8 @@
             "logic"
           ],
           "iconKey": "tile-puzzle_clue",
-          "row": 0,
-          "col": 2,
+          "row": 2,
+          "col": 5,
           "terrainTag": "grove",
           "backHintIconKey": "hint-grove",
           "targetEncounterId": "gx-clue1",
@@ -723,8 +723,8 @@
           "storytellerHook": "Something glints at the edge of the pond.",
           "recommendedStats": [],
           "iconKey": "tile-treasure_boon",
-          "row": 0,
-          "col": 3,
+          "row": 2,
+          "col": 6,
           "terrainTag": "pond",
           "backHintIconKey": "hint-pond"
         },
@@ -735,8 +735,8 @@
           "storytellerHook": "A quiet corner with a snack hiding in the grass.",
           "recommendedStats": [],
           "iconKey": "tile-treasure_boon",
-          "row": 1,
-          "col": 0,
+          "row": 3,
+          "col": 3,
           "terrainTag": "meadow",
           "backHintIconKey": "hint-meadow"
         },
@@ -747,8 +747,8 @@
           "storytellerHook": "A leafy nook, nice for a rest.",
           "recommendedStats": [],
           "iconKey": "tile-treasure_boon",
-          "row": 1,
-          "col": 1,
+          "row": 3,
+          "col": 4,
           "terrainTag": "grove",
           "backHintIconKey": "hint-grove"
         },
@@ -759,8 +759,8 @@
           "storytellerHook": "The hedge whispers a secret. Shh!",
           "recommendedStats": [],
           "iconKey": "tile-treasure_boon",
-          "row": 1,
-          "col": 2,
+          "row": 3,
+          "col": 5,
           "terrainTag": "grove",
           "backHintIconKey": "hint-grove"
         },
@@ -773,8 +773,8 @@
             "sense"
           ],
           "iconKey": "tile-puzzle_clue",
-          "row": 1,
-          "col": 3,
+          "row": 3,
+          "col": 6,
           "terrainTag": "pond",
           "backHintIconKey": "hint-pond",
           "targetEncounterId": "gx-clue2",
@@ -787,8 +787,8 @@
           "storytellerHook": "Crunchy paper sand all around.",
           "recommendedStats": [],
           "iconKey": "tile-treasure_boon",
-          "row": 2,
-          "col": 0,
+          "row": 4,
+          "col": 3,
           "terrainTag": "dunes",
           "backHintIconKey": "hint-dunes"
         },
@@ -799,8 +799,8 @@
           "storytellerHook": "From up here you can see the middle of the maze.",
           "recommendedStats": [],
           "iconKey": "tile-treasure_boon",
-          "row": 2,
-          "col": 1,
+          "row": 4,
+          "col": 4,
           "terrainTag": "dunes",
           "backHintIconKey": "hint-dunes"
         },
@@ -814,8 +814,8 @@
             "logic"
           ],
           "iconKey": "tile-boss",
-          "row": 2,
-          "col": 2,
+          "row": 4,
+          "col": 5,
           "terrainTag": "dunes",
           "backHintIconKey": "hint-dunes",
           "targetEncounterId": "gx-boss"
@@ -827,8 +827,8 @@
           "storytellerHook": "The pond is still and shiny.",
           "recommendedStats": [],
           "iconKey": "tile-treasure_boon",
-          "row": 2,
-          "col": 3,
+          "row": 4,
+          "col": 6,
           "terrainTag": "pond",
           "backHintIconKey": "hint-pond"
         }

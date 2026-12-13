@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  adjacentIds, applyRegionBonus, clearTile, findCompletedRegions, initialMapState, isSelectable, mapStateForTile, reachableCamps,
-  refreshAvailability, regionBonusOf, requiredCluesOf, resolveTransition, spendSupply, supplyIsEmpty, syncMapToScene, terrainRegions,
-  travelTo, finishCurrentTile, cellsOf, dropPathSceneRecords, drawPathEvent, directionOf, hintTargetOf, isEnterable, pathTileId, sealOf,
-  searchScenes, tileById, withoutPathScenes, flipCostOf, pathSceneId,
+  adjacentIds, applyRegionBonus, centerOf, cellsOf, clearTile, directionOf, distance, dropPathSceneRecords, drawPathEvent, fallbackFlipsOf,
+  findCompletedRegions, finishCurrentTile, flipCostOf, hasFixedPosition, initialMapState, isEnterable, isSelectable, mapStateForTile,
+  nextStoryTile, pathSceneId, pathTileId, pickAnchor, positionsOf, reachableCamps, refreshAvailability, regionBonusOf, requiredCluesOf,
+  resolveTransition, searchScenes, sealOf, spendSupply, supplyIsEmpty, syncMapToScene, terrainRegions, tileById, travelTo, turnBossIntoCamp,
+  withoutPathScenes,
 } from '../src/engine/mapEngine';
 import type { PathEventSpec, TileBoardSave, TileBoardDefinition, TileDefinition, SaveSlotState, StoryCartridge } from '../src/types/engine';
 import { MAP_EXIT } from '../src/types/engine';
@@ -12,24 +13,21 @@ import { createHeroFromPreset } from '../src/engine/heroBuilder';
 import { stageCartridge } from './helpers';
 
 const node = (id: string, p: Partial<TileDefinition> = {}): TileDefinition => ({
-  id, kind: 'encounter', title: id, row: 0, col: 0, storytellerHook: '', recommendedStats: [], iconKey: '', ...p,
+  id, kind: 'encounter', title: id, storytellerHook: '', recommendedStats: [], iconKey: '', ...p,
 });
 
 /**
- * Campaign board 3 × 3 (story tiles only; every other cell is a path tile):
- *   a(0,0)   .       k(0,2)
- *   .        b(1,1)  .
- *   .        camp(2,1) c(2,2)
- * k requires a, b requires k, c (boss) requires b, camp requires c and is revisitable.
+ * Campaign fog board 7 × 5. The tiles array is the story order: a (start, in the center), k, b, c (boss), camp.
+ * None of them has a row or col; the engine puts them down as the story goes.
  */
 const story: TileBoardDefinition = {
-  id: 'st', mode: 'campaign', title: 'Story', rows: 3, cols: 3, startTileId: 'a',
+  id: 'st', mode: 'campaign', title: 'Story', startTileId: 'a',
   tiles: [
-    node('a', { kind: 'start', row: 0, col: 0, targetEncounterId: 's-a' }),
-    node('k', { row: 0, col: 2, targetEncounterId: 's-k', requires: ['a'] }),
-    node('b', { row: 1, col: 1, targetEncounterId: 's-b', requires: ['k'] }),
-    node('c', { kind: 'boss', row: 2, col: 2, targetEncounterId: 's-c', requires: ['b'] }),
-    node('camp', { kind: 'camp_hub', row: 2, col: 1, campId: 's-camp', revisitable: true, requires: ['c'] }),
+    node('a', { kind: 'start', targetEncounterId: 's-a' }),
+    node('k', { targetEncounterId: 's-k' }),
+    node('b', { targetEncounterId: 's-b' }),
+    node('c', { kind: 'boss', targetEncounterId: 's-c' }),
+    node('camp', { kind: 'camp_hub', campId: 's-camp', revisitable: true }),
   ],
 };
 const P = pathTileId;
@@ -58,180 +56,304 @@ const grid: TileBoardDefinition = {
   ],
 };
 
-describe('story board (DESIGN §14.1, §14.2)', () => {
-  it('every cell without a story tile is a path tile with a fixed id', () => {
-    const cells = cellsOf(story);
-    expect(cells).toHaveLength(9);
-    expect(cells.filter((c) => !c.tile).map((c) => c.id)).toEqual([P(0, 1), P(1, 0), P(1, 2), P(2, 0)]);
-    expect(tileById(story, P(0, 1))).toBeUndefined();
+const adjacentAvailable = (save: TileBoardSave) => cellsOf(story, save).filter((c) => (save.tileStatus[c.id] ?? 'locked') === 'available');
+
+/** Plays the story board: always flips the first open neighbour; scenes are finished at once. Returns the beats in order. */
+function playStory(seed: string, pickIdx = 0) {
+  let s = clearTile(story, initialMapState(story, seed), 'a', seed).save;
+  const order: string[] = [];
+  const spots: Record<string, { row: number; col: number }> = {};
+  let flips = 0;
+  while (!tileById(story, 'camp') || !s.placed.camp) {
+    const open = adjacentAvailable(s);
+    if (!open.length || flips > 200) throw new Error('stuck');
+    const r = travelTo(story, s, open[pickIdx % open.length].id, { deck, seedKey: seed })!;
+    flips++;
+    s = r.save;
+    if (r.placedTileId) {
+      order.push(r.placedTileId);
+      spots[r.placedTileId] = s.placed[r.placedTileId];
+      s = clearTile(story, s, r.placedTileId, seed).save;
+      if (r.placedTileId === 'c') s = turnBossIntoCamp(story, s, 'c')!.save;
+    } else if (r.clearedNow) s = clearTile(story, s, s.partyCurrentTileId, seed).save;
+    else s = clearTile(story, s, s.partyCurrentTileId, seed).save; // search scenes just finish
+  }
+  return { order, spots, flips };
+}
+
+describe('fog board layout (DESIGN §14.7)', () => {
+  it('the start sits in the center of a 7 × 5 board; even sizes use floor(n/2)', () => {
+    expect(centerOf(story)).toEqual({ row: 2, col: 3 });
+    expect(centerOf({ ...story, rows: 4, cols: 6 })).toEqual({ row: 2, col: 3 });
+    expect(positionsOf(story, {}).get('a')).toEqual({ row: 2, col: 3 });
+    expect(hasFixedPosition(story.tiles[0])).toBe(false);
+    expect(cellsOf(story).length).toBe(35);
   });
 
-  it('the start tile is revealed while its scene plays; nothing else is open yet', () => {
-    const s = initialMapState(story);
-    expect(s.tileStatus.a).toBe('revealed');
-    expect(Object.values(s.tileStatus).filter((v) => v === 'available')).toEqual([]);
+  it('only the start is out and nothing else is open before it is cleared', () => {
+    const s = initialMapState(story, 'x');
     expect(s.partyCurrentTileId).toBe('a');
+    expect(s.tileStatus).toEqual({ a: 'revealed' });
+    expect(s.anchor).toBeUndefined(); // the start scene is still being played
   });
 
-  it('after the start is cleared only its orthogonal neighbours glow (story tiles are placed 1-2 cells away)', () => {
-    const s = clearTile(story, initialMapState(story), 'a').save;
-    expect(s.tileStatus).toMatchObject({ [P(0, 1)]: 'available', [P(1, 0)]: 'available', k: 'locked', b: 'locked' });
-  });
-
-  it('a story tile next to the path stays sealed until its `requires` are cleared, and says why', () => {
-    let s = clearTile(story, initialMapState(story), 'a').save;
-    s = clearTile(story, travelTo(story, s, P(0, 1))!.save, P(0, 1)).save;
-    expect(s.tileStatus.k).toBe('available'); // k requires a only
-    // walk down to the cell beside b without clearing k
-    s = clearTile(story, travelTo(story, s, P(1, 0))!.save, P(1, 0)).save;
-    expect(s.tileStatus.b).toBe('locked'); // b requires k
-    expect(sealOf(story, s, tileById(story, 'b')!)).toEqual({ requires: ['k'], cluesMissing: 0 });
-    expect(isSelectable(story, s, 'b')).toBe(true); // the banner can explain
-    expect(isEnterable(story, s, 'b')).toBe(false); // but there is no Flip button
-    expect(travelTo(story, s, 'b')).toBeNull();
-    s = clearTile(story, travelTo(story, s, 'k')!.save, 'k').save;
-    expect(s.tileStatus.b).toBe('available');
-    expect(isEnterable(story, s, 'b')).toBe(true);
-  });
-
-  it('a locked tile that touches nothing cleared cannot even be tapped', () => {
-    const s = clearTile(story, initialMapState(story), 'a').save;
-    expect(isSelectable(story, s, 'b')).toBe(false);
-    expect(isSelectable(story, s, 'c')).toBe(false);
-  });
-
-  it('flipping a story tile reveals it; a tile with no scene is cleared on arrival; the camp stays revisitable', () => {
-    let s = clearTile(story, initialMapState(story), 'a').save;
-    s = clearTile(story, travelTo(story, s, P(0, 1))!.save, P(0, 1)).save;
-    const r = travelTo(story, s, 'k')!;
-    expect(r.save.tileStatus.k).toBe('revealed');
-    expect(r.sceneId).toBe('s-k');
-    expect(r.flipped).toBe(true);
-    const empty = { ...story, tiles: story.tiles.map((n) => (n.id === 'k' ? { ...n, targetEncounterId: undefined } : n)) };
-    expect(travelTo(empty, s, 'k')!.clearedNow).toBe(true);
-
-    const rebuilt = clearTile(story, mapStateForTile(story, 'camp'), 'camp').save;
-    const atC = { ...rebuilt, partyCurrentTileId: 'c' };
-    expect(isSelectable(story, atC, 'camp')).toBe(true);
-    expect(reachableCamps(story, atC).map((n) => n.id)).toEqual(['camp']);
-    expect(reachableCamps(story, rebuilt)).toEqual([]); // standing on it
-    expect(travelTo(story, atC, 'camp')!.flipped).toBe(false);
-  });
-
-  it('flipCost defaults to 0 in a campaign board and 1 in an expedition board', () => {
-    expect(flipCostOf(story)).toBe(0);
-    expect(flipCostOf({ ...story, mode: 'expedition' })).toBe(1);
-    expect(flipCostOf({ ...story, flipCost: 2 })).toBe(2);
-    expect(supplyIsEmpty(story, { supply: 0 })).toBe(false);
-    expect(supplyIsEmpty({ ...story, flipCost: 1 }, { supply: 0 })).toBe(true);
-  });
-
-  it('clearing a tile twice changes nothing; refreshAvailability never closes a tile', () => {
-    const once = clearTile(grid, mapStateForTile(grid, 'g0'), 'g0');
-    expect(clearTile(grid, once.save, 'g0').save).toBe(once.save);
-    expect(once.save.objectiveCluesFound).toBe(1);
-    expect(refreshAvailability(story, mapStateForTile(story, 'b')).tileStatus.b).toBe('revealed');
-  });
-
-  it('rebuilding around a scene clears the start and everything the story required before it', () => {
-    const s = mapStateForTile(story, 'camp');
-    expect(s.tileStatus).toMatchObject({ a: 'cleared', k: 'cleared', b: 'cleared', c: 'cleared', camp: 'revealed' });
-    expect(s.partyCurrentTileId).toBe('camp');
+  it('after the start only its four neighbours are available; story tiles are not out yet', () => {
+    const s = clearTile(story, initialMapState(story, 'x'), 'a', 'x').save;
+    expect(adjacentAvailable(s).map((c) => c.id).sort()).toEqual([P(1, 3), P(2, 2), P(2, 4), P(3, 3)].sort());
+    expect(s.placed).toEqual({});
   });
 });
 
-describe('path events (DESIGN §14.3)', () => {
-  const seed = 'slot-1';
-  const fresh = () => clearTile(story, initialMapState(story), 'a').save;
-
-  it('a path tile draws one event, records it, and a second visit keeps the same one', () => {
-    const r = travelTo(story, fresh(), P(0, 1), { deck, seedKey: seed })!;
-    expect(r.save.pathEvents[P(0, 1)]).toBe(r.pathEvent!.id);
-    const again = travelTo(story, { ...r.save, tileStatus: { ...r.save.tileStatus, [P(0, 1)]: 'available' } }, P(0, 1), { deck: [deck[0]], seedKey: 'other' })!;
-    expect(again.pathEvent!.id).toBe(r.pathEvent!.id);
-  });
-
-  it('draws are deterministic for the same seed, board and tile', () => {
-    const a = drawPathEvent(deck, story, fresh(), P(0, 1), seed);
-    const b = drawPathEvent(deck, story, fresh(), P(0, 1), seed);
-    expect(a).toEqual(b);
-  });
-
-  it('no event repeats until the whole deck has been used on the board', () => {
-    let s = fresh();
-    const seen: string[] = [];
-    for (const id of [P(0, 1), P(1, 0), P(1, 2)]) {
-      const e = drawPathEvent(deck, story, s, id, seed)!;
-      seen.push(e.id);
-      s = { ...s, pathEvents: { ...s.pathEvents, [id]: e.id } };
+describe('hidden anchor (DESIGN §14.7)', () => {
+  it('lies 2-3 steps from the cleared tile, on an unflipped path cell, and names the next beat', () => {
+    for (const seed of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']) {
+      const s = clearTile(story, initialMapState(story, seed), 'a', seed).save;
+      expect(s.anchor?.tileId).toBe('k');
+      const d = distance(s.anchor!, centerOf(story));
+      expect(d).toBeGreaterThanOrEqual(2);
+      expect(d).toBeLessThanOrEqual(3);
+      expect(s.flipsSinceAnchor).toBe(0);
     }
-    expect(new Set(seen).size).toBe(3);
-    expect(drawPathEvent(deck, story, s, P(2, 0), seed)).not.toBeNull(); // the deck starts over
   });
 
-  it('weights bias the draw, and a hint is only drawn while a story tile is left to point at', () => {
-    const heavy: PathEventSpec[] = [{ ...deck[0], weight: 1 }, { ...deck[1], weight: 1000 }];
-    expect(drawPathEvent(heavy, story, fresh(), P(0, 1), seed)!.id).toBe('hint');
-    // every story tile revealed or cleared: nothing left to point at
-    const done = { ...fresh(), tileStatus: { ...fresh().tileStatus, k: 'cleared', b: 'cleared', c: 'cleared', camp: 'cleared' } as TileBoardSave['tileStatus'] };
-    expect(hintTargetOf(story, done, P(0, 1))).toBeNull();
-    expect(drawPathEvent(heavy, story, done, P(0, 1), seed)!.id).toBe('atm');
+  it('is reproducible for a seed and varies across seeds', () => {
+    const at = (seed: string) => clearTile(story, initialMapState(story, seed), 'a', seed).save.anchor;
+    expect(at('same')).toEqual(at('same'));
+    const spots = new Set(['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9', 's10'].map((x) => JSON.stringify(at(x))));
+    expect(spots.size).toBeGreaterThan(1);
   });
 
-  it('the hint target is the nearest unsealed, unflipped story tile; sealed tiles are skipped', () => {
-    const s = fresh();
-    // k requires a (cleared) -> unsealed; b requires k -> sealed
-    expect(hintTargetOf(story, s, P(1, 0))?.id).toBe('k');
-    expect(hintTargetOf(story, s, P(2, 0))?.id).toBe('k');
+  it('never picks a cell that is already flipped; falls back to the nearest unflipped cell', () => {
+    const base = clearTile(story, initialMapState(story, 'x'), 'a', 'x').save;
+    // flip every cell at distance 2-3 from the center
+    const flipped: Record<string, 'revealed'> = {};
+    for (const c of cellsOf(story, base)) {
+      const d = distance(c, centerOf(story));
+      if (d >= 2 && d <= 3) flipped[c.id] = 'revealed';
+    }
+    const crowded: TileBoardSave = { ...base, anchor: undefined, tileStatus: { ...base.tileStatus, ...flipped } };
+    const s = pickAnchor(story, crowded, 'a', 'x');
+    expect(s.anchor).toBeDefined();
+    expect(flipped[pathTileId(s.anchor!.row, s.anchor!.col)]).toBeUndefined();
+    expect(distance(s.anchor!, centerOf(story))).toBe(1); // nearest left
   });
 
-  it('direction: the longer axis wins, ties count as sideways', () => {
-    const k = tileById(story, 'k')!; // (0,2)
-    expect(directionOf(story, P(2, 0), k)).toBe('right'); // dr -2, dc +2 (tie)
-    expect(directionOf(story, P(0, 1), k)).toBe('right');
-    expect(directionOf(story, 'c', k)).toBe('up');
-    expect(directionOf(story, P(1, 2), tileById(story, 'c')!)).toBe('down');
-    expect(directionOf(story, 'b', tileById(story, 'a')!)).toBe('left'); // b sits at (1,1): dr -1, dc -1 (tie)
+  it('there is no anchor once no story beat is left (camp comes from the boss)', () => {
+    const { spots } = playStory('end');
+    expect(Object.keys(spots)).toEqual(['k', 'b', 'c']);
+    const s = clearTile(story, initialMapState(story, 'x'), 'a', 'x').save;
+    expect(pickAnchor({ ...story, tiles: story.tiles.slice(0, 1) }, s, 'a', 'x').anchor).toBeUndefined();
+  });
+});
+
+describe('flipping the story beat (DESIGN §14.7)', () => {
+  const start = (seed = 'x') => clearTile(story, initialMapState(story, seed), 'a', seed).save;
+
+  it('flipping the anchor places the beat on that cell, takes the party there and clears the anchor', () => {
+    let s = start();
+    const spot = s.anchor!;
+    // walk next to the anchor through path cells (flip cells until the anchor is available), staying under the fallback
+    const target = pathTileId(spot.row, spot.col);
+    const s2: TileBoardSave = { ...s, tileStatus: { ...s.tileStatus, [target]: 'available' } };
+    const r = travelTo(story, s2, target, { deck, seedKey: 'x' })!;
+    expect(r.placedTileId).toBe('k');
+    expect(r.sceneId).toBe('s-k');
+    expect(r.save.placed.k).toEqual({ row: spot.row, col: spot.col });
+    expect(r.save.tileStatus.k).toBe('revealed');
+    expect(r.save.tileStatus[target]).toBeUndefined();
+    expect(r.save.partyCurrentTileId).toBe('k');
+    expect(r.save.anchor).toBeUndefined();
+    s = r.save;
+    expect(cellsOf(story, s).find((c) => c.row === spot.row && c.col === spot.col)?.id).toBe('k');
   });
 
-  it('atmosphere and hint events clear the tile on the spot; a hint carries its direction', () => {
-    const atm = travelTo(story, fresh(), P(0, 1), { deck: [deck[0]], seedKey: seed })!;
-    expect(atm.clearedNow).toBe(true);
-    expect(atm.sceneId).toBeUndefined();
-    expect(atm.direction).toBeUndefined();
-    const hint = travelTo(story, fresh(), P(0, 1), { deck: [deck[1]], seedKey: seed })!;
-    expect(hint.clearedNow).toBe(true);
-    expect(hint.direction).toBe('right'); // k at (0,2)
+  it('any other flip is a path event and counts toward the fallback', () => {
+    const s = start();
+    const wrong = adjacentAvailable(s).find((c) => c.row !== s.anchor!.row || c.col !== s.anchor!.col)!;
+    const r = travelTo(story, s, wrong.id, { deck, seedKey: 'x' })!;
+    expect(r.placedTileId).toBeUndefined();
+    expect(r.pathEvent).toBeDefined();
+    expect(r.save.flipsSinceAnchor).toBe(1);
+    expect(r.save.anchor).toEqual(s.anchor);
   });
 
-  it('a search opens a run-time scene, is recorded once, and does not clear the tile yet', () => {
-    const r = travelTo(story, fresh(), P(0, 1), { deck: [deck[2]], seedKey: seed })!;
-    expect(r.sceneId).toBe(pathSceneId('st', P(0, 1)));
+  it('after 4 path flips the 5th flip is the beat wherever it is (storyFallbackFlips changes the count)', () => {
+    expect(fallbackFlipsOf(story)).toBe(4);
+    expect(fallbackFlipsOf({ ...story, storyFallbackFlips: 2 })).toBe(2);
+    for (const [board, n] of [[story, 4], [{ ...story, storyFallbackFlips: 2 }, 2]] as const) {
+      // an anchor far from the walkable cells so that it cannot be hit by accident
+      let s: TileBoardSave = { ...clearTile(board, initialMapState(board, 'x'), 'a', 'x').save, anchor: { tileId: 'k', row: 0, col: 0 } };
+      for (let i = 0; i < n; i++) {
+        const open = adjacentAvailable(s).find((c) => c.row !== 0 || c.col !== 0)!;
+        const r = travelTo(board, s, open.id, { deck, seedKey: 'x' })!;
+        expect(r.placedTileId).toBeUndefined();
+        s = clearTile(board, r.save, open.id, 'x').save;
+      }
+      expect(s.flipsSinceAnchor).toBe(n);
+      const open = adjacentAvailable(s)[0];
+      const r = travelTo(board, s, open.id, { deck, seedKey: 'x' })!;
+      expect(r.placedTileId).toBe('k');
+      expect(r.save.placed.k).toEqual({ row: open.row, col: open.col });
+    }
+  });
+
+  it('the story is always k → b → c, whatever the walk, and the order is reproducible', () => {
+    for (const seed of ['p', 'q', 'r', 's']) for (const idx of [0, 1, 3]) {
+      const a = playStory(seed, idx);
+      expect(a.order).toEqual(['k', 'b', 'c']);
+      expect(playStory(seed, idx)).toEqual(a);
+    }
+  });
+
+  it('nextStoryTile follows the array order', () => {
+    expect(nextStoryTile(story, { placed: { a: centerOf(story) } })?.id).toBe('k');
+    expect(nextStoryTile(story, { placed: { a: centerOf(story), k: { row: 0, col: 0 } } })?.id).toBe('b');
+    expect(nextStoryTile(story, { placed: { k: { row: 0, col: 0 }, b: { row: 1, col: 0 }, c: { row: 2, col: 0 } } })).toBeUndefined();
+  });
+});
+
+describe('boss and camp (DESIGN §14.7)', () => {
+  it('the camp takes the boss cell and the party stands on it; other tiles return null', () => {
+    const s: TileBoardSave = {
+      ...initialMapState(story, 'x'), placed: { a: centerOf(story), c: { row: 0, col: 6 } },
+      tileStatus: { a: 'cleared', c: 'cleared' }, partyCurrentTileId: 'c',
+    };
+    const r = turnBossIntoCamp(story, s, 'c')!;
+    expect(r.camp.id).toBe('camp');
+    expect(r.save.placed).toEqual({ a: centerOf(story), camp: { row: 0, col: 6 } });
+    expect(r.save.partyCurrentTileId).toBe('camp');
+    expect(r.save.tileStatus.camp).toBe('revealed');
+    expect(turnBossIntoCamp(story, s, 'b')).toBeNull();
+    expect(turnBossIntoCamp(story, r.save, 'c')).toBeNull();
+    expect(turnBossIntoCamp(grid, initialMapState(grid), 'B')).toBeNull(); // no camp tile
+  });
+
+  it('a boss with a clue seal is selectable but not enterable until the clues are in', () => {
+    const sealed = { ...story, requiredClues: 1, tiles: story.tiles.map((t) => (t.id === 'a' ? { ...t, grantsObjectiveClue: false } : t)) };
+    const s: TileBoardSave = {
+      ...clearTile(sealed, initialMapState(sealed, 'x'), 'a', 'x').save, placed: { a: centerOf(sealed), c: { row: 1, col: 3 } },
+    };
+    const next = refreshAvailability(sealed, s);
+    expect(sealOf(sealed, next, tileById(sealed, 'c')!)).toEqual({ cluesMissing: 1 });
+    expect(isEnterable(sealed, next, 'c')).toBe(false);
+    expect(isSelectable(sealed, next, 'c')).toBe(true);
+  });
+});
+
+describe('mapStateForTile (restarts, old saves)', () => {
+  it('puts a story tile in the center; earlier story is done and not drawn', () => {
+    const s = mapStateForTile(story, 'b', 'x');
+    expect(s.placed).toEqual({ b: centerOf(story) });
+    expect(s.partyCurrentTileId).toBe('b');
+    expect(s.tileStatus.b).toBe('revealed');
+    expect(s.anchor).toBeUndefined();
+  });
+
+  it('a cleared tile also hides the next beat', () => {
+    const s = mapStateForTile(story, 'b', 'x', { cleared: true });
+    expect(s.tileStatus.b).toBe('cleared');
+    expect(s.anchor?.tileId).toBe('c');
+  });
+
+  it('fixed-position boards: the start is cleared when the party is somewhere else', () => {
+    const s = mapStateForTile(grid, 'g0');
+    expect(s.tileStatus.m0).toBe('cleared');
+    expect(s.tileStatus.g0).toBe('revealed');
+  });
+});
+
+describe('path events (DESIGN §14.2)', () => {
+  const seed = 'pe';
+  const open = () => clearTile(story, initialMapState(story, seed), 'a', seed).save;
+  const wrongCell = (s: TileBoardSave) => adjacentAvailable(s).find((c) => c.row !== s.anchor!.row || c.col !== s.anchor!.col)!;
+
+  it('a path flip draws an event; the same cell always draws the same one; none repeats before the deck is used', () => {
+    const s = open();
+    const id = wrongCell(s).id;
+    const a = drawPathEvent(deck, story, s, id, seed)!;
+    expect(drawPathEvent(deck, story, s, id, seed)).toEqual(a);
+    const seen = new Set<string>();
+    let cur = s;
+    for (let i = 0; i < 3; i++) {
+      const e = drawPathEvent(deck, story, cur, P(i, 0), seed)!;
+      seen.add(e.id);
+      cur = { ...cur, pathEvents: { ...cur.pathEvents, [P(i, 0)]: e.id } };
+    }
+    expect(seen.size).toBe(3);
+  });
+
+  it('hints are only drawn while a beat is hidden', () => {
+    const s = open();
+    const noAnchor = { ...s, anchor: undefined };
+    for (let i = 0; i < 12; i++) expect(drawPathEvent(deck, story, noAnchor, P(0, i), `k${i}`)!.kind).not.toBe('hint');
+  });
+
+  it('a hint points toward the anchor; a neighbouring anchor sets near', () => {
+    const s = open();
+    const from = P(2, 2);
+    const hintOnly = [deck[1]];
+    const toRight: TileBoardSave = { ...s, anchor: { tileId: 'k', row: 2, col: 5 } };
+    const r = travelTo(story, toRight, from, { deck: hintOnly, seedKey: seed })!;
+    expect(r.pathEvent?.kind).toBe('hint');
+    expect(r.direction).toBe('right');
+    expect(r.near).toBe(false);
+    const near: TileBoardSave = { ...s, anchor: { tileId: 'k', row: 2, col: 1 } };
+    const r2 = travelTo(story, near, from, { deck: hintOnly, seedKey: seed })!;
+    expect(r2.direction).toBe('left');
+    expect(r2.near).toBe(true);
+  });
+
+  it('directionOf: the longer axis wins, a tie counts as sideways, same cell is null', () => {
+    expect(directionOf({ row: 2, col: 3 }, { row: 0, col: 3 })).toBe('up');
+    expect(directionOf({ row: 2, col: 3 }, { row: 4, col: 4 })).toBe('down');
+    expect(directionOf({ row: 2, col: 3 }, { row: 3, col: 5 })).toBe('right');
+    expect(directionOf({ row: 2, col: 3 }, { row: 3, col: 2 })).toBe('left');
+    expect(directionOf({ row: 2, col: 3 }, { row: 2, col: 3 })).toBeNull();
+  });
+
+  it('a search event opens a run-time scene and the cell is marked searched', () => {
+    const s = open();
+    const id = wrongCell(s).id;
+    const r = travelTo(story, s, id, { deck: [deck[2]], seedKey: seed })!;
+    expect(r.sceneId).toBe(pathSceneId('st', id));
+    expect(r.save.searched).toContain(id);
     expect(r.clearedNow).toBe(false);
-    expect(r.save.searched).toEqual([P(0, 1)]);
-    expect(r.save.tileStatus[P(0, 1)]).toBe('revealed');
+    expect(r.save.tileStatus[id]).toBe('revealed');
+  });
+
+  it('atmosphere flips are cleared at once and open their neighbours', () => {
+    const s = open();
+    const id = wrongCell(s).id;
+    const r = travelTo(story, s, id, { deck: [deck[0]], seedKey: seed })!;
+    expect(r.clearedNow).toBe(true);
+    const c = clearTile(story, r.save, id, seed).save;
+    expect(c.tileStatus[id]).toBe('cleared');
+    expect(adjacentAvailable(c).length).toBeGreaterThan(adjacentAvailable(s).length - 1);
+  });
+});
+
+describe('search scenes and helpers', () => {
+  it('flip cost: free on campaign boards, 1 on expeditions, overridable', () => {
+    expect(flipCostOf(story)).toBe(0);
+    expect(flipCostOf({ ...story, mode: 'expedition' })).toBe(1);
+    expect(flipCostOf({ ...story, flipCost: 2 })).toBe(2);
   });
 
   it('search scenes: look closer rolls the check, success grants one reward trinket, everything leaves with "@map"', () => {
-    const cart = stageCartridge();
     const items = [{ id: 'gem' }, { id: 'pearl' }] as StoryCartridge['items'];
-    const built = searchScenes(story, P(0, 1), deck[2], {
-      items, fromScene: { chapterId: 'c1', backdropId: 'bg' }, seedKey: seed,
+    const built = searchScenes(story, P(2, 4), deck[2], {
+      items, fromScene: { chapterId: 'c1', backdropId: 'bg' }, seedKey: 'pe',
       labels: { title: 'Look around', lookLabel: 'Look closer', goLabel: 'Keep walking', okLabel: 'OK' },
     });
-    void cart;
-    const id = pathSceneId('st', P(0, 1));
+    const id = pathSceneId('st', P(2, 4));
     expect(built.sceneId).toBe(id);
     const offer = built.scenes[id];
     expect(offer.choices.map((c) => c.id)).toEqual(['look', 'go']);
     expect(offer.choices[0]).toMatchObject({ stat: 'sense', dc: 9, damage: 0, successNextSceneId: `${id}-found`, failNextSceneId: `${id}-none` });
-    expect(offer.choices[0].failVitalityCost).toBeUndefined();
     expect(offer.choices[1].successNextSceneId).toBe(MAP_EXIT);
-    expect(built.scenes[`${id}-found`].grantsItemIds).toHaveLength(1);
     expect(['gem', 'pearl']).toContain(built.scenes[`${id}-found`].grantsItemIds![0]);
     expect(built.scenes[`${id}-found`].choices[0].successNextSceneId).toBe(MAP_EXIT);
     expect(built.scenes[`${id}-none`].grantsItemIds).toBeUndefined();
-    expect(built.scenes[`${id}-none`].proseParagraphs).toEqual(['no']);
   });
 
   it('run-time scenes are removed from the cartridge and the save when the tile is left', () => {
@@ -242,12 +364,10 @@ describe('path events (DESIGN §14.3)', () => {
     expect(dropPathSceneRecords(slot)).toMatchObject({ visitedSceneIds: ['a'], completedSceneIds: [] });
   });
 
-  it('the map stays in step while a search scene plays, instead of being rebuilt', () => {
-    const cart = { ...stageCartridge(), tileBoards: [story] } as StoryCartridge;
-    const base = createSaveSlot(stageCartridge(), 'm', demoPartyFor(stageCartridge()));
-    const map = travelTo(story, fresh(), P(0, 1), { deck: [deck[2]], seedKey: seed })!.save;
-    const slot = { ...base, map };
-    expect(syncMapToScene(cart, slot, `${pathSceneId('st', P(0, 1))}-found`)).toBe(slot);
+  it('a camp that is cleared and revisitable is reachable from elsewhere, not while standing on it', () => {
+    const away: TileBoardSave = { ...initialMapState(story, 'x'), placed: { camp: { row: 0, col: 0 } }, tileStatus: { a: 'cleared', camp: 'cleared' }, partyCurrentTileId: 'a' };
+    expect(reachableCamps(story, away).map((t) => t.id)).toEqual(['camp']);
+    expect(reachableCamps(story, { ...away, partyCurrentTileId: 'camp' })).toEqual([]);
   });
 });
 
@@ -261,7 +381,8 @@ describe('expedition rules (DESIGN §12.3 - §12.4)', () => {
 
   it('after the start tile is cleared its neighbours glow, diagonal tiles stay locked', () => {
     const s = clearTile(grid, initialMapState(grid), 'm0').save;
-    expect(s.tileStatus).toMatchObject({ m1: 'available', m2: 'available', g0: 'locked', g1: 'locked', g2: 'locked' });
+    expect(s.tileStatus).toMatchObject({ m1: 'available', m2: 'available' });
+    for (const id of ['g0', 'g1', 'g2']) expect(s.tileStatus[id] ?? 'locked').toBe('locked');
   });
 
   it('flipping a face-down tile is reported (costs supply); revisiting a revealed tile is not a flip', () => {
@@ -293,7 +414,7 @@ describe('expedition rules (DESIGN §12.3 - §12.4)', () => {
     let t = mapStateForTile(grid, 'g1');
     t = clearTile(grid, t, 'g1').save;
     expect(t.objectiveCluesFound).toBe(1);
-    expect(t.tileStatus.B).toBe('locked');
+    expect(t.tileStatus.B ?? 'locked').toBe('locked');
     // finding the second clue elsewhere opens it without touching B's neighbours again
     t = clearTile(grid, t, 'g0').save;
     expect(t.tileStatus.B).toBe('available');

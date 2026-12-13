@@ -2154,7 +2154,6 @@
       "backgroundAssetKey": "map-bg-c1",
       "partyTokenIconKey": "map-token",
       "trailIconKey": "map-footprints",
-      "pathBackIconKey": "map-path",
       "startTileId": "office",
       "pathEventIds": [
         "a-tick",
@@ -2177,9 +2176,7 @@
             "logic"
           ],
           "iconKey": "map-office",
-          "targetEncounterId": "c1-start",
-          "row": 3,
-          "col": 0
+          "targetEncounterId": "c1-start"
         },
         {
           "id": "lobby",
@@ -2191,12 +2188,7 @@
             "grit"
           ],
           "iconKey": "map-lobby",
-          "targetEncounterId": "c1-lobby",
-          "row": 3,
-          "col": 2,
-          "requires": [
-            "office"
-          ]
+          "targetEncounterId": "c1-lobby"
         },
         {
           "id": "room",
@@ -2208,12 +2200,7 @@
             "logic"
           ],
           "iconKey": "map-room",
-          "targetEncounterId": "c1-clues",
-          "row": 1,
-          "col": 1,
-          "requires": [
-            "lobby"
-          ]
+          "targetEncounterId": "c1-clues"
         },
         {
           "id": "stairs",
@@ -2225,12 +2212,7 @@
             "logic"
           ],
           "iconKey": "map-stairs",
-          "targetEncounterId": "c1-bot",
-          "row": 0,
-          "col": 3,
-          "requires": [
-            "room"
-          ]
+          "targetEncounterId": "c1-bot"
         },
         {
           "id": "roof",
@@ -2242,12 +2224,7 @@
             "sense"
           ],
           "iconKey": "map-roof",
-          "targetEncounterId": "c1-roof",
-          "row": 1,
-          "col": 5,
-          "requires": [
-            "stairs"
-          ]
+          "targetEncounterId": "c1-roof"
         },
         {
           "id": "camp",
@@ -2257,14 +2234,11 @@
           "recommendedStats": [],
           "iconKey": "map-camp",
           "campId": "c1-camp",
-          "revisitable": true,
-          "row": 2,
-          "col": 5,
-          "requires": [
-            "roof"
-          ]
+          "revisitable": true
         }
-      ]
+      ],
+      "tileBackIconKey": "tile-back",
+      "pathHook": "Fog swallows the street. You cannot tell what is hiding there... ready to look?"
     },
     {
       "id": "c2-route",
@@ -2273,7 +2247,6 @@
       "backgroundAssetKey": "map-bg-c2",
       "partyTokenIconKey": "map-token",
       "trailIconKey": "map-footprints",
-      "pathBackIconKey": "map-path",
       "startTileId": "street",
       "pathEventIds": [
         "a-tick",
@@ -2295,9 +2268,7 @@
             "sense"
           ],
           "iconKey": "map-street",
-          "targetEncounterId": "c2-start",
-          "row": 2,
-          "col": 0
+          "targetEncounterId": "c2-start"
         },
         {
           "id": "bakery",
@@ -2309,12 +2280,7 @@
             "might"
           ],
           "iconKey": "map-bakery",
-          "targetEncounterId": "c2-bakery",
-          "row": 0,
-          "col": 1,
-          "requires": [
-            "street"
-          ]
+          "targetEncounterId": "c2-bakery"
         },
         {
           "id": "shop",
@@ -2326,12 +2292,7 @@
             "logic"
           ],
           "iconKey": "map-shop",
-          "targetEncounterId": "c2-imp",
-          "row": 2,
-          "col": 2,
-          "requires": [
-            "bakery"
-          ]
+          "targetEncounterId": "c2-imp"
         },
         {
           "id": "wall",
@@ -2343,12 +2304,7 @@
             "sense"
           ],
           "iconKey": "map-wall",
-          "targetEncounterId": "c2-clocks",
-          "row": 0,
-          "col": 3,
-          "requires": [
-            "shop"
-          ]
+          "targetEncounterId": "c2-clocks"
         },
         {
           "id": "alley",
@@ -2360,12 +2316,7 @@
             "agility"
           ],
           "iconKey": "map-alley",
-          "targetEncounterId": "c2-cat",
-          "row": 2,
-          "col": 4,
-          "requires": [
-            "wall"
-          ]
+          "targetEncounterId": "c2-cat"
         },
         {
           "id": "tower",
@@ -2377,12 +2328,7 @@
             "logic"
           ],
           "iconKey": "map-tower",
-          "targetEncounterId": "c2-tower",
-          "row": 0,
-          "col": 5,
-          "requires": [
-            "alley"
-          ]
+          "targetEncounterId": "c2-tower"
         },
         {
           "id": "camp",
@@ -2392,14 +2338,11 @@
           "recommendedStats": [],
           "iconKey": "map-camp",
           "campId": "c2-camp",
-          "revisitable": true,
-          "row": 1,
-          "col": 5,
-          "requires": [
-            "tower"
-          ]
+          "revisitable": true
         }
-      ]
+      ],
+      "tileBackIconKey": "tile-back",
+      "pathHook": "Fog swallows the street. You cannot tell what is hiding there... ready to look?"
     },
     {
       "id": "c3-route",
@@ -2408,7 +2351,6 @@
       "backgroundAssetKey": "map-bg-c3",
       "partyTokenIconKey": "map-token",
       "trailIconKey": "map-footprints",
-      "pathBackIconKey": "map-path",
       "startTileId": "door",
       "pathEventIds": [
         "a-violin",
@@ -2430,9 +2372,7 @@
             "sense"
           ],
           "iconKey": "map-door",
-          "targetEncounterId": "c3-start",
-          "row": 3,
-          "col": 0
+          "targetEncounterId": "c3-start"
         },
         {
           "id": "backstage",
@@ -2444,12 +2384,7 @@
             "logic"
           ],
           "iconKey": "map-backstage",
-          "targetEncounterId": "c3-backstage",
-          "row": 1,
-          "col": 0,
-          "requires": [
-            "door"
-          ]
+          "targetEncounterId": "c3-backstage"
         },
         {
           "id": "wings",
@@ -2461,12 +2396,7 @@
             "agility"
           ],
           "iconKey": "map-wings",
-          "targetEncounterId": "c3-dummy",
-          "row": 0,
-          "col": 2,
-          "requires": [
-            "backstage"
-          ]
+          "targetEncounterId": "c3-dummy"
         },
         {
           "id": "cups",
@@ -2478,12 +2408,7 @@
             "logic"
           ],
           "iconKey": "map-cups",
-          "targetEncounterId": "c3-cups",
-          "row": 2,
-          "col": 2,
-          "requires": [
-            "wings"
-          ]
+          "targetEncounterId": "c3-cups"
         },
         {
           "id": "balcony",
@@ -2495,12 +2420,7 @@
             "sense"
           ],
           "iconKey": "map-balcony",
-          "targetEncounterId": "c3-sprite",
-          "row": 3,
-          "col": 4,
-          "requires": [
-            "cups"
-          ]
+          "targetEncounterId": "c3-sprite"
         },
         {
           "id": "stage",
@@ -2512,12 +2432,7 @@
             "sense"
           ],
           "iconKey": "map-stage",
-          "targetEncounterId": "c3-fogsby",
-          "row": 1,
-          "col": 4,
-          "requires": [
-            "balcony"
-          ]
+          "targetEncounterId": "c3-fogsby"
         },
         {
           "id": "camp",
@@ -2527,14 +2442,11 @@
           "recommendedStats": [],
           "iconKey": "map-camp",
           "campId": "c3-camp",
-          "revisitable": true,
-          "row": 1,
-          "col": 5,
-          "requires": [
-            "stage"
-          ]
+          "revisitable": true
         }
-      ]
+      ],
+      "tileBackIconKey": "tile-back",
+      "pathHook": "Fog swallows the street. You cannot tell what is hiding there... ready to look?"
     }
   ],
   "pathEvents": [
@@ -2561,22 +2473,26 @@
     {
       "id": "h-tick",
       "kind": "hint",
-      "text": "Tick-tock! A loud clock is ticking somewhere to the {direction}."
+      "text": "Tick-tock! A loud clock is ticking somewhere to the {direction}.",
+      "nearText": "TICK-TOCK! It is right next to you, to the {direction}!"
     },
     {
       "id": "h-prints",
       "kind": "hint",
-      "text": "Muddy shoe prints lead off to the {direction}. Whose shoes are they?"
+      "text": "Muddy shoe prints lead off to the {direction}. Whose shoes are they?",
+      "nearText": "The shoe prints are fresh! Something is just a step to the {direction}!"
     },
     {
       "id": "h-perfume",
       "kind": "hint",
-      "text": "A whiff of perfume floats in from the {direction}."
+      "text": "A whiff of perfume floats in from the {direction}.",
+      "nearText": "The perfume is strong! Whoever it is stands next to you, to the {direction}!"
     },
     {
       "id": "h-paper",
       "kind": "hint",
-      "text": "A scrap of paper with an arrow points {direction}."
+      "text": "A scrap of paper with an arrow points {direction}.",
+      "nearText": "The arrow is scribbled twice! It is very near, to the {direction}!"
     },
     {
       "id": "s-rug",

@@ -60,6 +60,8 @@ interface Cell {
 }
 
 const cellId = (r: number, c: number) => `t${r}-${c}`;
+/** DESIGN §14.7. */
+export const GUARDIAN_MIN_DISTANCE = 4;
 const manhattan = (a: Cell, b: Cell) => Math.abs(a.row - b.row) + Math.abs(a.col - b.col);
 
 /** Splits the free cells into connected blobs around random seed cells (nearest seed wins). */
@@ -114,11 +116,14 @@ export function generateExpedition(base: StoryCartridge, seed: number): Generate
     return shuffle(rng, base.worldModifiers).slice(0, n);
   })();
 
-  // Hub on the left edge, Realm Guardian on the right edge.
-  const startRow = Math.floor(rng() * rows);
-  const startCell: Cell = { id: cellId(startRow, 0), row: startRow, col: 0 };
-  const bossRow = Math.floor(rng() * rows);
-  const bossCell: Cell = { id: cellId(bossRow, cols - 1), row: bossRow, col: cols - 1 };
+  // DESIGN §14.7: the hub is in the middle and the Realm Guardian is far out, at least GUARDIAN_MIN_DISTANCE steps away.
+  const startCell: Cell = { id: cellId(Math.floor(rows / 2), Math.floor(cols / 2)), row: Math.floor(rows / 2), col: Math.floor(cols / 2) };
+  const faraway: Cell[] = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    if (manhattan({ id: '', row: r, col: c }, startCell) >= GUARDIAN_MIN_DISTANCE) faraway.push({ id: cellId(r, c), row: r, col: c });
+  }
+  if (faraway.length === 0) throw new Error(`The ${rows} × ${cols} board is too small for an Uncharted realm.`);
+  const bossCell: Cell = pick(rng, faraway);
   const free: Cell[] = [];
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     const id = cellId(r, c);
@@ -265,7 +270,7 @@ export function generateExpedition(base: StoryCartridge, seed: number): Generate
     cols,
     flipCost: 1,
     requiredClues: cfg.relicsRequired,
-    tiles: tiles.sort((a, b) => a.row - b.row || a.col - b.col),
+    tiles: tiles.sort((a, b) => a.row! - b.row! || a.col! - b.col!),
   };
   return { board, scenes, modifiers, bossId: boss.id };
 }

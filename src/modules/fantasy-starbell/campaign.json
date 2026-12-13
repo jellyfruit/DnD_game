@@ -2385,7 +2385,6 @@
       "backgroundAssetKey": "map-bg-c1",
       "partyTokenIconKey": "map-token",
       "trailIconKey": "map-footprints",
-      "pathBackIconKey": "map-path",
       "startTileId": "mouth",
       "pathEventIds": [
         "a-glowworms",
@@ -2408,9 +2407,7 @@
             "might"
           ],
           "iconKey": "map-mouth",
-          "targetEncounterId": "c1-start",
-          "row": 3,
-          "col": 0
+          "targetEncounterId": "c1-start"
         },
         {
           "id": "slime",
@@ -2422,12 +2419,7 @@
             "logic"
           ],
           "iconKey": "map-slime",
-          "targetEncounterId": "c1-slime",
-          "row": 1,
-          "col": 0,
-          "requires": [
-            "mouth"
-          ]
+          "targetEncounterId": "c1-slime"
         },
         {
           "id": "door",
@@ -2439,12 +2431,7 @@
             "logic"
           ],
           "iconKey": "map-door",
-          "targetEncounterId": "c1-door",
-          "row": 0,
-          "col": 2,
-          "requires": [
-            "slime"
-          ]
+          "targetEncounterId": "c1-door"
         },
         {
           "id": "cage",
@@ -2456,12 +2443,7 @@
             "logic"
           ],
           "iconKey": "map-cage",
-          "targetEncounterId": "c1-prison",
-          "row": 2,
-          "col": 2,
-          "requires": [
-            "door"
-          ]
+          "targetEncounterId": "c1-prison"
         },
         {
           "id": "sentry",
@@ -2473,12 +2455,7 @@
             "charm"
           ],
           "iconKey": "map-sentry",
-          "targetEncounterId": "c1-sentry",
-          "row": 3,
-          "col": 4,
-          "requires": [
-            "cage"
-          ]
+          "targetEncounterId": "c1-sentry"
         },
         {
           "id": "throne",
@@ -2490,12 +2467,7 @@
             "might"
           ],
           "iconKey": "map-throne",
-          "targetEncounterId": "c1-throne",
-          "row": 1,
-          "col": 5,
-          "requires": [
-            "sentry"
-          ]
+          "targetEncounterId": "c1-throne"
         },
         {
           "id": "camp",
@@ -2505,14 +2477,11 @@
           "recommendedStats": [],
           "iconKey": "map-camp",
           "campId": "c1-camp",
-          "revisitable": true,
-          "row": 0,
-          "col": 5,
-          "requires": [
-            "throne"
-          ]
+          "revisitable": true
         }
-      ]
+      ],
+      "tileBackIconKey": "tile-back",
+      "pathHook": "Mist curls around the stones. You cannot tell what waits there... ready to look?"
     },
     {
       "id": "c2-route",
@@ -2521,7 +2490,6 @@
       "backgroundAssetKey": "map-bg-c2",
       "partyTokenIconKey": "map-token",
       "trailIconKey": "map-footprints",
-      "pathBackIconKey": "map-path",
       "startTileId": "edge",
       "pathEventIds": [
         "a-fireflies",
@@ -2542,9 +2510,7 @@
             "sense"
           ],
           "iconKey": "map-edge",
-          "targetEncounterId": "c2-start",
-          "row": 0,
-          "col": 0
+          "targetEncounterId": "c2-start"
         },
         {
           "id": "fox",
@@ -2556,12 +2522,7 @@
             "charm"
           ],
           "iconKey": "map-fox",
-          "targetEncounterId": "c2-fox",
-          "row": 2,
-          "col": 0,
-          "requires": [
-            "edge"
-          ]
+          "targetEncounterId": "c2-fox"
         },
         {
           "id": "village",
@@ -2573,12 +2534,7 @@
             "logic"
           ],
           "iconKey": "map-village",
-          "targetEncounterId": "c2-mushrooms",
-          "row": 3,
-          "col": 2,
-          "requires": [
-            "fox"
-          ]
+          "targetEncounterId": "c2-mushrooms"
         },
         {
           "id": "shadow",
@@ -2590,12 +2546,7 @@
             "agility"
           ],
           "iconKey": "map-shadow",
-          "targetEncounterId": "c2-sprite",
-          "row": 1,
-          "col": 2,
-          "requires": [
-            "village"
-          ]
+          "targetEncounterId": "c2-sprite"
         },
         {
           "id": "tracks",
@@ -2607,12 +2558,7 @@
             "logic"
           ],
           "iconKey": "map-tracks",
-          "targetEncounterId": "c2-tracks",
-          "row": 0,
-          "col": 4,
-          "requires": [
-            "shadow"
-          ]
+          "targetEncounterId": "c2-tracks"
         },
         {
           "id": "oak",
@@ -2624,12 +2570,7 @@
             "charm"
           ],
           "iconKey": "map-oak",
-          "targetEncounterId": "c2-oak",
-          "row": 2,
-          "col": 5,
-          "requires": [
-            "tracks"
-          ]
+          "targetEncounterId": "c2-oak"
         },
         {
           "id": "camp",
@@ -2639,14 +2580,11 @@
           "recommendedStats": [],
           "iconKey": "map-camp",
           "campId": "c2-camp",
-          "revisitable": true,
-          "row": 3,
-          "col": 5,
-          "requires": [
-            "oak"
-          ]
+          "revisitable": true
         }
-      ]
+      ],
+      "tileBackIconKey": "tile-back",
+      "pathHook": "Mist curls around the stones. You cannot tell what waits there... ready to look?"
     },
     {
       "id": "c3-route",
@@ -2655,7 +2593,6 @@
       "backgroundAssetKey": "map-bg-c3",
       "partyTokenIconKey": "map-token",
       "trailIconKey": "map-footprints",
-      "pathBackIconKey": "map-path",
       "startTileId": "mine",
       "pathEventIds": [
         "a-glowworms",
@@ -2678,9 +2615,7 @@
             "might"
           ],
           "iconKey": "map-mine",
-          "targetEncounterId": "c3-start",
-          "row": 1,
-          "col": 0
+          "targetEncounterId": "c3-start"
         },
         {
           "id": "beetle",
@@ -2692,12 +2627,7 @@
             "charm"
           ],
           "iconKey": "map-beetle",
-          "targetEncounterId": "c3-beetle",
-          "row": 3,
-          "col": 1,
-          "requires": [
-            "mine"
-          ]
+          "targetEncounterId": "c3-beetle"
         },
         {
           "id": "crystals",
@@ -2709,12 +2639,7 @@
             "logic"
           ],
           "iconKey": "map-crystals",
-          "targetEncounterId": "c3-echo",
-          "row": 1,
-          "col": 2,
-          "requires": [
-            "beetle"
-          ]
+          "targetEncounterId": "c3-echo"
         },
         {
           "id": "imp",
@@ -2726,12 +2651,7 @@
             "logic"
           ],
           "iconKey": "map-imp",
-          "targetEncounterId": "c3-imp",
-          "row": 2,
-          "col": 4,
-          "requires": [
-            "crystals"
-          ]
+          "targetEncounterId": "c3-imp"
         },
         {
           "id": "warden",
@@ -2743,12 +2663,7 @@
             "logic"
           ],
           "iconKey": "map-warden",
-          "targetEncounterId": "c3-warden",
-          "row": 0,
-          "col": 5,
-          "requires": [
-            "imp"
-          ]
+          "targetEncounterId": "c3-warden"
         },
         {
           "id": "camp",
@@ -2758,14 +2673,11 @@
           "recommendedStats": [],
           "iconKey": "map-camp",
           "campId": "c3-camp",
-          "revisitable": true,
-          "row": 1,
-          "col": 5,
-          "requires": [
-            "warden"
-          ]
+          "revisitable": true
         }
-      ]
+      ],
+      "tileBackIconKey": "tile-back",
+      "pathHook": "Mist curls around the stones. You cannot tell what waits there... ready to look?"
     }
   ],
   "pathEvents": [
@@ -2792,22 +2704,26 @@
     {
       "id": "h-drums",
       "kind": "hint",
-      "text": "Thump... thump... thump. Goblin drums are beating somewhere to the {direction}."
+      "text": "Thump... thump... thump. Goblin drums are beating somewhere to the {direction}.",
+      "nearText": "The drums are loud now! Very close, to the {direction}!"
     },
     {
       "id": "h-footprints",
       "kind": "hint",
-      "text": "Little muddy footprints lead off to the {direction}. Someone small passed this way."
+      "text": "Little muddy footprints lead off to the {direction}. Someone small passed this way.",
+      "nearText": "The footprints are fresh! Just a step to the {direction}!"
     },
     {
       "id": "h-smoke",
       "kind": "hint",
-      "text": "You sniff woodsmoke on the air. It is drifting in from the {direction}."
+      "text": "You sniff woodsmoke on the air. It is drifting in from the {direction}.",
+      "nearText": "The smoke is thick here. The fire must be right next to you, to the {direction}!"
     },
     {
       "id": "h-sparkle",
       "kind": "hint",
-      "text": "Something shiny winks at you from far away, to the {direction}."
+      "text": "Something shiny winks at you from far away, to the {direction}.",
+      "nearText": "The sparkle is close now, right beside you to the {direction}!"
     },
     {
       "id": "s-pebble",

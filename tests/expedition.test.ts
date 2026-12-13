@@ -29,16 +29,16 @@ describe('generator', () => {
     expect(JSON.stringify(cart)).toBe(before);
   });
 
-  it('every seed gives a fair board: full grid, hub left, guardian right, enough relic clues, reachable', () => {
+  it('every seed gives a fair board: full grid, hub in the middle, guardian far out, enough relic clues, reachable', () => {
     for (let seed = 1; seed <= 150; seed++) {
       const { board, scenes, modifiers } = generateExpedition(cart, seed);
       const { rows, cols } = cart.unchartedConfig;
       expect(board.tiles).toHaveLength(rows * cols);
       const start = tileById(board, board.startTileId)!;
       const boss = board.tiles.filter((n) => n.kind === 'boss');
-      expect(start.col).toBe(0);
+      expect([start.row, start.col]).toEqual([Math.floor(rows / 2), Math.floor(cols / 2)]);
       expect(boss).toHaveLength(1);
-      expect(boss[0].col).toBe(cols - 1);
+      expect(Math.abs(boss[0].row! - start.row!) + Math.abs(boss[0].col! - start.col!)).toBeGreaterThanOrEqual(4);
       expect(board.tiles.filter((n) => n.grantsObjectiveClue).length).toBeGreaterThanOrEqual(cart.unchartedConfig.relicsRequired);
       expect(board.requiredClues).toBe(cart.unchartedConfig.relicsRequired);
       expect(modifiers.length).toBeGreaterThanOrEqual(1);

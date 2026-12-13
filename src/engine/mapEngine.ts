@@ -25,11 +25,15 @@ import { createSeededRng, pick, type Rng } from './rng';
 
 // ───────────── Constants and lookups ─────────────
 
-export const DEFAULT_ROWS = 4;
-export const DEFAULT_COLS = 6;
+export const DEFAULT_ROWS = 5;
+export const DEFAULT_COLS = 7;
 export const DEFAULT_EXPEDITION_FLIP_COST = 1;
 export const DEFAULT_REQUIRED_CLUES = 2;
+export const DEFAULT_FALLBACK_FLIPS = 4;
 export const MIN_REGION_SIZE = 3;
+/** The hidden next story beat is placed this many steps from the tile that just ended (DESIGN §14.7). */
+export const ANCHOR_MIN_DISTANCE = 2;
+export const ANCHOR_MAX_DISTANCE = 3;
 /** Scene ids made at run time for a path tile's "look closer" search (DESIGN §14.3). */
 export const PATH_SCENE_PREFIX = 'pe-';
 
@@ -38,6 +42,12 @@ export const colsOf = (board: TileBoardDefinition) => board.cols ?? DEFAULT_COLS
 export const pathTileId = (row: number, col: number) => `p-r${row}c${col}`;
 export const pathSceneId = (boardId: string, tileId: string) => `${PATH_SCENE_PREFIX}${boardId}-${tileId}`;
 export const isPathScene = (sceneId: string) => sceneId.startsWith(PATH_SCENE_PREFIX);
+
+export type Pos = { row: number; col: number };
+export const distance = (a: Pos, b: Pos) => Math.abs(a.row - b.row) + Math.abs(a.col - b.col);
+
+/** The middle cell; with an even size the lower middle (floor(n / 2)). */
+export const centerOf = (board: TileBoardDefinition): Pos => ({ row: Math.floor(rowsOf(board) / 2), col: Math.floor(colsOf(board) / 2) });
 
 export function boardById(cartridge: Pick<StoryCartridge, 'tileBoards'>, id: string): TileBoardDefinition | undefined {
   return cartridge.tileBoards.find((b) => b.id === id);
@@ -52,22 +62,35 @@ export function entrySceneId(tile: TileDefinition): string | undefined {
   return tile.kind === 'camp_hub' ? (tile.campId ?? tile.targetEncounterId) : tile.targetEncounterId;
 }
 
+/** A tile with its own row and col (Uncharted tiles, Paper Maze). Everything else is placed by the engine. */
+export const hasFixedPosition = (t: TileDefinition) => t.row !== undefined && t.col !== undefined;
+/** A campaign story beat that waits for a hidden anchor (not the start, not the camp, which takes the boss's cell). */
+export const isStoryTile = (t: TileDefinition) => !hasFixedPosition(t) && t.kind !== 'start' && t.kind !== 'camp_hub';
+
+/** Where every tile that is on the board stands: fixed tiles, the start (center unless fixed), then tiles placed during play. */
+export function positionsOf(board: TileBoardDefinition, placed: TileBoardSave['placed'] = {}): Map<string, Pos> {
+  const m = new Map<string, Pos>();
+  for (const t of board.tiles) if (hasFixedPosition(t)) m.set(t.id, { row: t.row!, col: t.col! });
+  if (!m.has(board.startTileId)) m.set(board.startTileId, centerOf(board));
+  for (const [id, p] of Object.entries(placed)) m.set(id, p);
+  return m;
+}
+
 export interface Cell {
   id: string;
   row: number;
   col: number;
-  /** Absent for a path tile. */
+  /** Absent for a path cell. */
   tile?: TileDefinition;
 }
 
-const cellCache = new WeakMap<TileBoardDefinition, Cell[]>();
-
-/** Every cell of the board in row-major order: placed tiles plus a path tile for each empty cell. */
-export function cellsOf(board: TileBoardDefinition): Cell[] {
-  const hit = cellCache.get(board);
-  if (hit) return hit;
+/** Every cell of the board in row-major order: tiles that stand on it, plus a path cell for each other cell. */
+export function cellsOf(board: TileBoardDefinition, save?: Pick<TileBoardSave, 'placed'>): Cell[] {
   const at = new Map<string, TileDefinition>();
-  for (const t of board.tiles) at.set(`${t.row},${t.col}`, t);
+  for (const [id, p] of positionsOf(board, save?.placed)) {
+    const t = tileById(board, id);
+    if (t) at.set(`${p.row},${p.col}`, t);
+  }
   const out: Cell[] = [];
   for (let r = 0; r < rowsOf(board); r++) {
     for (let c = 0; c < colsOf(board); c++) {
@@ -75,20 +98,22 @@ export function cellsOf(board: TileBoardDefinition): Cell[] {
       out.push(tile ? { id: tile.id, row: r, col: c, tile } : { id: pathTileId(r, c), row: r, col: c });
     }
   }
-  cellCache.set(board, out);
   return out;
 }
 
-export const cellById = (board: TileBoardDefinition, id: string): Cell | undefined => cellsOf(board).find((c) => c.id === id);
-export const isPathTile = (board: TileBoardDefinition, id: string) => !!cellById(board, id) && !tileById(board, id);
+export const cellById = (board: TileBoardDefinition, id: string, save?: Pick<TileBoardSave, 'placed'>): Cell | undefined =>
+  cellsOf(board, save).find((c) => c.id === id);
+export const isPathTile = (board: TileBoardDefinition, id: string, save?: Pick<TileBoardSave, 'placed'>) => {
+  const c = cellById(board, id, save);
+  return !!c && !c.tile;
+};
 
 /** Up / down / left / right neighbours (no diagonals, DESIGN §12.3). */
-export function adjacentIds(board: TileBoardDefinition, id: string): string[] {
-  const me = cellById(board, id);
+export function adjacentIds(board: TileBoardDefinition, id: string, save?: Pick<TileBoardSave, 'placed'>): string[] {
+  const cells = cellsOf(board, save);
+  const me = cells.find((c) => c.id === id);
   if (!me) return [];
-  return cellsOf(board)
-    .filter((o) => Math.abs(o.row - me.row) + Math.abs(o.col - me.col) === 1)
-    .map((o) => o.id);
+  return cells.filter((o) => distance(o, me) === 1).map((o) => o.id);
 }
 
 export const flipCostOf = (board: TileBoardDefinition) =>
@@ -99,6 +124,8 @@ export function requiredCluesOf(board: TileBoardDefinition): number {
   if (board.requiredClues !== undefined) return board.requiredClues;
   return board.tiles.some((t) => t.grantsObjectiveClue) ? DEFAULT_REQUIRED_CLUES : 0;
 }
+
+export const fallbackFlipsOf = (board: TileBoardDefinition) => board.storyFallbackFlips ?? DEFAULT_FALLBACK_FLIPS;
 
 // ───────────── Scene ownership (DESIGN §12.2) ─────────────
 
@@ -152,80 +179,102 @@ export function sceneOwners(cartridge: Pick<StoryCartridge, 'tileBoards' | 'scen
   return map;
 }
 
-// ───────────── Seals and availability (DESIGN §14.2) ─────────────
+// ───────────── Seals and availability ─────────────
 
-const statusOf = (save: TileBoardSave, id: string): TileStatus => save.tileStatus[id] ?? 'locked';
+const statusOf = (save: Pick<TileBoardSave, 'tileStatus'>, id: string): TileStatus => save.tileStatus[id] ?? 'locked';
+const isFlipped = (save: Pick<TileBoardSave, 'tileStatus'>, id: string) => statusOf(save, id) === 'revealed' || statusOf(save, id) === 'cleared';
 
 export interface TileSeal {
-  /** `requires` ids that are not cleared yet. */
-  requires: string[];
   /** Objective clues still missing for a Boss tile. */
   cluesMissing: number;
 }
 
-/** Why a story tile cannot be flipped even next to a cleared tile. Null when nothing seals it. */
+/** Why a boss tile cannot be flipped even next to a cleared tile (only the objective-clue gate is left; DESIGN §14.7). */
 export function sealOf(board: TileBoardDefinition, save: TileBoardSave, tile: TileDefinition): TileSeal | null {
-  const requires = (tile.requires ?? []).filter((id) => statusOf(save, id) !== 'cleared');
   const cluesMissing = tile.kind === 'boss' ? Math.max(0, requiredCluesOf(board) - save.objectiveCluesFound) : 0;
-  return requires.length || cluesMissing ? { requires, cluesMissing } : null;
+  return cluesMissing ? { cluesMissing } : null;
 }
 
-const touchesCleared = (board: TileBoardDefinition, save: TileBoardSave, id: string) =>
-  adjacentIds(board, id).some((n) => statusOf(save, n) === 'cleared');
+const touchesCleared = (cells: Cell[], save: TileBoardSave, cell: Cell) =>
+  cells.some((o) => distance(o, cell) === 1 && statusOf(save, o.id) === 'cleared');
 
 /**
- * Re-opens locked cells that are next to a cleared tile and not sealed (requires, boss clue gate).
- * Never closes anything. Cells missing from the save count as locked.
+ * Opens (makes `available`) every locked cell next to a cleared tile, unless a boss tile is still sealed by clues.
+ * Never closes anything. A cell that is not listed counts as locked.
  */
 export function refreshAvailability(board: TileBoardDefinition, save: TileBoardSave): TileBoardSave {
+  const cells = cellsOf(board, save);
   const tileStatus = { ...save.tileStatus };
-  for (const cell of cellsOf(board)) {
+  for (const cell of cells) {
     if (statusOf(save, cell.id) !== 'locked') continue;
-    if (!touchesCleared(board, save, cell.id)) continue;
+    if (!touchesCleared(cells, save, cell)) continue;
     if (cell.tile && sealOf(board, save, cell.tile)) continue;
     tileStatus[cell.id] = 'available';
   }
   return { ...save, tileStatus };
 }
 
-// ───────────── State construction ─────────────
+// ───────────── Story anchors (DESIGN §14.7) ─────────────
 
-function allLocked(board: TileBoardDefinition): Record<string, TileStatus> {
-  return Object.fromEntries(cellsOf(board).map((c) => [c.id, 'locked' as TileStatus]));
-}
-
-/** Tiles the story required before `id` (transitively). */
-export function requiredBefore(board: TileBoardDefinition, id: string): Set<string> {
-  const out = new Set<string>();
-  const stack = [id];
-  while (stack.length) {
-    const cur = tileById(board, stack.pop()!);
-    for (const r of cur?.requires ?? []) if (!out.has(r)) {
-      out.add(r);
-      stack.push(r);
-    }
+/** The story beat that comes after the last one placed, in `board.tiles` order. Undefined when none is left. */
+export function nextStoryTile(board: TileBoardDefinition, save: Pick<TileBoardSave, 'placed'>): TileDefinition | undefined {
+  const idx = (t: TileDefinition) => board.tiles.indexOf(t);
+  let last = idx(tileById(board, board.startTileId)!);
+  for (const id of Object.keys(save.placed)) {
+    const t = tileById(board, id);
+    if (t && !hasFixedPosition(t)) last = Math.max(last, idx(t));
   }
-  return out;
-}
-
-/** Fresh board: the start tile is where the party stands (revealed while its opening scene plays, cleared if it has none). */
-export function initialMapState(board: TileBoardDefinition): TileBoardSave {
-  return mapStateForTile(board, board.startTileId);
+  return board.tiles.slice(last + 1).find(isStoryTile);
 }
 
 /**
- * Board state with the party standing on `tileId` (its scene in progress). The start tile and every tile the story
- * required before it count as cleared. Used for new games, chapter changes, restarts and old saves.
+ * Picks the hidden spot of the next story beat: an unflipped cell 2-3 steps from `fromId`, chosen by seed.
+ * With no such cell the nearest unflipped cell is used. Clears the anchor when no beat is left.
  */
-export function mapStateForTile(board: TileBoardDefinition, tileId: string): TileBoardSave {
-  const tileStatus = allLocked(board);
-  tileStatus[board.startTileId] = 'cleared';
-  for (const id of requiredBefore(board, tileId)) tileStatus[id] = 'cleared';
-  const here = tileById(board, tileId);
-  tileStatus[tileId] = here && entrySceneId(here) ? 'revealed' : 'cleared';
-  return refreshAvailability(board, {
+export function pickAnchor(board: TileBoardDefinition, save: TileBoardSave, fromId: string, seedKey: string): TileBoardSave {
+  const next = nextStoryTile(board, save);
+  const cells = cellsOf(board, save);
+  const from = cells.find((c) => c.id === fromId);
+  if (!next || !from) return { ...save, anchor: undefined, flipsSinceAnchor: 0 };
+  const open = cells.filter((c) => !c.tile && !isFlipped(save, c.id) && distance(c, from) >= 1);
+  let pool = open.filter((c) => distance(c, from) >= ANCHOR_MIN_DISTANCE && distance(c, from) <= ANCHOR_MAX_DISTANCE);
+  if (pool.length === 0 && open.length) {
+    const nearest = Math.min(...open.map((c) => distance(c, from)));
+    pool = open.filter((c) => distance(c, from) === nearest);
+  }
+  if (pool.length === 0) return { ...save, anchor: undefined, flipsSinceAnchor: 0 };
+  const spot = pick(createSeededRng(hashSeed(`${seedKey}|${board.id}|anchor|${next.id}`)), pool);
+  return { ...save, anchor: { tileId: next.id, row: spot.row, col: spot.col }, flipsSinceAnchor: 0 };
+}
+
+// ───────────── State construction ─────────────
+
+/**
+ * Fresh board: the start tile is where the party stands (revealed while its opening scene plays, cleared if it has none).
+ * `seedKey` makes the hidden anchors reproducible (use the save slot id).
+ */
+export function initialMapState(board: TileBoardDefinition, seedKey = ''): TileBoardSave {
+  return mapStateForTile(board, board.startTileId, seedKey);
+}
+
+/**
+ * Board state with the party standing on `tileId` (its scene in progress, or already finished with `cleared`).
+ * A tile without a fixed position is put in the center, earlier story is simply done and not drawn (new games, chapter
+ * changes, restarts from a hub, old route saves). Tiles with fixed positions stay where they are and the start counts as cleared.
+ */
+export function mapStateForTile(board: TileBoardDefinition, tileId: string, seedKey = '', opts: { cleared?: boolean } = {}): TileBoardSave {
+  const tile = tileById(board, tileId);
+  const placed: TileBoardSave['placed'] = {};
+  if (tile && !hasFixedPosition(tile) && tile.id !== board.startTileId) placed[tile.id] = centerOf(board);
+  const tileStatus: Record<string, TileStatus> = {};
+  if (tileId !== board.startTileId && tile && hasFixedPosition(tile)) tileStatus[board.startTileId] = 'cleared';
+  tileStatus[tileId] = !opts.cleared && tile && entrySceneId(tile) ? 'revealed' : 'cleared';
+  let save: TileBoardSave = {
     boardId: board.id, tileStatus, partyCurrentTileId: tileId, objectiveCluesFound: 0, completedRegionIds: [], pathEvents: {}, searched: [],
-  });
+    placed, flipsSinceAnchor: 0,
+  };
+  if (tileStatus[tileId] === 'cleared' && tile && !hasFixedPosition(tile) && tile.kind !== 'camp_hub') save = pickAnchor(board, save, tileId, seedKey);
+  return refreshAvailability(board, save);
 }
 
 export function toBoardState(board: TileBoardDefinition, save: TileBoardSave): TileBoardState {
@@ -236,25 +285,29 @@ export function toBoardState(board: TileBoardDefinition, save: TileBoardSave): T
 
 /** Can the player walk onto this tile now? Available tiles, plus cleared tiles marked revisitable (camps). */
 export function isEnterable(board: TileBoardDefinition, save: TileBoardSave, id: string): boolean {
-  if (!cellById(board, id)) return false;
+  const cell = cellById(board, id, save);
+  if (!cell) return false;
   const st = statusOf(save, id);
   if (st === 'available') return true;
-  const tile = tileById(board, id);
-  return st === 'cleared' && !!tile?.revisitable && id !== save.partyCurrentTileId;
+  return st === 'cleared' && !!cell.tile?.revisitable && id !== save.partyCurrentTileId;
 }
 
-/** Can the player tap this tile? Enterable tiles, plus a sealed story tile next to the cleared path (the banner says why). */
+/** Can the player tap this tile? Enterable tiles, plus a clue-sealed boss next to the cleared path (the banner says what is missing). */
 export function isSelectable(board: TileBoardDefinition, save: TileBoardSave, id: string): boolean {
   if (isEnterable(board, save, id)) return true;
-  const tile = tileById(board, id);
-  return !!tile && statusOf(save, id) === 'locked' && !!sealOf(board, save, tile) && touchesCleared(board, save, id);
+  const cells = cellsOf(board, save);
+  const cell = cells.find((c) => c.id === id);
+  return !!cell?.tile && statusOf(save, id) === 'locked' && !!sealOf(board, save, cell.tile) && touchesCleared(cells, save, cell);
 }
 
 /** Camp tiles the party may walk back to, nearest to the party first. */
 export function reachableCamps(board: TileBoardDefinition, save: TileBoardSave): TileDefinition[] {
-  const here = cellById(board, save.partyCurrentTileId);
-  const dist = (t: TileDefinition) => (here ? Math.abs(t.row - here.row) + Math.abs(t.col - here.col) : 0);
-  return board.tiles.filter((t) => t.kind === 'camp_hub' && isEnterable(board, save, t.id)).sort((a, b) => dist(a) - dist(b));
+  const cells = cellsOf(board, save);
+  const here = cells.find((c) => c.id === save.partyCurrentTileId);
+  return cells
+    .filter((c) => c.tile?.kind === 'camp_hub' && isEnterable(board, save, c.id))
+    .sort((a, b) => (here ? distance(a, here) - distance(b, here) : 0))
+    .map((c) => c.tile!);
 }
 
 // ───────────── Path events (DESIGN §14.3) ─────────────
@@ -274,31 +327,10 @@ export function hashSeed(text: string): number {
   return h >>> 0;
 }
 
-/** The nearest story tile that is not sealed and not flipped yet (what a hint points at). Null when none is left. */
-export function hintTargetOf(board: TileBoardDefinition, save: TileBoardSave, fromId: string): TileDefinition | null {
-  const from = cellById(board, fromId);
-  if (!from) return null;
-  let best: TileDefinition | null = null;
-  let bestDist = Infinity;
-  for (const t of board.tiles) {
-    if (t.kind === 'start') continue;
-    const st = statusOf(save, t.id);
-    if (st === 'revealed' || st === 'cleared' || sealOf(board, save, t)) continue;
-    const d = Math.abs(t.row - from.row) + Math.abs(t.col - from.col);
-    if (d < bestDist) {
-      best = t;
-      bestDist = d;
-    }
-  }
-  return best;
-}
-
-/** Which of the four directions the target lies in from `fromId` (the longer axis wins; a tie counts as sideways). */
-export function directionOf(board: TileBoardDefinition, from: string, to: TileDefinition): Direction | null {
-  const a = cellById(board, from);
-  if (!a) return null;
-  const dr = to.row - a.row;
-  const dc = to.col - a.col;
+/** Which of the four directions `to` lies in from `from` (the longer axis wins; a tie counts as sideways). Null on the same cell. */
+export function directionOf(from: Pos, to: Pos): Direction | null {
+  const dr = to.row - from.row;
+  const dc = to.col - from.col;
   if (dr === 0 && dc === 0) return null;
   if (Math.abs(dr) > Math.abs(dc)) return dr < 0 ? 'up' : 'down';
   return dc < 0 ? 'left' : 'right';
@@ -306,7 +338,7 @@ export function directionOf(board: TileBoardDefinition, from: string, to: TileDe
 
 /**
  * Draws the path event for a face-down path tile: seeded by `seedKey` + board + tile, and never repeats an event
- * until the whole deck has been used once on this board. Hints are only drawn while a story tile is left to point at.
+ * until the whole deck has been used once on this board. Hints are only drawn while a story beat is hidden somewhere.
  */
 export function drawPathEvent(
   deck: PathEventSpec[],
@@ -315,8 +347,7 @@ export function drawPathEvent(
   tileId: string,
   seedKey: string,
 ): PathEventSpec | null {
-  const canHint = !!hintTargetOf(board, save, tileId);
-  const pool = deck.filter((e) => e.kind !== 'hint' || canHint);
+  const pool = deck.filter((e) => e.kind !== 'hint' || !!save.anchor);
   if (pool.length === 0) return null;
   const used = Object.values(save.pathEvents);
   const times = (e: PathEventSpec) => used.filter((id) => id === e.id).length;
@@ -410,8 +441,12 @@ export interface TravelResult {
   clearedNow: boolean;
   /** Path tile: the drawn event. */
   pathEvent?: PathEventSpec;
-  /** Hint events: where the next story tile lies. */
+  /** Hint events: where the hidden story beat lies (null when it cannot be told). */
   direction?: Direction | null;
+  /** Hint events: the beat is on a neighbouring cell, so `nearText` applies. */
+  near?: boolean;
+  /** This flip was the story beat: the tile that now stands on the flipped cell. */
+  placedTileId?: string;
 }
 
 export interface TravelOptions {
@@ -420,19 +455,46 @@ export interface TravelOptions {
   seedKey?: string;
 }
 
-/** Moves the party token to an enterable tile. Null if it cannot be entered. */
+/**
+ * Moves the party token to an enterable cell. Null if it cannot be entered.
+ * Flipping a path cell is the next story beat when it is the hidden anchor, or after `storyFallbackFlips` path flips
+ * (the flipped cell becomes the beat wherever it is). Any other path flip draws a path event.
+ */
 export function travelTo(board: TileBoardDefinition, save: TileBoardSave, tileId: string, opts: TravelOptions = {}): TravelResult | null {
   if (!isEnterable(board, save, tileId)) return null;
-  const tile = tileById(board, tileId);
+  const cell = cellById(board, tileId, save)!;
   const status = statusOf(save, tileId);
   const flipped = status === 'available';
-  let next: TileBoardSave = { ...save, partyCurrentTileId: tileId };
-  if (flipped) next = { ...next, tileStatus: { ...next.tileStatus, [tileId]: 'revealed' } };
-  if (tile) {
-    const sceneId = entrySceneId(tile);
+  if (cell.tile) {
+    let next: TileBoardSave = { ...save, partyCurrentTileId: tileId };
+    if (flipped) next = { ...next, tileStatus: { ...next.tileStatus, [tileId]: 'revealed' } };
+    const sceneId = entrySceneId(cell.tile);
     return { save: next, sceneId, flipped, clearedNow: !sceneId && flipped };
   }
-  // A path tile: draw its event (one draw per tile, kept in the save).
+  // A path cell.
+  const anchor = save.anchor;
+  const isBeat = !!anchor && (anchor.row === cell.row && anchor.col === cell.col || save.flipsSinceAnchor >= fallbackFlipsOf(board));
+  const beat = isBeat ? tileById(board, anchor!.tileId) : undefined;
+  if (beat) {
+    const { [tileId]: _gone, ...rest } = save.tileStatus;
+    void _gone;
+    const sceneId = entrySceneId(beat);
+    const next: TileBoardSave = {
+      ...save,
+      tileStatus: { ...rest, [beat.id]: sceneId ? 'revealed' : 'cleared' },
+      placed: { ...save.placed, [beat.id]: { row: cell.row, col: cell.col } },
+      partyCurrentTileId: beat.id,
+      anchor: undefined,
+      flipsSinceAnchor: 0,
+    };
+    return { save: next, sceneId, flipped: true, clearedNow: !sceneId, placedTileId: beat.id };
+  }
+  let next: TileBoardSave = {
+    ...save,
+    partyCurrentTileId: tileId,
+    tileStatus: { ...save.tileStatus, [tileId]: 'revealed' },
+    flipsSinceAnchor: save.flipsSinceAnchor + 1,
+  };
   const known = next.pathEvents[tileId] && (opts.deck ?? []).find((e) => e.id === next.pathEvents[tileId]);
   const event = known || drawPathEvent(opts.deck ?? [], board, next, tileId, opts.seedKey ?? '');
   if (!event) return { save: next, flipped, clearedNow: true };
@@ -442,8 +504,11 @@ export function travelTo(board: TileBoardDefinition, save: TileBoardSave, tileId
     return { save: next, sceneId: pathSceneId(board.id, tileId), flipped, clearedNow: false, pathEvent: event };
   }
   if (event.kind !== 'hint') return { save: next, flipped, clearedNow: true, pathEvent: event };
-  const target = hintTargetOf(board, next, tileId);
-  return { save: next, flipped, clearedNow: true, pathEvent: event, direction: target ? directionOf(board, tileId, target) : null };
+  const target = next.anchor;
+  return {
+    save: next, flipped, clearedNow: true, pathEvent: event,
+    direction: target ? directionOf(cell, target) : null, near: !!target && distance(cell, target) === 1,
+  };
 }
 
 export interface ClearResult {
@@ -453,19 +518,41 @@ export interface ClearResult {
   newRegionIds: string[];
 }
 
-/** Marks a tile cleared: counts its objective clue once, opens neighbours, detects finished regions. */
-export function clearTile(board: TileBoardDefinition, save: TileBoardSave, tileId: string): ClearResult {
-  if (!cellById(board, tileId) || statusOf(save, tileId) === 'cleared') return { save, clueGained: false, newRegionIds: [] };
-  const clueGained = !!tileById(board, tileId)?.grantsObjectiveClue;
+/**
+ * Marks a tile cleared: counts its objective clue once, opens neighbours, detects finished regions.
+ * Finishing the start or a story beat hides the next beat (`pickAnchor`, seeded by `seedKey`).
+ */
+export function clearTile(board: TileBoardDefinition, save: TileBoardSave, tileId: string, seedKey = ''): ClearResult {
+  const tile = tileById(board, tileId);
+  if (!cellById(board, tileId, save) || statusOf(save, tileId) === 'cleared') return { save, clueGained: false, newRegionIds: [] };
+  const clueGained = !!tile?.grantsObjectiveClue;
   let next: TileBoardSave = {
     ...save,
     tileStatus: { ...save.tileStatus, [tileId]: 'cleared' },
     objectiveCluesFound: save.objectiveCluesFound + (clueGained ? 1 : 0),
   };
+  if (tile && !hasFixedPosition(tile) && tile.kind !== 'camp_hub') next = pickAnchor(board, next, tileId, seedKey);
   next = refreshAvailability(board, next);
   const newRegionIds = findCompletedRegions(board, next);
   if (newRegionIds.length) next = { ...next, completedRegionIds: [...next.completedRegionIds, ...newRegionIds] };
   return { save: next, clueGained, newRegionIds };
+}
+
+/**
+ * The boss tile turns into the camp (DESIGN §14.7): the camp tile stands on the boss's cell and the party is on it.
+ * Null unless `bossId` is a boss and the board has a camp tile without a fixed position that is not out yet.
+ */
+export function turnBossIntoCamp(board: TileBoardDefinition, save: TileBoardSave, bossId: string): { save: TileBoardSave; camp: TileDefinition } | null {
+  const boss = tileById(board, bossId);
+  const camp = board.tiles.find((t) => t.kind === 'camp_hub' && !hasFixedPosition(t));
+  const spot = save.placed[bossId];
+  if (boss?.kind !== 'boss' || !camp || !spot || save.placed[camp.id]) return null;
+  const { [bossId]: _boss, ...placed } = save.placed;
+  void _boss;
+  return {
+    camp,
+    save: { ...save, placed: { ...placed, [camp.id]: spot }, tileStatus: { ...save.tileStatus, [camp.id]: 'revealed' }, partyCurrentTileId: camp.id, anchor: undefined },
+  };
 }
 
 // ───────────── Regions (DESIGN §12.4) ─────────────
@@ -565,7 +652,8 @@ export function resolveTransition(cartridge: StoryCartridge, slot: SaveSlotState
 /**
  * Keeps slot.map in step with the scene being entered. Same tile (or its run-time search scenes): unchanged.
  * Anything else (new chapter, restart from a hub, an old save without a map): the board is rebuilt around the scene's
- * tile. A new board that charges for flips starts with full supply. A scene outside every board drops the map.
+ * tile, which stands in the center. A new board that charges for flips starts with full supply. A scene outside every
+ * board drops the map.
  */
 export function syncMapToScene(cartridge: StoryCartridge, slot: SaveSlotState, sceneId: string): SaveSlotState {
   if (cartridge.tileBoards.length === 0) return slot;
@@ -578,22 +666,28 @@ export function syncMapToScene(cartridge: StoryCartridge, slot: SaveSlotState, s
     if (statusOf(cur, owner.tileId) === 'cleared' || statusOf(cur, owner.tileId) === 'revealed') return slot;
     return { ...slot, map: { ...cur, tileStatus: { ...cur.tileStatus, [owner.tileId]: 'revealed' } } };
   }
-  const rebuilt = mapStateForTile(board, owner.tileId);
+  const rebuilt = mapStateForTile(board, owner.tileId, slot.slotId);
   const entering = flipCostOf(board) > 0 && cur?.boardId !== board.id;
   return { ...slot, map: rebuilt, ...(entering ? { supply: slot.maxSupply } : {}) };
 }
 
-/** Leaves the tile the party is standing on: it becomes cleared (clue, neighbours, regions) and regions are paid. */
+/**
+ * Leaves the tile the party is standing on: it becomes cleared (clue, hidden next beat, neighbours, regions) and regions
+ * are paid. When that tile was the boss it turns into the camp and `enterSceneId` is the camp scene to open right away.
+ */
 export function finishCurrentTile(
   cartridge: StoryCartridge,
   slot: SaveSlotState,
-): { slot: SaveSlotState; clueGained: boolean; newRegionIds: string[] } {
+): { slot: SaveSlotState; clueGained: boolean; newRegionIds: string[]; enterSceneId?: string } {
   const map = slot.map;
   const board = map && boardById(cartridge, map.boardId);
   if (!map || !board) return { slot, clueGained: false, newRegionIds: [] };
-  const res = clearTile(board, map, map.partyCurrentTileId);
+  const here = map.partyCurrentTileId;
+  const res = clearTile(board, map, here, slot.slotId);
   let next: SaveSlotState = { ...slot, map: res.save };
   next = applyRegionBonus(cartridge, board, next, res.newRegionIds.length);
+  const camp = turnBossIntoCamp(board, res.save, here);
+  if (camp) return { slot: { ...next, map: camp.save }, clueGained: res.clueGained, newRegionIds: res.newRegionIds, enterSceneId: entrySceneId(camp.camp) };
   return { slot: next, clueGained: res.clueGained, newRegionIds: res.newRegionIds };
 }
 

@@ -101,8 +101,8 @@
 
 /* DESIGN §14: path tiles, sealed story tiles, direction arrow, path event banner */
 .mb-face.back.path { background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--mb-second) 55%, #444) 0 10px, color-mix(in srgb, var(--mb-second) 45%, #333) 10px 20px); }
-.mb-lock { position: absolute; top: 4px; left: 4px; width: 28px; height: 28px; border-radius: 50%; background: #000b; display: grid; place-items: center; font-size: 0.95rem; }
-.mb-card.sealed .mb-face.back { filter: saturate(0.6) brightness(0.8); border-style: dashed; }
+.mb-card.sealed .mb-face.back { filter: saturate(0.6) brightness(0.8); }
+.mb-cell.fog { pointer-events: none; }
 .mb-card.sealed.pickable .mb-face.back { animation: none; border-color: #fff9; }
 .mb-arrow { position: absolute; z-index: 5; width: 56px; height: 56px; margin: -28px 0 0 -28px; display: grid; place-items: center; font-size: 2.6rem; font-weight: 900; color: var(--mb-accent); text-shadow: 0 0 10px #000, 0 0 4px #fff; pointer-events: none; animation: mbarrow 1.8s ease-out both; }
 @keyframes mbarrow { 0% { opacity: 0; transform: scale(0.5); } 20%, 70% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(1); } }

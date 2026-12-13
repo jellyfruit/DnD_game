@@ -45,17 +45,32 @@ describe('tile board validation (DESIGN §12.2, §14)', () => {
     expect(stage((c) => { c.tileBoards = {} as any; }).join('\n')).toContain('tileBoards: must be an array');
   });
 
-  it('grid tiles need unique, in-range cells', () => {
-    expect(stage((c) => { board(c, 'maze').tiles[1].row = 0; board(c, 'maze').tiles[1].col = 0; }).join('\n')).toContain('overlaps tile "t00"');
-    expect(stage((c) => { board(c, 'maze').tiles[1].col = 9; }).join('\n')).toContain('needs whole-number row (0-2) and col (0-3)');
+  it('fixed tiles need unique, in-range cells; tiles with neither row nor col are placed by the engine', () => {
+    expect(stage((c) => { board(c, 'maze').tiles[1].row = 2; board(c, 'maze').tiles[1].col = 3; }).join('\n')).toContain('overlaps tile "t00"');
+    expect(stage((c) => { board(c, 'maze').tiles[1].col = 9; }).join('\n')).toContain('needs whole-number row (0-4) and col (0-6)');
     expect(stage((c) => { delete board(c, 'maze').tiles[1].row; }).join('\n')).toContain('needs whole-number row');
+    // an expedition board has to say where every tile (but the start, which is in the middle) goes
+    expect(stage((c) => { delete board(c, 'maze').tiles[1].row; delete board(c, 'maze').tiles[1].col; }).join('\n')).toContain('an expedition tile needs row and col');
   });
 
-  it('`requires` must name real tiles, may not loop, and the start tile has none', () => {
-    expect(star((c) => { board(c, 'c1-route').tiles[2].requires = ['nope']; }).join('\n')).toContain('unknown tile "nope"');
-    expect(star((c) => { board(c, 'c1-route').tiles[1].requires = ['door']; }).join('\n')).toContain('`requires` forms a loop');
-    expect(star((c) => { board(c, 'c1-route').tiles[0].requires = ['slime']; }).join('\n')).toContain('the start tile cannot require anything');
-    expect(star((c) => { board(c, 'c1-route').tiles[2].requires = ['door']; }).join('\n')).toContain('cannot require itself');
+  it('the array order is the story order: start first, camp last, and the board has room', () => {
+    expect(star((c) => { const t = board(c, 'c1-route').tiles; [t[0], t[1]] = [t[1], t[0]]; }).join('\n')).toContain('the start tile must be the first tile');
+    expect(star((c) => { const t = board(c, 'c1-route').tiles; t.push(t.splice(1, 1)[0]); }).join('\n')).toContain('must be the last tile');
+    expect(star((c) => { board(c, 'c1-route').rows = 1; board(c, 'c1-route').cols = 3; }).join('\n')).toContain('has no room');
+    expect(star((c) => { board(c, 'c1-route').tiles = board(c, 'c1-route').tiles.filter((t: any) => t.kind !== 'boss'); }).join('\n')).toContain('needs a boss tile');
+  });
+
+  it('storyFallbackFlips must be a whole number of at least 1; a stale `requires` is only a warning', () => {
+    expect(star((c) => { board(c, 'c1-route').storyFallbackFlips = 0; }).join('\n')).toContain('storyFallbackFlips: must be a whole number');
+    expect(star((c) => { board(c, 'c1-route').storyFallbackFlips = 3; })).toEqual([]);
+    const r = raw('fantasy-starbell');
+    board(r.campaign as Camp, 'c1-route').tiles[1].requires = ['mouth'];
+    expect(loadCartridge(r).warnings.map((w) => w.message).join('\n')).toContain('no longer used');
+  });
+
+  it('only a hint may have nearText', () => {
+    const ev = (c: Camp, id: string) => c.pathEvents!.find((e) => e.id === id);
+    expect(star((c) => { ev(c, 'a-drip').nearText = 'close!'; }).join('\n')).toContain('only a hint may have nearText');
   });
 
   it('story tiles may not use the reserved path tile ids', () => {
@@ -74,30 +89,25 @@ describe('tile board validation (DESIGN §12.2, §14)', () => {
     expect(star((c) => { board(c, 'c1-route').pathEventIds = ['ghost']; }).join('\n')).toContain('unknown path event "ghost"');
   });
 
-  it('the shipped cartridges follow the §14.5 layout: story tiles apart, boss next to camp, a trail of path tiles between', () => {
+  it('the shipped cartridges are fog boards: story order in the array, no fixed spots, a camp that takes the boss\'s cell', () => {
     for (const id of ['fantasy-starbell', 'detective-clocktower']) {
       const c = loadCartridge(raw(id)).cartridge!;
       expect(c.pathEvents.length, id).toBeGreaterThanOrEqual(12);
       expect(c.pathEvents.filter((e) => e.kind === 'atmosphere').length).toBeGreaterThanOrEqual(4);
       expect(c.pathEvents.filter((e) => e.kind === 'hint').length).toBeGreaterThanOrEqual(4);
       expect(c.pathEvents.filter((e) => e.kind === 'search').length).toBeGreaterThanOrEqual(4);
+      expect(c.pathEvents.filter((e) => e.kind === 'hint').every((e) => e.nearText?.includes('{direction}'))).toBe(true);
       const trinkets = c.items.filter((i) => i.tags?.includes('trinket'));
       expect(trinkets.length, id).toBeGreaterThanOrEqual(6);
       for (const b of c.tileBoards) {
         expect(b.mode).toBe('campaign');
-        const story = b.tiles.filter((t) => t.kind !== 'start');
-        const boss = b.tiles.find((t) => t.kind === 'boss')!;
-        const camp = b.tiles.find((t) => t.kind === 'camp_hub')!;
-        expect(Math.abs(boss.row - camp.row) + Math.abs(boss.col - camp.col)).toBe(1);
-        expect(camp.requires).toEqual([boss.id]);
-        for (let i = 1; i < b.tiles.length; i++) {
-          const a = b.tiles[i - 1], t = b.tiles[i];
-          expect(t.requires, `${b.id}/${t.id}`).toEqual([a.id]);
-          if (t.kind !== 'camp_hub') expect(Math.abs(a.row - t.row) + Math.abs(a.col - t.col), `${b.id} ${a.id}->${t.id}`).toBeGreaterThanOrEqual(2);
-        }
-        expect(story.length).toBeGreaterThanOrEqual(5);
-        expect(b.tiles.length).toBeLessThan(10);
-        // every cartridge board has each kind of event to draw from, a trinket among its search rewards
+        expect(b.tileBackIconKey).toBeTruthy();
+        expect(b.pathHook).toBeTruthy();
+        expect(b.tiles[0].id).toBe(b.startTileId);
+        expect(b.tiles[b.tiles.length - 1].kind).toBe('camp_hub');
+        expect(b.tiles[b.tiles.length - 2].kind).toBe('boss');
+        expect(b.tiles.some((t) => t.row !== undefined || t.col !== undefined || (t as any).requires), b.id).toBe(false);
+        expect(b.tiles.length).toBeGreaterThanOrEqual(6);
         const deck = c.pathEvents.filter((e) => b.pathEventIds!.includes(e.id));
         for (const k of ['atmosphere', 'hint', 'search']) expect(deck.some((e) => e.kind === k), `${b.id} ${k}`).toBe(true);
       }
