@@ -13,6 +13,10 @@ export interface PuppetProps {
   kind: 'hero' | 'target';
   mood?: 'hostile' | 'wary' | 'mysterious' | 'friendly';
   name: string;
+  /** One-shot reactions: hit recoil, tag-in bounce, idle poke wobble (game_feel_spec §4). */
+  reaction?: 'hit' | 'tagin' | 'wobble' | null;
+  reactionKey?: number;
+  onPoke?(): void;
 }
 
 const MOOD_MOUTH: Record<NonNullable<PuppetProps['mood']>, string> = {
@@ -26,7 +30,9 @@ const MOOD_MOUTH: Record<NonNullable<PuppetProps['mood']>, string> = {
 export function Puppet(p: PuppetProps) {
   const style = { '--primary': p.primary, '--secondary': p.secondary } as CSSProperties;
   return (
-    <div className={`puppet puppet-${p.kind} face-${p.facing}`} data-motion={p.motion} data-key={p.motionKey} style={style} aria-label={p.name} role="img">
+    <div className={`puppet puppet-${p.kind} face-${p.facing}`} data-motion={p.motion} data-key={p.motionKey} style={style} aria-label={p.name} role="img" onPointerDown={p.onPoke}>
+      <div className="puppet-react" data-reaction={p.reaction ?? 'none'} key={`${p.reaction}-${p.reactionKey ?? 0}`}>
+      {p.reaction === 'tagin' && [0, 1, 2, 3].map((i) => <i key={i} className="dust" style={{ '--i': i } as CSSProperties} aria-hidden />)}
       <div className="puppet-motion" key={`${p.motion}-${p.motionKey}`}>
         <svg viewBox="-60 -110 120 190" className="puppet-svg" aria-hidden="true">
           <ellipse cx="0" cy="76" rx="38" ry="6" fill="#0006" />
@@ -39,6 +45,7 @@ export function Puppet(p: PuppetProps) {
           <circle cx="0" cy="18" r="15" fill="#fff9" />
           <text x="0" y="24" textAnchor="middle" transform={p.facing === 'left' ? 'scale(-1 1)' : undefined} fontSize="16" fontWeight="700" fill="#1b1b2a">{p.badge}</text>
         </svg>
+      </div>
       </div>
     </div>
   );

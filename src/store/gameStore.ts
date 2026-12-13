@@ -88,7 +88,7 @@ export interface GameState extends AdventureActions {
 
 /** Zustand store factory; storage, registry and randomness are injected so tests and the app share one code path. */
 export function createGameStore(
-  registry: CartridgeRegistry, storage: StorageLike, rng: Rng = Math.random, now: () => number = Date.now, travelDelayMs = 450, unlockOverride = false,
+  registry: CartridgeRegistry, storage: StorageLike, rng: Rng = Math.random, now: () => number = Date.now, travelDelayMs = 1250, unlockOverride = false,
 ) {
   let counter = 0;
   const newId = (prefix: string) => `${prefix}-${now().toString(36)}-${(counter++).toString(36)}`;

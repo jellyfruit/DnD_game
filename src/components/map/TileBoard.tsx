@@ -3,6 +3,7 @@ import {
   cellsOf, colsOf, flipCostOf, isSelectable, regionBonusOf, requiredCluesOf, rowsOf, sealOf, terrainRegions,
   type Cell, type Direction,
 } from '../../engine/mapEngine';
+import { playSfx } from '../../engine/soundEngine';
 import { placeholderColor, type AssetResolver } from '../../engine/moduleLoader';
 import type {
   CartridgeManifest, CartridgeThemeConfig, HeroInstance, PathEventSpec, TileBoardSave, TileBoardState, TileKind, TileStatus,
@@ -75,6 +76,7 @@ export function TileBoard(props: TileBoardProps) {
   const trail = useTrail(here ? where(here) : { x: 0, y: 0 }, bs.partyCurrentTileId);
   const celebrating = useRegionWave(bs, terrainRegions(board));
   const arrow = useArrow(props.pathBanner);
+  const arrival = useArrival(bs, here?.tile?.kind);
 
   const style = { '--mb-accent': theme.accentColorHex, '--mb-second': theme.secondaryColorHex, '--mb-parchment': theme.parchmentTintHex, '--rows': rows, '--cols': cols } as CSSProperties;
   const bg = board.backgroundAssetKey ? assets.image(board.backgroundAssetKey) : undefined;
@@ -127,6 +129,12 @@ export function TileBoard(props: TileBoardProps) {
             );
           })}
           {trail.map((d) => <i key={d.key} className="mb-trail" style={{ left: `${d.x}%`, top: `${d.y}%`, animationDelay: `${d.delay}ms` }} aria-hidden />)}
+          {arrival.dust && here && [0, 1, 2, 3].map((i) => <i key={`${arrival.dust}-${i}`} className="mb-dust" style={{ left: `${where(here).x}%`, top: `${where(here).y}%`, '--i': i } as CSSProperties} aria-hidden />)}
+          {arrival.burst && here && (
+            <span key={arrival.burst} className={`mb-burst k-${here.tile?.kind ?? 'path'}`} style={{ left: `${where(here).x}%`, top: `${where(here).y}%` }} data-testid="mb-burst" aria-hidden>
+              {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <i key={i} style={{ '--a': `${i * 45}deg` } as CSSProperties} />)}
+            </span>
+          )}
           {here && <PartyToken at={where(here)} party={party} assets={assets} iconKey={board.partyTokenIconKey} moving={!!props.busy} />}
           {arrow && here && <span key={arrow.key} className="mb-arrow" style={{ left: `${where(here).x}%`, top: `${where(here).y}%` }} data-testid="mb-arrow" aria-hidden>{ARROWS[arrow.dir]}</span>}
           {celebrating.size > 0 && <div className="mb-celebrate" role="status">{t.regionDone} <small>{regionBonusText(board, theme)}</small></div>}
@@ -136,6 +144,7 @@ export function TileBoard(props: TileBoardProps) {
       <footer className="mb-banner" data-testid="mb-banner">
         {selectedCell ? (
           <Banner
+            key={selectedCell.id}
             cell={selectedCell} board={board} save={save} stats={stats} assets={assets} supply={props.expeditionResource}
             busy={!!props.busy} onGo={() => props.onConfirmFlip(selectedCell.id)}
           />
@@ -354,4 +363,29 @@ function useArrow(banner: PathBannerView | null | undefined) {
     return () => clearTimeout(id);
   }, [banner]);
   return arrow;
+}
+
+/**
+ * game_feel_spec §2: the beats after Tap 2. Hop lands at 350ms (dust + flip sound), the flip runs 450ms, then a
+ * reveal burst shows for the kind of place. All CSS timing lives in map.css; this only schedules sound and particles.
+ */
+function useArrival(bs: TileBoardState, kind: TileKind | undefined) {
+  const up = (id: string) => bs.tileStatus[id] === 'revealed' || bs.tileStatus[id] === 'cleared';
+  const known = useRef(new Set(Object.keys(bs.tileStatus).filter(up)));
+  const prev = useRef(bs.partyCurrentTileId);
+  const [fx, setFx] = useState<{ dust: number | null; burst: number | null }>({ dust: null, burst: null });
+  useEffect(() => {
+    const id = bs.partyCurrentTileId;
+    if (prev.current === id) return;
+    prev.current = id;
+    const flipped = up(id) && !known.current.has(id);
+    Object.keys(bs.tileStatus).filter(up).forEach((k) => known.current.add(k));
+    const timers = [
+      setTimeout(() => { setFx((f) => ({ ...f, dust: Date.now() })); if (flipped) playSfx('tile_flip'); }, 350),
+      setTimeout(() => setFx((f) => ({ ...f, burst: flipped && kind ? Date.now() : null })), 800),
+      setTimeout(() => setFx({ dust: null, burst: null }), 1500),
+    ];
+    return () => timers.forEach(clearTimeout);
+  }, [bs.partyCurrentTileId]); // eslint-disable-line react-hooks/exhaustive-deps
+  return fx;
 }

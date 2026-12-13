@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { setDucked } from './sfx';
 import { choiceAvailability } from '../../engine/clues';
 import { difficultyStars, itemsGrantingAdvantage } from '../../engine/diceEngine';
 import { isEnding } from '../../engine/adventure';
@@ -26,6 +27,8 @@ export function StoryScroll({ cartridge, scene, slot, outcome, hero, pendingNext
   onChoose(c: ChoiceSpec): void; onNext(): void; onMenu(): void; onRestart(): void;
 }) {
   const [open, setOpen] = useState(true);
+  // Storyteller ducking (spec §5): sound effects drop to 30% while the scroll is open for reading.
+  useEffect(() => { setDucked(open); return () => setDucked(false); }, [open]);
   const stats = cartridge.manifest.stats;
   return (
     <section className={`scroll${open ? '' : ' collapsed'}`} data-testid="scroll">
@@ -40,7 +43,7 @@ export function StoryScroll({ cartridge, scene, slot, outcome, hero, pendingNext
               </div>
             )}
           </div>
-          <div className="actions">
+          <div className={`actions${locked ? ' action-lock' : ''}`}>
             {outcome && <div className="outcome" role="status" data-testid="outcome">{outcomeLine(outcome, cartridge, scene.targetEntity?.name)}</div>}
             {pendingNext ? (
               <button className="primary big choice" onClick={onNext} data-testid="next-scene">{t.next} ▶</button>

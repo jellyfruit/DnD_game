@@ -12,7 +12,7 @@ import { ExpeditionSummaryPanel } from './ExpeditionSummaryPanel';
 import { TileBoard } from './map/TileBoard';
 import { RetreatModal } from './map/RetreatModal';
 import { CheckPanel } from './stage/CheckPanel';
-import { installAudioUnlock, isMuted, setMuted } from './stage/sfx';
+import { isMuted, setMuted } from './stage/sfx';
 import { Stage } from './stage/Stage';
 import { StoryScroll } from './stage/StoryScroll';
 import '../styles/stage.css';
@@ -25,6 +25,7 @@ export function AdventureScreen({ store }: { store: GameStore }) {
   const [muted, setMutedState] = useState(isMuted());
   const [panel, setPanel] = useState<'levelup' | 'album' | null>(null);
   const [retreatOpen, setRetreatOpen] = useState(false);
+  const [fxBusy, setFxBusy] = useState(false);
   const summary = useGame(store, (s) => s.expeditionSummary);
   const selectedTileId = useGame(store, (s) => s.selectedTileId);
   const pathBanner = useGame(store, (s) => s.pathBanner);
@@ -34,7 +35,6 @@ export function AdventureScreen({ store }: { store: GameStore }) {
   const readyCount = slot ? heroesReadyToLevel(slot.party).length : 0;
   // Arriving at a safe hub with unspent levels opens the level-up screen by itself.
   useEffect(() => { if (atHub && readyCount > 0) setPanel('levelup'); }, [sceneId]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => installAudioUnlock(), []);
   const assets = useMemo(() => createAssetResolver(cartridge ? assetUrlsFor(cartridge.manifest.id) : {}), [cartridge]);
   if (!slot || !cartridge) return null;
   const mods = slot.expedition ? slot.activeModifiers ?? [] : [];
@@ -99,7 +99,7 @@ export function AdventureScreen({ store }: { store: GameStore }) {
         assisting={check?.assists.map((a) => a.heroId) ?? []}
         canAssist={!!preparing} canSwitch={!check || preparing === true}
         onHotspot={g.tapHotspot} onSwitch={g.setActiveHero} onAssist={g.toggleAssist}
-        onGiveItem={g.giveItemToActive} onUseItem={g.useItem}
+        onGiveItem={g.giveItemToActive} onUseItem={g.useItem} onFxBusy={setFxBusy}
       />
       {check && choice ? (
         <section className="scroll check-scroll">
@@ -112,7 +112,7 @@ export function AdventureScreen({ store }: { store: GameStore }) {
       ) : (
         <StoryScroll
           cartridge={cartridge} scene={scene} slot={slot} outcome={play.outcome} hero={hero}
-          pendingNext={!!play.pendingSceneId} locked={false}
+          pendingNext={!!play.pendingSceneId} locked={fxBusy}
           onChoose={(c) => g.chooseOption(c.id)} onNext={g.advance}
           onMenu={g.backToSelect} onRestart={() => g.beginScene(slot.lastHubSceneId)}
         />

@@ -8,7 +8,21 @@ import { Puppet } from './Puppet';
 import { playSfx } from './sfx';
 import { VfxLayer, type FloatInstance, type Point, type VfxInstance } from './VfxLayer';
 
-const BEAT_MS: Record<StageEvent['kind'], number> = { motion: 520, vfx: 560, float: 260, sfx: 0 };
+/**
+ * game_feel_spec §4: attack = 250ms anticipation, 400ms execution (projectile flight), then impact.
+ * How long to wait after an event before the next one starts.
+ */
+function beatMs(ev: StageEvent, next: StageEvent | undefined): number {
+  if (ev.kind === 'motion') {
+    if (ev.motion !== 'lunge' && ev.motion !== 'cast_channel') return 520;
+    return next?.kind === 'vfx' && next.spec.preset === 'projectile_arc' ? 250 : 650;
+  }
+  if (ev.kind === 'vfx') return ev.spec.preset === 'projectile_arc' ? 400 : 0;
+  if (ev.kind === 'float') return 150;
+  return 0;
+}
+const IMPACT_TAIL_MS = 550;
+type Reaction = { kind: 'hit' | 'tagin' | 'wobble' | null; key: number };
 
 export interface StageProps {
   cartridge: StoryCartridge;
@@ -26,6 +40,8 @@ export interface StageProps {
   onAssist(heroId: string): void;
   onGiveItem(fromHeroId: string, itemId: string): void;
   onUseItem(itemId: string): void;
+  /** True while a stage animation plays, so the host can lock its controls (spec §1). */
+  onFxBusy?(busy: boolean): void;
 }
 
 const pct = (n: number) => `${n}%`;
@@ -40,6 +56,10 @@ function Pips({ value, max, kind }: { value: number; max: number; kind: 'hp' | '
 
 /** Plays queued stage events one after another so kids can follow what happened. */
 function useStagePlayer(events: PlayState['fx'], where: (who: 'hero' | 'target' | 'stage') => Point) {
+  const [react, setReact] = useState<Record<'hero' | 'target', Reaction>>({ hero: { kind: null, key: 0 }, target: { kind: null, key: 0 } });
+  const [breaks, setBreaks] = useState<{ id: number; at: Point }[]>([]);
+  const [busy, setBusy] = useState(false);
+  const poke = (who: 'hero' | 'target', kind: Reaction['kind']) => setReact((r) => ({ ...r, [who]: { kind, key: r[who].key + 1 } }));
   const [motion, setMotion] = useState<Record<'hero' | 'target', { id: PuppetMotionId; key: number }>>({ hero: { id: 'idle', key: 0 }, target: { id: 'idle', key: 0 } });
   const [vfx, setVfx] = useState<VfxInstance[]>([]);
   const [floats, setFloats] = useState<FloatInstance[]>([]);
@@ -53,14 +73,27 @@ function useStagePlayer(events: PlayState['fx'], where: (who: 'hero' | 'target' 
     let counter = events.seq * 1000;
     const later = (fn: () => void, ms: number) => timers.push(setTimeout(() => !cancelled && fn(), ms));
     let at = 0;
-    for (const ev of events.events) {
+    const list = events.events;
+    for (let i = 0; i < list.length; i++) {
+      const ev = list[i];
       const start = at;
       const id = ++counter;
       later(() => {
-        if (ev.kind === 'sfx') playSfx(ev.name);
-        else if (ev.kind === 'motion') {
+        if (ev.kind === 'sfx') {
+          playSfx(ev.name);
+          // Impact: the struck side flashes white, recoils and the stage shakes a little (spec §4.3).
+          if (ev.name === 'hit' || ev.name === 'shield' || ev.name === 'shield_break' || ev.name === 'miss') {
+            poke(ev.name === 'miss' ? 'hero' : 'target', 'hit');
+            setShake((cur) => cur ?? 'light');
+            later(() => setShake((cur) => (cur === 'light' ? null : cur)), 400);
+          }
+          if (ev.name === 'shield_break') {
+            setBreaks((l) => [...l, { id, at: whereRef.current('target') }]);
+            later(() => setBreaks((l) => l.filter((x) => x.id !== id)), 900);
+          }
+        } else if (ev.kind === 'motion') {
           setMotion((m) => ({ ...m, [ev.who]: { id: ev.motion, key: m[ev.who].key + 1 } }));
-          later(() => setMotion((m) => ({ ...m, [ev.who]: { id: 'idle', key: m[ev.who].key } })), 650);
+          later(() => setMotion((m) => ({ ...m, [ev.who]: { id: 'idle', key: m[ev.who].key } })), ev.motion === 'lunge' || ev.motion === 'cast_channel' ? 1200 : 650);
         } else if (ev.kind === 'float') {
           const f: FloatInstance = { id, at: whereRef.current(ev.who), text: ev.text, tone: ev.tone };
           setFloats((l) => [...l, f]);
@@ -76,7 +109,12 @@ function useStagePlayer(events: PlayState['fx'], where: (who: 'hero' | 'target' 
           }
         }
       }, start);
-      at += BEAT_MS[ev.kind];
+      at += beatMs(ev, list[i + 1]);
+    }
+    const animated = list.some((e) => e.kind !== 'sfx');
+    if (animated) {
+      setBusy(true);
+      later(() => setBusy(false), at + IMPACT_TAIL_MS);
     }
     return () => {
       cancelled = true;
@@ -84,7 +122,7 @@ function useStagePlayer(events: PlayState['fx'], where: (who: 'hero' | 'target' 
     };
   }, [events]);
 
-  return { motion, vfx, floats, shake };
+  return { motion, vfx, floats, shake, react, breaks, busy, poke };
 }
 
 function HeroCard({ hero, cartridge, active, onSwitch, canSwitch, canAssist, assisting, onAssist, onGiveItem, onUseItem, activeCount }: {
@@ -138,15 +176,29 @@ export function Stage(p: StageProps) {
     return { x: r.left - stage.left + r.width / 2, y: r.top - stage.top + r.height / 2 };
   };
   const fx = useStagePlayer(play.fx, where);
+  useEffect(() => { p.onFxBusy?.(fx.busy); }, [fx.busy]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const activeHero = slot.party.find((h) => h.id === slot.activeHeroId) ?? slot.party[0];
+  const heroCrest = assets.image(activeHero.visuals.crestId);
+  // Tag-in swap (spec §4): the old puppet slides out left while the new one bounces in with dust.
+  const prevHero = useRef<{ id: string; name: string; badge: string; primary: string; secondary: string } | null>(null);
+  const [leaving, setLeaving] = useState<{ key: number; name: string; badge: string; primary: string; secondary: string } | null>(null);
+  const heroBadge = heroCrest.kind === 'placeholder' ? heroCrest.label.slice(-2).toUpperCase() : '';
+  useEffect(() => {
+    const before = prevHero.current;
+    prevHero.current = { id: activeHero.id, name: activeHero.name, badge: heroBadge, primary: activeHero.visuals.primaryColorHex, secondary: activeHero.visuals.secondaryColorHex };
+    if (!before || before.id === activeHero.id) return;
+    setLeaving({ key: Date.now(), ...before });
+    fx.poke('hero', 'tagin');
+    const id = setTimeout(() => setLeaving(null), 360);
+    return () => clearTimeout(id);
+  }, [activeHero.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const target = scene.targetEntity;
   const enc = play.encounter;
   const backdrop = assets.image(scene.backdropId);
   const backdropStyle: CSSProperties = backdrop.kind === 'image'
     ? { backgroundImage: `url(${backdrop.url})`, backgroundSize: 'cover' }
     : { background: `linear-gradient(180deg, ${backdrop.colorHex} 0%, #1b1b2a 130%)` };
-  const heroCrest = assets.image(activeHero.visuals.crestId);
   const targetArt = target ? assets.image(target.visualId) : null;
   const layers = enc?.shieldLayers ?? [];
   const hint = enc ? shieldHint(enc) : null;
@@ -168,9 +220,15 @@ export function Stage(p: StageProps) {
             <strong>{activeHero.name}</strong>
             <Pips value={activeHero.vitality} max={activeHero.maxVitality} kind="hp" />
           </div>
-          <Puppet kind="hero" facing="right" name={activeHero.name} badge={heroCrest.kind === 'placeholder' ? heroCrest.label.slice(-2).toUpperCase() : ''}
+          <Puppet kind="hero" facing="right" name={activeHero.name} badge={heroBadge}
             primary={activeHero.visuals.primaryColorHex} secondary={activeHero.visuals.secondaryColorHex}
-            motion={fx.motion.hero.id} motionKey={fx.motion.hero.key} />
+            motion={fx.motion.hero.id} motionKey={fx.motion.hero.key}
+            reaction={fx.react.hero.kind} reactionKey={fx.react.hero.key} onPoke={() => { fx.poke('hero', 'wobble'); playSfx('tap'); }} />
+          {leaving && (
+            <div className="puppet-leaving" key={leaving.key} aria-hidden>
+              <Puppet kind="hero" facing="right" name={leaving.name} badge={leaving.badge} primary={leaving.primary} secondary={leaving.secondary} motion="idle" motionKey={0} />
+            </div>
+          )}
         </div>
 
         {target && enc && (
@@ -191,7 +249,8 @@ export function Stage(p: StageProps) {
             <Puppet kind="target" facing="left" mood={target.mood} name={target.name}
               badge={targetArt?.kind === 'placeholder' ? targetArt.label.slice(-2).toUpperCase() : ''}
               primary={targetArt?.kind === 'placeholder' ? targetArt.colorHex : '#888'} secondary="#e8dcc0"
-              motion={fx.motion.target.id} motionKey={fx.motion.target.key} />
+              motion={fx.motion.target.id} motionKey={fx.motion.target.key}
+              reaction={fx.react.target.kind} reactionKey={fx.react.target.key} onPoke={() => { fx.poke('target', 'wobble'); playSfx('tap'); }} />
           </div>
         )}
       </div>
@@ -202,7 +261,7 @@ export function Stage(p: StageProps) {
         </div>
       )}
 
-      <VfxLayer items={fx.vfx} floats={fx.floats} />
+      <VfxLayer items={fx.vfx} floats={fx.floats} breaks={fx.breaks} />
 
       <div className="dock">
         {slot.party.map((h) => (
