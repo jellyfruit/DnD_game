@@ -124,3 +124,9 @@
 .mb-modal-box { background: #26263a; border-radius: 18px; padding: 24px 32px; text-align: center; max-width: 480px; }
 .mb-modal-box .row { justify-content: center; }
 .mapscreen { position: relative; height: 100dvh; }
+
+/* Uncharted: today's world modifiers, one compact pill (DESIGN §13.3) */
+.mod-pill { margin-left: 0; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 0; }
+/* keep the album and menu buttons on screen when the status bar is crowded */
+.mb-title { overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
+.mb-status > button, .mb-status > .mb-counters, .mb-status > .mb-counter { flex-shrink: 0; }

@@ -59,7 +59,7 @@ export function AdventureScreen({ store }: { store: GameStore }) {
           onRequestCampOrRetreat={() => (grid ? setRetreatOpen(true) : g.goToCamp())}
           trailing={
             <>
-              {mods.map((m) => <span key={m.id} className="token" title={m.summary} data-testid={`mod-${m.id}`}>🌗 {m.title}</span>)}
+              {mods.length > 0 && <span className="token mod-pill" title={mods.map((m) => `${m.title}: ${m.summary}`).join('\n')} data-testid="world-mods">🌗 {mods.map((m) => m.title).join(' · ')}</span>}
               <button onClick={() => setPanel('album')} data-testid="open-album">📒 {slot.unlockedStickerIds.length}/{cartridge.stickers.length}</button>
               <button onClick={g.backToSelect} aria-label={t.backToMenu}>☰</button>
             </>
