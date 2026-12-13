@@ -106,6 +106,7 @@ src/modules/<id>/
 └── assets/
 ```
 
+- `campaign.json` 的 `campIntros`（選填，2026-12-13 核准）：`{ [chapterId]: { proseParagraphs: string[], cues?: StorytellerCue[] } }`，新冒險在營火唸的開場；沒填就顯示章節標題。
 - `manifest.shortTitle`（選填，2026-12-13 核准）：起始頁卡匣條用的短名稱，沒填就用 `title`。
 - 不另外拆 `stickers.json`，貼紙放在 `items.json`。
 - `StoryCartridge` 型別加上 `entities`、`presets`、`namePool`、`quirkPool`（見 `src/types/engine.ts` 的 B 區）。
