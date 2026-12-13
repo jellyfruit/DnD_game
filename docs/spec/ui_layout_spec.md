@@ -17,11 +17,16 @@
 * **`CAMP_VIEW` (Rest, Gear & Save):**
   * **Left Zone:** Camp backdrop and 1–4 party members with HP/resource status.
   * **Right Zone:** Large mode tabs for Rest & Save, Equip/Transfer Items, and Progression/Badges.
-* **`TITLE_VIEW` (Launch Screen, decided 2026-12-13):** Replaces the card-grid `CartridgeSelector` as the first screen. One focus: enter the story.
-  * **App name:** "-verse" style, read as `Taleverse: <cartridge title>` (like "Spider-Verse: …"): app name on a small line ending in a colon, directly above the cartridge title (shell branding, stored once in `src/ui-text/en.ts`, never in engine code). Subtitle: "Roll & Tell Adventures".
-  * **Stage (~60% height):** Gradient from the focused cartridge's `accentColorHex`/`secondaryColorHex`/`parchmentTintHex` (fallback when `coverImageId` has no asset), cartridge `title` as the heading, puppets with 2.4s idle breathing and tap micro-wobble (game_feel_spec). Puppets = latest save's party, else the cartridge `presets`. Honour `prefers-reduced-motion`.
-  * **Primary CTA:** One ≥64px button. Latest save for this cartridge exists → "Continue Adventure" + one-line summary (hero names · chapter) → `continueSlot`; else "Start Adventure" → party builder. On press: `unlockAudio()` (PR 23 soundEngine) then a 600ms page-turn transition (fade only under reduced motion).
-  * **Cartridge strip:** One compact chip per cartridge (accent dot + short title, no description). Tapping re-themes the stage. Broken cartridges show greyed; diagnostics live in the corner menu.
-  * **Corner menu (top-right, safe-area inset):** 🔊 sound on/off (`setMuted`); 📖 lower sound while reading (toggle for Storyteller ducking, default on); ➗ table-wide math mode default (applied to new heroes; heroes can still override in the party builder); 📚 saved adventures (continue / Uncharted when unlocked / delete with two-step confirm); 🧭 Uncharted (only after the campaign is completed, or `?unlock`); ✚ New Adventure (goes to the party builder and never deletes saves). Settings persist in local storage.
-  * **Version tag:** `package.json` version (+ focused cartridge `version`) in small muted text, bottom-left inside `env(safe-area-inset-*)`.
-  * **Viewport:** Follows `layout_priority_spec` (PR 24): `100dvh`, safe-area insets, `clamp()` sizes, no horizontal overflow; on short/narrow screens the stage shrinks first, CTA and strip stay visible.
+
+## 3. Entry Flow (decided with David 2026-12-13; replaces the single TITLE_VIEW of PR 25)
+`COVER_VIEW → LIBRARY_VIEW → SHEET_VIEW → CAMP_VIEW → map`. Built in 3 PRs: (1) cover + library, (2) character sheet, (3) camp.
+
+* **`COVER_VIEW` (Taleverse cover, app-level, not cartridge-themed):**
+  * App cover art (`public/cover/` asset; fallback = animated gradient + drifting star motes), "Taleverse" logo, subtitle "Roll & Tell Adventures", one large **Enter** CTA (>=64px). First tap calls `unlockAudio()` (game_feel_spec).
+  * **Continue** shortcut under Enter, only when any save exists. The button continues the most recent save (any cartridge) and shows its hero names + story `shortTitle`; a small "Switch" link opens a save-card picker (party puppets, story, chapter, last played) for other players' saves.
+  * **Global settings** (top-right, the only place): sound on/off, lower sound while reading, table math-mode default. Persist in `adv:settings`; affect the whole game.
+  * Version tag (`package.json` version) bottom-left inside safe-area insets.
+* **`LIBRARY_VIEW` (choose a story):** Horizontally swipeable row of "storybook covers", one per cartridge: cover (`coverImageId`, fallback = theme-colour gradient), `title`, `ageRecommendation`, one-line description; compact labels use `shortTitle` (DESIGN §7). Broken cartridges greyed with a details toggle. Picking a book: no saves -> `SHEET_VIEW`; saves -> choice of **Continue** (save cards for this cartridge) or **New Adventure** (never deletes). Delete a save here with two-step confirm. Uncharted shown on a save once unlocked. Back -> cover.
+* **`SHEET_VIEW` (character builder):** A parchment character sheet themed by the cartridge. Left: live puppet preview. Right: name, origin/role, stats, quirk, using `manifest.theme`/`stats` labels. Opens on ready-made hero cards (one tap picks a preset); "Customize" flips to the full sheet. Add/remove heroes up to the party max. CTA -> `CAMP_VIEW`.
+* **`CAMP_VIEW` entry:** Same screen as the between-chapter camp (hub scene). New adventure: heroes sit down around the fire one by one, opening read-aloud, then **Set out** -> chapter map. Loading a save always lands here first (party gathered); **Set out** resumes the saved position. Rest, gear and save live here (see §2).
+* **Viewport (all four):** `layout_priority_spec`: `100dvh`, safe-area insets, `clamp()`, no horizontal overflow; >=64px targets.
