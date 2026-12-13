@@ -1,17 +1,17 @@
 import type {
   HeroInstance,
   ItemDefinition,
-  MapBoardSave,
-  MapNodeStatus,
+  TileBoardSave,
+  TileStatus,
   SaveSlotState,
   StoryCartridge,
 } from '../types/engine';
 import { QUICK_SLOT_MAX, STAT_KEYS } from './diceEngine';
 import { BONUS_POINTS, emptyStatBlock, firstActiveHeroId, STAT_CAP } from './heroBuilder';
-import { syncMapToScene, terrainRegions } from './mapEngine';
+import { boardById, cellsOf, clearTile, colsOf, isPathScene, mapStateForTile, nextStoryTile, pickAnchor, refreshAvailability, rowsOf, syncMapToScene, terrainRegions } from './mapEngine';
 import { startSceneId } from './moduleLoader';
 
-export const SAVE_SCHEMA_VERSION = 2;
+export const SAVE_SCHEMA_VERSION = 3;
 
 /** The slice of the Web Storage API the save manager needs. Inject `localStorage` or a fake. */
 export interface StorageLike {
@@ -173,15 +173,22 @@ export function migrateSaveSlot(
     view: 'encounter',
   };
   // DESIGN §12.1: map and view (schema 2). Old saves have neither; the map is rebuilt from currentSceneId on entry.
-  const map = sanitizeMap(raw.map, cartridge, notes);
+  const map = sanitizeMap(raw.map, cartridge, slot.slotId, notes);
   if (map) {
     slot.map = map;
     if (raw.view === 'map' || raw.view === 'camp') slot.view = raw.view;
+    // DESIGN §14.3: a save made inside a run-time search scene cannot replay it; the tile is simply finished (no penalty).
+    if (typeof raw.currentSceneId === 'string' && isPathScene(raw.currentSceneId)) {
+      const board = boardById(cartridge, map.boardId)!;
+      slot.map = clearTile(board, map, map.partyCurrentTileId, slot.slotId).save;
+      slot.view = 'map';
+      notes.push('saved inside a path search; the search was skipped');
+    }
   } else if (raw.map !== undefined) notes.push('saved map was unusable; it will be rebuilt from the current scene');
   // DESIGN §13.4: an expedition is kept only while its seed and return point are readable. Its board is rebuilt from the seed
   // by the caller, who must pass the run's cartridge (see SaveManager.peekExpeditionSeed), so currentSceneId is valid here.
   const run = isObj(raw.expedition) ? raw.expedition : null;
-  if (mode === 'uncharted' && run && typeof run.seed === 'number' && typeof run.returnSceneId === 'string' && cartridge.mapBoards.some((b) => b.id === `ux-${run.seed}`)) {
+  if (mode === 'uncharted' && run && typeof run.seed === 'number' && typeof run.returnSceneId === 'string' && cartridge.tileBoards.some((b) => b.id === `ux-${run.seed}`)) {
     slot.expedition = {
       seed: run.seed,
       returnSceneId: sceneIds.has(run.returnSceneId) ? run.returnSceneId : start,
@@ -200,32 +207,77 @@ export function migrateSaveSlot(
   return { slot, report: { notes } };
 }
 
-const NODE_STATUSES: readonly MapNodeStatus[] = ['locked', 'available', 'revealed', 'cleared'];
+const TILE_STATUSES: readonly TileStatus[] = ['locked', 'available', 'revealed', 'cleared'];
 
-/** Keeps a saved map only when its board and party node still exist in the cartridge; unknown nodes are dropped. */
-function sanitizeMap(raw: unknown, cartridge: StoryCartridge, notes: string[]): MapBoardSave | undefined {
+/**
+ * Keeps a saved map only when its board and party tile still exist in the cartridge; unknown tiles are dropped.
+ * DESIGN §14.7: a map saved before the fog board (route saves of schema 2, or early schema 3 without `placed`) starts a fresh
+ * board at the story beat the party was on; earlier story counts as done and is not drawn. A finished beat comes back
+ * finished, with the next hidden beat already chosen.
+ */
+function sanitizeMap(raw: unknown, cartridge: StoryCartridge, slotId: string, notes: string[]): TileBoardSave | undefined {
   if (!isObj(raw) || typeof raw.boardId !== 'string') return undefined;
-  const board = cartridge.mapBoards.find((b) => b.id === raw.boardId);
+  const board = cartridge.tileBoards.find((b) => b.id === raw.boardId);
   if (!board) {
     notes.push(`map board "${raw.boardId}" no longer exists`);
     return undefined;
   }
-  if (typeof raw.partyCurrentNodeId !== 'string' || !board.nodes.some((n) => n.id === raw.partyCurrentNodeId)) return undefined;
-  const given = isObj(raw.nodeStatus) ? raw.nodeStatus : {};
-  const nodeStatus: Record<string, MapNodeStatus> = {};
-  for (const n of board.nodes) {
-    const v = given[n.id];
-    nodeStatus[n.id] = NODE_STATUSES.includes(v as MapNodeStatus) ? (v as MapNodeStatus) : 'locked';
+  const party = typeof raw.partyCurrentTileId === 'string' ? raw.partyCurrentTileId : raw.partyCurrentNodeId;
+  if (typeof party !== 'string' || !(board.tiles.some((t) => t.id === party) || /^p-r\d+c\d+$/.test(party))) return undefined;
+  const placedRaw = isObj(raw.placed) ? raw.placed : null;
+  if (!placedRaw) {
+    const old = isObj(raw.tileStatus) ? raw.tileStatus : isObj(raw.nodeStatus) ? raw.nodeStatus : {};
+    notes.push('map rebuilt as a fog board at the current story beat');
+    return mapStateForTile(board, party, slotId, { cleared: old[party] === 'cleared' });
+  }
+  const placed: TileBoardSave['placed'] = {};
+  for (const t of board.tiles) {
+    const p = placedRaw[t.id];
+    if (isObj(p) && Number.isInteger(p.row) && Number.isInteger(p.col) && (p.row as number) >= 0 && (p.row as number) < rowsOf(board) && (p.col as number) >= 0 && (p.col as number) < colsOf(board)) {
+      placed[t.id] = { row: p.row as number, col: p.col as number };
+    }
+  }
+  const cells = cellsOf(board, { placed });
+  if (!cells.some((c) => c.id === party)) return undefined;
+  const given = isObj(raw.tileStatus) ? raw.tileStatus : {};
+  const tileStatus: Record<string, TileStatus> = {};
+  for (const c of cells) {
+    const v = given[c.id];
+    if (TILE_STATUSES.includes(v as TileStatus) && v !== 'locked') tileStatus[c.id] = v as TileStatus;
   }
   const regionIds = new Set(terrainRegions(board).map((r) => r.id));
-  return {
+  const eventIds = new Set(cartridge.pathEvents.map((e) => e.id));
+  const pathEvents: Record<string, string> = {};
+  if (isObj(raw.pathEvents)) {
+    for (const c of cells) {
+      const e = raw.pathEvents[c.id];
+      if (!c.tile && typeof e === 'string' && eventIds.has(e)) pathEvents[c.id] = e;
+    }
+  }
+  const a = isObj(raw.anchor) ? raw.anchor : null;
+  const next = nextStoryTile(board, { placed });
+  const anchor = a && next && a.tileId === next.id && Number.isInteger(a.row) && Number.isInteger(a.col)
+    && cells.some((c) => !c.tile && c.row === a.row && c.col === a.col)
+    ? { tileId: next.id, row: a.row as number, col: a.col as number }
+    : undefined;
+  let save: TileBoardSave = {
     boardId: board.id,
-    nodeStatus,
-    partyCurrentNodeId: raw.partyCurrentNodeId,
+    tileStatus,
+    partyCurrentTileId: party,
     objectiveCluesFound: Math.max(0, num(raw.objectiveCluesFound, 0)),
     completedRegionIds: strList(raw.completedRegionIds).filter((id) => regionIds.has(id)),
+    pathEvents,
+    searched: strList(raw.searched).filter((id) => cells.some((c) => c.id === id && !c.tile)),
+    placed,
+    anchor,
+    flipsSinceAnchor: Math.max(0, Math.floor(num(raw.flipsSinceAnchor, 0))),
   };
+  // A story beat is owed but its hidden spot is lost (edited cartridge, damaged save): choose it again.
+  const beatDone = tileStatus[party] === 'cleared';
+  if (!anchor && next && beatDone && !isFlipped(tileStatus, next.id)) save = pickAnchor(board, save, party, slotId);
+  return refreshAvailability(board, save);
 }
+const isFlipped = (st: Record<string, TileStatus>, id: string) => st[id] === 'revealed' || st[id] === 'cleared';
 
 function sanitizeHero(
   h: Record<string, unknown>,

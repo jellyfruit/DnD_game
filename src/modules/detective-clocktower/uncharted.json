@@ -1,7 +1,7 @@
 {
   "config": {
-    "rows": 4,
-    "cols": 6,
+    "rows": 5,
+    "cols": 7,
     "relicsRequired": 2,
     "startingSupply": 10,
     "maxSupply": 10,

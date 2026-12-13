@@ -8,7 +8,7 @@ import {
 import { startExpedition, unchartedUnlocked, withExpedition } from '../engine/expeditionEngine';
 import { importTravelerHero } from '../engine/heroBuilder';
 import { createSaveSlot, SaveManager, type SlotIndexEntry, type StorageLike } from '../engine/saveManager';
-import { createAdventureActions, emptyPlay, type AdventureActions, type PlayState } from './adventure';
+import { createAdventureActions, emptyPlay, type AdventureActions, type PathBanner, type PlayState } from './adventure';
 import type { Rng } from '../engine/rng';
 import type { ExpeditionSummary, HeroInstance, MathAssistMode, SaveSlotState, StatBlock, StoryCartridge, UniversalStatKey } from '../types/engine';
 
@@ -55,7 +55,9 @@ export interface GameState extends AdventureActions {
   slot: SaveSlotState | null;
   error: string | null;
   /** DESIGN §12.5: node focused on the map (screen state, not saved). */
-  selectedNodeId: string | null;
+  selectedTileId: string | null;
+  /** DESIGN §14.3: the last path event read on the board. */
+  pathBanner: PathBanner | null;
   /** Node the party token is gliding to; the map ignores taps until it arrives. */
   travelingTo: string | null;
 
@@ -164,7 +166,7 @@ export function createGameStore(
       companionCount: 1,
       slot: null,
       error: null,
-      selectedNodeId: null,
+      selectedTileId: null, pathBanner: null,
       travelingTo: null,
 
       refreshCartridges: () => set({ cartridges: registry.list() }),
@@ -185,7 +187,7 @@ export function createGameStore(
         const runCartridge = seed === null ? c : withExpedition(c, seed).cartridge;
         const out = saves(c).load(slotId, runCartridge);
         if (!out.ok) return set({ error: out.reason });
-        set({ cartridge: out.slot.expedition ? runCartridge : c, baseCartridge: c, expeditionSummary: null, slot: out.slot, screen: 'playing', error: null, selectedNodeId: null, travelingTo: null });
+        set({ cartridge: out.slot.expedition ? runCartridge : c, baseCartridge: c, expeditionSummary: null, slot: out.slot, screen: 'playing', error: null, selectedTileId: null, pathBanner: null, travelingTo: null });
         // A save made on the map comes back to the map; anything else replays the current scene.
         if (!(out.slot.view === 'map' && out.slot.map)) get().beginScene();
       },
@@ -267,7 +269,7 @@ export function createGameStore(
         if (!out.ok) return set({ error: out.reason });
         const run = startExpedition(c, out.slot, Math.floor(rng() * 2 ** 31));
         saves(c).save(run.slot, new Date(now()));
-        set({ cartridge: run.cartridge, slot: run.slot, slots: saves(c).listSlots(), screen: 'playing', error: null, expeditionSummary: null, selectedNodeId: null, travelingTo: null });
+        set({ cartridge: run.cartridge, slot: run.slot, slots: saves(c).listSlots(), screen: 'playing', error: null, expeditionSummary: null, selectedTileId: null, pathBanner: null, travelingTo: null });
         get().beginScene();
       },
 

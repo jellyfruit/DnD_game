@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { heroesReadyToLevel } from '../engine/adventure';
 import { leaveKind } from '../engine/expeditionEngine';
-import { boardById, toBoardState } from '../engine/mapEngine';
+import { boardById, flipCostOf, reachableCamps, toBoardState } from '../engine/mapEngine';
 import { createAssetResolver } from '../engine/moduleLoader';
 import { assetUrlsFor } from '../modules';
 import type { GameStore } from '../store/gameStore';
@@ -9,7 +9,7 @@ import { useGame } from '../store/gameStore';
 import { t } from '../ui-text/en';
 import { LevelUpPanel, StickerAlbum } from './HubPanels';
 import { ExpeditionSummaryPanel } from './ExpeditionSummaryPanel';
-import { MapBoard } from './map/MapBoard';
+import { TileBoard } from './map/TileBoard';
 import { RetreatModal } from './map/RetreatModal';
 import { CheckPanel } from './stage/CheckPanel';
 import { installAudioUnlock, isMuted, setMuted } from './stage/sfx';
@@ -26,7 +26,8 @@ export function AdventureScreen({ store }: { store: GameStore }) {
   const [panel, setPanel] = useState<'levelup' | 'album' | null>(null);
   const [retreatOpen, setRetreatOpen] = useState(false);
   const summary = useGame(store, (s) => s.expeditionSummary);
-  const selectedNodeId = useGame(store, (s) => s.selectedNodeId);
+  const selectedTileId = useGame(store, (s) => s.selectedTileId);
+  const pathBanner = useGame(store, (s) => s.pathBanner);
   const travelingTo = useGame(store, (s) => s.travelingTo);
   const sceneId = slot?.currentSceneId;
   const atHub = !!(cartridge && sceneId && cartridge.scenes[sceneId]?.isHubCheckpoint);
@@ -42,21 +43,25 @@ export function AdventureScreen({ store }: { store: GameStore }) {
   const g = store.getState();
   const board = slot.map && boardById(cartridge, slot.map.boardId);
   if (slot.view === 'map' && slot.map && board) {
-    const grid = board.layoutType === 'grid';
+    const spends = flipCostOf(board) > 0;
+    const leaveMode = reachableCamps(board, slot.map).length > 0 ? 'camp' : spends ? 'retreat' : null;
     return (
       <main className="mapscreen" data-testid="adventure">
-        <MapBoard
+        <TileBoard
           boardState={toBoardState(board, slot.map)}
           party={slot.party}
           theme={cartridge.manifest.theme}
           stats={cartridge.manifest.stats}
           assets={assets}
-          expeditionResource={grid ? { label: cartridge.manifest.theme.supplyLabel, iconKey: 'supply', current: slot.supply, max: slot.maxSupply } : undefined}
-          selectedNodeId={selectedNodeId}
+          expeditionResource={spends ? { label: cartridge.manifest.theme.supplyLabel, iconKey: 'supply', current: slot.supply, max: slot.maxSupply } : undefined}
+          selectedTileId={selectedTileId}
+          pathBanner={pathBanner}
+          pathEvents={cartridge.pathEvents}
+          leaveMode={leaveMode}
           busy={!!travelingTo}
-          onSelectNode={g.selectNode}
-          onConfirmTravel={g.confirmTravel}
-          onRequestCampOrRetreat={() => (grid ? setRetreatOpen(true) : g.goToCamp())}
+          onSelectTile={g.selectTile}
+          onConfirmFlip={g.confirmFlip}
+          onRequestCampOrRetreat={() => (leaveMode === 'retreat' ? setRetreatOpen(true) : g.goToCamp())}
           trailing={
             <>
               {mods.length > 0 && <span className="token mod-pill" title={mods.map((m) => `${m.title}: ${m.summary}`).join('\n')} data-testid="world-mods">🌗 {mods.map((m) => m.title).join(' · ')}</span>}

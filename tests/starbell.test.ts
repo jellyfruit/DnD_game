@@ -7,7 +7,7 @@ import { createMemoryStorage, createSaveSlot, SaveManager } from '../src/engine/
 import { discoverCartridges, createRegistry } from '../src/modules';
 import { createGameStore } from '../src/store/gameStore';
 import { layerCountered } from '../src/engine/encounterEngine';
-import { starbellCartridge } from './helpers';
+import { nextTileToFlip, starbellCartridge } from './helpers';
 
 const cart = starbellCartridge();
 const scenes = Object.values(cart.scenes);
@@ -115,14 +115,14 @@ describe('full playthrough', () => {
       if (g().slot!.view === 'map') {
         // On the map: walk to the next open node, like a kid tapping the glowing circle and then "Explore".
         const m = g().slot!.map!;
-        const next = cart.mapBoards.find((b) => b.id === m.boardId)!.nodes.find((n) => m.nodeStatus[n.id] === 'available');
+        const next = nextTileToFlip(cart, m);
         expect(next, `a node is open on ${m.boardId}`).toBeTruthy();
-        g().selectNode(next!.id);
-        g().confirmTravel(next!.id);
+        g().selectTile(next!);
+        g().confirmFlip(next!);
         continue;
       }
       const slot = g().slot!;
-      const scene = cart.scenes[slot.currentSceneId];
+      const scene = g().cartridge!.scenes[slot.currentSceneId];
       if (scene.isHubCheckpoint) {
         for (const h of heroesReadyToLevel(slot.party)) {
           const before = h.level;
