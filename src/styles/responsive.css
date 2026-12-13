@@ -1,0 +1,111 @@
+/* Layout priority (layout_priority_spec): iPad landscape 1194x834 stays the primary target (rules above, untouched).
+   This file only adds the safe fallback: desktop max-width, dvh + safe-area, and compact modes for phones. Loaded last. */
+:root { --safe-t: env(safe-area-inset-top, 0px); --safe-r: env(safe-area-inset-right, 0px); --safe-b: env(safe-area-inset-bottom, 0px); --safe-l: env(safe-area-inset-left, 0px); }
+html, body { overflow-x: hidden; max-width: 100%; }
+body { overscroll-behavior: none; }
+img, svg, canvas { max-width: 100%; }
+
+/* ── Desktop: centre the stage in a max-width column so combatants and lines do not over-stretch ── */
+.mapscreen, .adventure {
+  width: 100%; max-width: 1480px; margin-inline: auto; box-sizing: border-box;
+  padding: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);
+}
+.mapscreen, .mapboard { height: 100vh; height: 100dvh; }
+.mapscreen { background: #14141f; }
+.mapscreen > .mapboard { height: 100%; }
+@media (min-width: 1500px) {
+  .mapscreen, .adventure { box-shadow: 0 0 0 100vmax #0b0b14; clip-path: inset(0 -100vmax); }
+}
+.screen { padding-left: max(32px, var(--safe-l)); padding-right: max(32px, var(--safe-r)); box-sizing: border-box; }
+.app-shell { padding: clamp(12px, 3vw, 32px); }
+.card-grid, .hero-grid { grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); }
+.row > *, .bar > * { min-width: 0; }
+.overlay { padding: max(16px, var(--safe-t)) max(16px, var(--safe-r)) max(16px, var(--safe-b)) max(16px, var(--safe-l)); }
+
+/* TileBoard fits whatever room the canvas has: width = min(canvas width, canvas height * cols/rows). */
+.mb-canvas { container-type: size; }
+.mb-field {
+  height: auto; min-width: 0; max-width: none;
+  width: min(100cqw, calc(100cqh * var(--cols) / var(--rows)));
+}
+.mb-cell, .mb-card { min-width: 0; min-height: 0; }
+.mb-token { width: min(44px, calc(100% / var(--cols) * 0.6)); height: min(44px, calc(100% / var(--cols) * 0.6)); }
+.mb-status { overflow-x: auto; scrollbar-width: none; }
+.mb-status::-webkit-scrollbar { display: none; }
+
+/* iPad/desktop: keep the top-right menu buttons clear of the enemy nameplate */
+.faceoff { margin-top: 64px; }
+
+/* Storyteller prose stays comfortable but never runs past ~75ch on wide screens */
+.prose, .mb-hook { max-width: 75ch; }
+
+/* ── Compact: phone portrait / any narrow viewport ── */
+@media (max-width: 760px) {
+  button, select, input { padding: 6px 10px; }
+  .mapboard { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .mb-status { gap: 8px; padding: 4px 8px; min-height: 56px; }
+  .mb-banner { padding: 6px 10px; max-height: 42dvh; overflow-y: auto; }
+  .mb-banner-row { flex-wrap: wrap; gap: 8px; }
+  .mb-banner-text { flex-basis: 100%; }
+  .mb-hook { -webkit-line-clamp: 4; }
+  .mb-go { flex: 1; min-width: 0; }
+  .mb-title { max-width: 120px; }
+  .mb-modal-box { padding: 16px; margin: 0 12px; }
+
+  .adventure { height: 100dvh; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+  .adventure > .topbar { position: sticky; top: 0; right: auto; justify-content: flex-end; flex-wrap: wrap; padding: 4px 8px; background: #14141fe6; z-index: 25; }
+  .stage { height: clamp(300px, 52dvh, 460px); flex: none; border-bottom-width: 2px; }
+  .scroll { flex: 1 0 auto; }
+  .pips { flex-wrap: wrap; justify-content: center; max-width: 100%; }
+  .dock-bars { flex-wrap: wrap; }
+  .stage-title { position: static; padding: 6px 10px 0; font-size: 1rem; flex-wrap: wrap; }
+  .faceoff { margin: 8px 8px 4px; }
+  .side { width: 44%; }
+  .side-hero { margin-left: 0; } .side-target { margin-right: 0; }
+  .nameplate { min-width: 0; width: 100%; box-sizing: border-box; padding: 4px 8px; }
+  .dock { padding: 6px 8px; }
+  .dock-card { min-width: 150px; }
+  .scroll { min-height: 220px; }
+  .scroll-body { grid-template-columns: 1fr; padding: 8px 12px 12px; }
+  .prose, .actions { overflow: visible; }
+  .check-body { flex-wrap: wrap; justify-content: center; }
+  .check-scroll { overflow: visible; }
+  .die { width: clamp(52px, 16vw, 84px); height: clamp(52px, 16vw, 84px); font-size: 1.6rem; }
+  .quiz-options { flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .quiz-option { font-size: 1.5rem; min-width: 76px; }
+  .equation { font-size: 1.4rem; }
+  .reveal { gap: 10px; }
+  .verdict { font-size: 1.4rem; }
+  .album { grid-template-columns: repeat(2, 1fr); }
+  .level-stats button { min-width: 64px; }
+}
+
+/* ── Compact: phone landscape / short viewport ── */
+@media (max-height: 520px) and (min-width: 761px) {
+  .mapboard { grid-template-columns: minmax(0, 1fr) clamp(240px, 34%, 340px); grid-template-rows: auto minmax(0, 1fr); }
+  .mb-status { grid-column: 1 / -1; min-height: 52px; padding-block: 2px; }
+  .mb-banner { grid-column: 2; grid-row: 2; border-top: 0; border-left: 4px solid #8a6d3b; overflow-y: auto; align-items: flex-start; }
+  .mb-banner-row { flex-wrap: wrap; gap: 8px; }
+  .mb-banner-text { flex-basis: 100%; }
+  .mb-go { flex: 1; }
+  .mb-canvas { grid-column: 1; grid-row: 2; padding: 4px; }
+
+  /* two panes side by side: stage left, Storyteller/dice/math right (scrolls on its own) */
+  .adventure { height: 100dvh; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(300px, 1fr); grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
+  .adventure > .topbar { grid-column: 1 / -1; grid-row: 1; position: static; justify-content: flex-end; padding: 2px 8px; background: #0b0b14; z-index: 25; }
+  .stage { grid-column: 1; grid-row: 2; height: auto; }
+  .scroll { grid-column: 2; grid-row: 2; min-height: 0; overflow-y: auto; border-top: 0; border-left: 4px solid #8a6d3b; }
+  .stage-title { position: static; padding: 2px 10px 0; font-size: 1rem; }
+  .faceoff { margin: 2px 8px 2px; }
+  .side { width: 44%; }
+  .side-hero { margin-left: 0; } .side-target { margin-right: 0; }
+  .nameplate { min-width: 0; width: 100%; box-sizing: border-box; padding: 2px 8px; }
+  .dock { padding: 4px 8px; }
+  .dock-card { min-width: 140px; padding: 4px 8px; }
+  .pips { flex-wrap: wrap; justify-content: center; }
+  .scroll-body { grid-template-columns: 1fr; padding: 6px 12px 10px; overflow-y: auto; }
+  .prose, .actions { overflow: visible; }
+  .check-body { flex-wrap: wrap; justify-content: center; }
+  .check-scroll { overflow-y: auto; }
+  .die { width: 60px; height: 60px; font-size: 1.7rem; }
+}
