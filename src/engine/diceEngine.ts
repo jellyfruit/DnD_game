@@ -160,6 +160,8 @@ export interface CheckInput {
   worldModifiers?: readonly WorldModifierSpec[];
   /** DESIGN §12.4: the expedition supply is empty (grid map), so the check has Disadvantage. */
   supplyEmpty?: boolean;
+  /** Winded costs −1 (default, Uncharted) or Disadvantage (campaign actions). */
+  windedEffect?: 'penalty' | 'disadvantage';
 }
 
 export interface CheckBreakdown {
@@ -200,11 +202,12 @@ export function computeCheckBreakdown(input: CheckInput): CheckBreakdown {
     if (mod.disadvantageTags?.some((t) => choiceTags.includes(t))) disadvantageSources.push(`world:${mod.id}`);
   }
   if (supplyEmpty) disadvantageSources.push('supply');
+  if (hero.isWinded && input.windedEffect === 'disadvantage') disadvantageSources.push('winded');
   const mode = combineRollMode(advantageSources.length > 0, disadvantageSources.length > 0);
   const statModifier = abilityModifier(finalStat(hero, stat));
   const equip = equipmentBonus(hero, stat);
   const assist = assistBonus(assists);
-  const winded = hero.isWinded ? -1 : 0;
+  const winded = hero.isWinded && input.windedEffect !== 'disadvantage' ? -1 : 0;
   const world = worldModifiers.reduce((s, m) => s + (m.statAdjustments?.[stat] ?? 0), 0);
   return {
     advantageSources,
@@ -413,6 +416,23 @@ export function advanceFatigue(party: readonly HeroInstance[], leadHeroId: strin
       };
     }
     return { ...h, consecutiveLeadTiles: 0, isWinded: false };
+  });
+}
+
+/** DESIGN §3 (David 2026-12-13): campaign chapters tire a vanguard after this many primary actions in a row. */
+export const WINDED_AFTER_ACTIONS = 2;
+
+/**
+ * Campaign fatigue: call once per primary action (a rolled check) with the hero who acted. `consecutiveLeadTiles`
+ * doubles as the in-a-row action counter here. Reaching `threshold` sets Winded; any other real hero who sat out
+ * the action rests (counter to 0, Winded cleared). Companions never act, so they stay as they are.
+ */
+export function advanceActionFatigue(party: readonly HeroInstance[], actorId: string, threshold = WINDED_AFTER_ACTIONS): HeroInstance[] {
+  return party.map((h) => {
+    if (h.isCompanion) return h;
+    if (h.id !== actorId) return { ...h, consecutiveLeadTiles: 0, isWinded: false };
+    const n = h.consecutiveLeadTiles + 1;
+    return { ...h, consecutiveLeadTiles: n, isWinded: h.isWinded || n >= threshold };
   });
 }
 
