@@ -2,6 +2,8 @@
 
 > One Karak-style tile-flip grid for BOTH main campaign chapters and the post-game Uncharted mode. The separate `route` node-graph mode is removed to keep the engine lean and consistent. The engine stays strictly genre-agnostic: all tile visuals, labels, hints and events come from the active Story Cartridge JSON. Where this section leaves a gap, docs/design/14-tileboard.md fills it.
 
+> **Fog revision (David, 2026-12-13):** default board 7 × 5 with the start in the center; only visited and adjacent tiles are drawn, the rest is dark; campaign tile backs are uniform and show no locks; campaign story tiles have no fixed `(row, col)` and are placed at a hidden anchor when the previous beat ends (fallback after 4 path flips). Where this section says otherwise, docs/design/14-tileboard.md §14.7 wins.
+
 ### **9.1 Single Map Component (`TileBoard`)**
 
 * Renders a fog-shrouded grid (`cols × rows`, default **6 × 4**) of face-down tiles around a revealed `start` tile.
