@@ -1,0 +1,136 @@
+/* SHEET_VIEW (ui_layout_spec §3): parchment character sheet. Grid: head / tabs / scrolling body / footer, all inside 100dvh. */
+.sheet-screen {
+  --ink: #2b2118;
+  height: 100vh; height: 100dvh; box-sizing: border-box; overflow: hidden;
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: clamp(6px, 1.2vh, 12px);
+  padding: max(clamp(8px, 2vh, 20px), var(--safe-t)) max(clamp(10px, 2.5vw, 28px), var(--safe-r)) max(clamp(8px, 2vh, 16px), var(--safe-b)) max(clamp(10px, 2.5vw, 28px), var(--safe-l));
+  background: radial-gradient(circle at 50% 0, color-mix(in srgb, var(--accent) 35%, #14141f), #14141f 70%);
+  max-width: 1480px; margin: 0 auto; width: 100%;
+}
+.sheet-screen *, .sheet-screen *::before { box-sizing: border-box; }
+.sheet-head { display: flex; gap: 16px; align-items: center; min-width: 0; }
+.sheet-head h1 { margin: 0; font-size: clamp(1.1rem, 3.4vw, 1.8rem); }
+.sheet-head h1 small { font-size: 0.6em; font-weight: 400; opacity: 0.8; margin-left: 8px; }
+
+.sheet-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; align-items: stretch; scrollbar-width: none; }
+.sheet-tab { display: flex; align-items: stretch; flex: 0 0 auto; border-radius: 14px 14px 0 0; background: #ffffff1a; overflow: hidden; }
+.sheet-tab.on { background: var(--paper); color: var(--ink); }
+.sheet-tab button { background: transparent; border: 0; color: inherit; border-radius: 0; font: inherit; }
+.tab-main { display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 4px 14px; max-width: 220px; }
+.tab-main > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tab-puppet { width: 36px; height: 52px; display: flex; }
+.tab-puppet .puppet { height: 100%; }
+.tab-puppet .puppet-motion { animation: none !important; }
+.tab-remove { min-width: 64px; opacity: 0.8; padding: 0 10px; }
+.tab-remove.armed { background: #b3261e; color: #fff; opacity: 1; }
+.sheet-tab.add { padding: 0 18px; min-height: 64px; align-items: center; justify-content: center; border: 2px dashed #ffffff66; background: transparent; color: inherit; font: inherit; border-radius: 14px 14px 0 0; }
+
+.sheet-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; border-radius: 0 14px 14px 14px; }
+.sheet-paper {
+  min-height: 100%; padding: clamp(12px, 2.5vw, 28px); color: var(--ink);
+  background: linear-gradient(#fff3, #0000 40%), var(--paper); border-radius: inherit;
+  box-shadow: inset 0 0 40px #0003;
+}
+.sheet-paper h2, .sheet-paper h3 { margin: 0 0 6px; }
+.sheet-hint { margin: 4px 0 10px; opacity: 0.8; }
+.sheet-paper button { color: var(--ink); background: #fffa; border: 2px solid color-mix(in srgb, var(--ink) 40%, transparent); border-radius: 12px; font: inherit; }
+.sheet-paper button.primary { background: var(--accent); color: #fff; border-color: transparent; }
+.sheet-paper button:disabled { opacity: 0.4; }
+.sheet-paper input { font: inherit; padding: 10px 12px; min-height: 48px; width: 100%; border-radius: 10px; border: 2px solid #0004; background: #fffc; color: var(--ink); }
+.sheet-paper label { display: grid; gap: 4px; font-weight: 600; }
+.link-btn { background: transparent !important; border: 0 !important; text-align: left; text-decoration: underline; justify-self: start; }
+
+.preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 12px; margin-bottom: 12px; }
+.preset-card { display: grid; justify-items: center; gap: 4px; padding: 12px; text-align: center; min-height: 64px; position: relative; }
+.preset-card.picked { outline: 4px solid var(--accent); background: #fff !important; }
+.preset-puppet { height: clamp(90px, 16vh, 150px); display: flex; }
+.preset-puppet .puppet { height: 100%; }
+.preset-sub { font-size: 0.85rem; opacity: 0.85; }
+.preset-desc { font-size: 0.85rem; opacity: 0.75; }
+.preset-picked { font-style: normal; font-weight: 700; color: var(--accent); }
+.preset-card.traveler { border-style: dashed; }
+
+.field-row { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+.icon-btn { min-width: 64px; min-height: 64px; font-size: 1.5rem; }
+.chips { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.chips legend { font-weight: 700; padding: 0; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85rem; }
+.stats-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.badge { background: var(--accent); color: #fff; border-radius: 999px; padding: 6px 14px; font-weight: 700; }
+
+/* Customize step, layout A: hero card + stat gems (ui_layout_spec §3). All scoped under .sheet-screen. */
+.sheet-screen .sheet-paper.bare { background: none; box-shadow: none; padding: 0; }
+.sheet-screen .sheet-body:has(.sheet-paper.bare) { border-radius: 0; }
+.sheet-screen .sheet-full { display: grid; grid-template-columns: minmax(220px, 32%) minmax(0, 1fr); gap: clamp(10px, 2vw, 24px); min-height: 100%; }
+.sheet-screen .hero-card {
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto auto; justify-items: center; gap: 6px; min-width: 0;
+  padding: clamp(8px, 1.5vh, 16px); border: 5px solid var(--accent); border-radius: 22px; color: #fff; text-align: center;
+  background: linear-gradient(180deg, var(--second), color-mix(in srgb, var(--second) 40%, #101018));
+}
+.sheet-screen .hero-card .link-btn { color: #fff; min-height: 40px; padding: 0 6px; font-size: 0.9rem; }
+.sheet-screen .hero-puppet { min-height: 0; height: 100%; max-height: 300px; display: flex; justify-content: center; }
+.sheet-screen .hero-puppet .puppet { height: 100%; }
+.sheet-screen .hero-name-row { display: flex; gap: 6px; align-items: center; width: 100%; }
+.sheet-screen .hero-card input { color: #fff; background: #ffffff1f; border: 2px solid #ffffff44; text-align: center; min-height: 48px; }
+.sheet-screen .hero-card input.hero-name { font-size: 1.5rem; font-weight: 800; min-width: 0; flex: 1 1 0; padding: 4px 8px; }
+.sheet-screen .hero-card .icon-btn { color: #fff; background: #ffffff26; border-color: #ffffff55; flex: 0 0 64px; padding: 0; }
+.sheet-screen .hero-sub { font-size: 1.05rem; opacity: 0.9; }
+.sheet-screen .hero-badges { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; justify-items: center; }
+.sheet-screen .hero-badge { width: 84px; height: 76px; display: grid; place-items: center; color: #2b2118; font-size: 1.7rem; }
+.sheet-screen .hero-badge.heart { background: #e85d62; clip-path: polygon(50% 100%, 6% 52%, 0 30%, 8% 10%, 28% 0, 50% 18%, 72% 0, 92% 10%, 100% 30%, 94% 52%); }
+.sheet-screen .hero-badge.star { background: #ffd24a; clip-path: polygon(50% 0, 62% 36%, 100% 38%, 70% 60%, 81% 98%, 50% 75%, 19% 98%, 30% 60%, 0 38%, 38% 36%); }
+.sheet-screen .hero-badges small { font-size: 0.85rem; opacity: 0.9; }
+.sheet-screen .hero-card input.hero-quirk { width: 100%; font-size: 0.95rem; min-height: 44px; }
+
+.sheet-screen .sheet-panel {
+  display: grid; align-content: start; gap: clamp(4px, 1vh, 10px); min-width: 0; padding: clamp(10px, 1.8vw, 22px);
+  color: var(--ink); border: 4px solid color-mix(in srgb, var(--ink) 35%, var(--paper)); border-radius: 22px;
+  background: linear-gradient(#fff4, #0000 40%), var(--paper); box-shadow: inset 0 0 40px #0002;
+}
+.sheet-screen .sheet-panel h3 { margin: 0; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85rem; }
+.sheet-screen .pick-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 64px; padding: 0 9px; font-weight: 700; font-size: 0.95rem;
+  background: #fffc; border: 3px solid color-mix(in srgb, var(--ink) 35%, transparent); border-radius: 16px; color: var(--ink);
+}
+.sheet-screen .sheet-paper .pick-chip.on { background: var(--accent); color: #fff; border-color: var(--ink); }
+.sheet-screen .pick-chip.on .gem-icon.letter { background: #fff; color: var(--ink); }
+.sheet-screen .stats-head { flex-wrap: wrap; }
+.sheet-screen .stats-head .math-row { margin-left: auto; flex-wrap: nowrap; }
+.sheet-screen .gem-icon { width: 28px; height: 28px; object-fit: contain; flex: 0 0 auto; }
+.sheet-screen .gem-icon.letter { display: inline-grid; place-items: center; border-radius: 50%; background: var(--ic, var(--accent)); color: #fff; font-weight: 800; font-size: 0.9rem; }
+.sheet-screen .gem-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(6px, 1vw, 12px); }
+.sheet-screen .gem { display: grid; grid-template-columns: 64px minmax(0, 1fr) 64px; grid-template-areas: 'head head head' 'minus val plus'; align-items: center; justify-items: center; gap: 2px 4px; padding: 6px 8px 8px; background: #fffdf6; border: 4px solid var(--stat); border-radius: 18px; }
+.sheet-screen .gem-head { grid-area: head; display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+.sheet-screen .gem .gem-btn:first-of-type { grid-area: minus; }
+.sheet-screen .gem .gem-btn:last-of-type { grid-area: plus; }
+.sheet-screen .gem-value { grid-area: val; }
+.sheet-screen .gem-label { color: var(--stat); font-weight: 800; font-size: 0.85rem; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sheet-screen .gem-value { font-size: 2.1rem; line-height: 1; }
+.sheet-screen .sheet-paper .gem-btn { width: 64px; height: 64px; min-height: 64px; padding: 0; font-size: 1.8rem; font-weight: 800; border-width: 3px; }
+.sheet-screen .sheet-paper .gem-btn.off, .sheet-screen .sheet-paper .gem-btn:disabled { opacity: 1; background: #0000000f; color: #0006; border-color: #0002; }
+.sheet-screen .math-row { align-items: center; font-size: 0.9rem; }
+.sheet-screen .math-row .chip { min-height: 48px; padding: 0 14px; border: 2px solid #0004; border-radius: 12px; color: var(--ink); background: #fffa; font: inherit; }
+.sheet-screen .math-row .chip.on { background: var(--accent); color: #fff; }
+
+.sheet-foot { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: flex-end; }
+.sheet-foot .field-row { margin: 0; align-items: center; margin-right: auto; }
+.sheet-foot .chip { background: #ffffff1a; color: inherit; border: 2px solid #ffffff44; border-radius: 12px; min-width: 64px; font: inherit; }
+.sheet-foot .chip.on { background: var(--accent); border-color: transparent; }
+.sheet-foot button.start { min-height: 64px; padding: 0 clamp(20px, 5vw, 48px); font-size: 1.2rem; }
+
+@media (max-width: 720px) {
+  .sheet-screen .sheet-full { grid-template-columns: 1fr; }
+  .sheet-screen .hero-puppet { height: clamp(120px, 20vh, 200px); }
+  .sheet-screen .gem-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sheet-screen .gem { grid-template-columns: 48px minmax(0, 1fr) 48px; padding: 6px 4px 8px; gap: 2px; }
+  .sheet-screen .sheet-paper .gem-btn { width: 48px; }
+  .sheet-screen .gem-value { font-size: 1.7rem; }
+  .sheet-screen .gem { grid-template-columns: 64px minmax(0, 1fr) 64px; padding: 6px 4px; }
+  .sheet-foot { justify-content: stretch; }
+  .sheet-foot button.start { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-screen .puppet-motion { animation: none !important; }
+  .stat-bar i { transition: none; }
+}
+
+.sheet-screen .chips { gap: 6px; }
