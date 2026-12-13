@@ -1,7 +1,7 @@
 import { completeScene, enterScene, isEnding, levelUpAtHub, useConsumable } from '../engine/adventure';
 import { applyTileFatigue, endExpedition, leaveKind } from '../engine/expeditionEngine';
 import {
-  addAssist, answerQuiz, applyQuizReward, applyVitalityCost, computeCheckBreakdown, finishCheck, freeReroll,
+  addAssist, advanceActionFatigue, answerQuiz, applyQuizReward, applyVitalityCost, computeCheckBreakdown, finishCheck, freeReroll,
   passItem, quizForCheck, rollD20, spendFocus, type Assist, type CheckBreakdown, type CheckResult, type MathQuiz,
   type QuizState,
 } from '../engine/diceEngine';
@@ -234,6 +234,7 @@ export function createAdventureActions(
       const input = {
         hero: h, stat: choice.stat!, dc: choice.dc ?? 11, choiceTags: choice.tags ?? [], assists: ck.assists, focusBoost: ck.focusBoost,
         supplyEmpty: supplyIsEmpty(board || undefined, slot),
+        windedEffect: slot.expedition ? ('penalty' as const) : ('disadvantage' as const),
         worldModifiers: slot.expedition ? slot.activeModifiers : undefined,
       };
       const breakdown = computeCheckBreakdown(input);
@@ -444,6 +445,10 @@ export function createAdventureActions(
     }
 
     if (res.heroVitalityCost > 0) slot = patchHero(slot, applyVitalityCost(hero(slot, actor.id)!, res.heroVitalityCost));
+    // Campaign fatigue: a rolled check is a primary action. Same 2+ real heroes rule as Uncharted (nobody to rotate to otherwise).
+    if (!slot.expedition && result && !actor.isCompanion && slot.party.filter((x) => !x.isCompanion).length >= 2) {
+      slot = { ...slot, party: advanceActionFatigue(slot.party, actor.id, cartridge.windedAfterActions) };
+    }
     let clueGranted = false;
     if (res.grantsClueId && !slot.discoveredClueIds.includes(res.grantsClueId)) {
       slot = { ...slot, discoveredClueIds: discoverClue(slot.discoveredClueIds, res.grantsClueId) };

@@ -220,7 +220,7 @@ export function Stage(p: StageProps) {
             <strong>{activeHero.name}</strong>
             <Pips value={activeHero.vitality} max={activeHero.maxVitality} kind="hp" />
           </div>
-          <Puppet kind="hero" facing="right" name={activeHero.name} badge={heroBadge}
+          <Puppet kind="hero" facing="right" name={activeHero.name} badge={heroBadge} tired={activeHero.isWinded}
             primary={activeHero.visuals.primaryColorHex} secondary={activeHero.visuals.secondaryColorHex}
             motion={fx.motion.hero.id} motionKey={fx.motion.hero.key}
             reaction={fx.react.hero.kind} reactionKey={fx.react.hero.key} onPoke={() => { fx.poke('hero', 'wobble'); playSfx('tap'); }} />

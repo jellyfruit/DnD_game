@@ -50,20 +50,21 @@ export const modText = (n: number) => (n >= 0 ? `+${n}` : `${n}`);
 function sourceName(src: string, cartridge: StoryCartridge): string {
   if (src === 'focus') return cartridge.manifest.theme.focusPoolLabel;
   if (src === 'assist') return t.assist;
+  if (src === 'winded') return t.winded;
   if (src.startsWith('item:')) return cartridge.items.find((i) => i.id === src.slice(5))?.name ?? src;
   if (src.startsWith('world:')) return cartridge.worldModifiers.find((m) => m.id === src.slice(6))?.title ?? src;
   return src;
 }
 
 /** The roll flow: get ready (focus, helpers) -> roll -> math quiz or auto total -> result (SPEC §5.1). */
-export function CheckPanel({ cartridge, hero, choice, session, onRoll, onCancel, onFocus, onQuiz, onReroll, onContinue }: {
-  cartridge: StoryCartridge; hero: HeroInstance; choice: ChoiceSpec; session: CheckSession;
+export function CheckPanel({ cartridge, hero, choice, session, windedEffect, onRoll, onCancel, onFocus, onQuiz, onReroll, onContinue }: {
+  cartridge: StoryCartridge; hero: HeroInstance; choice: ChoiceSpec; session: CheckSession; windedEffect?: 'penalty' | 'disadvantage';
   onRoll(): void; onCancel(): void; onFocus(): void; onQuiz(n: number): void; onReroll(): void; onContinue(): void;
 }) {
   const stat = cartridge.manifest.stats[choice.stat!];
   const dc = choice.dc ?? 11;
   const preview: CheckBreakdown = session.breakdown ?? computeCheckBreakdown({
-    hero, stat: choice.stat!, dc, choiceTags: choice.tags ?? [], assists: session.assists, focusBoost: session.focusBoost,
+    hero, stat: choice.stat!, dc, choiceTags: choice.tags ?? [], assists: session.assists, focusBoost: session.focusBoost, windedEffect,
   });
   const result = session.result;
   const sources = [...preview.advantageSources.map((s) => `▲ ${sourceName(s, cartridge)}`), ...preview.disadvantageSources.map((s) => `▼ ${sourceName(s, cartridge)}`)];

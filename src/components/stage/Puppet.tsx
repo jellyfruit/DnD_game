@@ -13,6 +13,8 @@ export interface PuppetProps {
   kind: 'hero' | 'target';
   mood?: 'hostile' | 'wary' | 'mysterious' | 'friendly';
   name: string;
+  /** Winded: droopy mouth and a sweat drop. */
+  tired?: boolean;
   /** One-shot reactions: hit recoil, tag-in bounce, idle poke wobble (game_feel_spec §4). */
   reaction?: 'hit' | 'tagin' | 'wobble' | null;
   reactionKey?: number;
@@ -41,7 +43,8 @@ export function Puppet(p: PuppetProps) {
           <circle cx="0" cy="-48" r="34" fill="var(--secondary)" stroke="#fff8" strokeWidth="3" />
           <circle cx="-12" cy="-54" r="5" fill="#1b1b2a" />
           <circle cx="12" cy="-54" r="5" fill="#1b1b2a" />
-          <path transform="translate(0 -34)" d={MOOD_MOUTH[p.mood ?? 'friendly']} stroke="#1b1b2a" strokeWidth="4" fill="none" strokeLinecap="round" />
+          <path transform="translate(0 -34)" d={p.tired ? 'M-12 8 Q0 -2 12 8' : MOOD_MOUTH[p.mood ?? 'friendly']} stroke="#1b1b2a" strokeWidth="4" fill="none" strokeLinecap="round" />
+          {p.tired && <path d="M26 -62 q8 12 0 18 q-8 -6 0 -18 z" fill="#7fd0ff" stroke="#fff8" strokeWidth="2" />}
           <circle cx="0" cy="18" r="15" fill="#fff9" />
           <text x="0" y="24" textAnchor="middle" transform={p.facing === 'left' ? 'scale(-1 1)' : undefined} fontSize="16" fontWeight="700" fill="#1b1b2a">{p.badge}</text>
         </svg>

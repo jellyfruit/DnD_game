@@ -104,7 +104,7 @@ export function AdventureScreen({ store }: { store: GameStore }) {
       {check && choice ? (
         <section className="scroll check-scroll">
           <CheckPanel
-            cartridge={cartridge} hero={checkHero} choice={choice} session={check}
+            cartridge={cartridge} hero={checkHero} choice={choice} session={check} windedEffect={slot.expedition ? 'penalty' : 'disadvantage'}
             onRoll={g.rollCheck} onCancel={g.cancelCheck} onFocus={g.toggleFocusBoost}
             onQuiz={g.answerQuizOption} onReroll={g.freeRerollCheck} onContinue={g.commitCheck}
           />
