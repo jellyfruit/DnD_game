@@ -128,6 +128,7 @@ src/modules/<id>/
 | 3 | `fantasy-starbell`（2–3 章）、算數小測驗、安全據點、貼紙冊 → **合回 main，取代舊版** | Sonnet（故事改編先由 Opus 定稿） |
 | 3.5 | 通用地圖引擎（SPEC §9、DESIGN §12）：型別、載入器驗證、mapEngine、MapBoard，starbell 三章接上路線圖 | Sonnet，疊在 #14 上 |
 | 4 | expeditionEngine、Uncharted 模式、`detective-clocktower`（不改引擎） | Sonnet |
+| 4.5 | 統一翻牌地圖 TileBoard（SPEC §9、DESIGN §14）：拿掉路線模式，兩個卡匣 6 章改成格子，小路事件 | Sonnet |
 
 
 ---
@@ -139,7 +140,8 @@ src/modules/<id>/
 | § | 檔案 | 何時讀 |
 | :-- | :-- | :-- |
 | 11 | `docs/design/11-phase3-starbell.md` | 做/改 fantasy-starbell 卡匣（第 3 階） |
-| 12 | `docs/design/12-map-engine.md` | 做/改 MapBoard、路線圖、格子模式（第 3.5 階、第 4 階 Uncharted） |
+| 12 | `docs/design/12-map-engine.md` | 地圖狀態、場景鏈、補給／地區規則（路線模式部分已被 §14 取代） |
+| 14 | `docs/design/14-tileboard.md` | 做/改 TileBoard、故事章節格子排法、小路事件 |
 | 13 | `docs/design/13-phase4-uncharted.md` | 做/改 Uncharted 模式、跨卡匣旅人、detective-clocktower（第 4 階） |
 
 §0–10 留在本檔。
