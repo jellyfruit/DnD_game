@@ -156,14 +156,14 @@ Responsive across desktop, iPad, and iPhone without locking orientation or layou
 
 ## 10. v3.4 Decisions (overrides sections 1-9)
 
-Status legend: **[decided]** confirmed by David on 2026-12-14. **[default]** proposed default awaiting David's confirmation; build to it, but keep the value data-driven so it can change.
+Status legend: **[decided]** confirmed by David on 2026-12-14. All items below are decided; numeric values stay data-driven (cartridge or ruleset config) so they can be tuned later.
 
 ### 10.1 Platform & UI
 
 * **[decided]** No orientation lock. Must be fully usable in a desktop browser, a phone browser and on iPad (portrait and landscape). Every UI PR is screenshot-verified at 1440x900, iPad 1180x820 + 820x1180, and iPhone 390x844.
 * **[decided]** Minimum 64px touch targets. Web Audio unlocks on the first user gesture. Missing assets fall back safely.
 * **[decided]** Tapping a fog tile reveals it immediately (no two-step confirmation). Tapping a revealed, reachable tile moves there directly.
-* **[default]** Tapping a revealed tile 2-3 steps away auto-paths along connected corridors, spending 1 movement point per step.
+* **[decided]** Tapping a revealed tile 2-3 steps away auto-paths along connected corridors, spending 1 movement point per step.
 * **[decided]** UI language is English first. All UI strings go through i18n keys (`en.json`) from day one so `zh-TW.json` can be added later.
 
 ### 10.2 Genre-Agnostic Engine
@@ -189,34 +189,34 @@ Status legend: **[decided]** confirmed by David on 2026-12-14. **[default]** pro
 * **[decided]** Enemy attacks: the targeted player rolls a DEX check against the enemy's `hitValue`; success avoids the hit.
 * **[decided]** Every archetype skill costs **1 Energy**. Basic attack is free.
 * **[decided]** A player may retreat to the previous tile; the monster keeps its damage (no regen).
-* **[default]** Minion fights: conscious allies on the same tile join, acting in turn order each round, with the +1 flanking bonus.
-* **[default]** Elite/Boss: after each player's round, the monster resolves its telegraphed intent against **that** player only. Boss HP = base + 5 per player beyond the first.
-* **[default]** Basic attack damage 2; natural 10 doubles damage. Monster evasion DC range 5-9. HP: minion 3-6, elite 8-12, boss 15 (+5 per extra player).
-* **[default]** Energy does not regenerate per turn; it is restored by camp rest, level-up, the inspire skill and consumables.
-* **[default]** Pacification (peacefulCheck) may be attempted once per fight; failure only spends the action.
-* **[default]** Star rewards: minion 1, elite 2, boss 3 (split per section 7).
+* **[decided]** Minion fights: conscious allies on the same tile join, acting in turn order each round, with the +1 flanking bonus.
+* **[decided]** Elite/Boss: after each player's round, the monster resolves its telegraphed intent against **that** player only. Boss HP = base + 5 per player beyond the first.
+* **[decided]** Basic attack damage 2; natural 10 doubles damage. Monster evasion DC range 5-9. HP: minion 3-6, elite 8-12, boss 15 (+5 per extra player).
+* **[decided]** Energy does not regenerate per turn; it is restored by camp rest, level-up, the inspire skill and consumables.
+* **[decided]** Pacification (peacefulCheck) may be attempted once per fight; failure only spends the action.
+* **[decided]** Star rewards: minion 1, elite 2, boss 3 (split per section 7).
 
 ### 10.6 Map
 
 * **[decided]** Random tile deck from the cartridge, plus fixed story tiles (including the boss) guaranteed to enter the deck after N draws.
 * **[decided]** If no rotation of a revealed tile connects to the source tile, redraw once.
-* **[default]** Map size is set by the cartridge, default 7x7, starting camp at the centre.
-* **[default]** The deck contains 1-2 extra camp tiles.
-* **[default]** Boss/story tiles are shuffled into the deck after 12 reveals.
+* **[decided]** Map size is set by the cartridge, default 7x7, starting camp at the centre.
+* **[decided]** The deck contains 1-2 extra camp tiles.
+* **[decided]** Boss/story tiles are shuffled into the deck after 12 reveals.
 
 ### 10.7 Camp & Economy
 
-* **[default]** Starting gold 3 per player; shop prices 1-4 gold.
-* **[default]** Stars and levels are tracked per player.
+* **[decided]** Starting gold 3 per player; shop prices 1-4 gold.
+* **[decided]** Stars and levels are tracked per player.
 
 ### 10.8 Presentation & Delivery
 
-* **[default]** Icons default to emoji + colour blocks; a cartridge image replaces the emoji when present and falls back to it when missing.
-* **[default]** Simple synthesized Web Audio SFX.
-* **[default]** GitHub Pages deployment is restored in PR 1.
-* **[default]** The first real cartridge's story is discussed after the engine runs; development uses a tiny test cartridge.
+* **[decided]** Icons default to emoji + colour blocks; a cartridge image replaces the emoji when present and falls back to it when missing.
+* **[decided]** Simple synthesized Web Audio SFX.
+* **[decided]** GitHub Pages deployment is restored in PR 1.
+* **[decided]** The first real cartridge's story is discussed after the engine runs; development uses a tiny test cartridge.
 
-### 10.9 Tech Stack [decided]
+### 10.9 Tech Stack
 
 * **Vite + TypeScript (strict)**, static build deployable to GitHub Pages.
 * **Engine is pure TypeScript** (`src/engine/`) with zero UI-framework imports: `Engine.dispatch(action)` is a pure reducer over serializable state; the UI subscribes. No external state library.
@@ -240,4 +240,4 @@ Status legend: **[decided]** confirmed by David on 2026-12-14. **[default]** pro
 10. Manual save slots, text-code export/import, Hero Roster.
 11. First real cartridge content.
 
-PRs 1-4 do not depend on any [default] item above.
+All implementation waits for David's explicit approval of each design discussion (engine first).
