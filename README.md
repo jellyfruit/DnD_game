@@ -1,17 +1,9 @@
-# Adventure Engine (v2 rebuild)
+# dnd_game
 
-A data-driven co-op tabletop adventure engine for kids (7+) and a grown-up Storyteller, built for iPad landscape.
-Stories ship as **cartridges** in `src/modules/<id>/`.
+This repository is being restarted from scratch.
 
-- Spec: [SPEC.md](SPEC.md)
-- Design decisions: [docs/DESIGN.md](docs/DESIGN.md)
-- Old v1 game (Quest Table): branch `archive/legacy-v1`
+The previous version (v2) is archived and kept intact:
 
-## Run
-
-```powershell
-npm install
-npm run dev
-```
-
-Open http://localhost:5173. Other commands: `npm test`, `npm run typecheck`, `npm run build`.
+- Branch: [`archive/v2`](https://github.com/jellyfruit/dnd_game/tree/archive/v2)
+- Tag: `v2-archive` (same commit, `106a567`)
+- Older v1 game: branch `archive/legacy-v1`
