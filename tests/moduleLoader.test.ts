@@ -121,6 +121,39 @@ describe('loadCartridge', () => {
   });
 });
 
+describe('campIntros (DESIGN §7)', () => {
+  const intro = { c1: { proseParagraphs: ['Fire.'], cues: [{ type: 'tone', text: 'Cozy' }] } };
+  it('is optional and is loaded when present', () => {
+    expect(loadCartridge(demoRaw()).cartridge!.campIntros).toBeUndefined();
+    const raw = demoRaw() as any;
+    raw.campaign.campIntros = intro;
+    const r = loadCartridge(raw);
+    expect(r.errors).toEqual([]);
+    expect(r.cartridge!.campIntros).toEqual(intro);
+  });
+  it.each([
+    ['unknown chapter id', { ghost: { proseParagraphs: ['x'] } }, /unknown chapter "ghost"/],
+    ['empty paragraphs', { c1: { proseParagraphs: [] } }, /proseParagraphs/],
+    ['non-string paragraph', { c1: { proseParagraphs: [3] } }, /proseParagraphs/],
+    ['bad cue type', { c1: { proseParagraphs: ['x'], cues: [{ type: 'smell', text: 'y' }] } }, /cues/],
+    ['not an object', [1], /campIntros/],
+  ])('rejects %s', (_n, value, re) => {
+    const raw = demoRaw() as any;
+    raw.campaign.campIntros = value;
+    const r = loadCartridge(raw);
+    expect(r.cartridge).toBeUndefined();
+    expect(r.errors.map((e) => `${e.path} ${e.message}`).join('\n')).toMatch(re);
+  });
+  it('ships intros for chapter 1 of both story cartridges', async () => {
+    const { createRegistry } = await import('../src/modules');
+    for (const id of ['fantasy-starbell', 'detective-clocktower']) {
+      const c = createRegistry().get(id)!;
+      expect(c.campIntros?.c1.proseParagraphs).toHaveLength(2);
+      expect(c.campIntros?.c1.cues?.map((q) => q.type)).toEqual(['tone', 'action_prompt', 'sound_effect']);
+    }
+  });
+});
+
 describe('CartridgeRegistry', () => {
   it('lists good and broken cartridges without crashing and isolates them', () => {
     const reg = new CartridgeRegistry();

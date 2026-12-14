@@ -11,8 +11,8 @@ import { LevelUpPanel, StickerAlbum } from './HubPanels';
 import { ExpeditionSummaryPanel } from './ExpeditionSummaryPanel';
 import { TileBoard } from './map/TileBoard';
 import { RetreatModal } from './map/RetreatModal';
+import { CampfireScreen } from './CampfireScreen';
 import { CheckPanel } from './stage/CheckPanel';
-import { isMuted, setMuted } from './stage/sfx';
 import { Stage } from './stage/Stage';
 import { StoryScroll } from './stage/StoryScroll';
 import '../styles/stage.css';
@@ -22,7 +22,7 @@ export function AdventureScreen({ store }: { store: GameStore }) {
   const slot = useGame(store, (s) => s.slot);
   const cartridge = useGame(store, (s) => s.cartridge);
   const play = useGame(store, (s) => s.play);
-  const [muted, setMutedState] = useState(isMuted());
+  const campfire = useGame(store, (s) => s.campfire);
   const [panel, setPanel] = useState<'levelup' | 'album' | null>(null);
   const [retreatOpen, setRetreatOpen] = useState(false);
   const [fxBusy, setFxBusy] = useState(false);
@@ -34,9 +34,10 @@ export function AdventureScreen({ store }: { store: GameStore }) {
   const atHub = !!(cartridge && sceneId && cartridge.scenes[sceneId]?.isHubCheckpoint);
   const readyCount = slot ? heroesReadyToLevel(slot.party).length : 0;
   // Arriving at a safe hub with unspent levels opens the level-up screen by itself.
-  useEffect(() => { if (atHub && readyCount > 0) setPanel('levelup'); }, [sceneId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (atHub && readyCount > 0 && !campfire) setPanel('levelup'); }, [sceneId]); // eslint-disable-line react-hooks/exhaustive-deps
   const assets = useMemo(() => createAssetResolver(cartridge ? assetUrlsFor(cartridge.manifest.id) : {}), [cartridge]);
   if (!slot || !cartridge) return null;
+  if (campfire) return <CampfireScreen store={store} />;
   const mods = slot.expedition ? slot.activeModifiers ?? [] : [];
   const scene = cartridge.scenes[slot.currentSceneId];
   if (!scene) return null;
@@ -66,7 +67,7 @@ export function AdventureScreen({ store }: { store: GameStore }) {
             <>
               {mods.length > 0 && <span className="token mod-pill" title={mods.map((m) => `${m.title}: ${m.summary}`).join('\n')} data-testid="world-mods">🌗 {mods.map((m) => m.title).join(' · ')}</span>}
               <button onClick={() => setPanel('album')} data-testid="open-album">📒 {slot.unlockedStickerIds.length}/{cartridge.stickers.length}</button>
-              <button onClick={g.backToSelect} aria-label={t.backToMenu}>☰</button>
+              <button onClick={g.toCover} aria-label={t.backToMenu}>☰</button>
             </>
           }
         />
@@ -86,8 +87,7 @@ export function AdventureScreen({ store }: { store: GameStore }) {
     <main className="adventure" data-testid="adventure">
       {summaryPanel}
       <div className="topbar">
-        <button onClick={g.backToSelect} aria-label={t.backToMenu}>☰</button>
-        <button onClick={() => { setMuted(!muted); setMutedState(!muted); }} aria-pressed={!muted}>{muted ? '🔇' : '🔊'} {t.sound}</button>
+        <button onClick={g.toCover} aria-label={t.backToMenu}>☰</button>
         {atHub && readyCount > 0 && <button className="primary pulse" onClick={() => setPanel('levelup')} data-testid="open-levelup">⭐ {t.levelUp}</button>}
         <button onClick={() => setPanel('album')} data-testid="open-album">📒 {slot.unlockedStickerIds.length}/{cartridge.stickers.length}</button>
         {play.notice === 'full' && <span className="token">{t.full}</span>}

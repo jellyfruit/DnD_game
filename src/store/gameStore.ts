@@ -8,7 +8,7 @@ import {
 import { startExpedition, unchartedUnlocked, withExpedition } from '../engine/expeditionEngine';
 import { importTravelerHero } from '../engine/heroBuilder';
 import { createSaveSlot, SaveManager, type SlotIndexEntry, type StorageLike } from '../engine/saveManager';
-import { createAdventureActions, emptyPlay, type AdventureActions, type PathBanner, type PlayState } from './adventure';
+import { createAdventureActions, emptyPlay, type AdventureActions, type CampfireState, type PathBanner, type PlayState } from './adventure';
 import type { Rng } from '../engine/rng';
 import type { ExpeditionSummary, HeroInstance, MathAssistMode, SaveSlotState, StatBlock, StoryCartridge, UniversalStatKey } from '../types/engine';
 
@@ -59,6 +59,8 @@ export interface AllSave extends TitleSave {
 
 export interface GameState extends AdventureActions {
   play: PlayState;
+  /** CAMP_VIEW: open campfire, or null. While set, the campfire shows instead of the scene. */
+  campfire: CampfireState | null;
   screen: Screen;
   cartridges: CartridgeSummary[];
   cartridge: StoryCartridge | null;
@@ -122,6 +124,8 @@ export interface GameState extends AdventureActions {
   /** Fresh Recruits: build a party, then go straight out on an expedition. */
   startUnchartedFresh(): void;
   dismissExpeditionSummary(): void;
+  /** Campfire "Set out": closes the campfire and goes on exactly as the game did before it existed. */
+  setOut(): void;
 }
 
 /** Zustand store factory; storage, registry and randomness are injected so tests and the app share one code path. */
@@ -194,6 +198,7 @@ export function createGameStore(
     return {
       ...adventure,
       play: emptyPlay(),
+      campfire: null,
       screen: 'cover',
       cartridges: registry.list(),
       cartridge: null,
@@ -218,9 +223,9 @@ export function createGameStore(
         set({ cartridge: c, baseCartridge: c, travelers: findTravelers(c), expeditionSummary: null, slots: saves(c).listSlots(), drafts: [blankDraft(c)], screen: 'party', error: null, slot: null });
       },
 
-      backToSelect: () => set({ play: emptyPlay(), screen: 'library', cartridge: null, baseCartridge: null, travelers: [], expeditionSummary: null, drafts: [], slot: null, error: null }),
+      backToSelect: () => set({ campfire: null, play: emptyPlay(), screen: 'library', cartridge: null, baseCartridge: null, travelers: [], expeditionSummary: null, drafts: [], slot: null, error: null }),
 
-      toCover: () => set({ play: emptyPlay(), screen: 'cover', cartridge: null, baseCartridge: null, travelers: [], expeditionSummary: null, drafts: [], slot: null, error: null }),
+      toCover: () => set({ campfire: null, play: emptyPlay(), screen: 'cover', cartridge: null, baseCartridge: null, travelers: [], expeditionSummary: null, drafts: [], slot: null, error: null }),
 
       listAllSaves() {
         const out: AllSave[] = [];
@@ -309,9 +314,17 @@ export function createGameStore(
         const runCartridge = seed === null ? c : withExpedition(c, seed).cartridge;
         const out = saves(c).load(slotId, runCartridge);
         if (!out.ok) return set({ error: out.reason });
-        set({ cartridge: out.slot.expedition ? runCartridge : c, baseCartridge: c, expeditionSummary: null, slot: out.slot, screen: 'playing', error: null, selectedTileId: null, pathBanner: null, travelingTo: null });
-        // A save made on the map comes back to the map; anything else replays the current scene.
-        if (!(out.slot.view === 'map' && out.slot.map)) get().beginScene();
+        // The recap campfire shows the save as loaded (no scene entered, so nothing rests or changes); Set out resumes it.
+        set({ campfire: { mode: 'recap' }, play: emptyPlay(), cartridge: out.slot.expedition ? runCartridge : c, baseCartridge: c, expeditionSummary: null, slot: out.slot, screen: 'playing', error: null, selectedTileId: null, pathBanner: null, travelingTo: null });
+      },
+
+      setOut() {
+        const { campfire, slot } = get();
+        if (!campfire) return;
+        if (campfire.mode === 'hub') return set({ campfire: null });
+        // 'new' enters the chapter start; 'recap' resumes the saved position. A save made on the map comes back to the map; anything else replays the current scene.
+        if (campfire.mode === 'new' || !(slot?.view === 'map' && slot.map)) get().beginScene();
+        set({ campfire: null });
       },
 
       deleteSlot(slotId) {
@@ -424,8 +437,7 @@ export function createGameStore(
         if (problem) return set({ error: problem });
         const slot = createSaveSlot(c, newId('slot'), party);
         saves(c).save(slot, new Date(now()));
-        set({ slot, slots: saves(c).listSlots(), screen: 'playing', error: null });
-        get().beginScene();
+        set({ slot, slots: saves(c).listSlots(), screen: 'playing', error: null, campfire: { mode: 'new' } });
       },
     };
   });

@@ -6,7 +6,7 @@
 /** Cue names. The first group is what the stage/store already emit; the second group is the feel-spec set. */
 export type SfxName =
   | 'tap' | 'roll' | 'hit' | 'miss' | 'shield' | 'win' | 'wrong' | 'critical'
-  | 'tile_flip' | 'dice_bounce' | 'math_ok' | 'math_retry' | 'crit' | 'fumble' | 'shield_break';
+  | 'crackle' | 'tile_flip' | 'dice_bounce' | 'math_ok' | 'math_retry' | 'crit' | 'fumble' | 'shield_break';
 
 export interface Note {
   /** Start frequency in Hz (for noise: centre of the band-pass). */
@@ -30,6 +30,11 @@ const MAJOR = [523.25, 659.25, 783.99, 1046.5];
 
 export const SFX_PATTERNS: Record<SfxName, Note[]> = {
   tap: [{ f: 900, at: 0, len: 0.06, type: 'square', gain: 0.05, to: 400 }, { f: 1400, at: 0, len: 0.04, noise: true, gain: 0.08 }],
+  // Campfire: a few soft pops of filtered noise on top of a low hush.
+  crackle: [
+    { f: 120, at: 0, len: 0.5, type: 'sine', gain: 0.03, to: 90 },
+    ...[0.02, 0.11, 0.2, 0.34, 0.41].map((at, i) => ({ f: 2400 + (i % 3) * 700, at, len: 0.03, noise: true, gain: 0.07 + (i % 2) * 0.03 })),
+  ],
   tile_flip: [{ f: 1800, at: 0, len: 0.12, noise: true, gain: 0.12 }, { f: 120, at: 0.08, len: 0.08, type: 'sine', gain: 0.14, to: 60 }],
   dice_bounce: [
     ...[0, 0.1, 0.19, 0.27].map((at, i) => ({ f: 300 - i * 40, at, len: 0.05, type: 'triangle' as const, gain: 0.1 - i * 0.015, to: 180 })),

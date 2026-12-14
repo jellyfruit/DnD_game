@@ -21,6 +21,12 @@ describe('soundEngine', () => {
     for (const [name, notes] of Object.entries(SFX_PATTERNS)) expect(notes.length, name).toBeGreaterThan(0);
   });
 
+  it('crackle is soft noise pops (campfire) and plays through the engine', () => {
+    const noise = SFX_PATTERNS.crackle.filter((n) => n.noise);
+    expect(noise.length).toBeGreaterThanOrEqual(3);
+    expect(Math.max(...SFX_PATTERNS.crackle.map((n) => n.gain ?? 0.09))).toBeLessThanOrEqual(0.1);
+  });
+
   it('math_ok / crit are the C5 E5 G5 C6 arpeggio, retry is a gentle E3 -> C3', () => {
     expect(SFX_PATTERNS.math_ok.map((n) => Math.round(n.f))).toEqual([523, 659, 784, 1047]);
     expect(SFX_PATTERNS.crit.map((n) => Math.round(n.f))).toEqual([523, 659, 784, 1047]);

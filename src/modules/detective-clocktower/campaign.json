@@ -2558,5 +2558,27 @@
         "pressed-flower"
       ]
     }
-  ]
+  ],
+  "campIntros": {
+    "c1": {
+      "proseParagraphs": [
+        "A little fire glows in a rusty barrel under the old clocktower. Fog rolls in from the harbor, and the city clocks are all ticking wrong.",
+        "Nibs the notebook mouse opens a tiny page. \"Case number one: the missing silver whistle. First stop, Hotel Marmalade. Everybody bring your sharpest eyes!\""
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Noir and a little silly"
+        },
+        {
+          "type": "action_prompt",
+          "text": "Rub your hands together like a detective"
+        },
+        {
+          "type": "sound_effect",
+          "text": "Tick... tock... crackle"
+        }
+      ]
+    }
+  }
 }

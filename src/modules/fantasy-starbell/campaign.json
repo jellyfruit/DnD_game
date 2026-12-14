@@ -2790,5 +2790,27 @@
         "owl-feather"
       ]
     }
-  ]
+  ],
+  "campIntros": {
+    "c1": {
+      "proseParagraphs": [
+        "The campfire crackles at the edge of Millbrook. Somewhere out there, goblins are giggling over the stolen Lantern of Dawn, and Old Bram has not come home.",
+        "Pip the owl fluffs his feathers. \"Sleep now, heroes. Tomorrow we follow the goblin tracks up the hill. Probably the right hill!\""
+      ],
+      "cues": [
+        {
+          "type": "tone",
+          "text": "Cozy and hopeful"
+        },
+        {
+          "type": "action_prompt",
+          "text": "Warm your hands by the fire"
+        },
+        {
+          "type": "sound_effect",
+          "text": "Crackle, crackle"
+        }
+      ]
+    }
+  }
 }

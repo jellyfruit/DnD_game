@@ -361,6 +361,10 @@ export function loadCartridge(input: RawCartridgeFiles): LoadResult {
     scenes[s.id] = s;
   });
 
+  // ── campfire intros (DESIGN §7) ──
+  d.at('campaign.json');
+  const campIntros = parseCampIntros(d, camp.campIntros, chapterIds);
+
   // ── tile boards and path events (DESIGN §14) ──
   d.at('campaign.json');
   const report = {
@@ -416,6 +420,7 @@ export function loadCartridge(input: RawCartridgeFiles): LoadResult {
     tileBoards,
     chapterTileBoards,
     pathEvents,
+    ...(campIntros ? { campIntros } : {}),
     scenes,
     unchartedConfig,
     ...(unchartedKit ? { unchartedKit } : {}),
@@ -675,4 +680,27 @@ function parseKit(d: Collector, rawKit: unknown, ctx: { entities: unknown; items
   }
   if (d.list.length > before && d.list.slice(before).some((x) => x.severity === 'error')) return undefined;
   return k as unknown as UnchartedKit;
+}
+
+const CUE_TYPES = ['tone', 'action_prompt', 'sound_effect'];
+
+/** campaign.json `campIntros`: `{ [chapterId]: { proseParagraphs: string[], cues?: StoryCue[] } }`. Unknown chapter or bad shape is an error. */
+function parseCampIntros(d: { error(path: string, message: string): void }, raw: unknown, chapterIds: Set<string>): StoryCartridge['campIntros'] | undefined {
+  if (raw === undefined) return undefined;
+  if (!isObj(raw)) return d.error('campIntros', 'must be an object keyed by chapter id'), undefined;
+  const out: NonNullable<StoryCartridge['campIntros']> = {};
+  for (const [cid, v] of Object.entries(raw)) {
+    const p = `campIntros.${cid}`;
+    if (!chapterIds.has(cid)) { d.error(p, `unknown chapter "${cid}"`); continue; }
+    if (!isObj(v)) { d.error(p, 'must be an object with proseParagraphs'); continue; }
+    const paras = v.proseParagraphs;
+    if (!Array.isArray(paras) || paras.length === 0 || !paras.every((x) => isStr(x))) { d.error(`${p}.proseParagraphs`, 'must be a non-empty array of strings'); continue; }
+    let cues: { type: 'tone' | 'action_prompt' | 'sound_effect'; text: string }[] | undefined;
+    if (v.cues !== undefined) {
+      if (!Array.isArray(v.cues) || !v.cues.every((c) => isObj(c) && CUE_TYPES.includes(c.type as string) && isStr(c.text))) { d.error(`${p}.cues`, 'must be an array of { type: tone | action_prompt | sound_effect, text }'); continue; }
+      cues = v.cues as typeof cues;
+    }
+    out[cid] = { proseParagraphs: paras as string[], ...(cues ? { cues } : {}) };
+  }
+  return out;
 }

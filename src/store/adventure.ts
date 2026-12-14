@@ -81,7 +81,10 @@ export interface PathBanner {
 }
 
 type Get = () => { cartridge: StoryCartridge | null; baseCartridge: StoryCartridge | null; slot: SaveSlotState | null; play: PlayState; travelingTo: string | null };
-type Set = (p: { cartridge?: StoryCartridge | null; expeditionSummary?: ExpeditionSummary | null; slot?: SaveSlotState; play?: PlayState; screen?: 'library' | 'party' | 'playing'; selectedTileId?: string | null; pathBanner?: PathBanner | null; travelingTo?: string | null }) => void;
+/** DESIGN §7 / ui_layout_spec §3 CAMP_VIEW: which campfire is open. 'new' = before chapter 1, 'recap' = a loaded save, 'hub' = a hub checkpoint. */
+export interface CampfireState { mode: 'new' | 'recap' | 'hub' }
+
+type Set = (p: { campfire?: CampfireState | null; cartridge?: StoryCartridge | null; expeditionSummary?: ExpeditionSummary | null; slot?: SaveSlotState; play?: PlayState; screen?: 'library' | 'party' | 'playing'; selectedTileId?: string | null; pathBanner?: PathBanner | null; travelingTo?: string | null }) => void;
 
 export interface AdventureActions {
   beginScene(sceneId?: string): void;
@@ -97,6 +100,8 @@ export interface AdventureActions {
   commitCheck(): void;
   advance(): void;
   giveItemToActive(fromHeroId: string, itemId: string): void;
+  /** Campfire Gear tab: hand one quick-slot item to a named hero (same engine rule as giveItemToActive). */
+  giveItemTo(fromHeroId: string, toHeroId: string, itemId: string): void;
   useItem(itemId: string): void;
   restartFromHub(): void;
   /** DESIGN §12.5, MAP_VIEW: first tap focuses a tile and shows the Storyteller banner. Only tappable tiles can be focused. */
@@ -139,7 +144,7 @@ export function createAdventureActions(
       slot = { ...slot, view: slot.map && scene?.isHubCheckpoint ? 'camp' : 'encounter' };
       persist(slot);
       void c;
-      set({ selectedTileId: null, pathBanner: null, travelingTo: null, slot, play: { ...emptyPlay(), encounter: scene ? startEncounter(scene) : null, fx: { seq: ++fxSeq, events: [{ kind: 'sfx', name: 'tap' }] } } });
+      set({ campfire: scene?.isHubCheckpoint ? { mode: 'hub' } : null, selectedTileId: null, pathBanner: null, travelingTo: null, slot, play: { ...emptyPlay(), encounter: scene ? startEncounter(scene) : null, fx: { seq: ++fxSeq, events: [{ kind: 'sfx', name: 'tap' }] } } });
     },
 
     tapHotspot(hotspotId) {
@@ -378,6 +383,16 @@ export function createAdventureActions(
       const c = ctx();
       if (!c || c.play.check) return;
       const r = passItem(c.slot, fromHeroId, c.slot.activeHeroId, itemId);
+      if (!r.ok) return set({ play: { ...c.play, notice: r.reason === 'target_full' ? 'full' : null } });
+      const slot = { ...c.slot, ...r.state };
+      persist(slot);
+      set({ slot, play: emit({ ...c.play, notice: null }, [{ kind: 'sfx', name: 'tap' }]) });
+    },
+
+    giveItemTo(fromHeroId, toHeroId, itemId) {
+      const c = ctx();
+      if (!c || c.play.check) return;
+      const r = passItem(c.slot, fromHeroId, toHeroId, itemId);
       if (!r.ok) return set({ play: { ...c.play, notice: r.reason === 'target_full' ? 'full' : null } });
       const slot = { ...c.slot, ...r.state };
       persist(slot);
