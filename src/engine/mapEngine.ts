@@ -283,31 +283,92 @@ export function toBoardState(board: TileBoardDefinition, save: TileBoardSave): T
   return { ...rest, definition: board };
 }
 
-/** Can the player walk onto this tile now? Available tiles, plus cleared tiles marked revisitable (camps). */
-export function isEnterable(board: TileBoardDefinition, save: TileBoardSave, id: string): boolean {
-  const cell = cellById(board, id, save);
-  if (!cell) return false;
+/**
+ * Could the party go to this cell at all, ignoring the step budget? Face-down cells next to the explored path, and any
+ * cleared cell except the one the party stands on (walking back, or revisiting a camp).
+ */
+export function canGoTo(board: TileBoardDefinition, save: TileBoardSave, id: string): boolean {
+  if (!cellById(board, id, save)) return false;
   const st = statusOf(save, id);
-  if (st === 'available') return true;
-  return st === 'cleared' && !!cell.tile?.revisitable && id !== save.partyCurrentTileId;
+  return st === 'available' || (st === 'cleared' && id !== save.partyCurrentTileId);
 }
 
-/** Can the player tap this tile? Enterable tiles, plus a clue-sealed boss next to the cleared path (the banner says what is missing). */
+/** Can the player go to this cell now? `canGoTo`, and within this move's step budget (DESIGN §14.10). */
+export function isEnterable(board: TileBoardDefinition, save: TileBoardSave, id: string): boolean {
+  return canGoTo(board, save, id) && isInReach(board, save, id);
+}
+
+/**
+ * Can the player tap this cell? Anything the party could go to (a cell out of reach says how many steps it needs),
+ * plus a clue-sealed boss next to the cleared path (the banner says what is missing).
+ */
 export function isSelectable(board: TileBoardDefinition, save: TileBoardSave, id: string): boolean {
-  if (isEnterable(board, save, id)) return true;
+  if (canGoTo(board, save, id)) return true;
   const cells = cellsOf(board, save);
   const cell = cells.find((c) => c.id === id);
   return !!cell?.tile && statusOf(save, id) === 'locked' && !!sealOf(board, save, cell.tile) && touchesCleared(cells, save, cell);
 }
 
-/** Camp tiles the party may walk back to, nearest to the party first. */
+/** Camp tiles the party may go back to (the camp button ignores the step budget), nearest to the party first. */
 export function reachableCamps(board: TileBoardDefinition, save: TileBoardSave): TileDefinition[] {
   const cells = cellsOf(board, save);
   const here = cells.find((c) => c.id === save.partyCurrentTileId);
   return cells
-    .filter((c) => c.tile?.kind === 'camp_hub' && isEnterable(board, save, c.id))
+    .filter((c) => c.tile?.kind === 'camp_hub' && c.tile.revisitable && canGoTo(board, save, c.id))
     .sort((a, b) => (here ? distance(a, here) - distance(b, here) : 0))
     .map((c) => c.tile!);
+}
+
+// ───────────── Movement (DESIGN §14.10) ─────────────
+
+export const DEFAULT_STEPS_PER_TURN = 4;
+/** game_feel: how long the party token takes for one step of a walk (the board animation and the store's scene delay share it). */
+export const WALK_STEP_MS = 220;
+export const stepsPerTurnOf = (board: TileBoardDefinition) => board.stepsPerTurn ?? DEFAULT_STEPS_PER_TURN;
+
+export interface Route {
+  /** Orthogonal steps from the party's cell. */
+  steps: number;
+  /** Cells walked through, in order, ending with the target (the party's own cell is left out). */
+  path: string[];
+}
+
+/**
+ * Shortest walks from the party's cell, ignoring the step budget. The party walks only over cleared cells; a face-down
+ * cell (available, or a sealed boss) can only be the last step of a walk, because flipping a tile ends the move.
+ */
+export function routesFrom(board: TileBoardDefinition, save: TileBoardSave): Map<string, Route> {
+  const cells = cellsOf(board, save);
+  const byPos = new Map(cells.map((c) => [`${c.row},${c.col}`, c]));
+  const start = cells.find((c) => c.id === save.partyCurrentTileId);
+  const out = new Map<string, Route>();
+  if (!start) return out;
+  const seen = new Set([start.id]);
+  let frontier: { cell: Cell; path: string[] }[] = [{ cell: start, path: [] }];
+  while (frontier.length) {
+    const next: typeof frontier = [];
+    for (const { cell, path } of frontier) {
+      for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+        const n = byPos.get(`${cell.row + dr},${cell.col + dc}`);
+        if (!n || seen.has(n.id)) continue;
+        const st = statusOf(save, n.id);
+        const faceDown = st === 'available' || (st === 'locked' && !!n.tile && !!sealOf(board, save, n.tile));
+        if (st !== 'cleared' && !faceDown) continue;
+        seen.add(n.id);
+        const route = { steps: path.length + 1, path: [...path, n.id] };
+        out.set(n.id, route);
+        if (st === 'cleared') next.push({ cell: n, path: route.path });
+      }
+    }
+    frontier = next;
+  }
+  return out;
+}
+
+/** Is the cell within this move's step budget? */
+export function isInReach(board: TileBoardDefinition, save: TileBoardSave, id: string): boolean {
+  const r = routesFrom(board, save).get(id);
+  return !!r && r.steps <= stepsPerTurnOf(board);
 }
 
 // ───────────── Path events (DESIGN §14.3) ─────────────
@@ -447,24 +508,36 @@ export interface TravelResult {
   near?: boolean;
   /** This flip was the story beat: the tile that now stands on the flipped cell. */
   placedTileId?: string;
+  /** Cells the token walked through, ending with the target (DESIGN §14.10). */
+  path: string[];
 }
 
 export interface TravelOptions {
   /** Path event deck (`eventDeckOf`). Without one a path tile is just empty ground. */
   deck?: PathEventSpec[];
   seedKey?: string;
+  /** The camp button: go back to a camp however far it is (no step budget). */
+  fastTravel?: boolean;
 }
 
 /**
- * Moves the party token to an enterable cell. Null if it cannot be entered.
+ * Moves the party token to an enterable cell (within the step budget, DESIGN §14.10). Null if it cannot be entered.
  * Flipping a path cell is the next story beat when it is the hidden anchor, or after `storyFallbackFlips` path flips
  * (the flipped cell becomes the beat wherever it is). Any other path flip draws a path event.
  */
 export function travelTo(board: TileBoardDefinition, save: TileBoardSave, tileId: string, opts: TravelOptions = {}): TravelResult | null {
-  if (!isEnterable(board, save, tileId)) return null;
+  const camp = opts.fastTravel && reachableCamps(board, save).some((t) => t.id === tileId);
+  if (!camp && !isEnterable(board, save, tileId)) return null;
+  const travel = traveled(board, save, tileId, opts);
+  return travel && { ...travel, path: camp ? [tileId] : routesFrom(board, save).get(tileId)!.path };
+}
+
+function traveled(board: TileBoardDefinition, save: TileBoardSave, tileId: string, opts: TravelOptions): Omit<TravelResult, 'path'> | null {
   const cell = cellById(board, tileId, save)!;
   const status = statusOf(save, tileId);
   const flipped = status === 'available';
+  // DESIGN §14.10: walking back over explored ground only moves the token (a camp is entered again).
+  if (status === 'cleared' && !cell.tile?.revisitable) return { save: { ...save, partyCurrentTileId: tileId }, flipped: false, clearedNow: false };
   if (cell.tile) {
     let next: TileBoardSave = { ...save, partyCurrentTileId: tileId };
     if (flipped) next = { ...next, tileStatus: { ...next.tileStatus, [tileId]: 'revealed' } };

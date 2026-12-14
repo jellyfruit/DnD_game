@@ -8,7 +8,7 @@ import {
 import { choiceAvailability, discoverClue } from "../engine/clues";
 import {
   boardById, dropPathSceneRecords, eventDeckOf, flipCostOf, finishCurrentTile, isSelectable, reachableCamps, resolveTransition, searchScenes,
-  spendSupply, supplyIsEmpty, syncMapToScene, travelTo, withoutPathScenes, type Direction,
+  spendSupply, supplyIsEmpty, syncMapToScene, travelTo, WALK_STEP_MS, withoutPathScenes, type Direction,
 } from '../engine/mapEngine';
 import { t } from '../ui-text/en';
 import { resolveChoice, resetAssists, startEncounter, type ChoiceResolution } from '../engine/encounterEngine';
@@ -107,7 +107,8 @@ export interface AdventureActions {
   /** DESIGN §12.5, MAP_VIEW: first tap focuses a tile and shows the Storyteller banner. Only tappable tiles can be focused. */
   selectTile(tileId: string): void;
   /** MAP_VIEW second tap ("Flip & Explore"): moves the token, flips the tile and opens its scene, or reads its path event. */
-  confirmFlip(tileId: string): void;
+  /** Tap 2. `fastTravel` is the camp button: back to a camp beyond the step budget (DESIGN §14.10). */
+  confirmFlip(tileId: string, fastTravel?: boolean): void;
   /** Walk to the nearest camp tile the party may revisit. */
   goToCamp(): void;
   /** Early Retreat on a board that spends supply. Banks the loot and returns to the last camp. */
@@ -313,12 +314,12 @@ export function createAdventureActions(
       set({ selectedTileId: tileId, pathBanner: null });
     },
 
-    confirmFlip(tileId) {
+    confirmFlip(tileId, fastTravel = false) {
       const base = get();
       const { cartridge, slot } = base;
       if (!cartridge || !slot?.map || base.travelingTo) return;
       const board = boardById(cartridge, slot.map.boardId);
-      const res = board && travelTo(board, slot.map, tileId, { deck: eventDeckOf(cartridge, board), seedKey: slot.slotId });
+      const res = board && travelTo(board, slot.map, tileId, { deck: eventDeckOf(cartridge, board), seedKey: slot.slotId, fastTravel });
       if (!board || !res) return;
       let next: SaveSlotState = { ...slot, map: res.save };
       if (res.flipped) next = { ...next, supply: spendSupply(next.supply, flipCostOf(board)) };
@@ -357,7 +358,8 @@ export function createAdventureActions(
       };
       set({ cartridge: nextCartridge, slot: next, selectedTileId: tileId, pathBanner: null, travelingTo: tileId });
       if (travelDelayMs <= 0) go();
-      else setTimeout(go, travelDelayMs);
+      // DESIGN §14.10: a longer walk takes longer before the flip and the scene.
+      else setTimeout(go, travelDelayMs + (res.path.length - 1) * WALK_STEP_MS);
     },
 
     goToCamp() {
@@ -365,7 +367,7 @@ export function createAdventureActions(
       if (!cartridge || !slot?.map) return;
       const board = boardById(cartridge, slot.map.boardId);
       const camp = board && reachableCamps(board, slot.map)[0];
-      if (camp) actions.confirmFlip(camp.id);
+      if (camp) actions.confirmFlip(camp.id, true);
     },
 
     retreat() {

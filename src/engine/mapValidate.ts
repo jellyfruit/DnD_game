@@ -93,6 +93,7 @@ export function validateTileBoards(
     for (const k of ['rows', 'cols'] as const) {
       if (b[k] !== undefined && (!Number.isInteger(b[k]) || (b[k] as number) < 1)) r.error(`${p}.${k}`, 'must be a whole number ≥ 1');
     }
+    if (b.stepsPerTurn !== undefined && (!Number.isInteger(b.stepsPerTurn) || b.stepsPerTurn < 1)) r.error(`${p}.stepsPerTurn`, 'must be a whole number ≥ 1');
     if (b.storyFallbackFlips !== undefined && (!Number.isInteger(b.storyFallbackFlips) || b.storyFallbackFlips < 1)) r.error(`${p}.storyFallbackFlips`, 'must be a whole number ≥ 1');
     if (b.flipCost !== undefined && (!isNum(b.flipCost) || b.flipCost < 0)) r.error(`${p}.flipCost`, 'must be a number ≥ 0');
     if (b.requiredClues !== undefined && (!isNum(b.requiredClues) || b.requiredClues < 0)) r.error(`${p}.requiredClues`, 'must be a number ≥ 0');

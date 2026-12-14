@@ -8,6 +8,7 @@
 
 * Renders a fog-shrouded grid (`cols × rows`, default **7 × 5**) of face-down tiles; the party starts on the center cell and only adjacent cells are drawn (DESIGN §14.7).
 * Only tiles **orthogonally adjacent** to an already `cleared` tile become `available` (glowing) to flip next, creating a step-by-step path-carving feel. No diagonals, no per-tile doorways (v1 of this mode).
+* **Step limit (David, 2026-12-14):** the party moves from its own tile, one orthogonal step at a time, at most `stepsPerTurn` steps per move (default 4, like Karak). Walking over cleared tiles costs 1 step each; flipping a face-down tile costs 1 step and always ends the move. Details in docs/design/14-tileboard.md §14.10.
 * Tile states: `locked` | `available` | `revealed` | `cleared`. A `revealed` tile is one the party entered but has not finished (reload resumes there).
 * Face-down tiles show a subtle back pattern (`backHintIconKey`) so kids and the Storyteller can guess what lies ahead.
 * Party Token glides (300–450 ms ease-out) to the flipped tile with the cartridge trail (`trailIconKey`) before entering the encounter.

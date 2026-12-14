@@ -447,6 +447,8 @@ export interface TileBoardDefinition {
   tileBackIconKey?: string;
   /** Path flips since the last story beat after which the next flip is the next beat. Default 4. */
   storyFallbackFlips?: number;
+  /** DESIGN §14.10: most orthogonal steps in one move; flipping a face-down tile ends the move. Default 4. */
+  stepsPerTurn?: number;
 }
 
 /** DESIGN §14.7: a hint uses this text instead of `text` when the hidden story tile is right next door. May contain {direction}. */

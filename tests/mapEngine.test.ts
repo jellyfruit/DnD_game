@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { stepToward } from './helpers';
 import {
   adjacentIds, applyRegionBonus, centerOf, cellsOf, clearTile, directionOf, distance, dropPathSceneRecords, drawPathEvent, fallbackFlipsOf,
-  findCompletedRegions, finishCurrentTile, flipCostOf, hasFixedPosition, initialMapState, isEnterable, isSelectable, mapStateForTile,
+  findCompletedRegions, finishCurrentTile, isInReach, routesFrom, stepsPerTurnOf, flipCostOf, hasFixedPosition, initialMapState, isEnterable, isSelectable, mapStateForTile,
   nextStoryTile, pathSceneId, pathTileId, pickAnchor, positionsOf, reachableCamps, refreshAvailability, regionBonusOf, requiredCluesOf,
   resolveTransition, searchScenes, sealOf, spendSupply, supplyIsEmpty, syncMapToScene, terrainRegions, tileById, travelTo, turnBossIntoCamp,
   withoutPathScenes,
@@ -56,7 +57,7 @@ const grid: TileBoardDefinition = {
   ],
 };
 
-const adjacentAvailable = (save: TileBoardSave) => cellsOf(story, save).filter((c) => (save.tileStatus[c.id] ?? 'locked') === 'available');
+const adjacentAvailable = (save: TileBoardSave) => cellsOf(story, save).filter((c) => (save.tileStatus[c.id] ?? 'locked') === 'available' && isEnterable(story, save, c.id));
 
 /** Plays the story board: always flips the first open neighbour; scenes are finished at once. Returns the beats in order. */
 function playStory(seed: string, pickIdx = 0) {
@@ -66,7 +67,15 @@ function playStory(seed: string, pickIdx = 0) {
   let flips = 0;
   while (!tileById(story, 'camp') || !s.placed.camp) {
     const open = adjacentAvailable(s);
-    if (!open.length || flips > 200) throw new Error('stuck');
+    if (!open.length) {
+      // DESIGN §14.10: nothing to flip within one move, so walk toward the nearest face-down cell first
+      const far = cellsOf(story, s).find((c) => s.tileStatus[c.id] === 'available');
+      if (!far || flips > 200) throw new Error('stuck');
+      s = travelTo(story, s, stepToward(story, s, far.id))!.save;
+      flips++;
+      continue;
+    }
+    if (flips > 200) throw new Error('stuck');
     const r = travelTo(story, s, open[pickIdx % open.length].id, { deck, seedKey: seed })!;
     flips++;
     s = r.save;
@@ -154,7 +163,9 @@ describe('flipping the story beat (DESIGN §14.7)', () => {
     const spot = s.anchor!;
     // walk next to the anchor through path cells (flip cells until the anchor is available), staying under the fallback
     const target = pathTileId(spot.row, spot.col);
-    const s2: TileBoardSave = { ...s, tileStatus: { ...s.tileStatus, [target]: 'available' } };
+    // pretend the party already walked to a cleared cell next to the anchor
+    const beside = cellsOf(story, s).find((c) => !c.tile && Math.abs(c.row - spot.row) + Math.abs(c.col - spot.col) === 1)!;
+    const s2: TileBoardSave = { ...s, partyCurrentTileId: beside.id, tileStatus: { ...s.tileStatus, [beside.id]: 'cleared', [target]: 'available' } };
     const r = travelTo(story, s2, target, { deck, seedKey: 'x' })!;
     expect(r.placedTileId).toBe('k');
     expect(r.sceneId).toBe('s-k');
@@ -527,3 +538,76 @@ describe('scene chains and the map (DESIGN §12.2)', () => {
   });
 });
 
+
+describe('step-limited movement (DESIGN §14.10)', () => {
+  /**
+   * Party on the start `a` (r2c3). Cleared walk going left and up: r2c2, r2c1, r2c0, r1c0.
+   * Face-down next to it: among others r0c0 (5 steps away) and r1c3 (1 step away).
+   */
+  const walked = (): TileBoardSave => refreshAvailability(story, {
+    ...initialMapState(story, 'x'),
+    anchor: undefined,
+    partyCurrentTileId: 'a',
+    tileStatus: { a: 'cleared', [P(2, 2)]: 'cleared', [P(2, 1)]: 'cleared', [P(2, 0)]: 'cleared', [P(1, 0)]: 'cleared' },
+  });
+
+  it('a move is 4 steps unless the board says otherwise', () => {
+    expect(stepsPerTurnOf(story)).toBe(4);
+    expect(stepsPerTurnOf({ ...story, stepsPerTurn: 2 })).toBe(2);
+  });
+
+  it('routes go one orthogonal step at a time over cleared cells, from where the party stands', () => {
+    const r = routesFrom(story, walked());
+    expect(r.get(P(2, 2))).toEqual({ steps: 1, path: [P(2, 2)] });
+    expect(r.get(P(1, 0))).toEqual({ steps: 4, path: [P(2, 2), P(2, 1), P(2, 0), P(1, 0)] });
+    expect(r.get(P(0, 0))?.steps).toBe(5);
+    expect(r.get(P(1, 3))).toEqual({ steps: 1, path: [P(1, 3)] });
+  });
+
+  it('a face-down cell is always the last step: nothing behind it can be reached', () => {
+    const s = walked();
+    expect(s.tileStatus[P(1, 3)]).toBe('available');
+    expect(routesFrom(story, s).has(P(0, 3))).toBe(false);
+  });
+
+  it('only cells within the step budget can be entered; farther ones can still be tapped', () => {
+    const s = walked();
+    expect(isEnterable(story, s, P(1, 0))).toBe(true);
+    expect(isEnterable(story, s, P(0, 0))).toBe(false);
+    expect(isSelectable(story, s, P(0, 0))).toBe(true);
+    expect(isInReach({ ...story, stepsPerTurn: 5 }, s, P(0, 0))).toBe(true);
+    expect(travelTo(story, s, P(0, 0), { deck, seedKey: 'x' })).toBeNull();
+    expect(travelTo({ ...story, stepsPerTurn: 5 }, s, P(0, 0), { deck, seedKey: 'x' })?.flipped).toBe(true);
+  });
+
+  it('walking back over cleared ground only moves the token: no flip, no event, no fallback count', () => {
+    const s = walked();
+    const r = travelTo(story, s, P(2, 0), { deck, seedKey: 'x' })!;
+    expect(r).toMatchObject({ flipped: false, clearedNow: false });
+    expect(r.sceneId ?? r.pathEvent).toBeUndefined();
+    expect(r.path).toEqual([P(2, 2), P(2, 1), P(2, 0)]);
+    expect(r.save.partyCurrentTileId).toBe(P(2, 0));
+    expect(r.save.tileStatus).toEqual(s.tileStatus);
+    expect(r.save.flipsSinceAnchor).toBe(s.flipsSinceAnchor);
+    // from there, r0c0 is now 2 steps away
+    expect(isEnterable(story, r.save, P(0, 0))).toBe(true);
+  });
+
+  it('walking onto a finished story tile does not play its scene again', () => {
+    const s: TileBoardSave = { ...walked(), placed: { k: { row: 2, col: 4 } } };
+    s.tileStatus = { ...s.tileStatus, k: 'cleared' };
+    const r = travelTo(story, s, 'k', { deck, seedKey: 'x' })!;
+    expect(r.sceneId).toBeUndefined();
+    expect(r.save.partyCurrentTileId).toBe('k');
+  });
+
+  it('the camp button goes back to a camp however far it is; tapping the board does not', () => {
+    const s: TileBoardSave = { ...walked(), placed: { camp: { row: 0, col: 6 } } };
+    s.tileStatus = { ...s.tileStatus, camp: 'cleared' };
+    expect(isEnterable(story, s, 'camp')).toBe(false);
+    expect(travelTo(story, s, 'camp', { deck, seedKey: 'x' })).toBeNull();
+    const r = travelTo(story, s, 'camp', { deck, seedKey: 'x', fastTravel: true })!;
+    expect(r.sceneId).toBe('s-camp');
+    expect(r.path).toEqual(['camp']);
+  });
+});

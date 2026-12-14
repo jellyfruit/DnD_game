@@ -52,7 +52,7 @@
 .mb-card { padding: 0; background: none; border: 0; border-radius: 14px; width: 100%; height: 100%; min-width: 72px; min-height: 72px; perspective: 700px; }
 .mb-flip { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 300ms cubic-bezier(0.3, 1.35, 0.5, 1); }
 /* flip: waits for the hop (350ms), 150ms lift, then a brisk 300ms turn with a small overshoot (spec §2) */
-.mb-card.up .mb-flip { transform: rotateY(180deg); transition-delay: 500ms; }
+.mb-card.up .mb-flip { transform: rotateY(180deg); transition-delay: calc(500ms + var(--walk, 0ms)); }
 .mb-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; box-sizing: border-box; overflow: hidden; }
 .mb-face.back {
   background: repeating-linear-gradient(45deg, var(--mb-second) 0 10px, color-mix(in srgb, var(--mb-second) 75%, #000) 10px 20px);
@@ -126,3 +126,14 @@
 @keyframes mbpop { from { transform: scale(0.3); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
 @keyframes mbspark { from { transform: rotate(var(--a)) translateY(0); opacity: 1; } to { transform: rotate(var(--a)) translateY(-46px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .mb-card.selected { animation: none; } }
+
+/* DESIGN §14.10: step-limited movement. Cells within this move glow; tappable cells beyond it are dim. The token walks cell by cell. */
+.mb-card.far { opacity: 0.55; }
+.mb-card.far .mb-face.back { animation: none; }
+.mb-card.reach.cleared .mb-face.front { box-shadow: 0 0 0 3px var(--mb-ring), 0 4px 0 #0006; }
+.mb-token.stepping { transition: left 220ms linear, top 220ms linear; }
+.mb-route { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; overflow: visible; }
+.mb-route polyline { fill: none; vector-effect: non-scaling-stroke; }
+.mb-route polyline { stroke-width: 8px; stroke-dasharray: 1 14; stroke-linecap: round; stroke-linejoin: round; }
+.mb-route .ok { stroke: var(--mb-accent); filter: drop-shadow(0 0 3px #000); }
+.mb-route .far { stroke: #fff8; }

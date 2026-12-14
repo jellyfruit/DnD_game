@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import {
-  cellsOf, colsOf, flipCostOf, isSelectable, regionBonusOf, requiredCluesOf, rowsOf, sealOf, terrainRegions,
-  type Cell, type Direction,
+  cellsOf, colsOf, flipCostOf, isSelectable, regionBonusOf, requiredCluesOf, routesFrom, rowsOf, sealOf, stepsPerTurnOf, terrainRegions, WALK_STEP_MS,
+  type Cell, type Direction, type Route,
 } from '../../engine/mapEngine';
 import { playSfx } from '../../engine/soundEngine';
 import { placeholderColor, type AssetResolver } from '../../engine/moduleLoader';
@@ -72,11 +72,23 @@ export function TileBoard(props: TileBoardProps) {
   /** Centre of a cell inside the field, in percent. */
   const where = (c: Cell): Pt => ({ x: (c.col + 0.5) * (100 / cols), y: (c.row + 0.5) * (100 / rows) });
 
+  // DESIGN §14.10: one move is at most `stepsPerTurn` orthogonal steps over explored ground; flipping a tile ends it.
+  const routes = useMemo(() => routesFrom(board, save), [board, save]);
+  const budget = stepsPerTurnOf(board);
+  const inReach = (id: string) => (routes.get(id)?.steps ?? Infinity) <= budget;
+  const selectedRoute = selectedTileId ? routes.get(selectedTileId) : undefined;
+  const ptOf = (id: string) => { const c = cells.find((x) => x.id === id); return c ? where(c) : { x: 0, y: 0 }; };
+  const goingRef = useRef<string[] | null>(null);
+
   const here = cells.find((c) => c.id === bs.partyCurrentTileId);
-  const trail = useTrail(here ? where(here) : { x: 0, y: 0 }, bs.partyCurrentTileId);
+  // Read during the render that moves the party, before useWalk's effect forgets the route.
+  const walkMs = useMemo(() => Math.max(0, ((goingRef.current?.length ?? 1) - 1) * WALK_STEP_MS), [bs.partyCurrentTileId]);
+  const walk = useWalk(bs.partyCurrentTileId, goingRef, ptOf);
+  const tokenAt = walk.at ?? (here ? where(here) : { x: 0, y: 0 });
+  const trail = useTrail(walk.trail);
   const celebrating = useRegionWave(bs, terrainRegions(board));
   const arrow = useArrow(props.pathBanner);
-  const arrival = useArrival(bs, here?.tile?.kind);
+  const arrival = useArrival(bs, here?.tile?.kind, walkMs);
 
   const style = { '--mb-accent': theme.accentColorHex, '--mb-second': theme.secondaryColorHex, '--mb-parchment': theme.parchmentTintHex, '--rows': rows, '--cols': cols } as CSSProperties;
   const bg = board.backgroundAssetKey ? assets.image(board.backgroundAssetKey) : undefined;
@@ -90,6 +102,7 @@ export function TileBoard(props: TileBoardProps) {
           {party.map((h) => <HeroBadge key={h.id} hero={h} theme={theme} />)}
         </div>
         <div className="mb-counters">
+          <span className="mb-counter" data-testid="mb-steps" title={t.stepsLabel}><span aria-hidden>👣</span> <b>{budget}</b> {t.stepsLabel}</span>
           {props.expeditionResource && (
             <span className="mb-counter" data-testid="mb-supply" title={props.expeditionResource.label}>
               <TileArt iconKey={props.expeditionResource.iconKey} fallback="◆" assets={assets} />
@@ -114,6 +127,7 @@ export function TileBoard(props: TileBoardProps) {
             const status = bs.tileStatus[c.id] ?? 'locked';
             const pickable = isSelectable(board, save, c.id);
             const open = pickable && !props.busy;
+            const reach = pickable && inReach(c.id);
             const seal = c.tile && status === 'locked' ? sealOf(board, save, c.tile) : null;
             // DESIGN §14.7: fog. Only tiles already visited, and the cells next to them, are drawn; everything else stays dark.
             if (status === 'locked' && !pickable) return <div key={c.id} className="mb-cell fog" style={{ gridRow: c.row + 1, gridColumn: c.col + 1 }} aria-hidden />;
@@ -121,13 +135,21 @@ export function TileBoard(props: TileBoardProps) {
             return (
               <TileCard
                 key={c.id} cell={c} status={status} assets={assets} theme={theme} selected={selectedTileId === c.id}
-                pickable={open} sealed={!!seal} missing={seal?.cluesMissing ?? 0} wave={celebrating.get(c.id)}
+                pickable={open} reach={reach} sealed={!!seal} walkMs={c.id === bs.partyCurrentTileId ? walkMs : 0} missing={seal?.cluesMissing ?? 0} wave={celebrating.get(c.id)}
                 backIconKey={board.mode === 'expedition' ? c.tile?.backHintIconKey : board.tileBackIconKey}
                 faceIconKey={ev?.iconKey ?? board.tileBackIconKey}
                 onTap={() => open && props.onSelectTile(c.id)}
               />
             );
           })}
+          {selectedRoute && !props.busy && (
+            <svg className="mb-route" viewBox="0 0 100 100" preserveAspectRatio="none" data-testid="mb-route" aria-hidden>
+              <polyline
+                className={inReach(selectedTileId!) ? 'ok' : 'far'}
+                points={[here ? where(here) : ptOf(selectedRoute.path[0]), ...selectedRoute.path.map(ptOf)].map((p) => `${p.x},${p.y}`).join(' ')}
+              />
+            </svg>
+          )}
           {trail.map((d) => <i key={d.key} className="mb-trail" style={{ left: `${d.x}%`, top: `${d.y}%`, animationDelay: `${d.delay}ms` }} aria-hidden />)}
           {arrival.dust && here && [0, 1, 2, 3].map((i) => <i key={`${arrival.dust}-${i}`} className="mb-dust" style={{ left: `${where(here).x}%`, top: `${where(here).y}%`, '--i': i } as CSSProperties} aria-hidden />)}
           {arrival.burst && here && (
@@ -135,7 +157,7 @@ export function TileBoard(props: TileBoardProps) {
               {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <i key={i} style={{ '--a': `${i * 45}deg` } as CSSProperties} />)}
             </span>
           )}
-          {here && <PartyToken at={where(here)} party={party} assets={assets} iconKey={board.partyTokenIconKey} moving={!!props.busy} />}
+          {here && <PartyToken at={tokenAt} party={party} assets={assets} iconKey={board.partyTokenIconKey} moving={!!props.busy || walk.walking} stepping={walk.walking} />}
           {arrow && here && <span key={arrow.key} className="mb-arrow" style={{ left: `${where(here).x}%`, top: `${where(here).y}%` }} data-testid="mb-arrow" aria-hidden>{ARROWS[arrow.dir]}</span>}
           {celebrating.size > 0 && <div className="mb-celebrate" role="status">{t.regionDone} <small>{regionBonusText(board, theme)}</small></div>}
         </div>
@@ -146,7 +168,9 @@ export function TileBoard(props: TileBoardProps) {
           <Banner
             key={selectedCell.id}
             cell={selectedCell} board={board} save={save} stats={stats} assets={assets} supply={props.expeditionResource}
-            busy={!!props.busy} onGo={() => props.onConfirmFlip(selectedCell.id)}
+            route={selectedRoute} budget={budget}
+            busy={!!props.busy || walk.walking}
+            onGo={() => { goingRef.current = selectedRoute?.path ?? null; props.onConfirmFlip(selectedCell.id); }}
           />
         ) : props.pathBanner ? (
           <div className="mb-path-event" data-testid="mb-path-event">
@@ -209,6 +233,10 @@ interface TileViewProps {
   theme: CartridgeThemeConfig;
   selected: boolean;
   pickable: boolean;
+  /** Within this move's step budget (DESIGN §14.10); tappable cells outside it are drawn dimmer. */
+  reach: boolean;
+  /** The party is still walking here: the flip waits this long. */
+  walkMs: number;
   /** A boss tile still waiting for objective clues. */
   sealed: boolean;
   missing: number;
@@ -228,8 +256,8 @@ function TileCard(p: TileViewProps) {
   return (
     <div className="mb-cell" style={{ gridRow: cell.row + 1, gridColumn: cell.col + 1 }}>
       <button
-        className={`mb-card ${status} ${faceUp ? 'up' : ''} ${p.selected ? 'selected' : ''} ${p.pickable ? 'pickable' : ''} ${p.sealed ? 'sealed' : ''} ${p.wave !== undefined ? 'wave' : ''}`}
-        style={{ '--terrain': terrain, '--wave': `${(p.wave ?? 0) * 140}ms` } as CSSProperties}
+        className={`mb-card ${status} ${faceUp ? 'up' : ''} ${p.selected ? 'selected' : ''} ${p.pickable ? 'pickable' : ''} ${p.pickable && p.reach ? 'reach' : ''} ${p.pickable && !p.reach ? 'far' : ''} ${p.sealed ? 'sealed' : ''} ${p.wave !== undefined ? 'wave' : ''}`}
+        style={{ '--terrain': terrain, '--wave': `${(p.wave ?? 0) * 140}ms`, '--walk': `${p.walkMs}ms` } as CSSProperties}
         onClick={p.onTap}
         aria-disabled={!p.pickable}
         aria-label={faceUp ? (tile?.title ?? t.pathTitle) : t.flipTile}
@@ -254,10 +282,10 @@ function TileCard(p: TileViewProps) {
   );
 }
 
-function PartyToken({ at, party, assets, iconKey, moving }: { at: Pt; party: HeroInstance[]; assets: AssetResolver; iconKey?: string; moving: boolean }) {
+function PartyToken({ at, party, assets, iconKey, moving, stepping }: { at: Pt; party: HeroInstance[]; assets: AssetResolver; iconKey?: string; moving: boolean; stepping: boolean }) {
   const lead = party.find((h) => !h.isCompanion) ?? party[0];
   return (
-    <span className={`mb-token ${moving ? 'moving' : ''}`} style={{ left: `${at.x}%`, top: `${at.y}%` }} data-testid="mb-token" aria-label={t.stayHere}>
+    <span className={`mb-token ${moving ? 'moving' : ''} ${stepping ? 'stepping' : ''}`} style={{ left: `${at.x}%`, top: `${at.y}%` }} data-testid="mb-token" aria-label={t.stayHere}>
       {iconKey && assets.image(iconKey).kind === 'image' ? (
         <TileArt iconKey={iconKey} fallback="●" assets={assets} />
       ) : (
@@ -270,24 +298,46 @@ function PartyToken({ at, party, assets, iconKey, moving }: { at: Pt; party: Her
 function Banner(p: {
   cell: Cell; board: TileBoardState['definition']; save: TileBoardSave; stats: TileBoardProps['stats'];
   assets: AssetResolver; supply?: TileBoardProps['expeditionResource']; busy: boolean; onGo: () => void;
+  route?: Route; budget: number;
 }) {
   const { cell } = p;
   const tile = cell.tile;
   const status = p.save.tileStatus[cell.id] ?? 'locked';
+  // DESIGN §14.10: out of reach this move. Say how far it is; no button.
+  const far = !p.route || p.route.steps > p.budget;
+  const steps = p.route ? t.steps(p.route.steps) : '';
+  const farText = p.route ? t.tooFar(p.route.steps, p.budget) : '';
   // DESIGN §14.7: a tile nobody has flipped yet is a mystery: only the generic hook, never the title or the stats.
+  if (!tile && status === 'cleared' || tile && status === 'cleared' && !tile.revisitable) {
+    return (
+      <div className="mb-banner-row">
+        <div className="mb-banner-text">
+          <h2>{tile?.title ?? t.pathTitle}</h2>
+          <p className="mb-hook" data-testid="mb-hook">{far ? farText : t.walkHook}</p>
+        </div>
+        {!far && (
+          <button className="mb-go primary big" onClick={p.onGo} disabled={p.busy} data-testid="mb-go">
+            {t.walkHere}
+            <small>{steps}</small>
+          </button>
+        )}
+      </div>
+    );
+  }
   if (!tile || status === 'available' || status === 'locked') {
     const seal = tile && status === 'locked' ? sealOf(p.board, p.save, tile) : null;
     const cost = p.supply && !seal ? `−${flipCostOf(p.board)} ${p.supply.label}` : '';
+    const hook = seal ? t.cluesMissing(seal.cluesMissing) : far ? farText : (p.board.pathHook ?? t.pathHook);
     return (
       <div className="mb-banner-row">
         <div className="mb-banner-text">
           <h2>{t.pathTitle}</h2>
-          <p className="mb-hook" data-testid="mb-hook">{seal ? t.cluesMissing(seal.cluesMissing) : (p.board.pathHook ?? t.pathHook)}</p>
+          <p className="mb-hook" data-testid="mb-hook">{hook}</p>
         </div>
-        {!seal && (
+        {!seal && !far && (
           <button className="mb-go primary big" onClick={p.onGo} disabled={p.busy} data-testid="mb-go">
             {t.flipExplore}
-            {cost && <small>{cost}</small>}
+            <small>{[steps, cost].filter(Boolean).join(' · ')}</small>
           </button>
         )}
       </div>
@@ -298,41 +348,70 @@ function Banner(p: {
     <div className="mb-banner-row">
       <div className="mb-banner-text">
         <h2>{tile.title}</h2>
-        {tile.storytellerHook && <p className="mb-hook" data-testid="mb-hook">{tile.storytellerHook}</p>}
+        {(far ? farText : tile.storytellerHook) && <p className="mb-hook" data-testid="mb-hook">{far ? farText : tile.storytellerHook}</p>}
       </div>
       <div className="mb-banner-stats">
         {tile.recommendedStats.slice(0, 2).map((s) => (
           <span key={s} className="mb-stat-big"><StatChip stat={s} stats={p.stats} assets={p.assets} /><small>{p.stats[s].label}</small></span>
         ))}
       </div>
-      <button className="mb-go primary big" onClick={p.onGo} disabled={p.busy} data-testid="mb-go">
-        {tile.kind === 'camp_hub' ? t.enter : t.explore}
-      </button>
+      {!far && (
+        <button className="mb-go primary big" onClick={p.onGo} disabled={p.busy} data-testid="mb-go">
+          {tile.kind === 'camp_hub' ? t.enter : t.explore}
+          <small>{steps}</small>
+        </button>
+      )}
     </div>
   );
 }
 
 // ───────────── Hooks ─────────────
 
-/** Footprint dots from the old spot to the new one whenever the party moves. */
-function useTrail(now: Pt, nodeId: string) {
-  const prev = useRef<{ id: string; at: Pt } | null>(null);
-  const [dots, setDots] = useState<{ key: string; x: number; y: number; delay: number }[]>([]);
+/**
+ * Walks the token cell by cell along the route that was confirmed (`going`), instead of gliding straight across the fog.
+ * Returns the token's spot while walking and the footprints left behind.
+ */
+function useWalk(nodeId: string, going: { current: string[] | null }, ptOf: (id: string) => Pt) {
+  const prev = useRef(nodeId);
+  const [state, setState] = useState<{ at: Pt | null; walking: boolean; trail: Pt[] }>({ at: null, walking: false, trail: [] });
   useEffect(() => {
-    const before = prev.current;
-    prev.current = { id: nodeId, at: now };
-    if (!before || before.id === nodeId) return;
-    const n = 6;
-    setDots(Array.from({ length: n }, (_, i) => ({
-      key: `${nodeId}-${i}-${Date.now()}`,
-      x: before.at.x + ((now.x - before.at.x) * (i + 1)) / (n + 1),
-      y: before.at.y + ((now.y - before.at.y) * (i + 1)) / (n + 1),
-      delay: i * 50,
-    })));
-    const id = setTimeout(() => setDots([]), 1200);
-    return () => clearTimeout(id);
+    if (prev.current === nodeId) return;
+    const from = ptOf(prev.current);
+    prev.current = nodeId;
+    const path = going.current;
+    going.current = null;
+    // Not a confirmed move (a reload, a new chapter, the camp button): the token simply glides there.
+    if (!path || path.length < 2) return setState({ at: null, walking: false, trail: path ? [from, ptOf(nodeId)] : [] });
+    // A story beat takes over the flipped cell under a new id, so the last waypoint is always where the party is now.
+    const pts = [...path.slice(0, -1), nodeId].map(ptOf);
+    const delay = (pts.length - 1) * WALK_STEP_MS;
+    setState({ at: from, walking: true, trail: [from, ...pts] });
+    const timers = pts.map((pt, i) => setTimeout(() => setState((s) => ({ ...s, at: pt })), i * WALK_STEP_MS + 16));
+    timers.push(setTimeout(() => setState((s) => ({ ...s, at: null, walking: false })), pts.length * WALK_STEP_MS + 16));
+    timers.push(setTimeout(() => setState((s) => ({ ...s, trail: [] })), delay + 1200));
+    return () => timers.forEach(clearTimeout);
   }, [nodeId]); // eslint-disable-line react-hooks/exhaustive-deps
-  return dots;
+  return state;
+}
+
+/** Footprint dots on the cells the party just walked through. */
+function useTrail(points: Pt[]) {
+  return useMemo(() => {
+    const stamp = Date.now();
+    const dots: { key: string; x: number; y: number; delay: number }[] = [];
+    for (let i = 0; i + 1 < points.length; i++) {
+      for (let k = 0; k < 3; k++) {
+        const f = (k + 1) / 4;
+        dots.push({
+          key: `${stamp}-${i}-${k}`,
+          x: points[i].x + (points[i + 1].x - points[i].x) * f,
+          y: points[i].y + (points[i + 1].y - points[i].y) * f,
+          delay: (i * 3 + k) * 60,
+        });
+      }
+    }
+    return dots;
+  }, [points]);
 }
 
 /** When a region's bonus gets paid, ripple a wave across its tiles for ~2 s. Returns tile id -> wave order. */
@@ -369,7 +448,7 @@ function useArrow(banner: PathBannerView | null | undefined) {
  * game_feel_spec §2: the beats after Tap 2. Hop lands at 350ms (dust + flip sound), the flip runs 450ms, then a
  * reveal burst shows for the kind of place. All CSS timing lives in map.css; this only schedules sound and particles.
  */
-function useArrival(bs: TileBoardState, kind: TileKind | undefined) {
+function useArrival(bs: TileBoardState, kind: TileKind | undefined, walkMs = 0) {
   const up = (id: string) => bs.tileStatus[id] === 'revealed' || bs.tileStatus[id] === 'cleared';
   const known = useRef(new Set(Object.keys(bs.tileStatus).filter(up)));
   const prev = useRef(bs.partyCurrentTileId);
@@ -381,9 +460,9 @@ function useArrival(bs: TileBoardState, kind: TileKind | undefined) {
     const flipped = up(id) && !known.current.has(id);
     Object.keys(bs.tileStatus).filter(up).forEach((k) => known.current.add(k));
     const timers = [
-      setTimeout(() => { setFx((f) => ({ ...f, dust: Date.now() })); if (flipped) playSfx('tile_flip'); }, 350),
-      setTimeout(() => setFx((f) => ({ ...f, burst: flipped && kind ? Date.now() : null })), 800),
-      setTimeout(() => setFx({ dust: null, burst: null }), 1500),
+      setTimeout(() => { setFx((f) => ({ ...f, dust: Date.now() })); if (flipped) playSfx('tile_flip'); }, walkMs + 350),
+      setTimeout(() => setFx((f) => ({ ...f, burst: flipped && kind ? Date.now() : null })), walkMs + 800),
+      setTimeout(() => setFx({ dust: null, burst: null }), walkMs + 1500),
     ];
     return () => timers.forEach(clearTimeout);
   }, [bs.partyCurrentTileId]); // eslint-disable-line react-hooks/exhaustive-deps

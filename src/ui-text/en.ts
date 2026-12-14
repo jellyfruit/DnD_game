@@ -146,6 +146,12 @@ export const t = {
   flipTile: 'Flip Tile',
   mapHint: 'Tap a glowing tile to peek at it.',
   gridHint: 'Tap a glowing tile, then flip it.',
+  // DESIGN §14.10: step-limited movement
+  stepsLabel: 'Steps',
+  steps: (n: number) => `${n} step${n === 1 ? '' : 's'}`,
+  tooFar: (n: number, max: number) => `Too far: ${n} steps away, you can walk ${max}. Walk closer first.`,
+  walkHere: 'Walk here',
+  walkHook: 'Explored ground. Walk here to get closer to the dark tiles.',
   flipExplore: 'Flip & Explore',
   pathHook: 'An unexplored stretch of the way. Who knows what you will find?',
   pathSearchTitle: 'Look around',

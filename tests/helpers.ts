@@ -1,7 +1,7 @@
 import { createRegistry, discoverCartridges } from '../src/modules';
 import type { RawCartridgeFiles } from '../src/engine/moduleLoader';
-import type { StoryCartridge, TileBoardSave } from '../src/types/engine';
-import { cellsOf } from '../src/engine/mapEngine';
+import type { StoryCartridge, TileBoardDefinition, TileBoardSave } from '../src/types/engine';
+import { cellsOf, routesFrom, stepsPerTurnOf } from '../src/engine/mapEngine';
 
 export function demoRaw(): RawCartridgeFiles {
   return structuredClone(discoverCartridges()['demo-trial']);
@@ -35,5 +35,13 @@ export function nextTileToFlip(cart: StoryCartridge, map: TileBoardSave): string
   if (open.length === 0) return null;
   const goal = map.anchor ?? open[0];
   const dist = (c: { row: number; col: number }) => Math.abs(c.row - goal.row) + Math.abs(c.col - goal.col);
-  return open.sort((a, b) => dist(a) - dist(b))[0].id;
+  return stepToward(board, map, open.sort((a, b) => dist(a) - dist(b))[0].id);
+}
+
+/** DESIGN §14.10: the target itself when it is within one move, else as far along the way as one move goes. */
+export function stepToward(board: TileBoardDefinition, map: TileBoardSave, targetId: string): string {
+  const route = routesFrom(board, map).get(targetId);
+  if (!route) return targetId;
+  const budget = stepsPerTurnOf(board);
+  return route.steps <= budget ? targetId : route.path[budget - 1];
 }

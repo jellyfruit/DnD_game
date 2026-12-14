@@ -11,7 +11,7 @@ import { createMemoryStorage, createSaveSlot, SaveManager } from '../src/engine/
 import { createRegistry, discoverCartridges } from '../src/modules';
 import { createGameStore } from '../src/store/gameStore';
 import { MAP_EXIT } from '../src/types/engine';
-import { starbellCartridge } from './helpers';
+import { starbellCartridge, stepToward } from './helpers';
 
 const cart = starbellCartridge();
 
@@ -122,8 +122,9 @@ function runBot(g: () => any, maxSteps = 4000) {
       const boss = open.find((n) => n.kind === 'boss');
       const targets = board.tiles.filter((n) => (n.grantsObjectiveClue && m.tileStatus[n.id] !== 'cleared') || (m.objectiveCluesFound >= (board.requiredClues ?? 0) && n.kind === 'boss'));
       const pick = boss ?? [...open].sort((a, b) => Math.min(...targets.map((t) => dist(a, t))) - Math.min(...targets.map((t) => dist(b, t))))[0];
-      g().selectTile(pick.id);
-      g().confirmFlip(pick.id);
+      const step = stepToward(board, m, pick.id);
+      g().selectTile(step);
+      g().confirmFlip(step);
       continue;
     }
     const scene = c.scenes[slot.currentSceneId];

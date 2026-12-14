@@ -60,6 +60,11 @@ describe('tile board validation (DESIGN §12.2, §14)', () => {
     expect(star((c) => { board(c, 'c1-route').tiles = board(c, 'c1-route').tiles.filter((t: any) => t.kind !== 'boss'); }).join('\n')).toContain('needs a boss tile');
   });
 
+  it('stepsPerTurn must be a whole number of at least 1 (DESIGN §14.10)', () => {
+    expect(star((c) => { board(c, 'c1-route').stepsPerTurn = 0; }).join('\n')).toContain('stepsPerTurn: must be a whole number');
+    expect(star((c) => { board(c, 'c1-route').stepsPerTurn = 3; })).toEqual([]);
+  });
+
   it('storyFallbackFlips must be a whole number of at least 1; a stale `requires` is only a warning', () => {
     expect(star((c) => { board(c, 'c1-route').storyFallbackFlips = 0; }).join('\n')).toContain('storyFallbackFlips: must be a whole number');
     expect(star((c) => { board(c, 'c1-route').storyFallbackFlips = 3; })).toEqual([]);
