@@ -12,6 +12,9 @@ export type Action =
     }
   | { type: 'setStats'; index: number; stats: Stats }
   | { type: 'setDiceMode'; mode: DiceMode }
-  | { type: 'startAdventure' };
+  | { type: 'startAdventure' }
+  | { type: 'endTurn' }
+  | { type: 'acknowledgeKo' }
+  | { type: 'rescue'; targetId: string };
 
 export type ActionType = Action['type'];

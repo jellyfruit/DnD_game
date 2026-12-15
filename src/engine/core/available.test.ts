@@ -32,9 +32,12 @@ describe('getAvailableActions', () => {
     const list = getAvailableActions(readyGame(cart), cart);
     expect(list.every((a) => a.enabled)).toBe(true);
   });
-  it('EXPLORE: only setDiceMode', () => {
+  it('EXPLORE: endTurn and setDiceMode', () => {
     const s = run(readyGame(cart), cart, { type: 'startAdventure' });
-    expect(getAvailableActions(s, cart)).toEqual([{ type: 'setDiceMode', enabled: true }]);
+    expect(getAvailableActions(s, cart)).toEqual([
+      { type: 'endTurn', enabled: true },
+      { type: 'setDiceMode', enabled: true },
+    ]);
   });
   it('agrees with reduce: listed types are never notAllowedNow, unlisted always are', () => {
     const states = [
@@ -45,9 +48,11 @@ describe('getAvailableActions', () => {
     for (const s of states) {
       const listed = new Set(getAvailableActions(s, cart).map((a) => a.type));
       for (const a of SAMPLES) {
+        if (s.phase === 'EXPLORE') continue; // EXPLORE is covered by turns.test.ts
         const rejected = reduce(s, a, cart).rejected?.code === 'notAllowedNow';
         expect(rejected).toBe(!listed.has(a.type));
       }
+      if (s.phase === 'EXPLORE') continue;
       for (const av of getAvailableActions(s, cart)) {
         const a = SAMPLES.find((x) => x.type === av.type) as Action;
         const rej = reduce(s, a, cart).rejected;

@@ -27,7 +27,9 @@ describe('rollD10', () => {
     expect(Array.isArray(rollD10({ kind: 'manual', values: [10] }))).toBe(true);
   });
   it('empty manual values need a roll', () => {
-    expect(rollD10({ kind: 'manual', values: [] })).toEqual({ error: 'needManualRoll' });
+    expect(rollD10({ kind: 'manual', values: [] })).toEqual({
+      error: 'needManualRoll',
+    });
   });
   it('does not mutate manual input', () => {
     const values = [3, 4];

@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { type CheckInput, type CheckResult, rerollCheck, resolveCheck } from './check';
 import type { DiceSource } from './dice';
 
-const manual = (...values: number[]): DiceSource => ({ kind: 'manual', values });
+const manual = (...values: number[]): DiceSource => ({
+  kind: 'manual',
+  values,
+});
 
 function ok(r: ReturnType<typeof resolveCheck>) {
   if ('error' in r) throw new Error(r.error);
@@ -90,7 +93,10 @@ describe('resolveCheck', () => {
   });
   it('passes dice errors through', () => {
     expect(resolveCheck(base, manual())).toEqual({ error: 'needManualRoll' });
-    expect(resolveCheck(base, manual(11))).toEqual({ error: 'invalidManualRoll', value: 11 });
+    expect(resolveCheck(base, manual(11))).toEqual({
+      error: 'invalidManualRoll',
+      value: 11,
+    });
     expect(
       resolveCheck({ ...base, modifiers: [{ source: 'a', advantage: true }] }, manual(5)),
     ).toEqual({ error: 'needManualRoll' });
@@ -135,16 +141,24 @@ describe('rerollCheck', () => {
   it('is refused when already rerolled', () => {
     const first = ok(resolveCheck(input, manual(1, 1, 1)));
     const second = ok(rerollCheck(first.result, input, first.dice));
-    expect(rerollCheck(second.result, input, second.dice)).toEqual({ error: 'rerollNotAllowed' });
+    expect(rerollCheck(second.result, input, second.dice)).toEqual({
+      error: 'rerollNotAllowed',
+    });
   });
   it('is refused when already successful', () => {
-    expect(rerollCheck(failed(manual(9)), input, manual(5))).toEqual({ error: 'rerollNotAllowed' });
+    expect(rerollCheck(failed(manual(9)), input, manual(5))).toEqual({
+      error: 'rerollNotAllowed',
+    });
   });
   it('is refused when not allowed', () => {
     const prev = failed(manual(1), base);
-    expect(rerollCheck(prev, base, manual(5))).toEqual({ error: 'rerollNotAllowed' });
+    expect(rerollCheck(prev, base, manual(5))).toEqual({
+      error: 'rerollNotAllowed',
+    });
   });
   it('passes dice errors through', () => {
-    expect(rerollCheck(failed(manual(1)), input, manual())).toEqual({ error: 'needManualRoll' });
+    expect(rerollCheck(failed(manual(1)), input, manual())).toEqual({
+      error: 'needManualRoll',
+    });
   });
 });

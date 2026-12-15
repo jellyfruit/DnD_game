@@ -29,7 +29,11 @@ export function toErrors(file: string, issues: AnyIssue[], arrayName?: string): 
   return issues.map((issue) => {
     const path = formatPath(issue, arrayName);
     const message = describe(issue);
-    return { file, path, message: path === '' ? message : `${path}: ${message}` };
+    return {
+      file,
+      path,
+      message: path === '' ? message : `${path}: ${message}`,
+    };
   });
 }
 

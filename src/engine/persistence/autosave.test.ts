@@ -11,7 +11,10 @@ beforeAll(async () => {
 });
 const A = 'dnd_engine_autosave:test-mini:a';
 const B = 'dnd_engine_autosave:test-mini:b';
-const at = (seq: number): GameState => ({ ...createGame(cart, { seed: 1 }), seq });
+const at = (seq: number): GameState => ({
+  ...createGame(cart, { seed: 1 }),
+  seq,
+});
 
 describe('autosave', () => {
   it('returns null with nothing saved or for another cartridge', () => {
@@ -35,7 +38,11 @@ describe('autosave', () => {
     const store = memoryStore();
     writeAutosave(store, at(1), 99);
     const env = JSON.parse(store.data.get(A) as string);
-    expect(env).toMatchObject({ format: 1, savedAt: 99, summary: { names: [''], round: 1 } });
+    expect(env).toMatchObject({
+      format: 1,
+      savedAt: 99,
+      summary: { names: [''], round: 1 },
+    });
   });
   it('falls back when the newest is corrupt', () => {
     const store = memoryStore();

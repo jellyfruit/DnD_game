@@ -1,11 +1,15 @@
 import type { Cartridge } from '../cartridge/types';
 import { buildPlayers, firstIncompleteSlot } from '../systems/party';
+import { startTurn } from '../systems/turns';
 import type { Action } from './actions';
 import { PLAYER_COLORS } from './colors';
 import type { GameEvent } from './events';
 import type { GameState, SetupSlot } from './state';
 
-export type Rejection = { code: string; params?: Record<string, string | number> };
+export type Rejection = {
+  code: string;
+  params?: Record<string, string | number>;
+};
 export type Outcome = { state: GameState; events: GameEvent[] } | { rejected: Rejection };
 
 const reject = (code: string, params?: Rejection['params']): Outcome => ({
@@ -79,20 +83,21 @@ export function applySetupAction(
       const bad = firstIncompleteSlot(setup);
       if (bad >= 0) return reject('setupIncomplete', { index: bad });
       const players = buildPlayers(setup, cartridge);
-      const first = players[0];
-      if (!first) return reject('setupIncomplete', { index: 0 });
+      if (players.length === 0) return reject('setupIncomplete', { index: 0 });
+      const begun: GameState = {
+        ...state,
+        setup: null,
+        players,
+        phase: 'EXPLORE',
+        turn: { current: 0, round: 1, movesLeft: 0, koNotice: false },
+      };
+      const first = startTurn(begun, 0, cartridge);
       return {
-        state: {
-          ...state,
-          setup: null,
-          players,
-          phase: 'EXPLORE',
-          turn: { current: 0, round: 1 },
-        },
+        state: first.state,
         events: [
           { type: 'adventureStarted', playerIds: players.map((p) => p.id) },
           { type: 'phaseChanged', from: 'PARTY_SETUP', to: 'EXPLORE' },
-          { type: 'turnStarted', playerId: first.id, round: 1 },
+          ...first.events,
         ],
       };
     }
