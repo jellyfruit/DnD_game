@@ -3,7 +3,7 @@ import { t } from './t';
 
 describe('t', () => {
   it('returns text for a known key', () => {
-    expect(t('app.title')).toBe('Dungeon Crawl');
+    expect(t('app.title')).toBe('Adventure Engine');
   });
   it('returns the key for a missing key', () => {
     expect(t('no.such.key')).toBe('no.such.key');

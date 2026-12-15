@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Genre-agnostic, turn-based co-op dungeon crawler. Preact + TypeScript + Vite, static build on GitHub Pages.
+Adventure Engine: genre-agnostic, turn-based co-op tile adventure. Preact + TypeScript + Vite, static build on GitHub Pages.
 
 ## Rules
 - `docs/ENGINE.md` overrides `docs/SPEC.md`. If neither covers a case, **stop and ask**; never decide a design question in code.
