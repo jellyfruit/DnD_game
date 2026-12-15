@@ -2,6 +2,7 @@ export {
   type CheckInput,
   type CheckResult,
   type Modifier,
+  neededRoll,
   rerollCheck,
   resolveCheck,
 } from './check';

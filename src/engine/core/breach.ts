@@ -3,6 +3,7 @@ import { type CheckInput, resolveCheck } from '../rules/check';
 import type { DiceSource } from '../rules/dice';
 import { cellKey, type Dir, inBounds, opposite, step } from '../systems/grid';
 import { isStuck } from '../systems/map';
+import { afterCheck, momentumModifier } from '../systems/momentum';
 import { traitCheckModifiers } from '../systems/traits';
 import { openPreview } from './previewActions';
 import type { Rejection } from './setup';
@@ -41,13 +42,17 @@ export function breach(
   const input: CheckInput = {
     dc: BREACH_DC,
     stat: player.stats[BREACH_STAT],
-    modifiers: traitCheckModifiers(player, 'breach', cartridge),
+    modifiers: [...traitCheckModifiers(player, 'breach', cartridge), momentumModifier(player)],
   };
   const out = resolveCheck(input, source);
   if ('error' in out) return reject(out.error);
   const rng = out.dice.kind === 'digital' ? out.dice.rng : state.rng;
   const rolled = { type: 'checkRolled', result: out.result } as const;
-  const after: GameState = { ...state, rng };
+  const after: GameState = {
+    ...state,
+    rng,
+    players: state.players.map((p) => (p.id === player.id ? afterCheck(p, out.result.success) : p)),
+  };
 
   if (!out.result.success) {
     const next = passTurn(after, cartridge);

@@ -29,6 +29,7 @@ export function campTile(cartridge: Cartridge, cell: Cell): PlacedTile {
     storyIndex: null,
     resolved: true,
     narration: null,
+    monster: null,
   };
 }
 
@@ -96,6 +97,7 @@ const blank = (cell: Cell): PlacedTile => ({
   storyIndex: null,
   resolved: true,
   narration: null,
+  monster: null,
 });
 
 /** Draw the top deck entry as a tile for `cell`. An empty deck gives an empty crossroads. */
@@ -125,6 +127,7 @@ export function drawTile(
         storyIndex: index,
         resolved: false,
         narration,
+        monster: null,
       };
       return { tile, entry, deck: rest, rng: next };
     }
@@ -141,6 +144,7 @@ export function drawTile(
     storyIndex: null,
     resolved: drawn.resolved,
     narration: drawn.narration,
+    monster: null,
   };
   return { tile, entry, deck: rest, rng: drawn.rng };
 }

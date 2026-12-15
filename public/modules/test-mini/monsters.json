@@ -23,7 +23,8 @@
     "gold": 1,
     "narration": {
       "intro": ["narration.blob.intro"],
-      "defeat": "narration.blob.defeat"
+      "defeat": "narration.blob.defeat",
+      "miss": ["narration.blob.miss"]
     }
   },
   {
@@ -52,7 +53,8 @@
     "stars": 3,
     "narration": {
       "intro": ["narration.big-blob.intro", "narration.big-blob.intro-alt"],
-      "defeat": "narration.big-blob.defeat"
+      "defeat": "narration.big-blob.defeat",
+      "miss": ["narration.big-blob.miss", "narration.big-blob.miss-alt"]
     },
     "onDefeat": [
       {

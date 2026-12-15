@@ -3,6 +3,7 @@ import { cellKey } from '../systems/grid';
 import { explore, pathTo } from '../systems/path';
 import type { Action } from './actions';
 import { breach } from './breach';
+import { liveBossTile } from './combatContext';
 import { enterTile } from './entry';
 import { applyPreviewAction } from './previewActions';
 import type { Rejection } from './setup';
@@ -22,7 +23,14 @@ function move(state: GameState, cartridge: Cartridge, to: Cell): TurnOutcome {
   if (path.length < 1) return reject('noPath');
   if (path.length > state.turn.movesLeft) return reject('tooFar');
   const before = path.length > 1 ? (path[path.length - 2] as Cell) : player.position;
-  const entered = enterTile(state, 'EXPLORE', dest, before, state.turn.movesLeft - path.length);
+  const entered = enterTile(
+    state,
+    'EXPLORE',
+    dest,
+    before,
+    state.turn.movesLeft - path.length,
+    cartridge,
+  );
   return {
     state: entered.state,
     events: [{ type: 'moved', playerId: player.id, path }, ...entered.events],
@@ -40,6 +48,7 @@ export function applyMapAction(
     case 'revealTile':
     case 'breach': {
       if (state.turn.koNotice) return reject('acknowledgeFirst');
+      if (liveBossTile(state, cartridge)) return reject('notAllowedNow');
       if (action.type === 'move') return move(state, cartridge, action.to);
       if (action.type === 'breach') return breach(state, cartridge, action.dir, action.rolls);
       return applyPreviewAction(state, action, cartridge);

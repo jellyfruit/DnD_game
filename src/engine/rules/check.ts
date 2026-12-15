@@ -106,3 +106,8 @@ export function rerollCheck(prev: CheckResult, input: CheckInput, dice: DiceSour
     dice: rolled.dice,
   };
 }
+
+/** Die face needed to succeed: `dc - (stat + all modifier bonuses)`. UI: "always" if <= 1, "only 10" if >= 10. */
+export function neededRoll(input: CheckInput): number {
+  return input.dc - (input.stat + input.modifiers.reduce((sum, m) => sum + (m.bonus ?? 0), 0));
+}

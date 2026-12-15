@@ -40,6 +40,21 @@ export type Player = {
   };
   ko: null | { turnsRemaining: number };
   position: Cell;
+  momentum: number;
+  lastCell: Cell | null;
+};
+
+export type MonsterState = {
+  monsterId: string;
+  health: number;
+  maxHealth: number;
+  intentIndex: number;
+  charging: null | number;
+  targetId: string | null;
+  recentTargets: string[];
+  lastAttackerId: string | null;
+  focusId: string | null;
+  participants: string[];
 };
 
 export type PlacedTile = {
@@ -51,6 +66,7 @@ export type PlacedTile = {
   storyIndex: number | null;
   resolved: boolean;
   narration: string | null;
+  monster: null | MonsterState;
 };
 
 export type MapState = {
@@ -68,7 +84,23 @@ export type PreviewState = {
   deckEntry: string;
 };
 
-export type EncounterState = { cell: Cell; encounterId: string };
+export type CombatOutcome = 'won' | 'lost' | 'retreated' | 'roundOver';
+
+export type CombatSummary = {
+  outcome: CombatOutcome;
+  stars: Record<string, number>;
+  gold: Record<string, number>;
+  items: string[];
+  stashed: string[];
+};
+
+export type EncounterState = {
+  cell: Cell;
+  encounterId: string;
+  queue: string[];
+  pending: null | { type: 'dodge'; playerId: string };
+  summary: null | CombatSummary;
+};
 
 export type LogEntry = {
   seq: number;
@@ -92,11 +124,11 @@ export type GameState = {
     round: number;
     movesLeft: number;
     koNotice: boolean;
-    lastCell: Cell | null;
   };
   map: MapState;
   preview: PreviewState | null;
   encounter: EncounterState | null;
+  campStash: string[];
   flags: string[];
   log: LogEntry[];
   seq: number;

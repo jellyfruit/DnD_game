@@ -23,6 +23,12 @@ export type Action =
   | { type: 'redrawPreview' }
   | { type: 'placeTile' }
   | { type: 'cancelPreview' }
-  | { type: 'breach'; dir: Dir; rolls?: number[] };
+  | { type: 'breach'; dir: Dir; rolls?: number[] }
+  | { type: 'attack'; rolls?: number[] }
+  | { type: 'pass' }
+  | { type: 'retreat' }
+  | { type: 'engage' }
+  | { type: 'submitRoll'; rolls: number[] }
+  | { type: 'closeSummary' };
 
 export type ActionType = Action['type'];

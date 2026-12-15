@@ -23,6 +23,19 @@ describe('validateCartridge', () => {
     expect(validateCartridge(rawMini(), ENGINE_MAJOR).ok).toBe(true);
   });
 
+  it('requires miss narration on every monster', () => {
+    const e = errorsFor((c) => {
+      c.files.monsters[0].narration.miss = [];
+    });
+    expect(e.some((x) => x.file === 'monsters.json' && x.path.includes('narration.miss'))).toBe(
+      true,
+    );
+    const unknown = errorsFor((c) => {
+      c.files.monsters[0].narration.miss = ['narration.nowhere'];
+    });
+    expect(unknown[0]?.path).toBe('monsters[0].narration.miss[0]');
+  });
+
   it('refuses an engine major mismatch with exactly one error', () => {
     const res = validateCartridge(rawMini(), 2);
     expect(res.ok).toBe(false);

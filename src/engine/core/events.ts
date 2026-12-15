@@ -1,6 +1,9 @@
 import type { CheckResult } from '../rules/check';
+import type { EffectEvent } from '../rules/effects';
 import type { Dir } from '../systems/grid';
-import type { Cell, DiceMode, Phase } from './state';
+import type { Cell, CombatOutcome, DiceMode, Phase } from './state';
+
+export type IntentView = { type: string; amount?: number; text?: string };
 
 export type GameEvent =
   | { type: 'phaseChanged'; from: Phase; to: Phase }
@@ -20,4 +23,25 @@ export type GameEvent =
   | { type: 'moved'; playerId: string; path: Cell[] }
   | { type: 'encounterStarted'; cell: Cell; encounterId: string }
   | { type: 'checkRolled'; result: CheckResult }
-  | { type: 'passageOpened'; cell: Cell; dir: Dir };
+  | { type: 'passageOpened'; cell: Cell; dir: Dir }
+  | { type: 'roundStarted'; intent: IntentView; targetId: string | null }
+  | { type: 'attackRolled'; playerId: string; result: CheckResult; damage: number }
+  | { type: 'attackMissed'; playerId: string; text: string }
+  | { type: 'immune'; playerId: string; damageType: string }
+  | { type: 'passed'; playerId: string }
+  | { type: 'monsterDamaged'; amount: number; health: number }
+  | { type: 'monsterHealed'; amount: number; health: number }
+  | { type: 'monsterActed'; intent: IntentView; targetId: string | null }
+  | { type: 'dodgeRolled'; playerId: string; result: CheckResult }
+  | { type: 'playerDamaged'; playerId: string; amount: number }
+  | { type: 'effectsApplied'; playerId: string; events: EffectEvent[] }
+  | { type: 'monsterDefeated'; monsterId: string }
+  | {
+      type: 'rewardsGiven';
+      stars: Record<string, number>;
+      gold: Record<string, number>;
+      items: string[];
+      stashed: string[];
+    }
+  | { type: 'retreated'; playerIds: string[] }
+  | { type: 'combatEnded'; outcome: CombatOutcome };

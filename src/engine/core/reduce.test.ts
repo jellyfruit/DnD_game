@@ -162,7 +162,6 @@ describe('startAdventure', () => {
       round: 1,
       movesLeft: 3,
       koNotice: false,
-      lastCell: null,
     });
     expect(r.state.players[0]?.position).toEqual({ row: 3, col: 3 });
     expect(r.events).toEqual([
