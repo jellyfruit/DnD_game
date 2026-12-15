@@ -1,0 +1,31 @@
+[
+  {
+    "id": "enc-blob",
+    "kind": "minion",
+    "ref": "blob",
+    "weight": 3,
+    "narration": ["narration.enc.blob"]
+  },
+  {
+    "id": "enc-puzzle",
+    "kind": "puzzle",
+    "ref": "scales",
+    "weight": 1,
+    "narration": ["narration.enc.puzzle"]
+  },
+  { "id": "enc-empty", "kind": "empty", "weight": 2, "narration": ["narration.enc.empty"] },
+  {
+    "id": "enc-gate",
+    "kind": "event",
+    "ref": "gate",
+    "weight": 1,
+    "narration": ["narration.enc.gate"]
+  },
+  {
+    "id": "enc-boss",
+    "kind": "boss",
+    "ref": "big-blob",
+    "weight": 1,
+    "narration": ["narration.enc.boss"]
+  }
+]

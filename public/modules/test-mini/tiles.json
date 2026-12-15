@@ -1,0 +1,12 @@
+{
+  "shapes": [
+    { "id": "straight", "exits": [true, false, true, false], "kind": "corridor", "count": 4 },
+    { "id": "corner", "exits": [true, true, false, false], "kind": "corridor", "count": 4 },
+    { "id": "hall", "exits": [true, true, true, true], "kind": "room", "count": 2 }
+  ],
+  "camp": { "exits": [true, true, true, true] },
+  "story": [
+    { "id": "story-gate", "exits": [true, false, true, false], "encounter": "enc-gate" },
+    { "id": "story-boss", "exits": [true, false, false, false], "encounter": "enc-boss" }
+  ]
+}

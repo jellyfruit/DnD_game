@@ -1,0 +1,29 @@
+[
+  {
+    "id": "stick",
+    "name": "item.stick",
+    "icon": "🪵",
+    "kind": "weapon",
+    "price": 1,
+    "shop": true,
+    "weapon": { "stat": 0, "damage": 2, "damageType": "blunt" }
+  },
+  {
+    "id": "padded-vest",
+    "name": "item.padded-vest",
+    "icon": "🦺",
+    "kind": "armor",
+    "price": 2,
+    "shop": true,
+    "dodgeBonus": 1
+  },
+  {
+    "id": "tonic",
+    "name": "item.tonic",
+    "icon": "🧪",
+    "kind": "consumable",
+    "price": 1,
+    "shop": true,
+    "use": [{ "type": "modifyHealth", "amount": 3 }]
+  }
+]

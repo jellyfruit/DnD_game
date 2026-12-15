@@ -1,0 +1,8 @@
+[
+  {
+    "id": "traveler",
+    "name": "race.traveler",
+    "icon": "🧳",
+    "trait": { "id": "extra_energy", "params": { "amount": 1 } }
+  }
+]

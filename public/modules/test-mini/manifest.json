@@ -1,0 +1,22 @@
+{
+  "id": "test-mini",
+  "version": "0.1.0",
+  "engine": 1,
+  "title": "title",
+  "theme": { "primary": "#3366aa", "accent": "#ffcc33", "background": "#101820" },
+  "files": {
+    "labels": "labels.json",
+    "races": "races.json",
+    "archetypes": "archetypes.json",
+    "items": "items.json",
+    "monsters": "monsters.json",
+    "tiles": "tiles.json",
+    "encounters": "encounters.json",
+    "events": "events.json",
+    "puzzles": "puzzles.json"
+  },
+  "text": { "en": "text/en.json" },
+  "party": { "startingGold": 3 },
+  "map": { "width": 7, "height": 7, "storyAfterReveals": 12, "campTiles": 1 },
+  "victory": []
+}

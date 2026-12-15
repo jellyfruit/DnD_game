@@ -1,0 +1,63 @@
+[
+  {
+    "id": "blob",
+    "name": "monster.blob",
+    "icon": "🟢",
+    "tier": "minion",
+    "health": 3,
+    "evasion": 5,
+    "hitValue": 6,
+    "damage": 1,
+    "telegraph": [
+      {
+        "type": "attack",
+        "text": "intent.blob.attack"
+      },
+      {
+        "type": "guard",
+        "text": "intent.blob.guard"
+      }
+    ],
+    "targeting": "rotate",
+    "loot": ["tonic"],
+    "gold": 1,
+    "narration": {
+      "intro": ["narration.blob.intro"],
+      "defeat": "narration.blob.defeat"
+    }
+  },
+  {
+    "id": "big-blob",
+    "name": "monster.big-blob",
+    "icon": "🟩",
+    "tier": "boss",
+    "health": 8,
+    "evasion": 7,
+    "hitValue": 7,
+    "damage": 2,
+    "damageType": "blunt",
+    "telegraph": [
+      {
+        "type": "attack",
+        "text": "intent.big-blob.attack"
+      },
+      {
+        "type": "charge",
+        "amount": 3,
+        "text": "intent.big-blob.charge"
+      }
+    ],
+    "targeting": "focus",
+    "unpacifiable": true,
+    "stars": 3,
+    "narration": {
+      "intro": ["narration.big-blob.intro", "narration.big-blob.intro-alt"],
+      "defeat": "narration.big-blob.defeat"
+    },
+    "onDefeat": [
+      {
+        "type": "winGame"
+      }
+    ]
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "gate",
+    "effects": [
+      {
+        "type": "setFlag",
+        "flag": "gate-open"
+      }
+    ],
+    "narration": ["narration.gate"]
+  }
+]

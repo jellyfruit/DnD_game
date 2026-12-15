@@ -1,0 +1,15 @@
+{
+  "stats": [
+    { "name": "label.stat.might", "icon": "💪" },
+    { "name": "label.stat.agility", "icon": "🏃" },
+    { "name": "label.stat.mind", "icon": "🧠" },
+    { "name": "label.stat.presence", "icon": "🌟" }
+  ],
+  "health": { "name": "label.health", "icon": "❤️" },
+  "energy": { "name": "label.energy", "icon": "⚡" },
+  "gold": { "name": "label.gold", "icon": "🪙" },
+  "stars": { "name": "label.stars", "icon": "⭐" },
+  "damageTypes": {
+    "blunt": { "name": "label.damage.blunt", "icon": "🔨" }
+  }
+}
