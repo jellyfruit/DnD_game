@@ -82,3 +82,15 @@ Round order: show telegraph (intent **and target**) -> player chooses (basic att
 * **Export:** compressed copy-code and a downloadable file; both import.
 * **Migration:** save-format upgrades run through migration functions. If a save references cartridge content that no longer exists, loading is refused with a reason and the save is left untouched.
 * Overwriting a slot or deleting a save requires a second confirming tap.
+
+## 7. Design Analysis Decisions (2026-12-15)
+
+From David's six-theories design review. Adopted items override earlier sections where they differ.
+
+* **Early playtest (adopted).** Right after the encounters/combat PR, build a minimal but playable UI on a small map to time a single turn (target 45-90 seconds per player) before designing puzzles and camp in detail.
+* **"Need X or more" display (adopted).** Before rolling, the UI shows the die face needed to succeed in large type: `need = dc - bonus` (where `bonus` = stat + all modifier bonuses). If `need <= 1` show "always succeeds"; if `need >= 10` show "only a 10". The formula breakdown stays as small secondary text. The engine exposes this as a pure helper; no rule changes.
+* **Fail forward (adopted).**
+  * Every check and attack a cartridge defines must have failure narration (light, funny, never punishing in tone). The validator treats missing failure narration as an error.
+  * **Momentum:** each player has `momentum` 0-2. A failed check the player rolls gives `momentum + 1` (max 2). Every check the player rolls adds `+momentum` as a modifier (source `momentum`). A successful check resets it to 0.
+* **Inspiration cards / luck dice at turn start: not now.** Revisit only if playtests show kids are discouraged by dice.
+* **Rejected:** sideline cheer from non-active players, fixed-order tutorial deck, narration length warning.
