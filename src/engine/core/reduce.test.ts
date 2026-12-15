@@ -157,7 +157,13 @@ describe('startAdventure', () => {
     const { s, r } = started();
     expect(r.state.phase).toBe('EXPLORE');
     expect(r.state.setup).toBeNull();
-    expect(r.state.turn).toEqual({ current: 0, round: 1, movesLeft: 3, koNotice: false });
+    expect(r.state.turn).toEqual({
+      current: 0,
+      round: 1,
+      movesLeft: 3,
+      koNotice: false,
+      lastCell: null,
+    });
     expect(r.state.players[0]?.position).toEqual({ row: 3, col: 3 });
     expect(r.events).toEqual([
       { type: 'adventureStarted', playerIds: ['p1'] },

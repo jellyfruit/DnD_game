@@ -1,4 +1,5 @@
 import type { Cartridge } from '../cartridge/types';
+import { initMap } from '../systems/deck';
 import { buildPlayers, firstIncompleteSlot } from '../systems/party';
 import { startTurn } from '../systems/turns';
 import type { Action } from './actions';
@@ -84,12 +85,17 @@ export function applySetupAction(
       if (bad >= 0) return reject('setupIncomplete', { index: bad });
       const players = buildPlayers(setup, cartridge);
       if (players.length === 0) return reject('setupIncomplete', { index: 0 });
+      const { map, rng } = initMap(cartridge, state.rng);
       const begun: GameState = {
         ...state,
         setup: null,
         players,
         phase: 'EXPLORE',
-        turn: { current: 0, round: 1, movesLeft: 0, koNotice: false },
+        turn: { current: 0, round: 1, movesLeft: 0, koNotice: false, lastCell: null },
+        map,
+        rng,
+        preview: null,
+        encounter: null,
       };
       const first = startTurn(begun, 0, cartridge);
       return {

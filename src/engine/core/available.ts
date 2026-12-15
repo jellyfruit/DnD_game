@@ -1,17 +1,21 @@
 import type { Cartridge } from '../cartridge/types';
+import type { Dir } from '../systems/grid';
 import { firstIncompleteSlot } from '../systems/party';
 import type { Action } from './actions';
+import { mapExploreActions, previewActionsList } from './availableMap';
 import { LEGAL_ACTIONS } from './fsm';
-import type { GameState } from './state';
+import type { Cell, GameState } from './state';
 
 export type AvailableAction = {
   type: Action['type'];
   enabled: boolean;
   reason?: string;
   targetId?: string;
+  targetCell?: Cell;
+  dir?: Dir;
 };
 
-function exploreActions(state: GameState): AvailableAction[] {
+function exploreActions(state: GameState, cartridge: Cartridge): AvailableAction[] {
   const active = state.players[state.turn.current];
   const list: AvailableAction[] = [{ type: 'setDiceMode', enabled: true }];
   if (state.turn.koNotice) {
@@ -37,11 +41,19 @@ function exploreActions(state: GameState): AvailableAction[] {
         targetId: p.id,
       }),
     );
-  return [{ type: 'endTurn', enabled: true }, ...rescues, ...list];
+  return [
+    { type: 'endTurn', enabled: true },
+    ...rescues,
+    ...mapExploreActions(state, cartridge),
+    ...list,
+  ];
 }
 
-export function getAvailableActions(state: GameState, _cartridge: Cartridge): AvailableAction[] {
-  if (state.phase === 'EXPLORE') return exploreActions(state);
+export function getAvailableActions(state: GameState, cartridge: Cartridge): AvailableAction[] {
+  if (state.phase === 'EXPLORE') return exploreActions(state, cartridge);
+  if (state.phase === 'TILE_PREVIEW') {
+    return [...previewActionsList(state), { type: 'setDiceMode', enabled: true }];
+  }
   return LEGAL_ACTIONS[state.phase].map((type): AvailableAction => {
     if (type === 'startAdventure' && firstIncompleteSlot(state.setup ?? []) >= 0) {
       return { type, enabled: false, reason: 'setupIncomplete' };

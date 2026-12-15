@@ -1,3 +1,4 @@
+export type { Dir, Exits } from '../systems/grid';
 export type { Action, ActionType } from './actions';
 export { type AvailableAction, getAvailableActions } from './available';
 export { PLAYER_COLORS } from './colors';

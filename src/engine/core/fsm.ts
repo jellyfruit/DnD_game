@@ -5,8 +5,8 @@ import type { Phase } from './state';
 export const LEGAL_ACTIONS: Record<Phase, readonly ActionType[]> = {
   BOOT: [],
   PARTY_SETUP: ['setPlayerCount', 'setSlot', 'setStats', 'setDiceMode', 'startAdventure'],
-  EXPLORE: ['setDiceMode', 'endTurn', 'acknowledgeKo', 'rescue'],
-  TILE_PREVIEW: ['setDiceMode'],
+  EXPLORE: ['setDiceMode', 'endTurn', 'acknowledgeKo', 'rescue', 'move', 'revealTile', 'breach'],
+  TILE_PREVIEW: ['rotatePreview', 'redrawPreview', 'placeTile', 'cancelPreview', 'setDiceMode'],
   ENCOUNTER: ['setDiceMode'],
   CAMP: ['setDiceMode'],
   VICTORY: ['setDiceMode'],

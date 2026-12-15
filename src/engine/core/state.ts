@@ -1,5 +1,6 @@
 import type { ArchetypeData } from '../cartridge/types';
 import type { RngState } from '../rules/rng';
+import type { Dir, Exits } from '../systems/grid';
 import type { GameEvent } from './events';
 
 export type Phase =
@@ -41,6 +42,34 @@ export type Player = {
   position: Cell;
 };
 
+export type PlacedTile = {
+  cell: Cell;
+  kind: 'camp' | 'corridor' | 'room' | 'story';
+  exits: Exits;
+  shapeId: string | null;
+  encounterId: string | null;
+  storyIndex: number | null;
+  resolved: boolean;
+  narration: string | null;
+};
+
+export type MapState = {
+  tiles: Record<string, PlacedTile>;
+  deck: string[];
+  reveals: number;
+  nextStory: number;
+};
+
+export type PreviewState = {
+  from: Cell;
+  tile: PlacedTile;
+  rotation: Dir;
+  redrawUsed: boolean;
+  deckEntry: string;
+};
+
+export type EncounterState = { cell: Cell; encounterId: string };
+
 export type LogEntry = {
   seq: number;
   round: number;
@@ -63,7 +92,11 @@ export type GameState = {
     round: number;
     movesLeft: number;
     koNotice: boolean;
+    lastCell: Cell | null;
   };
+  map: MapState;
+  preview: PreviewState | null;
+  encounter: EncounterState | null;
   flags: string[];
   log: LogEntry[];
   seq: number;
