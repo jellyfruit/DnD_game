@@ -1,0 +1,61 @@
+import type { Cartridge } from '../cartridge/types';
+import { createRng } from '../rules/rng';
+import { ENGINE_VERSION } from '../version';
+import type { Action } from './actions';
+import type { GameEvent } from './events';
+import { isLegal } from './fsm';
+import { applySetupAction, emptySlot, type Rejection } from './setup';
+import { type DiceMode, type GameState, LOG_CAP } from './state';
+
+export type { Rejection } from './setup';
+export type ReduceResult = { state: GameState; events: GameEvent[]; rejected?: Rejection };
+
+export function createGame(
+  cartridge: Cartridge,
+  opts: { seed: number; diceMode?: DiceMode },
+): GameState {
+  return {
+    format: 1,
+    engineVersion: ENGINE_VERSION,
+    cartridgeId: cartridge.manifest.id,
+    cartridgeVersion: cartridge.manifest.version,
+    phase: 'PARTY_SETUP',
+    rng: createRng(opts.seed),
+    diceMode: opts.diceMode ?? 'digital',
+    setup: [emptySlot()],
+    players: [],
+    turn: { current: 0, round: 1 },
+    flags: [],
+    log: [],
+    seq: 0,
+  };
+}
+
+const rejectWith = (state: GameState, rejected: Rejection): ReduceResult => ({
+  state,
+  events: [],
+  rejected,
+});
+
+/** Pure. An illegal action returns the same state object, no events, and `rejected`. */
+export function reduce(state: GameState, action: Action, cartridge: Cartridge): ReduceResult {
+  if (!isLegal(state.phase, action.type)) return rejectWith(state, { code: 'notAllowedNow' });
+  let out: ReturnType<typeof applySetupAction>;
+  if (action.type === 'setDiceMode') {
+    out = {
+      state: { ...state, diceMode: action.mode },
+      events: [{ type: 'diceModeChanged', mode: action.mode }],
+    };
+  } else {
+    out = applySetupAction(state, action, cartridge);
+  }
+  if (!out) return rejectWith(state, { code: 'notAllowedNow' });
+  if ('rejected' in out) return rejectWith(state, out.rejected);
+
+  const seq = state.seq + 1;
+  const playerId = null;
+  const round = out.state.turn.round;
+  const added = out.events.map((event) => ({ seq, round, playerId, event }));
+  const log = [...state.log, ...added].slice(-LOG_CAP);
+  return { state: { ...out.state, seq, log }, events: out.events };
+}
