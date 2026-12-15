@@ -27,6 +27,7 @@ export function startTurn(state: GameState, index: number, cartridge: Cartridge)
     current: index,
     movesLeft: MOVES_PER_TURN,
     koNotice: false,
+    lastCell: null,
   };
   if (player.ko && player.ko.turnsRemaining > 1) {
     const turnsRemaining = player.ko.turnsRemaining - 1;

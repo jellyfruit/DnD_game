@@ -7,7 +7,7 @@ import type { GameState } from './state';
 
 export type TurnOutcome = { state: GameState; events: GameEvent[] } | { rejected: Rejection };
 
-function passTurn(state: GameState, cartridge: Cartridge): TurnOutcome {
+export function passTurn(state: GameState, cartridge: Cartridge): TurnOutcome {
   const active = state.players[state.turn.current];
   if (!active) return { rejected: { code: 'notAllowedNow' } };
   const next = (state.turn.current + 1) % state.players.length;

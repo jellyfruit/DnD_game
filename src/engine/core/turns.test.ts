@@ -4,7 +4,7 @@ import { KO_RETURN_HEALTH, KO_TURNS, knockOut, RESCUE_HEALTH } from '../systems/
 import type { Action } from './actions';
 import { getAvailableActions } from './available';
 import { createGame, reduce } from './reduce';
-import type { GameState } from './state';
+import type { Cell, GameState } from './state';
 import { deepFreeze, mini, run } from './testHelpers';
 
 let cart: Cartridge;
@@ -41,7 +41,13 @@ describe('start of game', () => {
   it('positions at the camp cell and turn state set', () => {
     const s = party(2);
     for (const p of s.players) expect(p.position).toEqual({ row: 3, col: 3 });
-    expect(s.turn).toEqual({ current: 0, round: 1, movesLeft: 3, koNotice: false });
+    expect(s.turn).toEqual({
+      current: 0,
+      round: 1,
+      movesLeft: 3,
+      koNotice: false,
+      lastCell: null,
+    });
   });
 });
 
@@ -173,7 +179,9 @@ describe('available actions', () => {
           ? { type: 'rescue', targetId: av.targetId ?? '' }
           : av.type === 'setDiceMode'
             ? { type: 'setDiceMode', mode: 'manual' }
-            : ({ type: av.type } as Action);
+            : av.type === 'revealTile'
+              ? { type: 'revealTile', to: av.targetCell as Cell }
+              : ({ type: av.type } as Action);
       const rej = reduce(s, a, cart).rejected;
       if (av.enabled) expect(rej).toBeUndefined();
       else expect(rej?.code).toBe(av.reason);
@@ -182,7 +190,15 @@ describe('available actions', () => {
   it('normal turn lists endTurn and rescues; agrees with reduce', () => {
     const s = knockOut(party(3), 'p3').state;
     const list = getAvailableActions(s, cart);
-    expect(list.map((a) => a.type)).toEqual(['endTurn', 'rescue', 'setDiceMode']);
+    expect(list.map((a) => a.type)).toEqual([
+      'endTurn',
+      'rescue',
+      'revealTile',
+      'revealTile',
+      'revealTile',
+      'revealTile',
+      'setDiceMode',
+    ]);
     expect(list[1]).toEqual({ type: 'rescue', enabled: true, targetId: 'p3' });
     same(s);
   });
@@ -192,7 +208,7 @@ describe('available actions', () => {
       ...s,
       players: s.players.map((p, i) => (i === 1 ? { ...p, position: { row: 0, col: 0 } } : p)),
     };
-    expect(getAvailableActions(s, cart).map((a) => a.type)).toEqual(['endTurn', 'setDiceMode']);
+    expect(getAvailableActions(s, cart).map((a) => a.type)).not.toContain('rescue');
   });
   it('koNotice lists acknowledgeKo, disabled endTurn, no rescue; agrees with reduce', () => {
     const s = run(knockOut(party(2), 'p2').state, cart, endTurn);

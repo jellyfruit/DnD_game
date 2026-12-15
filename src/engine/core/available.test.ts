@@ -34,9 +34,14 @@ describe('getAvailableActions', () => {
   });
   it('EXPLORE: endTurn and setDiceMode', () => {
     const s = run(readyGame(cart), cart, { type: 'startAdventure' });
-    expect(getAvailableActions(s, cart)).toEqual([
-      { type: 'endTurn', enabled: true },
-      { type: 'setDiceMode', enabled: true },
+    const types = getAvailableActions(s, cart).map((a) => a.type);
+    expect(types).toEqual([
+      'endTurn',
+      'revealTile',
+      'revealTile',
+      'revealTile',
+      'revealTile',
+      'setDiceMode',
     ]);
   });
   it('agrees with reduce: listed types are never notAllowedNow, unlisted always are', () => {

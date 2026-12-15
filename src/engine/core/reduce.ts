@@ -4,6 +4,7 @@ import { ENGINE_VERSION } from '../version';
 import type { Action } from './actions';
 import type { GameEvent } from './events';
 import { isLegal } from './fsm';
+import { applyMapAction } from './mapActions';
 import { applySetupAction, emptySlot, type Rejection } from './setup';
 import { type DiceMode, type GameState, LOG_CAP } from './state';
 import { applyTurnAction } from './turnActions';
@@ -29,7 +30,10 @@ export function createGame(
     diceMode: opts.diceMode ?? 'digital',
     setup: [emptySlot()],
     players: [],
-    turn: { current: 0, round: 1, movesLeft: 0, koNotice: false },
+    turn: { current: 0, round: 1, movesLeft: 0, koNotice: false, lastCell: null },
+    map: { tiles: {}, deck: [], reveals: 0, nextStory: 0 },
+    preview: null,
+    encounter: null,
     flags: [],
     log: [],
     seq: 0,
@@ -52,7 +56,10 @@ export function reduce(state: GameState, action: Action, cartridge: Cartridge): 
       events: [{ type: 'diceModeChanged', mode: action.mode }],
     };
   } else {
-    out = applyTurnAction(state, action, cartridge) ?? applySetupAction(state, action, cartridge);
+    out =
+      applyTurnAction(state, action, cartridge) ??
+      applyMapAction(state, action, cartridge) ??
+      applySetupAction(state, action, cartridge);
   }
   if (!out) return rejectWith(state, { code: 'notAllowedNow' });
   if ('rejected' in out) return rejectWith(state, out.rejected);
