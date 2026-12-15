@@ -1,0 +1,7 @@
+[
+  {
+    "id": "gate",
+    "effects": [{ "type": "winGame" }],
+    "narration": ["narration.gate"]
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "id": "scales",
+    "type": "balance_scale",
+    "stat": 2,
+    "params": { "weights": 3 },
+    "onSolve": [{ "type": "grantStars", "amount": 1 }],
+    "onFail": [{ "type": "modifyHealth", "amount": -1 }],
+    "narration": ["narration.puzzle.scales"]
+  }
+]
