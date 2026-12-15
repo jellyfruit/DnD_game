@@ -33,12 +33,24 @@ export async function loadCartridge(
   const manifest = parsed.value;
 
   const jobs: { kind: 'files' | 'text'; key: string; file: string }[] = [
-    ...FILE_KEYS.map((key) => ({ kind: 'files' as const, key, file: manifest.files[key] })),
-    ...Object.entries(manifest.text).map(([key, file]) => ({ kind: 'text' as const, key, file })),
+    ...FILE_KEYS.map((key) => ({
+      kind: 'files' as const,
+      key,
+      file: manifest.files[key],
+    })),
+    ...Object.entries(manifest.text).map(([key, file]) => ({
+      kind: 'text' as const,
+      key,
+      file,
+    })),
   ];
   const results = await Promise.all(jobs.map((j) => tryFetch(fetchJson, base, j.file)));
 
-  const raw = { manifest: rawManifest.value, files: {}, text: {} } as RawCartridge;
+  const raw = {
+    manifest: rawManifest.value,
+    files: {},
+    text: {},
+  } as RawCartridge;
   const errors: CartridgeError[] = [];
   results.forEach((res, i) => {
     const job = jobs[i];

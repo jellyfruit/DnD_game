@@ -15,6 +15,8 @@ export type SetupSlot = {
   stats: Stats | null;
 };
 
+export type Cell = { row: number; col: number };
+
 export type Player = {
   id: string;
   name: string;
@@ -30,11 +32,21 @@ export type Player = {
   maxEnergy: number;
   gold: number;
   bag: string[];
-  equipment: { weapon: string | null; armor: string | null; trinket: string | null };
+  equipment: {
+    weapon: string | null;
+    armor: string | null;
+    trinket: string | null;
+  };
   ko: null | { turnsRemaining: number };
+  position: Cell;
 };
 
-export type LogEntry = { seq: number; round: number; playerId: string | null; event: GameEvent };
+export type LogEntry = {
+  seq: number;
+  round: number;
+  playerId: string | null;
+  event: GameEvent;
+};
 
 export type GameState = {
   format: 1;
@@ -46,7 +58,12 @@ export type GameState = {
   diceMode: DiceMode;
   setup: SetupSlot[] | null;
   players: Player[];
-  turn: { current: number; round: number };
+  turn: {
+    current: number;
+    round: number;
+    movesLeft: number;
+    koNotice: boolean;
+  };
   flags: string[];
   log: LogEntry[];
   seq: number;

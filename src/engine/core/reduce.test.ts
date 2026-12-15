@@ -52,12 +52,19 @@ describe('rejections', () => {
   });
   it('setStats without archetype', () => {
     expect(
-      code(createGame(cart, { seed: 1 }), { type: 'setStats', index: 0, stats: [2, 2, 2, 2] }),
+      code(createGame(cart, { seed: 1 }), {
+        type: 'setStats',
+        index: 0,
+        stats: [2, 2, 2, 2],
+      }),
     ).toBe('noArchetype');
   });
   it('setupIncomplete with index', () => {
     const r = reduce(createGame(cart, { seed: 1 }), { type: 'startAdventure' }, cart);
-    expect(r.rejected).toEqual({ code: 'setupIncomplete', params: { index: 0 } });
+    expect(r.rejected).toEqual({
+      code: 'setupIncomplete',
+      params: { index: 0 },
+    });
   });
   it('colour taken by another slot, but not by itself', () => {
     const two = run(s, cart, { type: 'setPlayerCount', count: 2 });
@@ -97,7 +104,11 @@ describe('setup', () => {
     expect(one.setup?.[0]?.name).toBe('A');
   });
   it('archetype choice resets stats to defaults', () => {
-    let s = run(readyGame(cart), cart, { type: 'setStats', index: 0, stats: [2, 2, 2, 2] });
+    let s = run(readyGame(cart), cart, {
+      type: 'setStats',
+      index: 0,
+      stats: [2, 2, 2, 2],
+    });
     expect(s.setup?.[0]?.stats).toEqual([2, 2, 2, 2]);
     s = run(s, cart, { type: 'setSlot', index: 0, archetypeId: 'guard' });
     expect(s.setup?.[0]?.stats).toEqual([3, 1, 2, 2]);
@@ -146,7 +157,8 @@ describe('startAdventure', () => {
     const { s, r } = started();
     expect(r.state.phase).toBe('EXPLORE');
     expect(r.state.setup).toBeNull();
-    expect(r.state.turn).toEqual({ current: 0, round: 1 });
+    expect(r.state.turn).toEqual({ current: 0, round: 1, movesLeft: 3, koNotice: false });
+    expect(r.state.players[0]?.position).toEqual({ row: 3, col: 3 });
     expect(r.events).toEqual([
       { type: 'adventureStarted', playerIds: ['p1'] },
       { type: 'phaseChanged', from: 'PARTY_SETUP', to: 'EXPLORE' },
@@ -200,7 +212,10 @@ describe('log and purity', () => {
   it('caps the log at the newest 300 entries', () => {
     let s = createGame(cart, { seed: 1 });
     for (let i = 0; i < LOG_CAP + 20; i++) {
-      s = run(s, cart, { type: 'setDiceMode', mode: i % 2 ? 'digital' : 'manual' });
+      s = run(s, cart, {
+        type: 'setDiceMode',
+        mode: i % 2 ? 'digital' : 'manual',
+      });
     }
     expect(s.log).toHaveLength(LOG_CAP);
     expect(s.log[LOG_CAP - 1]?.seq).toBe(LOG_CAP + 20);

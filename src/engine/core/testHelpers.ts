@@ -45,7 +45,13 @@ export function readyGame(cart: Cartridge): GameState {
   return run(
     createGame(cart, { seed: 1 }),
     cart,
-    { type: 'setSlot', index: 0, name: 'Ann', color: '#e6194b', raceId: 'traveler' },
+    {
+      type: 'setSlot',
+      index: 0,
+      name: 'Ann',
+      color: '#e6194b',
+      raceId: 'traveler',
+    },
     { type: 'setSlot', index: 0, archetypeId: 'scout' },
   );
 }

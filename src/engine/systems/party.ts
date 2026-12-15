@@ -1,5 +1,6 @@
 import type { Cartridge } from '../cartridge/types';
 import type { Player, SetupSlot } from '../core/state';
+import { campCell } from './map';
 import { BAG_MAX, TRAITS, type TraitId } from './traits';
 
 /** Index of the first slot missing race, archetype, colour or stats; -1 if complete. */
@@ -30,6 +31,7 @@ export function buildPlayers(setup: SetupSlot[], cartridge: Cartridge): Player[]
       bag: [],
       equipment: { weapon: null, armor: null, trinket: null },
       ko: null,
+      position: campCell(cartridge),
     };
     for (const itemId of arch.startingItems ?? []) {
       const kind = cartridge.byId.items[itemId]?.kind;
@@ -37,7 +39,10 @@ export function buildPlayers(setup: SetupSlot[], cartridge: Cartridge): Player[]
         (kind === 'weapon' || kind === 'armor' || kind === 'trinket') &&
         !player.equipment[kind]
       ) {
-        player = { ...player, equipment: { ...player.equipment, [kind]: itemId } };
+        player = {
+          ...player,
+          equipment: { ...player.equipment, [kind]: itemId },
+        };
       } else if (player.bag.length < BAG_MAX) {
         player = { ...player, bag: [...player.bag, itemId] };
       }

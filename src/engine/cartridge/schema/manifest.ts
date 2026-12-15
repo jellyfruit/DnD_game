@@ -9,7 +9,11 @@ export const Manifest = v.strictObject({
   version: v.pipe(v.string(), v.regex(/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$/)),
   engine: v.pipe(Int, v.minValue(0)),
   title: TextKey,
-  theme: v.strictObject({ primary: HexColor, accent: HexColor, background: HexColor }),
+  theme: v.strictObject({
+    primary: HexColor,
+    accent: HexColor,
+    background: HexColor,
+  }),
   files: v.strictObject({
     labels: Path,
     races: Path,
@@ -25,7 +29,9 @@ export const Manifest = v.strictObject({
     v.record(v.string(), Path),
     v.check((t) => typeof t.en === 'string', 'The "en" text file is required.'),
   ),
-  party: v.optional(v.strictObject({ startingGold: v.optional(Int, 3) }), { startingGold: 3 }),
+  party: v.optional(v.strictObject({ startingGold: v.optional(Int, 3) }), {
+    startingGold: 3,
+  }),
   map: v.optional(
     v.strictObject({
       width: v.optional(v.pipe(Int, v.minValue(5), v.maxValue(15)), 7),

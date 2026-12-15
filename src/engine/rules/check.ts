@@ -51,7 +51,11 @@ function rollForMode(
   const second = rollD10(first[1]);
   if (!Array.isArray(second)) return second;
   const pick = mode === 'advantage' ? Math.max : Math.min;
-  return { rolls: [first[0], second[0]], kept: pick(first[0], second[0]), dice: second[1] };
+  return {
+    rolls: [first[0], second[0]],
+    kept: pick(first[0], second[0]),
+    dice: second[1],
+  };
 }
 
 function build(

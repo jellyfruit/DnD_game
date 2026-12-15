@@ -18,7 +18,11 @@ export const TRAITS: Record<TraitId, TraitHooks> = {
   extra_energy: {
     onCreate: (p, params) => {
       const amount = num(params.amount, 1);
-      return { ...p, maxEnergy: p.maxEnergy + amount, energy: p.energy + amount };
+      return {
+        ...p,
+        maxEnergy: p.maxEnergy + amount,
+        energy: p.energy + amount,
+      };
     },
   },
   puzzle_instinct: {},

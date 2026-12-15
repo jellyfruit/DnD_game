@@ -51,7 +51,10 @@ function applyOne(e: EffectData, t: EffectTarget): { target: EffectTarget; event
     case 'modifyGold': {
       const to = Math.max(0, t.gold + e.amount);
       if (to === t.gold) return { target: t, events: [] };
-      return { target: { ...t, gold: to }, events: [{ type: 'goldChanged', from: t.gold, to }] };
+      return {
+        target: { ...t, gold: to },
+        events: [{ type: 'goldChanged', from: t.gold, to }],
+      };
     }
     case 'grantStars':
       return {
@@ -81,7 +84,10 @@ function applyOne(e: EffectData, t: EffectTarget): { target: EffectTarget; event
         events: [{ type: 'flagSet', flag: e.flag }],
       };
     case 'clearTile':
-      return { target: { ...t, tileCleared: true }, events: [{ type: 'tileCleared' }] };
+      return {
+        target: { ...t, tileCleared: true },
+        events: [{ type: 'tileCleared' }],
+      };
     case 'winGame':
       return { target: { ...t, won: true }, events: [{ type: 'gameWon' }] };
   }
@@ -91,7 +97,11 @@ export function applyEffects(
   effects: EffectData[],
   target: EffectTarget,
 ): { target: EffectTarget; events: EffectEvent[] } {
-  let current: EffectTarget = { ...target, bag: [...target.bag], flags: [...target.flags] };
+  let current: EffectTarget = {
+    ...target,
+    bag: [...target.bag],
+    flags: [...target.flags],
+  };
   const events: EffectEvent[] = [];
   for (const e of effects) {
     const r = applyOne(e, current);

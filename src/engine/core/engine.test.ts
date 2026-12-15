@@ -13,7 +13,10 @@ beforeAll(async () => {
 describe('createEngine', () => {
   it('dispatches, autosaves and notifies on accepted actions', () => {
     const store = memoryStore();
-    const eng = createEngine(cart, createGame(cart, { seed: 1 }), { store, now: () => 123 });
+    const eng = createEngine(cart, createGame(cart, { seed: 1 }), {
+      store,
+      now: () => 123,
+    });
     const seen: number[] = [];
     eng.subscribe((s, ev) => seen.push(s.seq + ev.length * 100));
     const r = eng.dispatch({ type: 'setDiceMode', mode: 'manual' });
