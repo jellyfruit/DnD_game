@@ -1,0 +1,84 @@
+# Engine Design (v3.4)
+
+Engine design decisions agreed with David on 2026-12-14/15. This file adds detail to `docs/SPEC.md`; where they differ, **this file wins**. Every item here is approved. Anything not covered here is a design question: stop and ask, do not decide in code.
+
+## 1. Core Architecture
+
+* **Pure and deterministic.** `dispatch(state, action) -> { state, events }`. No side effects, no `Date.now()`, no `Math.random()` inside the engine. The RNG seed lives in `state`; the same state plus the same actions always gives the same result.
+* **State is plain JSON.** No functions, classes or `Map`/`Set`. It is saved and exported as is.
+* **`getAvailableActions(state)`** returns every action the current player may take, each with `enabled` and, when disabled, a `reason` key. The UI renders buttons from this list and holds no game rules.
+* **Events drive presentation.** The engine resolves instantly and returns an ordered event list (`DiceRolled`, `DamageDealt`, `TileRevealed`, ...). The UI plays them in order (animation, sound). The adventure log is built from events; there is no separate log writer.
+* **Primitive registry.** Race traits, archetype skills, puzzle types, effects, conditions, monster intents and monster targeting rules are each a small module registered by ID. Cartridges reference IDs plus parameters. Adding a primitive = adding one file, never editing core.
+* **Check modifier pipeline.** Stat, gear, co-op, traits and conditions each contribute bonuses and advantage/disadvantage; the pipeline totals them and returns a breakdown (e.g. `roll 5 + stat 2 + gear 1 = 8`) for the UI.
+* **Dice source.** Every roll can come from the seeded RNG (`digital`) or from a number the players type in after rolling real dice (`manual`). Manual mode is a party setting.
+* **No undo.** Every action is final; there is no undo of movement or anything else.
+* **Folders:** `src/engine/core` (state, actions, FSM, events), `rules` (rng, checks, effects, conditions), `systems` (party, map, combat, puzzle, camp, loot, turn), `cartridge` (Valibot schemas, loader, validator), `persistence` (autosave, slots, roster, export).
+
+## 2. Turn Structure
+
+A player's turn runs in this order:
+
+1. **Start of turn.** If knocked out: decrement `koTurnsRemaining`; at 0 return to camp with 6 HP. Show a tap-to-continue card ("X is knocked out, 1 turn left") rather than skipping silently. Conditions tick here.
+2. **Move.** Up to 3 steps across revealed, connected tiles. Tapping a reachable revealed tile auto-paths there. Tapping an adjacent fog tile enters TILE_PREVIEW; after placement the player moves onto it and `movesLeft` becomes 0. Tiles with an active monster cannot be passed through.
+3. **Encounter.** Entering a tile with a monster or event stops movement and starts ENCOUNTER. After a minion fight or event resolves, the summary is shown and the turn passes automatically.
+4. **Free actions**, before or after moving, unlimited except by Energy and items: potion, trade, cheer, rescue, heal/inspire skills (1 Energy each), and CAMP when on a camp tile.
+5. **End Turn** button passes to the next player.
+
+* **Breach Wall** is offered only when the player has no valid move and no adjacent fog. The player picks a direction; success opens that side and enters TILE_PREVIEW for that cell; failure ends the turn.
+* **Event tiles** are one-shot (cleared after resolution) unless the cartridge marks them `repeatable`.
+* **Elite/boss tile.** A player who starts the turn on a tile with an active elite/boss may only fight one round, retreat, or use rendezvous actions.
+
+## 3. Cartridge Format
+
+A cartridge is a folder `public/modules/<id>/`:
+
+* `manifest.json`: id, version, supported engine major version, title key, theme colours, map size, deck settings, victory conditions, starting gold, and the list of data files. A major-version mismatch is refused with a plain-language reason.
+* `labels`: display names and icons for the 4 stats, HP, Energy, gold and stars.
+* `races.json`, `archetypes.json`: names, icons, default stats, base HP/Energy, trait or skill ID plus parameters.
+* `items.json`: weapons, armour, trinkets, consumables (slot, bonuses, damage, damage type, price, `shop` flag).
+* `monsters.json`: tier, HP, evasion, hitValue, damage, damage type, telegraph cycle, `targeting`, `unpacifiable`, loot, stars, immunities.
+* `tiles.json`: shape templates (exits N/E/S/W, kind, deck count) and fixed story tiles.
+* `encounters.json` / `events.json` / `puzzles.json`: encounter deck entries, checks (stat, DC, success/fail effects, conditions) and puzzle parameters.
+* `text/en.json`: every displayed string. Data files contain keys only. `zh-TW.json` comes later.
+* `assets/`: optional images; emoji fallback when missing.
+
+Rules:
+* The engine has **4 fixed stat slots** with fixed roles (slot 1 is used for breach, etc.). Cartridges rename them; they cannot add or remove stats.
+* Tiles and events may have 1-3 narration variants; one is picked at random.
+* Cartridges are hand-written JSON. The validator reports errors in plain language: file, JSON path, and what is missing or wrong.
+
+## 4. Combat
+
+Round order: show telegraph (intent **and target**) -> player chooses (basic attack, skill, item, pacify once per fight, retreat, race ability) -> to-hit roll -> monster acts on its telegraph -> telegraph advances.
+
+* **Players always act first** in a round.
+* **To hit:** `1d10 + weapon stat + gear + co-op` vs monster evasion. Melee uses stat slot 1, ranged/finesse slot 2, magic slot 3.
+* **Damage:** basic attack 2; +1 flanking when an ally is on the tile; **natural 10 = +1 damage** (not doubled).
+* **Ranger:** crits on **9 or 10**, and a Ranger crit **doubles** damage. Its skill forces advantage.
+* **Attack skills roll to hit** (Knight 3 fixed damage, Barbarian 4/5). Heal, inspire and breath-type abilities need no roll. Bomb: 3 damage, never misses.
+* **Monster attacks:** the target rolls a dodge check (stat slot 2 + armour bonus) vs the monster's `hitValue`; success avoids all damage. Armour only adds to this check; there is no damage reduction.
+* **Intents:** `attack`, `charge` (heavy hit next round, Knight can interrupt), `guard` (+2 evasion this round), `heal` (self), `special` (cartridge effect).
+* **Targeting** (per monster): `rotate` (default), `focus` (same target until knocked out), `weakest` (lowest current HP), `revenge` (last player who damaged it), `random`. Only conscious players on the monster's tile are valid targets.
+* **Mercy rule:** a monster never targets the same player more than 2 times in a row.
+* **Minions:** the fight resolves inside one player's turn. Conscious allies on the tile join and act in turn order; the monster acts once per round.
+* **Elites/bosses:** one round per player turn. After each player's round the monster picks a target among all conscious players on its tile.
+* **Wipe or retreat:** the monster keeps its damage; no regeneration.
+
+## 5. Map and Deck
+
+* Two decks: a **shape deck** (straight, corner, T, cross, room) and an **encounter deck** (minion, elite, event, puzzle, treasure, empty). A reveal draws one of each and combines them. Story tiles are fixed combinations.
+* **Distance scaling:** the farther from camp, the higher the odds of elites and hard events.
+* **Story chain:** the cartridge lists story tiles in order. The first enters the deck after the configured number of reveals (default 12); each next one enters after the previous is found. The last is usually the boss.
+* **Placement:** a new tile only needs to connect to the source tile. Mismatched sides with other neighbours count as walls. If no rotation connects, redraw once.
+* **Empty deck:** further reveals produce plain empty corridors.
+* **Scope:** one cartridge = one map. A `chapters` field is reserved in the manifest for later multi-map campaigns.
+
+## 6. Saves
+
+* A save holds: save-format version, engine version, cartridge id and version, the full state snapshot (including the RNG seed), and a summary for lists (party names, turn number, tiles revealed, timestamp).
+* **Snapshots, not action logs.**
+* **Autosave** after every dispatch, rotating between 2 copies; if the newest is corrupt, the previous one loads.
+* **Per cartridge:** 1 autosave + 3 manual slots + its own Hero Roster.
+* **Export:** compressed copy-code and a downloadable file; both import.
+* **Migration:** save-format upgrades run through migration functions. If a save references cartridge content that no longer exists, loading is refused with a reason and the save is left untouched.
+* Overwriting a slot or deleting a save requires a second confirming tap.
