@@ -218,4 +218,10 @@ describe('validateCartridge', () => {
     });
     expectOne(e, 'monsters.json', 'monsters[1].onDefeat[0].item', '"nothing-here"');
   });
+  it('reserves the shape id "camp"', () => {
+    const e = errorsFor((c) => {
+      c.files.tiles.shapes[0].id = 'camp';
+    });
+    expectOne(e, 'tiles.json', 'shapes[0].id', '"camp"');
+  });
 });

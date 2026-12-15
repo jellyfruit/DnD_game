@@ -135,6 +135,10 @@ function checkTiles(c: Cartridge, f: string): CartridgeError[] {
     'shapes',
     c.tiles.shapes.map((x) => x.id),
   );
+  c.tiles.shapes.forEach((s, i) => {
+    if (s.id === 'camp')
+      r.fail(`shapes[${i}].id`, `"camp" is reserved for camp tiles. Choose another shape id.`);
+  });
   r.duplicates(
     'story',
     c.tiles.story.map((x) => x.id),
