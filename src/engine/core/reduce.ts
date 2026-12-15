@@ -53,7 +53,7 @@ export function reduce(state: GameState, action: Action, cartridge: Cartridge): 
   if ('rejected' in out) return rejectWith(state, out.rejected);
 
   const seq = state.seq + 1;
-  const playerId = null;
+  const playerId = out.state.players[out.state.turn.current]?.id ?? null;
   const round = out.state.turn.round;
   const added = out.events.map((event) => ({ seq, round, playerId, event }));
   const log = [...state.log, ...added].slice(-LOG_CAP);
