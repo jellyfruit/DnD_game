@@ -121,6 +121,7 @@ function checkMonsters(c: Cartridge, f: string): CartridgeError[] {
       r.text(`${p}.telegraph[${j}].text`, t.text);
       r.effects(`${p}.telegraph[${j}].effects`, t.effects);
     });
+    r.effects(`${p}.onDefeat`, m.onDefeat);
     r.texts(`${p}.narration.intro`, m.narration.intro);
     r.text(`${p}.narration.defeat`, m.narration.defeat);
     if (m.narration.pacified !== undefined) r.text(`${p}.narration.pacified`, m.narration.pacified);
@@ -172,6 +173,14 @@ function checkEncounters(c: Cartridge, f: string): CartridgeError[] {
       r.fail(`${p}.ref`, `a "${e.kind}" encounter needs a "ref" naming a ${noun}. Add one.`);
     } else {
       r.ref(`${p}.ref`, e.ref, noun, c.byId[table]);
+      if (noun === 'monster') {
+        const tier = c.byId.monsters[e.ref]?.tier;
+        if (tier !== undefined && tier !== e.kind)
+          r.fail(
+            `${p}.kind`,
+            `"${e.kind}" encounter points to "${e.ref}", whose tier is "${tier}". Make them match.`,
+          );
+      }
     }
   });
   return r.errors;

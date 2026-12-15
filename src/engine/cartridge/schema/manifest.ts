@@ -4,13 +4,13 @@ import { Condition } from './condition';
 
 const Path = v.pipe(v.string(), v.minLength(1));
 
-export const Manifest = v.object({
+export const Manifest = v.strictObject({
   id: v.pipe(v.string(), v.regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)),
   version: v.pipe(v.string(), v.regex(/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$/)),
   engine: v.pipe(Int, v.minValue(0)),
   title: TextKey,
-  theme: v.object({ primary: HexColor, accent: HexColor, background: HexColor }),
-  files: v.object({
+  theme: v.strictObject({ primary: HexColor, accent: HexColor, background: HexColor }),
+  files: v.strictObject({
     labels: Path,
     races: Path,
     archetypes: Path,
@@ -25,9 +25,9 @@ export const Manifest = v.object({
     v.record(v.string(), Path),
     v.check((t) => typeof t.en === 'string', 'The "en" text file is required.'),
   ),
-  party: v.optional(v.object({ startingGold: v.optional(Int, 3) }), { startingGold: 3 }),
+  party: v.optional(v.strictObject({ startingGold: v.optional(Int, 3) }), { startingGold: 3 }),
   map: v.optional(
-    v.object({
+    v.strictObject({
       width: v.optional(v.pipe(Int, v.minValue(5), v.maxValue(15)), 7),
       height: v.optional(v.pipe(Int, v.minValue(5), v.maxValue(15)), 7),
       storyAfterReveals: v.optional(v.pipe(Int, v.minValue(0)), 12),

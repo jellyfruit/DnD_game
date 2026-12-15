@@ -1,7 +1,12 @@
 [
   {
     "id": "gate",
-    "effects": [{ "type": "winGame" }],
+    "effects": [
+      {
+        "type": "setFlag",
+        "flag": "gate-open"
+      }
+    ],
     "narration": ["narration.gate"]
   }
 ]

@@ -1,7 +1,7 @@
 import * as v from 'valibot';
 import { Id, NamedIcon } from './common';
 
-export const Labels = v.object({
+export const Labels = v.strictObject({
   stats: v.tuple([NamedIcon, NamedIcon, NamedIcon, NamedIcon]),
   health: NamedIcon,
   energy: NamedIcon,

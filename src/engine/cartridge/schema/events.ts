@@ -4,11 +4,11 @@ import { Condition } from './condition';
 import { Effect } from './effect';
 
 export const GameEvent = v.pipe(
-  v.object({
+  v.strictObject({
     id: Id,
     condition: v.optional(Condition),
     check: v.optional(
-      v.object({
+      v.strictObject({
         stat: StatIndex,
         dc: v.pipe(Int, v.minValue(1), v.maxValue(15)),
         onSuccess: v.array(Effect),

@@ -15,6 +15,10 @@ export function formatPath(issue: AnyIssue, arrayName?: string): string {
 
 function describe(issue: AnyIssue): string {
   if (issue.kind === 'validation' && issue.type === 'check') return issue.message;
+  if (issue.expected === 'never') {
+    const key = issue.path?.at(-1)?.key;
+    return `"${String(key)}" is not a known field. Check the spelling or remove it.`;
+  }
   if (issue.received === 'undefined') {
     return `is missing. Add a value (expected ${issue.expected}).`;
   }

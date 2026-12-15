@@ -193,4 +193,29 @@ describe('validateCartridge', () => {
     expect(e[0]?.file).toBe('events.json');
     expect(e[0]?.path).toBe('events[0]');
   });
+  it('rejects an unknown (misspelled) key', () => {
+    const e = errorsFor((c) => {
+      c.files.monsters[0].evasoin = 6;
+    });
+    expect(e[0]?.file).toBe('monsters.json');
+    expect(e[0]?.path).toContain('monsters[0]');
+    expect(e[0]?.message).toContain('"evasoin" is not a known field');
+  });
+
+  it('requires an encounter kind to match the monster tier', () => {
+    const e = errorsFor((c) => {
+      const enc = c.files.encounters.find((x: { ref?: string }) => x.ref === 'blob');
+      enc.kind = 'elite';
+    });
+    expect(e).toHaveLength(1);
+    expect(e[0]?.path).toMatch(/^encounters\[\d+\]\.kind$/);
+    expect(e[0]?.message).toContain('"minion"');
+  });
+
+  it('checks references inside monster onDefeat effects', () => {
+    const e = errorsFor((c) => {
+      c.files.monsters[1].onDefeat = [{ type: 'grantItem', item: 'nothing-here' }];
+    });
+    expectOne(e, 'monsters.json', 'monsters[1].onDefeat[0].item', '"nothing-here"');
+  });
 });

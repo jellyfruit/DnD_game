@@ -11,5 +11,5 @@ export const Stats = v.tuple([Int, Int, Int, Int]);
 export const Params = v.record(v.string(), v.union([v.number(), v.string(), v.boolean()]));
 export const Exits = v.tuple([v.boolean(), v.boolean(), v.boolean(), v.boolean()]);
 export const Narration = v.pipe(v.array(TextKey), v.minLength(1), v.maxLength(3));
-export const NamedIcon = v.object({ name: TextKey, icon: Icon });
+export const NamedIcon = v.strictObject({ name: TextKey, icon: Icon });
 export const HexColor = v.pipe(v.string(), v.regex(/^#[0-9a-fA-F]{6}$/));

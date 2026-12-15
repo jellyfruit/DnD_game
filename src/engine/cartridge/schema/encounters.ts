@@ -1,7 +1,7 @@
 import * as v from 'valibot';
 import { Id, Int, Narration } from './common';
 
-export const Encounter = v.object({
+export const Encounter = v.strictObject({
   id: Id,
   kind: v.picklist(['minion', 'elite', 'boss', 'event', 'puzzle', 'treasure', 'empty']),
   ref: v.optional(Id),

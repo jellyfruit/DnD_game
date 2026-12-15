@@ -9,13 +9,22 @@
     "hitValue": 6,
     "damage": 1,
     "telegraph": [
-      { "type": "attack", "text": "intent.blob.attack" },
-      { "type": "guard", "text": "intent.blob.guard" }
+      {
+        "type": "attack",
+        "text": "intent.blob.attack"
+      },
+      {
+        "type": "guard",
+        "text": "intent.blob.guard"
+      }
     ],
     "targeting": "rotate",
     "loot": ["tonic"],
     "gold": 1,
-    "narration": { "intro": ["narration.blob.intro"], "defeat": "narration.blob.defeat" }
+    "narration": {
+      "intro": ["narration.blob.intro"],
+      "defeat": "narration.blob.defeat"
+    }
   },
   {
     "id": "big-blob",
@@ -28,8 +37,15 @@
     "damage": 2,
     "damageType": "blunt",
     "telegraph": [
-      { "type": "attack", "text": "intent.big-blob.attack" },
-      { "type": "charge", "amount": 3, "text": "intent.big-blob.charge" }
+      {
+        "type": "attack",
+        "text": "intent.big-blob.attack"
+      },
+      {
+        "type": "charge",
+        "amount": 3,
+        "text": "intent.big-blob.charge"
+      }
     ],
     "targeting": "focus",
     "unpacifiable": true,
@@ -37,6 +53,11 @@
     "narration": {
       "intro": ["narration.big-blob.intro", "narration.big-blob.intro-alt"],
       "defeat": "narration.big-blob.defeat"
-    }
+    },
+    "onDefeat": [
+      {
+        "type": "winGame"
+      }
+    ]
   }
 ]

@@ -4,7 +4,7 @@ import { Effect } from './effect';
 
 const Bonus = v.pipe(Int, v.minValue(0), v.maxValue(2));
 
-export const Item = v.object({
+export const Item = v.strictObject({
   id: Id,
   name: TextKey,
   icon: Icon,
@@ -15,7 +15,7 @@ export const Item = v.object({
   statBonus: v.optional(v.tuple([Bonus, Bonus, Bonus, Bonus])),
   dodgeBonus: v.optional(v.pipe(Int, v.minValue(0), v.maxValue(3))),
   weapon: v.optional(
-    v.object({
+    v.strictObject({
       stat: v.picklist([0, 1, 2]),
       damage: v.pipe(Int, v.minValue(1)),
       damageType: v.optional(Id),

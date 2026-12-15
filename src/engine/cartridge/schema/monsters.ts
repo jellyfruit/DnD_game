@@ -2,14 +2,14 @@ import * as v from 'valibot';
 import { Icon, Id, ImagePath, Int, Narration, TextKey } from './common';
 import { Effect } from './effect';
 
-export const Intent = v.object({
+export const Intent = v.strictObject({
   type: v.string(),
   amount: v.optional(Int),
   effects: v.optional(v.array(Effect)),
   text: TextKey,
 });
 
-export const Monster = v.object({
+export const Monster = v.strictObject({
   id: Id,
   name: TextKey,
   icon: Icon,
@@ -27,7 +27,8 @@ export const Monster = v.object({
   stars: v.optional(Int),
   gold: v.optional(Int),
   loot: v.optional(v.array(Id)),
-  narration: v.object({
+  onDefeat: v.optional(v.array(Effect)),
+  narration: v.strictObject({
     intro: Narration,
     defeat: TextKey,
     pacified: v.optional(TextKey),

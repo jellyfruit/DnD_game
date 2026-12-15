@@ -2,7 +2,7 @@ import * as v from 'valibot';
 import { Id, Narration, Params, StatIndex } from './common';
 import { Effect } from './effect';
 
-export const Puzzle = v.object({
+export const Puzzle = v.strictObject({
   id: Id,
   type: v.string(),
   stat: StatIndex,
