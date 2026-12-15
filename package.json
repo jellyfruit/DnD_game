@@ -1,0 +1,37 @@
+{
+  "name": "dnd-game",
+  "version": "0.1.0",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "lint": "biome check .",
+    "typecheck": "tsc --noEmit",
+    "guard": "node scripts/guard.mjs",
+    "check": "npm run typecheck && npm run lint && npm run guard && npm run test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jellyfruit/dnd_game.git"
+  },
+  "bugs": {
+    "url": "https://github.com/jellyfruit/dnd_game/issues"
+  },
+  "homepage": "https://github.com/jellyfruit/dnd_game#readme",
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@preact/preset-vite": "^2.10.6",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
+  },
+  "private": "true",
+  "type": "module",
+  "dependencies": {
+    "preact": "^11.3.0"
+  }
+}

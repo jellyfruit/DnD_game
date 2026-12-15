@@ -1,0 +1,13 @@
+wizard
+mage
+mana
+torch
+dragon
+dwarf
+elf
+goblin
+sword
+spell
+hp
+campfire
+knight
