@@ -2,6 +2,8 @@ import type { Cartridge } from '../cartridge/types';
 import { createRng } from '../rules/rng';
 import { ENGINE_VERSION } from '../version';
 import type { Action } from './actions';
+import { applyCombatAction } from './combatActions';
+import { fightBlocksDice } from './combatContext';
 import type { GameEvent } from './events';
 import { isLegal } from './fsm';
 import { applyMapAction } from './mapActions';
@@ -30,10 +32,11 @@ export function createGame(
     diceMode: opts.diceMode ?? 'digital',
     setup: [emptySlot()],
     players: [],
-    turn: { current: 0, round: 1, movesLeft: 0, koNotice: false, lastCell: null },
+    turn: { current: 0, round: 1, movesLeft: 0, koNotice: false },
     map: { tiles: {}, deck: [], reveals: 0, nextStory: 0 },
     preview: null,
     encounter: null,
+    campStash: [],
     flags: [],
     log: [],
     seq: 0,
@@ -50,6 +53,9 @@ const rejectWith = (state: GameState, rejected: Rejection): ReduceResult => ({
 export function reduce(state: GameState, action: Action, cartridge: Cartridge): ReduceResult {
   if (!isLegal(state.phase, action.type)) return rejectWith(state, { code: 'notAllowedNow' });
   let out: ReturnType<typeof applySetupAction>;
+  if (action.type === 'setDiceMode' && fightBlocksDice(state)) {
+    return rejectWith(state, { code: 'notAllowedNow' });
+  }
   if (action.type === 'setDiceMode') {
     out = {
       state: { ...state, diceMode: action.mode },
@@ -57,6 +63,7 @@ export function reduce(state: GameState, action: Action, cartridge: Cartridge): 
     };
   } else {
     out =
+      applyCombatAction(state, action, cartridge) ??
       applyTurnAction(state, action, cartridge) ??
       applyMapAction(state, action, cartridge) ??
       applySetupAction(state, action, cartridge);

@@ -32,6 +32,8 @@ export function buildPlayers(setup: SetupSlot[], cartridge: Cartridge): Player[]
       equipment: { weapon: null, armor: null, trinket: null },
       ko: null,
       position: campCell(cartridge),
+      momentum: 0,
+      lastCell: null,
     };
     for (const itemId of arch.startingItems ?? []) {
       const kind = cartridge.byId.items[itemId]?.kind;

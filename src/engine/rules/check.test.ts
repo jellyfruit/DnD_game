@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type CheckInput, type CheckResult, rerollCheck, resolveCheck } from './check';
+import { type CheckInput, type CheckResult, neededRoll, rerollCheck, resolveCheck } from './check';
 import type { DiceSource } from './dice';
 
 const manual = (...values: number[]): DiceSource => ({
@@ -160,5 +160,16 @@ describe('rerollCheck', () => {
     expect(rerollCheck(failed(manual(1)), input, manual())).toEqual({
       error: 'needManualRoll',
     });
+  });
+});
+
+describe('neededRoll', () => {
+  it('is dc minus stat and all modifier bonuses', () => {
+    expect(neededRoll({ dc: 8, stat: 2, modifiers: [{ source: 'gear', bonus: 1 }] })).toBe(5);
+    expect(neededRoll({ dc: 8, stat: 2, modifiers: [{ source: 'x', advantage: true }] })).toBe(6);
+  });
+  it('can be at or below 1 (always) or at 10 and above (only 10)', () => {
+    expect(neededRoll({ dc: 5, stat: 4, modifiers: [{ source: 'm', bonus: 2 }] })).toBe(-1);
+    expect(neededRoll({ dc: 11, stat: 1, modifiers: [] })).toBe(10);
   });
 });

@@ -31,6 +31,7 @@ export const Monster = v.strictObject({
   narration: v.strictObject({
     intro: Narration,
     defeat: TextKey,
+    miss: Narration,
     pacified: v.optional(TextKey),
   }),
 });

@@ -46,7 +46,6 @@ describe('start of game', () => {
       round: 1,
       movesLeft: 3,
       koNotice: false,
-      lastCell: null,
     });
   });
 });

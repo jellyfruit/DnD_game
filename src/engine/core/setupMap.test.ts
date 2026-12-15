@@ -27,7 +27,6 @@ describe('start of adventure map', () => {
     expect(s.map).toMatchObject({ reveals: 0, nextStory: 0 });
     expect(s.preview).toBeNull();
     expect(s.encounter).toBeNull();
-    expect(s.turn.lastCell).toBeNull();
   });
   it('is deterministic for a seed and differs between seeds', () => {
     expect(started(cart, 7).map.deck).toEqual(started(cart, 7).map.deck);

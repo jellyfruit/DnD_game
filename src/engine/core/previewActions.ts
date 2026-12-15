@@ -106,6 +106,7 @@ function placeTile(state: GameState, cartridge: Cartridge, p: PreviewState): Tur
     placed,
     p.from,
     0,
+    cartridge,
   );
   const player = state.players[state.turn.current];
   return {

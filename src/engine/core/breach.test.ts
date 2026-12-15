@@ -111,3 +111,19 @@ describe('breach', () => {
     expect(code(k, breach(1, [10]), cart)).toBe('acknowledgeFirst');
   });
 });
+
+describe('breach momentum', () => {
+  it('a failed breach adds momentum, which then boosts the next breach', () => {
+    const failed = reduce(manual(walled(cart)), breach(1, [5]), cart);
+    expect(failed.state.players[0]?.momentum).toBe(1);
+    const again = reduce(manual(failed.state), breach(1, [5]), cart);
+    expect(again.events[0]).toMatchObject({
+      type: 'checkRolled',
+      result: {
+        success: true,
+        breakdown: expect.arrayContaining([{ source: 'momentum', value: 1 }]),
+      },
+    });
+    expect(again.state.players[0]?.momentum).toBe(0);
+  });
+});

@@ -91,11 +91,12 @@ export function applySetupAction(
         setup: null,
         players,
         phase: 'EXPLORE',
-        turn: { current: 0, round: 1, movesLeft: 0, koNotice: false, lastCell: null },
+        turn: { current: 0, round: 1, movesLeft: 0, koNotice: false },
         map,
         rng,
         preview: null,
         encounter: null,
+        campStash: [],
       };
       const first = startTurn(begun, 0, cartridge);
       return {

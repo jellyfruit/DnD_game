@@ -19,13 +19,15 @@ describe('move', () => {
     const r = reduce(row(), { type: 'move', to: cell(3, 5) }, cart);
     expect(r.rejected).toBeUndefined();
     expect(r.state.players[0]?.position).toEqual(cell(3, 5));
-    expect(r.state.turn).toMatchObject({ movesLeft: 1, lastCell: cell(3, 4) });
+    expect(r.state.turn.movesLeft).toBe(1);
+    expect(r.state.players[0]?.lastCell).toEqual(cell(3, 4));
     expect(r.state.phase).toBe('EXPLORE');
     expect(r.events).toEqual([{ type: 'moved', playerId: 'p1', path: [cell(3, 4), cell(3, 5)] }]);
   });
   it('a single step records the start cell as lastCell', () => {
     const s = run(row(), cart, { type: 'move', to: cell(3, 4) });
-    expect(s.turn).toMatchObject({ movesLeft: 2, lastCell: cell(3, 3) });
+    expect(s.turn.movesLeft).toBe(2);
+    expect(s.players[0]?.lastCell).toEqual(cell(3, 3));
   });
   it('finds the shortest of several routes', () => {
     const s = withTiles(
@@ -60,12 +62,18 @@ describe('move', () => {
     expect(code(s, { type: 'move', to: cell(3, 5) }, cart)).toBe('noPath');
     const r = reduce(s, { type: 'move', to: cell(3, 4) }, cart);
     expect(r.state.phase).toBe('ENCOUNTER');
-    expect(r.state.encounter).toEqual({ cell: cell(3, 4), encounterId: 'enc-blob' });
-    expect(r.state.turn).toMatchObject({ movesLeft: 0, lastCell: cell(3, 3) });
+    expect(r.state.encounter).toMatchObject({ cell: cell(3, 4), encounterId: 'enc-blob' });
+    expect(r.state.turn.movesLeft).toBe(0);
+    expect(r.state.players[0]?.lastCell).toEqual(cell(3, 3));
     expect(r.events).toEqual([
       { type: 'moved', playerId: 'p1', path: [cell(3, 4)] },
       { type: 'encounterStarted', cell: cell(3, 4), encounterId: 'enc-blob' },
       { type: 'phaseChanged', from: 'EXPLORE', to: 'ENCOUNTER' },
+      {
+        type: 'roundStarted',
+        intent: { type: 'attack', text: 'intent.blob.attack' },
+        targetId: 'p1',
+      },
     ]);
   });
   it('resolved monster tiles can be passed through; non-monster ones too', () => {
@@ -87,9 +95,9 @@ describe('move', () => {
     const s = { ...row(), turn: { ...row().turn, koNotice: true } };
     expect(code(s, { type: 'move', to: cell(3, 4) }, cart)).toBe('acknowledgeFirst');
   });
-  it('lastCell resets when the next turn starts', () => {
+  it('lastCell stays on the player across turns', () => {
     const s = run(row(), cart, { type: 'move', to: cell(3, 4) }, { type: 'endTurn' });
-    expect(s.turn.lastCell).toBeNull();
+    expect(s.players[0]?.lastCell).toEqual(cell(3, 3));
   });
 });
 

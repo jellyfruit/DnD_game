@@ -124,6 +124,7 @@ function checkMonsters(c: Cartridge, f: string): CartridgeError[] {
     r.effects(`${p}.onDefeat`, m.onDefeat);
     r.texts(`${p}.narration.intro`, m.narration.intro);
     r.text(`${p}.narration.defeat`, m.narration.defeat);
+    r.texts(`${p}.narration.miss`, m.narration.miss);
     if (m.narration.pacified !== undefined) r.text(`${p}.narration.pacified`, m.narration.pacified);
   });
   return r.errors;

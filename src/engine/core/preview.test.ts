@@ -93,7 +93,8 @@ describe('rotate and place', () => {
     expect(out.preview).toBeNull();
     expect(out.phase).toBe('EXPLORE');
     expect(out.players[0]?.position).toEqual(cell(3, 4));
-    expect(out.turn).toMatchObject({ movesLeft: 0, lastCell: cell(3, 3) });
+    expect(out.turn.movesLeft).toBe(0);
+    expect(out.players[0]?.lastCell).toEqual(cell(3, 3));
     expect(placed.events).toEqual([
       { type: 'tilePlaced', cell: cell(3, 4) },
       { type: 'moved', playerId: 'p1', path: [cell(3, 4)] },
@@ -105,7 +106,13 @@ describe('rotate and place', () => {
     expect(s.preview?.tile).toMatchObject({ kind: 'story', storyIndex: 0, resolved: false });
     const r = reduce(s, { type: 'placeTile' }, base);
     expect(r.state.phase).toBe('ENCOUNTER');
-    expect(r.state.encounter).toEqual({ cell: cell(3, 4), encounterId: 'enc-gate' });
+    expect(r.state.encounter).toEqual({
+      cell: cell(3, 4),
+      encounterId: 'enc-gate',
+      queue: [],
+      pending: null,
+      summary: null,
+    });
     expect(r.events.map((e) => e.type)).toEqual([
       'tilePlaced',
       'moved',

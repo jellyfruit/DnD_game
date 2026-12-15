@@ -39,6 +39,7 @@ export function tile(row: number, col: number, exits: Exits, over: Partial<Place
     storyIndex: null,
     resolved: true,
     narration: null,
+    monster: null,
     ...over,
   } as PlacedTile;
 }

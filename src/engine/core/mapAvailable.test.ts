@@ -104,10 +104,10 @@ describe('available map actions', () => {
       reason: 'redrawUsed',
     });
   });
-  it('ENCOUNTER lists only setDiceMode', () => {
+  it('a non-monster ENCOUNTER lists only setDiceMode', () => {
     const s = withTiles(
       started(cart),
-      tile(3, 4, [F, T, F, T], { encounterId: 'enc-blob', resolved: false }),
+      tile(3, 4, [F, T, F, T], { encounterId: 'enc-puzzle', resolved: false }),
     );
     const e = run(s, cart, { type: 'move', to: cell(3, 4) });
     expect(e.phase).toBe('ENCOUNTER');
