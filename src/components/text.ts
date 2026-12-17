@@ -15,3 +15,6 @@ export const reasonText = (code: string | undefined): string => lookup('reason',
 
 /** Why the engine refused an action. */
 export const rejectText = (code: string): string => lookup('reject', code);
+
+/** Small label for a roll breakdown source ("die", "stat", ...). */
+export const srcLabel = (source: string): string => lookup('src', source);

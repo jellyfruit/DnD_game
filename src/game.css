@@ -7,6 +7,11 @@
   --accent: #ffcc33;
   --ok: #3cb44b;
   --bad: #e6194b;
+  --rock: #26211c;
+  --path: #cdb88f;
+  --room-floor: #e3d6b8;
+  --camp-floor: #e8b866;
+  --room-wall: #7a6648;
 }
 
 button {
@@ -174,13 +179,9 @@ button:disabled {
 .party-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  flex: 1;
-}
-
-.party-turn {
-  align-self: center;
-  font-weight: 700;
+  gap: var(--space-5);
+  flex: 1 1 100%;
+  padding: var(--space-3) var(--space-5);
 }
 
 .pill {
@@ -190,12 +191,10 @@ button:disabled {
   border: 3px solid;
   border-radius: 12px;
   padding: var(--space-2);
-  opacity: 0.85;
-}
-
-.pill-active {
-  opacity: 1;
-  box-shadow: 0 0 0 4px var(--accent);
+  opacity: 0.6;
+  transition:
+    transform 0.2s,
+    opacity 0.2s;
 }
 
 .pill-ko {
@@ -415,36 +414,15 @@ button:disabled {
 }
 
 .tile {
-  background: var(--floor);
-  border: 7px solid var(--wall);
+  background: var(--rock);
+  border: 0;
   color: inherit;
   font: inherit;
-}
-
-.tile.n-open {
-  border-top-color: var(--floor);
-}
-
-.tile.e-open {
-  border-right-color: var(--floor);
-}
-
-.tile.s-open {
-  border-bottom-color: var(--floor);
-}
-
-.tile.w-open {
-  border-left-color: var(--floor);
-}
-
-.tile.camp {
-  background: #5a4a2a;
 }
 
 .cell-go {
   outline: 4px solid var(--ok);
   outline-offset: -3px;
-  background: #3f5a3a;
 }
 
 .cell-preview {
@@ -473,10 +451,6 @@ button:disabled {
   font-weight: 700;
   color: #000;
   border: 2px solid #fff;
-}
-
-.token-active {
-  box-shadow: 0 0 0 3px var(--accent);
 }
 
 /* stage */

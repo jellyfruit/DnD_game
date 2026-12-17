@@ -1,6 +1,7 @@
 import type { Cartridge } from '../engine/cartridge';
 import type { GameState, Player } from '../engine/core';
 import { t } from '../i18n/t';
+import { contrastOn } from './colour';
 import { Meter } from './Meter';
 import { ct } from './text';
 
@@ -11,7 +12,7 @@ function Pill({ p, cart, active }: { p: Player; cart: Cartridge; active: boolean
   return (
     <div
       class={`pill ${active ? 'pill-active' : ''} ${p.ko ? 'pill-ko' : ''}`}
-      style={{ borderColor: p.color }}
+      style={{ borderColor: p.color, '--pc': p.color }}
     >
       <div class="pill-head">
         <span class="dot" style={{ background: p.color }} />
@@ -45,18 +46,23 @@ function Pill({ p, cart, active }: { p: Player; cart: Cartridge; active: boolean
 }
 
 export function PartyBar({ state, cart }: { state: GameState; cart: Cartridge }) {
+  const active = state.players[state.turn.current];
   return (
     <header class="party">
+      {active && (
+        <div
+          class="turn-band"
+          style={{ background: active.color, color: contrastOn(active.color) }}
+          aria-live="polite"
+        >
+          <strong class="turn-band-name">{t('band.turn', { name: active.name })}</strong>
+          <span class="turn-band-round">{t('band.round', { n: state.turn.round })}</span>
+        </div>
+      )}
       <div class="party-pills">
         {state.players.map((p, i) => (
           <Pill key={p.id} p={p} cart={cart} active={i === state.turn.current} />
         ))}
-      </div>
-      <div class="party-turn">
-        {t('bar.turn', {
-          name: state.players[state.turn.current]?.name ?? '',
-          round: state.turn.round,
-        })}
       </div>
     </header>
   );

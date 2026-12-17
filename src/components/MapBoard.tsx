@@ -41,6 +41,7 @@ export function MapBoard({ cart, state, avail, onRun }: Props) {
             cart={cart}
             here={[]}
             activeId={active?.id}
+            activeColor={active?.color}
             mode="preview"
           />,
         );
@@ -53,6 +54,7 @@ export function MapBoard({ cart, state, avail, onRun }: Props) {
             cart={cart}
             here={here}
             activeId={active?.id}
+            activeColor={active?.color}
             mode={move ? 'move' : 'plain'}
             onTap={move ? () => onRun(move) : undefined}
           />,

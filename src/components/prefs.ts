@@ -1,0 +1,30 @@
+import { useCallback, useMemo, useState } from 'preact/hooks';
+import { localStore } from './store';
+
+export const AUTOPLAY_KEY = 'dnd_engine_ui:autoplay';
+export const SOUND_KEY = 'dnd_engine_ui:sound';
+
+/** A saved on/off setting (UI only, not game state). */
+export function useFlag(key: string, fallback: boolean): [boolean, () => void] {
+  const store = useMemo(localStore, []);
+  const [on, setOn] = useState(() => {
+    const saved = store.get(key);
+    return saved === null ? fallback : saved === '1';
+  });
+  const toggle = useCallback(() => {
+    setOn((v) => {
+      store.set(key, v ? '0' : '1');
+      return !v;
+    });
+  }, [key, store]);
+  return [on, toggle];
+}
+
+/** True when the player asked their device for less motion. */
+export function reducedMotion(): boolean {
+  try {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch {
+    return false;
+  }
+}
