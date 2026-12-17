@@ -1,13 +1,11 @@
-import type { Action, DiceMode } from '../engine/core';
-import type { AvailableAction } from '../engine/core/available';
 import { t } from '../i18n/t';
 import { DiceToggle } from './DiceToggle';
 import { NewGameButton } from './NewGameButton';
+import type { DicePref } from './prefs';
 
 type Props = {
-  mode: DiceMode;
-  avail: AvailableAction[];
-  act: (a: Action) => unknown;
+  dice: DicePref;
+  onDice: (p: DicePref) => void;
   onNew: () => void;
   autoplay: boolean;
   onAutoplay: () => void;
@@ -16,11 +14,10 @@ type Props = {
   extra?: preact.ComponentChildren;
 };
 
-/** Dice mode, new game, auto-play and sound switches. */
+/** Dice style, new game, auto-play and sound switches. */
 export function Toolbar({
-  mode,
-  avail,
-  act,
+  dice,
+  onDice,
   onNew,
   autoplay,
   onAutoplay,
@@ -30,7 +27,7 @@ export function Toolbar({
 }: Props) {
   return (
     <div class="toolbar">
-      <DiceToggle mode={mode} avail={avail} act={act} />
+      <DiceToggle pref={dice} onPref={onDice} />
       <button type="button" class="btn" aria-pressed={autoplay} onClick={onAutoplay}>
         {t(autoplay ? 'toolbar.autoplay.on' : 'toolbar.autoplay.off')}
       </button>

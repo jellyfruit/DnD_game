@@ -4,7 +4,7 @@ import { getAvailableActions } from './available';
 import { atk, fightState, mapPlayer, monsterOf, patchMonster, step } from './combatTestHelpers';
 import { started } from './mapTestHelpers';
 import { bag, codeOf, stat, typesOf } from './playTestHelpers';
-import { mini, run } from './testHelpers';
+import { mini } from './testHelpers';
 
 let cart: Cartridge;
 beforeAll(async () => {
@@ -97,8 +97,7 @@ describe('consumables in a fight', () => {
   });
 });
 
-describe('inspired and cheer', () => {
-  const cheer = (targetId: string) => ({ type: 'cheer', targetId }) as const;
+describe('inspired', () => {
   it('inspired gives advantage plus its bonus on the next check, then clears', () => {
     const s = stat({ ...fightState(cart, { enc: 'enc-boss' }) }, 0, { inspired: { bonus: 1 } });
     const r = step(s, cart, { type: 'attack', rolls: [2, 5] });
@@ -110,39 +109,5 @@ describe('inspired and cheer', () => {
   it('with bonus 0 shows the same needed roll (advantage only)', () => {
     const s = stat(fightState(cart), 0, { inspired: { bonus: 0 } });
     expect(getAvailableActions(s, cart)[0]?.need).toBe(4);
-  });
-  it('cheer costs 1 energy and grants bonus 1 only with presence 3', () => {
-    let s = started(cart, 1, 2);
-    const r = step(s, cart, cheer('p2'));
-    expect(r.state.players[0]?.energy).toBe(2);
-    expect(r.state.players[1]?.inspired).toEqual({ bonus: 0 });
-    s = mapPlayer(s, 0, (p) => ({ ...p, stats: [1, 3, 1, 3] }));
-    expect(step(s, cart, cheer('p2')).state.players[1]?.inspired).toEqual({ bonus: 1 });
-    expect(typesOf(r.events)).toEqual(['cheered']);
-  });
-  it('cheer needs energy, a conscious ally on the tile, and is not self', () => {
-    const s = started(cart, 1, 2);
-    expect(codeOf(stat(s, 0, { energy: 0 }), cheer('p2'), cart)).toBe('noEnergy');
-    expect(codeOf(s, cheer('p1'), cart)).toBe('targetNotFound');
-    expect(
-      codeOf(
-        mapPlayer(s, 1, (p) => ({ ...p, ko: { turnsRemaining: 2 } })),
-        cheer('p2'),
-        cart,
-      ),
-    ).toBe('targetKnockedOut');
-    expect(
-      codeOf(
-        mapPlayer(s, 1, (p) => ({ ...p, position: { row: 0, col: 0 } })),
-        cheer('p2'),
-        cart,
-      ),
-    ).toBe('notSameCell');
-    expect(run(s, cart, cheer('p2')).turn.current).toBe(0);
-  });
-  it('cheer keeps a higher existing bonus and is not an encounter action', () => {
-    const s = mapPlayer(started(cart, 1, 2), 1, (p) => ({ ...p, inspired: { bonus: 1 } }));
-    expect(step(s, cart, cheer('p2')).state.players[1]?.inspired).toEqual({ bonus: 1 });
-    expect(codeOf(fightState(cart, { count: 2 }), cheer('p2'), cart)).toBe('notAllowedNow');
   });
 });

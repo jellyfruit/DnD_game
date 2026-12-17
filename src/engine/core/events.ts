@@ -49,7 +49,6 @@ export type GameEvent =
   | { type: 'monsterStunned' }
   | { type: 'monsterEvaded' }
   | { type: 'inspired'; playerIds: string[] }
-  | { type: 'cheered'; playerId: string; targetId: string }
   | { type: 'stolen'; playerId: string; gold: number; item: string | null; stashed: boolean }
   | { type: 'breathUsed'; playerId: string; damage: number; health: number }
   | { type: 'pacified'; playerId: string; text?: string }

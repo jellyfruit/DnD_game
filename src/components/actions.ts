@@ -27,7 +27,6 @@ export function toAction(a: AvailableAction): Action | null {
     case 'breach':
       return a.dir === undefined ? null : { type: 'breach', dir: a.dir };
     case 'rescue':
-    case 'cheer':
       return a.targetId ? { type: a.type, targetId: a.targetId } : null;
     case 'useSkill':
       return a.targetId ? { type: 'useSkill', targetId: a.targetId } : { type: 'useSkill' };
@@ -106,8 +105,6 @@ export function labelOf(a: AvailableAction, c: Ctx): Label {
       };
     case 'rescue':
       return { icon: t('icon.rescue'), label: t('act.rescue', { name: target }) };
-    case 'cheer':
-      return { icon: t('icon.cheer'), label: t('act.cheer', { name: target }) };
     default:
       return {
         icon: t(`icon.${a.type}`) === `icon.${a.type}` ? '' : t(`icon.${a.type}`),

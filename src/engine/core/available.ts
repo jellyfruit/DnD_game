@@ -4,7 +4,7 @@ import { firstIncompleteSlot } from '../systems/party';
 import type { Action } from './actions';
 import { combatActions, engageActions } from './availableCombat';
 import { mapExploreActions, previewActionsList } from './availableMap';
-import { cheerEntries, itemEntries, skillEntries } from './availablePlay';
+import { itemEntries, skillEntries } from './availablePlay';
 import { liveBossTile } from './combatContext';
 import { LEGAL_ACTIONS } from './fsm';
 import type { Cell, GameState, RerollSource } from './state';
@@ -53,7 +53,6 @@ function exploreActions(state: GameState, cartridge: Cartridge): AvailableAction
     ? [
         ...skillEntries(state, cartridge, active, null),
         ...itemEntries(state, cartridge, active, false),
-        ...cheerEntries(state, active),
       ]
     : [];
   return [

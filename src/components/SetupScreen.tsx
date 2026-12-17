@@ -3,6 +3,7 @@ import type { Cartridge } from '../engine/cartridge';
 import type { Action, GameState, Stats } from '../engine/core';
 import type { AvailableAction } from '../engine/core/available';
 import { t } from '../i18n/t';
+import type { DicePref } from './prefs';
 import { SlotEditor } from './SlotEditor';
 import { ct, reasonText } from './text';
 
@@ -11,13 +12,15 @@ type Props = {
   state: GameState;
   avail: AvailableAction[];
   act: (a: Action) => unknown;
+  dice: DicePref;
+  onDice: (p: DicePref) => void;
 };
 
 const COUNTS = [1, 2, 3, 4] as const;
 const TOTAL = 8;
 const sum = (s: Stats) => s.reduce((a, b) => a + b, 0);
 
-export function SetupScreen({ cart, state, avail, act }: Props) {
+export function SetupScreen({ cart, state, avail, act, dice, onDice }: Props) {
   const slots = state.setup ?? [];
   // Stats being edited that do not add up yet; the engine only ever sees valid sets.
   const [drafts, setDrafts] = useState<Record<number, Stats>>({});
@@ -40,7 +43,6 @@ export function SetupScreen({ cart, state, avail, act }: Props) {
     });
     act({ type: 'startAdventure' });
   };
-  const diceMode = state.diceMode;
   return (
     <main class="setup">
       <h1>{ct(cart, cart.manifest.title)}</h1>
@@ -76,14 +78,14 @@ export function SetupScreen({ cart, state, avail, act }: Props) {
       </div>
       <div class="row">
         <span class="hint">{t('setup.dice')}</span>
-        {(['digital', 'manual'] as const).map((mode) => (
+        {(['spin', 'real'] as const).map((p) => (
           <button
             type="button"
-            key={mode}
-            class={`choice ${diceMode === mode ? 'on' : ''}`}
-            onClick={() => act({ type: 'setDiceMode', mode })}
+            key={p}
+            class={`choice ${dice === p ? 'on' : ''}`}
+            onClick={() => onDice(p)}
           >
-            {t(`setup.dice.${mode}`)}
+            {t(`dice.${p}`)}
           </button>
         ))}
       </div>

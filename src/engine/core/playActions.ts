@@ -1,7 +1,6 @@
 import type { Cartridge } from '../cartridge/types';
 import type { Action } from './actions';
 import { breath } from './breath';
-import { cheer } from './cheer';
 import type { Outcome } from './combatContext';
 import { resolveEvent } from './eventActions';
 import { useItem } from './itemActions';
@@ -10,7 +9,7 @@ import { declineReroll, reroll } from './rerollActions';
 import { useSkill } from './skillActions';
 import type { GameState } from './state';
 
-/** Skills, race breath, pacify, consumables, cheer, events and the reroll offer. Null when not one. */
+/** Skills, race breath, pacify, consumables, events and the reroll offer. Null when not one. */
 export function applyPlayAction(
   state: GameState,
   action: Action,
@@ -25,8 +24,6 @@ export function applyPlayAction(
       return pacify(state, cartridge, action.rolls);
     case 'useItem':
       return useItem(state, cartridge, action.itemId, action.targetId);
-    case 'cheer':
-      return cheer(state, cartridge, action.targetId);
     case 'resolveEvent':
       return resolveEvent(state, cartridge, action.rolls);
     case 'reroll':

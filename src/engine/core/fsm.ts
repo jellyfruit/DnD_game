@@ -17,7 +17,6 @@ export const LEGAL_ACTIONS: Record<Phase, readonly ActionType[]> = {
     'retreat',
     'useSkill',
     'useItem',
-    'cheer',
     'reroll',
     'declineReroll',
   ],

@@ -21,7 +21,7 @@ A player's turn runs in this order:
 1. **Start of turn.** If knocked out: decrement `koTurnsRemaining`; at 0 return to camp with 6 HP. Show a tap-to-continue card ("X is knocked out, 1 turn left") rather than skipping silently. Conditions tick here.
 2. **Move.** Up to 3 steps across revealed, connected tiles. Tapping a reachable revealed tile auto-paths there. Tapping an adjacent fog tile enters TILE_PREVIEW; after placement the player moves onto it and `movesLeft` becomes 0. Tiles with an active monster cannot be passed through.
 3. **Encounter.** Entering a tile with a monster or event stops movement and starts ENCOUNTER. After a minion fight or event resolves, the summary is shown and the turn passes automatically.
-4. **Free actions**, before or after moving, unlimited except by Energy and items: potion, trade, cheer, rescue, heal/inspire skills (1 Energy each), and CAMP when on a camp tile.
+4. **Free actions**, before or after moving, unlimited except by Energy and items: potion, trade, rescue, heal/inspire skills (1 Energy each), and CAMP when on a camp tile.
 5. **End Turn** button passes to the next player.
 
 * **Breach Wall** is offered only when the player has no valid move and no adjacent fog. The player picks a direction; success opens that side and enters TILE_PREVIEW for that cell; failure ends the turn.
@@ -94,3 +94,5 @@ From David's six-theories design review. Adopted items override earlier sections
   * **Momentum:** each player has `momentum` 0-2. A failed check the player rolls gives `momentum + 1` (max 2). Every check the player rolls adds `+momentum` as a modifier (source `momentum`). A successful check resets it to 0.
 * **Inspiration cards / luck dice at turn start: not now.** Revisit only if playtests show kids are discouraged by dice.
 * **Rejected:** sideline cheer from non-active players, fixed-order tutorial deck, narration length warning.
+
+* 2026-12-17 David: cheer removed (no visible effect in playtest).

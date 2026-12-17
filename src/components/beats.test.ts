@@ -63,18 +63,13 @@ suite('toBeats', () => {
     expect(beats[0]).toMatchObject({ kind: 'damage', onMonster: false, before: 8, after: 6 });
   });
 
-  it('inserts a dodge prompt after the monster acts, in digital mode only', () => {
+  it('has no dodge prompt beat; tapped or typed rolls skip the tumble', () => {
     const events: GameEvent[] = [
       { type: 'monsterActed', intent: { type: 'attack', text: 'intent.x' }, targetId: 'a' },
       { type: 'dodgeRolled', playerId: 'a', result: result(false) },
       { type: 'playerDamaged', playerId: 'a', amount: 1 },
     ];
-    expect(toBeats(events, ctx('digital')).map((b) => b.kind)).toEqual([
-      'acts',
-      'dodge',
-      'roll',
-      'damage',
-    ]);
+    expect(toBeats(events, ctx('digital')).map((b) => b.kind)).toEqual(['acts', 'roll', 'damage']);
     const manual = toBeats(events, ctx('manual'));
     expect(manual.map((b) => b.kind)).toEqual(['acts', 'roll', 'damage']);
     expect(manual[1]).toMatchObject({ kind: 'roll', tumble: false });

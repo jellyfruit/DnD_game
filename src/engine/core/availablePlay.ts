@@ -5,7 +5,6 @@ import { currentIntent } from '../systems/monster';
 import { ATTACK_SKILLS, PASSIVE_SKILLS, SKILL_COST, skillOf } from '../systems/skills';
 import { breathOf } from '../systems/traits';
 import type { AvailableAction } from './available';
-import { CHEER_COST } from './cheer';
 import type { Fight } from './combatContext';
 import { isUsableConsumable } from './itemActions';
 import type { GameState, Player } from './state';
@@ -87,22 +86,4 @@ export function itemEntries(
       playerId: actor.id,
     }));
   });
-}
-
-/** Cheer: every conscious ally on the tile. */
-export function cheerEntries(state: GameState, actor: Player): AvailableAction[] {
-  return companions(state, actor)
-    .filter((p) => p.id !== actor.id)
-    .map(
-      (p): AvailableAction =>
-        actor.energy < CHEER_COST
-          ? {
-              type: 'cheer',
-              enabled: false,
-              reason: 'noEnergy',
-              targetId: p.id,
-              playerId: actor.id,
-            }
-          : { type: 'cheer', enabled: true, targetId: p.id, playerId: actor.id },
-    );
 }

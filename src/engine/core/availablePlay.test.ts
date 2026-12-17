@@ -14,16 +14,7 @@ beforeAll(async () => {
   cart = await mini();
 });
 
-const NEW = [
-  'useSkill',
-  'breath',
-  'pacify',
-  'useItem',
-  'cheer',
-  'resolveEvent',
-  'reroll',
-  'declineReroll',
-];
+const NEW = ['useSkill', 'breath', 'pacify', 'useItem', 'resolveEvent', 'reroll', 'declineReroll'];
 
 function toAction(a: AvailableAction): Action {
   switch (a.type) {
@@ -35,8 +26,6 @@ function toAction(a: AvailableAction): Action {
         itemId: a.itemId as string,
         ...(a.targetId ? { targetId: a.targetId } : {}),
       };
-    case 'cheer':
-      return { type: 'cheer', targetId: a.targetId as string };
     case 'reroll':
       return { type: 'reroll', source: a.source ?? 'skill', rolls: [10] };
     case 'pacify':
@@ -55,7 +44,6 @@ const PROBES: Action[] = [
   { type: 'reroll', source: 'skill' },
   { type: 'reroll', source: 'item' },
   { type: 'declineReroll' },
-  { type: 'cheer', targetId: 'p2' },
   { type: 'useItem', itemId: 'tonic' },
 ];
 
@@ -135,16 +123,12 @@ describe('available play actions agree with reduce', () => {
       reason: 'unpacifiable',
     });
   });
-  it('EXPLORE: heal, cheer, items', () => {
+  it('EXPLORE: heal, items', () => {
     const c = withSkill(cart, 'heal_ally', undefined, 'scout');
     let s = bag(started(c, 1, 2), 0, ['tonic']);
     s = stat(s, 0, { health: 3 });
     const l = agrees(s, c);
-    expect(types(l)).toEqual(expect.arrayContaining(['useSkill', 'useItem', 'cheer', 'endTurn']));
-    expect(types(agrees(stat(s, 0, { energy: 0 }), c))).toContain('cheer');
-    expect(agrees(stat(s, 0, { energy: 0 }), c).find((a) => a.type === 'cheer')?.reason).toBe(
-      'noEnergy',
-    );
+    expect(types(l)).toEqual(expect.arrayContaining(['useSkill', 'useItem', 'endTurn']));
   });
   it('event tile: resolveEvent', () => {
     const c = cart;
