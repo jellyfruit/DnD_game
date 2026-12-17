@@ -1,6 +1,7 @@
 import type { AvailableAction } from '../engine/core/available';
 import { t } from '../i18n/t';
 import { type Ctx, labelOf, needText } from './actions';
+import { play } from './audio/sfx';
 import { reasonText } from './text';
 
 type Props = { a: AvailableAction; c: Ctx; onRun: (a: AvailableAction) => void };
@@ -13,7 +14,10 @@ export function ActionButton({ a, c, onRun }: Props) {
       type="button"
       class={`abtn abtn-${a.type}${tier ? ` abtn-tier abtn-tier-${tier}` : ''}`}
       disabled={!a.enabled}
-      onClick={() => onRun(a)}
+      onClick={() => {
+        play('select');
+        onRun(a);
+      }}
     >
       <span class="abtn-main">
         <span class="abtn-icon">{icon}</span>

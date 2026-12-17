@@ -3,6 +3,7 @@ import { localStore } from './store';
 
 export const AUTOPLAY_KEY = 'dnd_engine_ui:autoplay';
 export const SOUND_KEY = 'dnd_engine_ui:sound';
+export const MUSIC_KEY = 'dnd_engine_ui:music';
 
 /** A saved on/off setting (UI only, not game state). */
 export function useFlag(key: string, fallback: boolean): [boolean, () => void] {

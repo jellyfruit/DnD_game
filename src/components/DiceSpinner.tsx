@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n/t';
 import { needText } from './actions';
+import { play } from './audio/sfx';
 import { contrastOn } from './colour';
 import { reducedMotion } from './prefs';
-import { play } from './sfx';
 import type { Pad } from './useRoller';
 
 type Props = {
@@ -56,7 +56,10 @@ export function DiceSpinner({ pad, who, color, onPick, onCancel }: Props) {
           class="spin-die"
           style={{ '--pc': color, color: contrastOn(color) }}
           aria-label={t('spin.die', { n: face })}
-          onClick={() => onPick(shown.current)}
+          onClick={() => {
+            play('stop');
+            onPick(shown.current);
+          }}
         >
           {face}
         </button>

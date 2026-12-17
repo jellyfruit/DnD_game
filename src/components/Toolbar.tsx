@@ -11,10 +11,12 @@ type Props = {
   onAutoplay: () => void;
   sound: boolean;
   onSound: () => void;
+  music: boolean;
+  onMusic: () => void;
   extra?: preact.ComponentChildren;
 };
 
-/** Dice style, new game, auto-play and sound switches. */
+/** Dice style, new game, auto-play, sound and music switches. */
 export function Toolbar({
   dice,
   onDice,
@@ -23,6 +25,8 @@ export function Toolbar({
   onAutoplay,
   sound,
   onSound,
+  music,
+  onMusic,
   extra,
 }: Props) {
   return (
@@ -39,6 +43,15 @@ export function Toolbar({
         onClick={onSound}
       >
         {t(sound ? 'icon.soundOn' : 'icon.soundOff')}
+      </button>
+      <button
+        type="button"
+        class="btn"
+        aria-pressed={music}
+        aria-label={t(music ? 'toolbar.music.on' : 'toolbar.music.off')}
+        onClick={onMusic}
+      >
+        {t(music ? 'icon.musicOn' : 'icon.musicOff')}
       </button>
       <NewGameButton onConfirm={onNew} />
       {extra}

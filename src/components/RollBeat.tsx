@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '../i18n/t';
+import { play } from './audio/sfx';
 import type { Beat } from './beats';
-import { play } from './sfx';
 import { partLabel } from './text';
 
 type Roll = Extract<Beat, { kind: 'roll' }>;
@@ -47,8 +47,8 @@ export function RollBeat({ beat, step }: { beat: Roll; step: number }) {
       check: ['chime', 'miss'],
       dodge: ['chime', 'hurt'],
     } as const;
-    play(sounds[beat.rollKind][ok ? 0 : 1]);
-  }, [step, last, ok, beat.rollKind]);
+    play(result.natural === 10 ? 'crit' : sounds[beat.rollKind][ok ? 0 : 1]);
+  }, [step, last, ok, beat.rollKind, result.natural]);
   const shown = parts.slice(0, Math.max(0, step));
   return (
     <div class="beat-body" style={{ '--pc': beat.color }}>

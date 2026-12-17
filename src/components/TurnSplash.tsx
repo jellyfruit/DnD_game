@@ -1,8 +1,8 @@
 import { useEffect } from 'preact/hooks';
 import type { Player } from '../engine/core';
 import { t } from '../i18n/t';
+import { play } from './audio/sfx';
 import { contrastOn } from './colour';
-import { play } from './sfx';
 
 /** Full-screen "whose turn" card in the player's colour. Tap anywhere to go on. */
 export function TurnSplash({

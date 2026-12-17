@@ -2,6 +2,8 @@ import { useEffect, useMemo } from 'preact/hooks';
 import { t } from '../i18n/t';
 import { ActionPanel } from './ActionPanel';
 import { makeCtx } from './actions';
+import { play, setMuted, unlock } from './audio/sfx';
+import { useMusic } from './audio/useMusic';
 import { BeatCard } from './BeatCard';
 import { BootError } from './BootError';
 import { toBeats } from './beats';
@@ -15,10 +17,9 @@ import { MapActions } from './MapActions';
 import { MapBoard } from './MapBoard';
 import { PartyBar } from './PartyBar';
 import { PlaytestTimer } from './PlaytestTimer';
-import { AUTOPLAY_KEY, SOUND_KEY, useDicePref, useFlag } from './prefs';
+import { AUTOPLAY_KEY, MUSIC_KEY, SOUND_KEY, useDicePref, useFlag } from './prefs';
 import { RerollCard } from './RerollCard';
 import { SetupScreen } from './SetupScreen';
-import { setMuted, unlock } from './sfx';
 import { Toolbar } from './Toolbar';
 import { TurnSplash } from './TurnSplash';
 import { useBeats } from './useBeats';
@@ -31,6 +32,7 @@ export function App() {
   const roller = useRoller(state, act);
   const [autoplay, toggleAutoplay] = useFlag(AUTOPLAY_KEY, false);
   const [sound, toggleSound] = useFlag(SOUND_KEY, true);
+  const [music, toggleMusic] = useFlag(MUSIC_KEY, true);
   const [dice, setDice] = useDicePref();
   const cartridge = boot.status === 'ready' ? boot.cart : null;
   const beats = useMemo(
@@ -40,6 +42,10 @@ export function App() {
   const steps = useBeats(feed, beats);
   const { splash, dismiss } = useSplash(feed, state, !steps.done);
   useEffect(() => setMuted(!sound), [sound]);
+  useMusic(state, cartridge, steps.done, music);
+  useEffect(() => {
+    if (feed.some((e) => e.type === 'tilePlaced')) play('reveal');
+  }, [feed]);
   // Spin and real dice both run the engine in manual mode; digital stays for tests and bots.
   const canSwitch = avail.some((a) => a.type === 'setDiceMode' && a.enabled);
   useEffect(() => {
@@ -47,7 +53,11 @@ export function App() {
   }, [state?.diceMode, canSwitch, act]);
   useEffect(() => {
     document.addEventListener('pointerdown', unlock);
-    return () => document.removeEventListener('pointerdown', unlock);
+    document.addEventListener('keydown', unlock);
+    return () => {
+      document.removeEventListener('pointerdown', unlock);
+      document.removeEventListener('keydown', unlock);
+    };
   }, []);
   if (boot.status === 'loading' || !state) {
     return boot.status === 'error' ? (
@@ -94,6 +104,8 @@ export function App() {
         onAutoplay={toggleAutoplay}
         sound={sound}
         onSound={toggleSound}
+        music={music}
+        onMusic={toggleMusic}
         extra={timer}
       />
       {notice && (
