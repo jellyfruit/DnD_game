@@ -79,7 +79,7 @@ function checkItems(c: Cartridge, f: string): CartridgeError[] {
         `"${it.id}" has a "weapon" section but its kind is "${it.kind}". Set kind to "weapon" or remove the section.`,
       );
     }
-    if (it.kind === 'consumable' && it.use === undefined) {
+    if (it.kind === 'consumable' && it.use === undefined && it.reroll !== true) {
       r.fail(
         `items[${i}].use`,
         `"${it.id}" is a consumable but has no "use" effects. Add a list of effects.`,
@@ -126,6 +126,7 @@ function checkMonsters(c: Cartridge, f: string): CartridgeError[] {
     r.text(`${p}.narration.defeat`, m.narration.defeat);
     r.texts(`${p}.narration.miss`, m.narration.miss);
     if (m.narration.pacified !== undefined) r.text(`${p}.narration.pacified`, m.narration.pacified);
+    r.texts(`${p}.narration.pacifyFail`, m.narration.pacifyFail ?? []);
   });
   return r.errors;
 }
@@ -205,6 +206,7 @@ function checkEvents(c: Cartridge, f: string): CartridgeError[] {
     r.effects(`${p}.check.onSuccess`, e.check?.onSuccess);
     r.effects(`${p}.check.onFail`, e.check?.onFail);
     r.effects(`${p}.check.onCrit`, e.check?.onCrit);
+    r.texts(`${p}.check.failNarration`, e.check?.failNarration ?? []);
   });
   return r.errors;
 }

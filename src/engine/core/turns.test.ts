@@ -176,11 +176,13 @@ describe('available actions', () => {
       const a: Action =
         av.type === 'rescue'
           ? { type: 'rescue', targetId: av.targetId ?? '' }
-          : av.type === 'setDiceMode'
-            ? { type: 'setDiceMode', mode: 'manual' }
-            : av.type === 'revealTile'
-              ? { type: 'revealTile', to: av.targetCell as Cell }
-              : ({ type: av.type } as Action);
+          : av.type === 'cheer'
+            ? { type: 'cheer', targetId: av.targetId ?? '' }
+            : av.type === 'setDiceMode'
+              ? { type: 'setDiceMode', mode: 'manual' }
+              : av.type === 'revealTile'
+                ? { type: 'revealTile', to: av.targetCell as Cell }
+                : ({ type: av.type } as Action);
       const rej = reduce(s, a, cart).rejected;
       if (av.enabled) expect(rej).toBeUndefined();
       else expect(rej?.code).toBe(av.reason);
@@ -192,6 +194,7 @@ describe('available actions', () => {
     expect(list.map((a) => a.type)).toEqual([
       'endTurn',
       'rescue',
+      'cheer',
       'revealTile',
       'revealTile',
       'revealTile',

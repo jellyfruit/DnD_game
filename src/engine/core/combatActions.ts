@@ -2,7 +2,14 @@ import type { Cartridge } from '../cartridge/types';
 import { candidatesOn } from '../systems/targeting';
 import type { Action } from './actions';
 import { advanceQueue, attack } from './attack';
-import { fightOf, liveBossTile, monsterDataOf, type Outcome, reject } from './combatContext';
+import {
+  fightOf,
+  liveBossTile,
+  monsterDataOf,
+  type Outcome,
+  readyFight,
+  reject,
+} from './combatContext';
 import { retreat } from './combatOutcome';
 import { resolveIntent } from './monsterTurn';
 import { openFight } from './round';
@@ -11,11 +18,7 @@ import { passTurn } from './turnActions';
 
 const NOT_NOW = 'notAllowedNow';
 
-/** ENCOUNTER actions that need a running monster fight and no pending roll or summary. */
-function ready(state: GameState, cartridge: Cartridge) {
-  const fight = fightOf(state, cartridge);
-  return fight && !fight.enc.pending && !fight.enc.summary ? fight : null;
-}
+const ready = readyFight;
 
 function pass(state: GameState, cartridge: Cartridge): Outcome {
   const fight = ready(state, cartridge);
@@ -44,6 +47,7 @@ function retreatAction(state: GameState, cartridge: Cartridge): Outcome {
     queue: [],
     pending: null,
     summary: null,
+    event: null,
   };
   const out = retreat({ ...state, phase: 'ENCOUNTER' }, cartridge, enc, [active.id]);
   return {

@@ -51,15 +51,15 @@ const kinds = (l: AvailableAction[]) => l.map((a) => a.type);
 describe('available combat actions', () => {
   it('lists attack and retreat for the active player, plus dice mode', () => {
     const l = agrees(fightState(cart));
-    expect(kinds(l)).toEqual(['attack', 'retreat', 'setDiceMode']);
+    expect(kinds(l)).toEqual(['attack', 'useSkill', 'pacify', 'retreat', 'setDiceMode']);
     expect(l[0]).toMatchObject({ playerId: 'p1', need: 4 });
   });
   it('lists pass for an ally at the head of the queue', () => {
     const s = step(fightState(cart, { count: 2 }), cart, atk(1)).state;
     const l = agrees(s);
-    expect(kinds(l)).toEqual(['attack', 'pass', 'retreat', 'setDiceMode']);
+    expect(kinds(l)).toEqual(['attack', 'useSkill', 'pacify', 'pass', 'retreat', 'setDiceMode']);
     expect(l[0]).toMatchObject({ playerId: 'p2' });
-    expect(l[2]).toMatchObject({ playerId: 'p1' });
+    expect(l[4]).toMatchObject({ playerId: 'p1' });
   });
   it('lists only submitRoll while a dodge is pending', () => {
     const s = step(fightState(cart), cart, atk(1)).state;
@@ -73,7 +73,7 @@ describe('available combat actions', () => {
     let s = fightState(cart, { enc: 'enc-boss', count: 2 });
     s = step(step(s, cart, atk(1)).state, cart, dodge(10)).state;
     s = step(s, cart, { type: 'closeSummary' }).state;
-    expect(kinds(agrees(s))).toEqual(['endTurn', 'engage', 'retreat', 'setDiceMode']);
+    expect(kinds(agrees(s))).toEqual(['endTurn', 'cheer', 'engage', 'retreat', 'setDiceMode']);
   });
   it('need reflects guard, momentum, weapon slot and gear', () => {
     expect(

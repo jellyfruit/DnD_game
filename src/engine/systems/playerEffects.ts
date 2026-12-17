@@ -11,22 +11,27 @@ export function applyPlayerEffects(
   state: GameState,
   playerId: string,
   effects: EffectData[],
+  inFight = false,
 ): EffectsStep {
   const index = state.players.findIndex((p) => p.id === playerId);
   const player = state.players[index];
   if (!player || effects.length === 0) return { state, events: [], won: false };
-  const out = applyEffects(effects, {
-    health: player.health,
-    maxHealth: player.maxHealth,
-    energy: player.energy,
-    maxEnergy: player.maxEnergy,
-    gold: player.gold,
-    stars: player.stars,
-    bag: player.bag,
-    flags: state.flags,
-    tileCleared: false,
-    won: false,
-  });
+  const out = applyEffects(
+    effects,
+    {
+      health: player.health,
+      maxHealth: player.maxHealth,
+      energy: player.energy,
+      maxEnergy: player.maxEnergy,
+      gold: player.gold,
+      stars: player.stars,
+      bag: player.bag,
+      flags: state.flags,
+      tileCleared: false,
+      won: false,
+    },
+    inFight,
+  );
   const t = out.target;
   const updated = {
     ...player,

@@ -35,5 +35,14 @@
   "narration.enc.gate": "A gate stands open.",
   "narration.enc.boss": "A huge shape waits.",
   "narration.gate": "You step through. The trip is done.",
-  "narration.puzzle.scales": "Balance the scales."
+  "narration.puzzle.scales": "Balance the scales.",
+  "item.lucky-cookie": "Lucky Cookie",
+  "item.bomb": "Bomb",
+  "narration.blob.pacified": "The Blob burbles happily and wobbles aside.",
+  "narration.blob.pacify-fail": "The Blob does not listen.",
+  "narration.pit-trap": "The floor looks suspicious.",
+  "narration.pit-trap.fail": "You stumble into the pit.",
+  "narration.chest": "A small chest sits here.",
+  "narration.enc.trap": "Something is off about the floor.",
+  "narration.enc.chest": "A chest glints."
 }

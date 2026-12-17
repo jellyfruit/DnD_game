@@ -237,4 +237,56 @@ describe('validateCartridge', () => {
     });
     expectOne(e, 'tiles.json', 'shapes[0].id', '"camp"');
   });
+
+  it('requires pacifyFail narration unless the monster is unpacifiable', () => {
+    const missing = errorsFor((c) => {
+      delete c.files.monsters[0].narration.pacifyFail;
+    });
+    expect(
+      missing.some((x) => x.file === 'monsters.json' && x.message.includes('pacifyFail')),
+    ).toBe(true);
+    const unknown = errorsFor((c) => {
+      c.files.monsters[0].narration.pacifyFail = ['narration.nowhere'];
+    });
+    expect(unknown[0]?.path).toBe('monsters[0].narration.pacifyFail[0]');
+    const tooMany = errorsFor((c) => {
+      c.files.monsters[0].narration.pacifyFail = Array(4).fill('narration.blob.pacify-fail');
+    });
+    expect(tooMany.length).toBeGreaterThan(0);
+    const raw = rawMini();
+    delete loose(raw).files.monsters[1].narration.pacifyFail;
+    expect(validateCartridge(raw, ENGINE_MAJOR).ok).toBe(true);
+  });
+
+  it('requires failNarration on every event check', () => {
+    const missing = errorsFor((c) => {
+      delete c.files.events[1].check.failNarration;
+    });
+    expect(missing.some((x) => x.file === 'events.json' && x.path.includes('failNarration'))).toBe(
+      true,
+    );
+    const unknown = errorsFor((c) => {
+      c.files.events[1].check.failNarration = ['narration.nowhere'];
+    });
+    expectOne(unknown, 'events.json', 'events[1].check.failNarration[0]', 'narration.nowhere');
+  });
+
+  it('accepts a consumable reroll item without "use" effects', () => {
+    const raw = rawMini();
+    expect(loose(raw).files.items.find((i: { id: string }) => i.id === 'lucky-cookie').reroll).toBe(
+      true,
+    );
+    expect(validateCartridge(raw, ENGINE_MAJOR).ok).toBe(true);
+    const e = errorsFor((c) => {
+      delete c.files.items[3].reroll;
+    });
+    expect(e[0]?.path).toBe('items[3].use');
+  });
+
+  it('checks the damageMonster amount', () => {
+    const e = errorsFor((c) => {
+      c.files.items[4].use = [{ type: 'damageMonster', amount: 0 }];
+    });
+    expect(e.some((x) => x.file === 'items.json')).toBe(true);
+  });
 });

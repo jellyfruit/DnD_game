@@ -7,9 +7,11 @@ import { fightBlocksDice } from './combatContext';
 import type { GameEvent } from './events';
 import { isLegal } from './fsm';
 import { applyMapAction } from './mapActions';
+import { applyPlayAction } from './playActions';
 import { applySetupAction, emptySlot, type Rejection } from './setup';
 import { type DiceMode, type GameState, LOG_CAP } from './state';
 import { applyTurnAction } from './turnActions';
+import { withVictory } from './victory';
 
 export type { Rejection } from './setup';
 export type ReduceResult = {
@@ -36,6 +38,7 @@ export function createGame(
     map: { tiles: {}, deck: [], reveals: 0, nextStory: 0 },
     preview: null,
     encounter: null,
+    rerollOffer: null,
     campStash: [],
     flags: [],
     log: [],
@@ -52,6 +55,9 @@ const rejectWith = (state: GameState, rejected: Rejection): ReduceResult => ({
 /** Pure. An illegal action returns the same state object, no events, and `rejected`. */
 export function reduce(state: GameState, action: Action, cartridge: Cartridge): ReduceResult {
   if (!isLegal(state.phase, action.type)) return rejectWith(state, { code: 'notAllowedNow' });
+  if (state.rerollOffer && action.type !== 'reroll' && action.type !== 'declineReroll') {
+    return rejectWith(state, { code: 'notAllowedNow' });
+  }
   let out: ReturnType<typeof applySetupAction>;
   if (action.type === 'setDiceMode' && fightBlocksDice(state)) {
     return rejectWith(state, { code: 'notAllowedNow' });
@@ -63,6 +69,7 @@ export function reduce(state: GameState, action: Action, cartridge: Cartridge): 
     };
   } else {
     out =
+      applyPlayAction(state, action, cartridge) ??
       applyCombatAction(state, action, cartridge) ??
       applyTurnAction(state, action, cartridge) ??
       applyMapAction(state, action, cartridge) ??
@@ -70,6 +77,7 @@ export function reduce(state: GameState, action: Action, cartridge: Cartridge): 
   }
   if (!out) return rejectWith(state, { code: 'notAllowedNow' });
   if ('rejected' in out) return rejectWith(state, out.rejected);
+  out = withVictory(out, cartridge);
 
   const seq = state.seq + 1;
   const playerId = out.state.players[out.state.turn.current]?.id ?? null;

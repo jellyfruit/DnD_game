@@ -1,7 +1,7 @@
 import type { CheckResult } from '../rules/check';
 import type { EffectEvent } from '../rules/effects';
 import type { Dir } from '../systems/grid';
-import type { Cell, CombatOutcome, DiceMode, Phase } from './state';
+import type { Cell, CombatOutcome, DiceMode, Phase, RerollSource } from './state';
 
 export type IntentView = { type: string; amount?: number; text?: string };
 
@@ -44,4 +44,21 @@ export type GameEvent =
       stashed: string[];
     }
   | { type: 'retreated'; playerIds: string[] }
+  | { type: 'skillUsed'; playerId: string; skill: string }
+  | { type: 'monsterInterrupted' }
+  | { type: 'monsterStunned' }
+  | { type: 'monsterEvaded' }
+  | { type: 'inspired'; playerIds: string[] }
+  | { type: 'cheered'; playerId: string; targetId: string }
+  | { type: 'stolen'; playerId: string; gold: number; item: string | null; stashed: boolean }
+  | { type: 'breathUsed'; playerId: string; damage: number; health: number }
+  | { type: 'pacified'; playerId: string; text?: string }
+  | { type: 'pacifyFailed'; playerId: string; text: string }
+  | { type: 'itemUsed'; playerId: string; targetId: string; itemId: string }
+  | { type: 'rerollOffered'; playerId: string; sources: RerollSource[] }
+  | { type: 'rerolled'; playerId: string; source: RerollSource; result: CheckResult }
+  | { type: 'rerollDeclined'; playerId: string }
+  | { type: 'eventResolved'; eventId: string; outcome: 'success' | 'crit' | 'fail' | 'none' }
+  | { type: 'eventFailed'; text: string }
+  | { type: 'victory'; playerId: string }
   | { type: 'combatEnded'; outcome: CombatOutcome };

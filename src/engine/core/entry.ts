@@ -1,8 +1,12 @@
 import type { Cartridge } from '../cartridge/types';
-import { monsterKind } from './combatContext';
+import { monsterKind, withTile } from './combatContext';
+import { eventOf, eventOpen } from './eventContext';
 import type { GameEvent } from './events';
 import { openFight } from './round';
 import type { Cell, GameState, Phase, PlacedTile } from './state';
+
+const fromEvents = (from: Phase): GameEvent[] =>
+  from === 'EXPLORE' ? [] : [{ type: 'phaseChanged', from, to: 'EXPLORE' }];
 
 /** Put the active player on `tile` (having stood on `lastCell`); start an encounter if one waits. */
 export function enterTile(
@@ -24,6 +28,13 @@ export function enterTile(
   if (tile.encounterId && !tile.resolved && monsterKind(tile.encounterId, cartridge)) {
     return openFight(base, cartridge, tile, from, tile.encounterId);
   }
+  const event = tile.resolved ? null : eventOf(tile.encounterId, cartridge);
+  const active = base.players[base.turn.current];
+  if (event && active && !eventOpen(event, active, base)) {
+    // A condition the player does not meet: the tile counts as empty.
+    const emptied = withTile(base, { ...tile, resolved: true });
+    return { state: { ...emptied, phase: 'EXPLORE' }, events: fromEvents(from) };
+  }
   if (tile.encounterId && !tile.resolved) {
     return {
       state: {
@@ -36,6 +47,7 @@ export function enterTile(
           queue: [],
           pending: null,
           summary: null,
+          event: event ? { eventId: event.id } : null,
         },
       },
       events: [
@@ -44,7 +56,5 @@ export function enterTile(
       ],
     };
   }
-  const events: GameEvent[] =
-    from === 'EXPLORE' ? [] : [{ type: 'phaseChanged', from, to: 'EXPLORE' }];
-  return { state: { ...base, phase: 'EXPLORE' }, events };
+  return { state: { ...base, phase: 'EXPLORE' }, events: fromEvents(from) };
 }

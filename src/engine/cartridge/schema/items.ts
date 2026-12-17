@@ -22,6 +22,7 @@ export const Item = v.strictObject({
     }),
   ),
   use: v.optional(v.array(Effect)),
+  reroll: v.optional(v.boolean()),
 });
 
 export const Items = v.array(Item);

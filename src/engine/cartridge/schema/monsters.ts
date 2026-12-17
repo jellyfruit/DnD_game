@@ -9,7 +9,7 @@ export const Intent = v.strictObject({
   text: TextKey,
 });
 
-export const Monster = v.strictObject({
+const MonsterShape = v.strictObject({
   id: Id,
   name: TextKey,
   icon: Icon,
@@ -23,6 +23,7 @@ export const Monster = v.strictObject({
   telegraph: v.pipe(v.array(Intent), v.minLength(1)),
   targeting: v.string(),
   unpacifiable: v.optional(v.boolean()),
+  pacifyDc: v.optional(Int),
   immuneTo: v.optional(v.array(Id)),
   stars: v.optional(Int),
   gold: v.optional(Int),
@@ -33,7 +34,16 @@ export const Monster = v.strictObject({
     defeat: TextKey,
     miss: Narration,
     pacified: v.optional(TextKey),
+    pacifyFail: v.optional(Narration),
   }),
 });
+
+export const Monster = v.pipe(
+  MonsterShape,
+  v.check(
+    (m) => m.unpacifiable === true || m.narration.pacifyFail !== undefined,
+    'Add "narration.pacifyFail" (1 to 3 lines) or set "unpacifiable".',
+  ),
+);
 
 export const Monsters = v.array(Monster);

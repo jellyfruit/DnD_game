@@ -1,52 +1,112 @@
 import type { Cartridge } from '../cartridge/types';
-import { type CheckResult, resolveCheck } from '../rules/check';
-import type { DiceSource } from '../rules/dice';
+import type { CheckResult } from '../rules/check';
+import { rollPlayerCheck } from '../systems/checkPipeline';
 import { attackInput } from '../systems/combatChecks';
 import { pickOne } from '../systems/encounters';
 import { weaponStats } from '../systems/gear';
 import { afterCheck } from '../systems/momentum';
-import { currentIntent } from '../systems/monster';
+import { currentIntent, interruptCharge } from '../systems/monster';
+import { ATTACK_SKILLS, skillOf } from '../systems/skills';
 import { candidatesOn } from '../systems/targeting';
-import { fightOf, type Outcome, reject, withEncounter, withMonster } from './combatContext';
+import { settleCheck } from './checkFlow';
+import {
+  fightOf,
+  type Outcome,
+  participate,
+  reject,
+  withEncounter,
+  withMonster,
+} from './combatContext';
 import { win } from './combatOutcome';
 import type { GameEvent } from './events';
 import { monsterActs } from './monsterTurn';
-import type { GameState } from './state';
+import type { CheckContext, GameState } from './state';
 
 const FLANK_BONUS = 1;
 const CRIT_BONUS = 1;
 
-/** The player at the front of the queue makes a basic attack. */
-export function attack(
+type AttackContext = Extract<CheckContext, { kind: 'attack' | 'skill' }>;
+
+/** The player at the front of the queue attacks: a basic attack, or an attack skill. */
+export function startAttack(
   state: GameState,
   cartridge: Cartridge,
+  context: AttackContext,
   rolls: number[] | undefined,
 ): Outcome {
   const fight = fightOf(state, cartridge);
-  const id = fight?.enc.queue[0];
-  const player = state.players.find((p) => p.id === id);
+  const player = state.players.find((p) => p.id === fight?.enc.queue[0]);
   if (!fight || !player) return reject('notAllowedNow');
-  const { data, monster } = fight;
-  const guarded = currentIntent(monster, data).type === 'guard';
-  const dice: DiceSource =
-    state.diceMode === 'digital'
-      ? { kind: 'digital', rng: state.rng }
-      : { kind: 'manual', values: rolls ?? [] };
-  const out = resolveCheck(attackInput(player, data, guarded, cartridge), dice);
-  if ('error' in out) return reject(out.error);
-  const result: CheckResult = out.result;
-  let rng = out.dice.kind === 'digital' ? out.dice.rng : state.rng;
+  const skill = context.kind === 'skill' ? ATTACK_SKILLS[context.skill] : undefined;
+  if (context.kind === 'skill' && !skill) return reject('notAllowedNow');
+  const guarded = currentIntent(fight.monster, fight.data).type === 'guard';
+  const input = attackInput(player, fight.data, guarded, cartridge, skill);
+  const rolled = rollPlayerCheck(state, player.id, input, rolls);
+  if ('error' in rolled) return reject(rolled.error);
+  return settleCheck(
+    rolled.state,
+    cartridge,
+    player.id,
+    context,
+    input,
+    rolled.result,
+    [],
+    continueAttack,
+  );
+}
 
+/** Damage, immunity and flanking for an attack with its final result. */
+function resolveDamage(
+  state: GameState,
+  cartridge: Cartridge,
+  playerId: string,
+  context: AttackContext,
+  result: CheckResult,
+) {
+  const fight = fightOf(state, cartridge);
+  const player = state.players.find((p) => p.id === playerId);
+  if (!fight || !player) return null;
   const weapon = weaponStats(player, cartridge);
   const immune =
-    weapon.damageType !== undefined && (data.immuneTo ?? []).includes(weapon.damageType);
+    weapon.damageType !== undefined && (fight.data.immuneTo ?? []).includes(weapon.damageType);
   const flanked = candidatesOn(state, fight.enc.cell).some((p) => p.id !== player.id);
   let damage = 0;
   if (result.success && !immune) {
-    damage = weapon.damage + (flanked ? FLANK_BONUS : 0) + (result.natural === 10 ? CRIT_BONUS : 0);
+    const own = skillOf(player, cartridge);
+    const skill = context.kind === 'skill' ? ATTACK_SKILLS[context.skill] : undefined;
+    const base = skill
+      ? skill.damage({
+          params: own?.params ?? {},
+          player,
+          result,
+          weaponDamage: weapon.damage,
+        })
+      : weapon.damage + (result.natural === 10 ? CRIT_BONUS : 0);
+    damage = base + (flanked ? FLANK_BONUS : 0);
   }
+  return { fight, player, weapon, immune, damage };
+}
+
+/** Apply a finished attack roll: damage, momentum, interrupt, then win or the next actor. */
+export function continueAttack(
+  state: GameState,
+  cartridge: Cartridge,
+  playerId: string,
+  context: CheckContext,
+  result: CheckResult,
+  prior: GameEvent[],
+): Outcome {
+  if (context.kind !== 'attack' && context.kind !== 'skill') return reject('notAllowedNow');
+  const resolved = resolveDamage(state, cartridge, playerId, context, result);
+  if (!resolved) return reject('notAllowedNow');
+  const { fight, player, weapon, immune, damage } = resolved;
+  const { data, monster } = fight;
+  let rng = state.rng;
   const health = Math.max(0, monster.health - damage);
-  const events: GameEvent[] = [{ type: 'attackRolled', playerId: player.id, result, damage }];
+  const events: GameEvent[] = [
+    ...prior,
+    { type: 'attackRolled', playerId: player.id, result, damage },
+  ];
   if (result.success && immune) {
     events.push({ type: 'immune', playerId: player.id, damageType: weapon.damageType as string });
   } else if (result.success) {
@@ -57,14 +117,19 @@ export function attack(
     if (text) events.push({ type: 'attackMissed', playerId: player.id, text });
   }
 
-  const updated = {
-    ...monster,
+  let updated = {
+    ...participate(monster, player.id),
     health,
-    participants: monster.participants.includes(player.id)
-      ? monster.participants
-      : [...monster.participants, player.id],
     lastAttackerId: damage > 0 ? player.id : monster.lastAttackerId,
   };
+  const interrupts = context.kind === 'skill' && ATTACK_SKILLS[context.skill]?.interrupts;
+  if (result.success && interrupts && health > 0) {
+    const stunned = interruptCharge(updated, data);
+    if (stunned) {
+      updated = stunned;
+      events.push({ type: 'monsterInterrupted' });
+    }
+  }
   let next: GameState = {
     ...state,
     rng,
@@ -77,6 +142,10 @@ export function attack(
   }
   return advanceQueue(next, cartridge, events);
 }
+
+/** A basic attack by the player at the front of the queue. */
+export const attack = (state: GameState, cartridge: Cartridge, rolls: number[] | undefined) =>
+  startAttack(state, cartridge, { kind: 'attack' }, rolls);
 
 /** Pop the front of the queue; when empty the monster acts. */
 export function advanceQueue(state: GameState, cartridge: Cartridge, events: GameEvent[]): Outcome {

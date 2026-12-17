@@ -76,7 +76,14 @@ export function openFight(
     ...withTile(state, placed),
     phase: 'ENCOUNTER',
     turn: { ...state.turn, movesLeft: 0 },
-    encounter: { cell: tile.cell, encounterId, queue: [], pending: null, summary: null },
+    encounter: {
+      cell: tile.cell,
+      encounterId,
+      queue: [],
+      pending: null,
+      summary: null,
+      event: null,
+    },
   };
   const round = startRound(base, cartridge);
   return {
