@@ -3,15 +3,14 @@ import type { CheckResult } from '../engine/rules/check';
 import { t } from '../i18n/t';
 import type { Ctx } from './actions';
 import { describe, rollOf } from './logText';
-
-const label = (source: string): string => {
-  const text = t(`src.${source}`);
-  return text === `src.${source}` ? source : text;
-};
+import { sumParts } from './RollBeat';
+import { srcLabel } from './text';
 
 /** Dice faces, plus the small breakdown line. */
 export function RollCard({ result, who }: { result: CheckResult; who: string }) {
-  const parts = result.breakdown.map((b) => `${label(b.source)} ${b.value}`).join(' + ');
+  const parts = sumParts(result.breakdown)
+    .map((b) => `${srcLabel(b.source)} ${b.value}`)
+    .join(' + ');
   return (
     <div class={`roll ${result.success ? 'roll-ok' : 'roll-bad'}`}>
       <div class="roll-top">
@@ -32,9 +31,9 @@ export function RollCard({ result, who }: { result: CheckResult; who: string }) 
   );
 }
 
-/** What just happened: roll cards and narration lines, in order. */
+/** What just happened: roll cards and narration lines, newest on top. */
 export function FeedView({ feed, c }: { feed: GameEvent[]; c: Ctx }) {
-  const items = feed.flatMap((ev, i) => {
+  const groups = feed.flatMap((ev, i) => {
     const roll = rollOf(ev, c);
     const text = describe(ev, c);
     const out: preact.JSX.Element[] = [];
@@ -45,8 +44,16 @@ export function FeedView({ feed, c }: { feed: GameEvent[]; c: Ctx }) {
           {text}
         </p>,
       );
-    return out;
+    return out.length > 0 ? [<div key={`g${i}`}>{out}</div>] : [];
   });
-  if (items.length === 0) return null;
-  return <div class="feed">{items}</div>;
+  if (groups.length === 0) return null;
+  return (
+    <div class="feed newest-first">
+      {groups.reverse().map((g, i) => (
+        <div key={g.key} class={i === 0 ? 'feed-new' : 'feed-old'}>
+          {g.props.children}
+        </div>
+      ))}
+    </div>
+  );
 }

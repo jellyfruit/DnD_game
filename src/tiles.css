@@ -1,0 +1,128 @@
+/* road and room drawing, status badges, tokens */
+.tile-art {
+  border-radius: 6px;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.art-rock {
+  fill: var(--rock);
+}
+
+.art-path {
+  fill: var(--path);
+}
+
+.art-floor {
+  fill: var(--room-floor);
+}
+
+.art-camp {
+  fill: var(--camp-floor);
+}
+
+.art-wall {
+  fill: none;
+  stroke: var(--room-wall);
+  stroke-width: 8;
+}
+
+.tile-icon {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(1.4rem, 5vw, 2.4rem);
+  filter: drop-shadow(0 1px 2px #0008);
+}
+
+.tile-icon-done {
+  opacity: 0.35;
+}
+
+.tile-here {
+  box-shadow:
+    inset 0 0 0 4px var(--pc, var(--accent)),
+    0 0 14px 3px var(--pc, var(--accent));
+  z-index: 2;
+}
+
+.cell-preview {
+  outline: 4px dashed var(--accent);
+  outline-offset: -3px;
+}
+
+.tile-life {
+  position: absolute;
+  left: 36%;
+  right: 8%;
+  top: 12%;
+  height: 8px;
+  background: #000a;
+  border-radius: 4px;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.tile-life-fill {
+  display: block;
+  height: 100%;
+  background: var(--bad);
+}
+
+.badge {
+  position: absolute;
+  z-index: 2;
+  font-size: 1.1rem;
+  line-height: 1;
+  filter: drop-shadow(0 1px 2px #000a);
+}
+
+.badge-fight {
+  top: 12%;
+  left: 12%;
+}
+
+.badge-done,
+.badge-todo {
+  top: 4px;
+  right: 6px;
+}
+
+.tokens {
+  position: absolute;
+  bottom: 4px;
+  left: 2px;
+  right: 2px;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+}
+
+.token-active {
+  transform: scale(1.4);
+  transform-origin: bottom center;
+  position: relative;
+}
+
+.token-active::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 3px solid var(--pc, var(--accent));
+  animation: ring 1.2s ease-out infinite;
+}
+
+@keyframes ring {
+  from {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}

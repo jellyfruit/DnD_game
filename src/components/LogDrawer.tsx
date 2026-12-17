@@ -6,16 +6,23 @@ import { describe } from './logText';
 
 const SHOWN = 50;
 
-/** Collapsible list of the newest log entries as short sentences. */
+type Line = { key: string; text: string; group: number };
+
+/** Collapsible log: newest action first; the lines of one action keep their order. */
 export function LogDrawer({ state, c }: { state: GameState; c: Ctx }) {
   const [open, setOpen] = useState(false);
-  const lines = state.log
-    .slice(-SHOWN)
+  const groups: Line[][] = [];
+  for (const entry of state.log.slice(-SHOWN)) {
+    const text = describe(entry.event, c);
+    if (!text) continue;
+    const last = groups[groups.length - 1];
+    const line = { key: `${entry.seq}-${entry.event.type}`, text, group: entry.seq };
+    if (last && last[0]?.group === entry.seq) last.push(line);
+    else groups.push([line]);
+  }
+  const lines = groups
     .reverse()
-    .flatMap((entry) => {
-      const text = describe(entry.event, c);
-      return text ? [{ key: `${entry.seq}-${entry.event.type}-${text}`, text }] : [];
-    });
+    .flatMap((g, gi) => g.map((line) => ({ ...line, fresh: gi === 0 })));
   return (
     <aside class={`log ${open ? 'log-open' : ''}`}>
       <button
@@ -29,7 +36,9 @@ export function LogDrawer({ state, c }: { state: GameState; c: Ctx }) {
       {open && (
         <ol class="log-list">
           {lines.map((l, i) => (
-            <li key={`${i}-${l.key}`}>{l.text}</li>
+            <li key={`${i}-${l.key}`} class={l.fresh ? 'log-new' : 'log-old'}>
+              {l.text}
+            </li>
           ))}
         </ol>
       )}
