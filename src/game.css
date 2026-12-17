@@ -672,3 +672,28 @@ button:disabled {
   font-weight: 800;
   margin: 0;
 }
+
+/* attack moves: tier colour readable without text */
+.abtn-tier {
+  border-width: 3px;
+}
+
+.abtn-tier-light,
+.abtn-tier-light:enabled:hover {
+  border-color: var(--ok);
+}
+
+.abtn-tier-normal,
+.abtn-tier-normal:enabled:hover {
+  border-color: #d9b93b;
+}
+
+.abtn-tier-heavy,
+.abtn-tier-heavy:enabled:hover {
+  border-color: var(--bad);
+}
+
+.dmg {
+  font-size: 1.1rem;
+  font-weight: 700;
+}

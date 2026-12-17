@@ -52,6 +52,13 @@ function checkArchetypes(c: Cartridge, f: string): CartridgeError[] {
     const sum = a.stats.reduce((x, y) => x + y, 0);
     if (sum !== 8)
       r.fail(`archetypes[${i}].stats`, `stats add up to ${sum}. They must add up to exactly 8.`);
+    r.duplicates(
+      `archetypes[${i}].moves`,
+      (a.moves ?? []).map((m) => m.id),
+    );
+    a.moves?.forEach((m, j) => {
+      r.text(`archetypes[${i}].moves[${j}].name`, m.name);
+    });
     a.startingItems?.forEach((id, j) => {
       r.ref(`archetypes[${i}].startingItems[${j}]`, id, 'item', c.byId.items);
     });

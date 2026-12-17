@@ -7,7 +7,12 @@
     "health": 10,
     "energy": 2,
     "skill": { "id": "stun_and_damage", "params": { "damage": 3 } },
-    "startingItems": ["iron-sword", "leather-armor"]
+    "startingItems": ["iron-sword", "leather-armor"],
+    "moves": [
+      { "id": "shield-bump", "name": "move.shield-bump", "icon": "🛡️", "tier": "light" },
+      { "id": "sword-slash", "name": "move.sword-slash", "icon": "⚔️", "tier": "normal" },
+      { "id": "mighty-cleave", "name": "move.mighty-cleave", "icon": "💥", "tier": "heavy" }
+    ]
   },
   {
     "id": "ranger",
@@ -17,7 +22,12 @@
     "health": 8,
     "energy": 2,
     "skill": { "id": "advantage_crit" },
-    "startingItems": ["short-bow"]
+    "startingItems": ["short-bow"],
+    "moves": [
+      { "id": "quick-shot", "name": "move.quick-shot", "icon": "🏹", "tier": "light" },
+      { "id": "aimed-shot", "name": "move.aimed-shot", "icon": "🎯", "tier": "normal" },
+      { "id": "piercing-arrow", "name": "move.piercing-arrow", "icon": "➶", "tier": "heavy" }
+    ]
   },
   {
     "id": "cleric",
@@ -27,6 +37,23 @@
     "health": 8,
     "energy": 3,
     "skill": { "id": "heal_ally", "params": { "amount": 3 } },
-    "startingItems": ["oak-staff"]
+    "startingItems": ["oak-staff"],
+    "moves": [
+      { "id": "staff-tap", "name": "move.staff-tap", "icon": "🪄", "tier": "light" },
+      {
+        "id": "holy-strike",
+        "name": "move.holy-strike",
+        "icon": "✨",
+        "tier": "normal",
+        "stat": 2
+      },
+      {
+        "id": "radiant-burst",
+        "name": "move.radiant-burst",
+        "icon": "🌟",
+        "tier": "heavy",
+        "stat": 2
+      }
+    ]
   }
 ]

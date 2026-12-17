@@ -1,5 +1,5 @@
 import type * as v from 'valibot';
-import type { Archetype } from './schema/archetypes';
+import type { Archetype, Move } from './schema/archetypes';
 import type { Condition } from './schema/condition';
 import type { Effect } from './schema/effect';
 import type { Encounter } from './schema/encounters';
@@ -17,6 +17,7 @@ export type ManifestData = v.InferOutput<typeof Manifest>;
 export type LabelsData = v.InferOutput<typeof Labels>;
 export type RaceData = v.InferOutput<typeof Race>;
 export type ArchetypeData = v.InferOutput<typeof Archetype>;
+export type MoveData = v.InferOutput<typeof Move>;
 export type ItemData = v.InferOutput<typeof Item>;
 export type MonsterData = v.InferOutput<typeof Monster>;
 export type IntentData = v.InferOutput<typeof Intent>;

@@ -10,6 +10,7 @@ import { type TraitContext, traitCheckModifiers } from './traits';
 export type CheckSpec = {
   dc: number;
   stat: number;
+  statSlot?: 0 | 1 | 2 | 3;
   /** Which gear bonus applies: a stat slot, the dodge bonus, or none. */
   gear: { slot: number } | 'dodge' | 'none';
   trait?: TraitContext;
@@ -35,6 +36,7 @@ export function buildCheck(player: Player, spec: CheckSpec, cartridge: Cartridge
   return {
     dc: spec.dc,
     stat: spec.stat,
+    ...(spec.statSlot === undefined ? {} : { statSlot: spec.statSlot }),
     modifiers: [
       { source: 'gear', bonus: gear },
       ...(spec.trait ? traitCheckModifiers(player, spec.trait, cartridge) : []),

@@ -25,7 +25,13 @@ export type GameEvent =
   | { type: 'checkRolled'; result: CheckResult }
   | { type: 'passageOpened'; cell: Cell; dir: Dir }
   | { type: 'roundStarted'; intent: IntentView; targetId: string | null }
-  | { type: 'attackRolled'; playerId: string; result: CheckResult; damage: number }
+  | {
+      type: 'attackRolled';
+      playerId: string;
+      result: CheckResult;
+      damage: number;
+      moveId?: string;
+    }
   | { type: 'attackMissed'; playerId: string; text: string }
   | { type: 'immune'; playerId: string; damageType: string }
   | { type: 'passed'; playerId: string }

@@ -289,4 +289,42 @@ describe('validateCartridge', () => {
     });
     expect(e.some((x) => x.file === 'items.json')).toBe(true);
   });
+
+  describe('archetype moves', () => {
+    const move = { id: 'tap', name: 'archetype.scout', icon: '1', tier: 'light' };
+    it('accepts moves', () => {
+      const raw = rawMini();
+      loose(raw).files.archetypes[0].moves = [move, { ...move, id: 'big', tier: 'heavy', stat: 2 }];
+      expect(validateCartridge(raw, ENGINE_MAJOR).ok).toBe(true);
+    });
+
+    it('rejects an unknown text key', () => {
+      const e = errorsFor((c) => {
+        c.files.archetypes[0].moves = [{ ...move, name: 'move.ghost' }];
+      });
+      expectOne(e, 'archetypes.json', 'archetypes[0].moves[0].name', '"move.ghost"');
+    });
+
+    it('rejects a duplicate id within an archetype', () => {
+      const e = errorsFor((c) => {
+        c.files.archetypes[0].moves = [move, { ...move }];
+      });
+      expectOne(e, 'archetypes.json', 'archetypes[0].moves[1].id', '"tap"');
+    });
+
+    it('rejects a bad stat slot, a bad tier and more than four moves', () => {
+      for (const bad of [{ stat: 4 }, { tier: 'epic' }]) {
+        const e = errorsFor((c) => {
+          c.files.archetypes[0].moves = [{ ...move, ...bad }];
+        });
+        expect(e.length).toBeGreaterThan(0);
+        expect(e[0]?.file).toBe('archetypes.json');
+        expect(e[0]?.path).toContain('moves[0]');
+      }
+      const e = errorsFor((c) => {
+        c.files.archetypes[0].moves = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ ...move, id }));
+      });
+      expect(e[0]?.path).toContain('moves');
+    });
+  });
 });

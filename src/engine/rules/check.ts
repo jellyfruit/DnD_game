@@ -10,6 +10,8 @@ export type Modifier = {
 export type CheckInput = {
   dc: number;
   stat: number;
+  /** Which stat slot `stat` came from, so the UI can name it. */
+  statSlot?: 0 | 1 | 2 | 3;
   modifiers: Modifier[];
   critOn?: number[];
   canReroll?: boolean;
@@ -27,7 +29,7 @@ export type CheckResult = {
   success: boolean;
   crit: boolean;
   rerolled: boolean;
-  breakdown: { source: string; value: number }[];
+  breakdown: { source: string; value: number; slot?: 0 | 1 | 2 | 3 }[];
 };
 
 export type CheckError = DiceError | { error: 'rerollNotAllowed' };
@@ -80,7 +82,11 @@ function build(
     rerolled,
     breakdown: [
       { source: 'die', value: natural },
-      { source: 'stat', value: input.stat },
+      {
+        source: 'stat',
+        value: input.stat,
+        ...(input.statSlot === undefined ? {} : { slot: input.statSlot }),
+      },
       ...bonuses.map((m) => ({ source: m.source, value: m.bonus as number })),
     ],
   };

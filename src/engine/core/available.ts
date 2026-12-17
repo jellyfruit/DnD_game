@@ -16,6 +16,9 @@ export type AvailableAction = {
   targetId?: string;
   playerId?: string;
   need?: number;
+  moveId?: string;
+  /** Hit damage before crit, immunity and flanking. */
+  damage?: number;
   targetCell?: Cell;
   dir?: Dir;
   itemId?: string;

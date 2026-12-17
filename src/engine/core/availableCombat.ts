@@ -2,7 +2,9 @@ import type { Cartridge } from '../cartridge/types';
 import { neededRoll } from '../rules/check';
 import { attackInput } from '../systems/combatChecks';
 import { eventInput } from '../systems/eventChecks';
+import { weaponStats } from '../systems/gear';
 import { currentIntent } from '../systems/monster';
+import { MOVE_TIERS, movesOf } from '../systems/moves';
 import type { AvailableAction } from './available';
 import { breathEntries, itemEntries, pacifyEntries, skillEntries } from './availablePlay';
 import { fightOf } from './combatContext';
@@ -41,9 +43,29 @@ export function combatActions(state: GameState, cartridge: Cartridge): Available
   const active = state.players[state.turn.current];
   if (!player || !active) return [dice];
   const guarded = currentIntent(fight.monster, fight.data).type === 'guard';
-  const need = neededRoll(attackInput(player, fight.data, guarded, cartridge));
+  const weaponDamage = weaponStats(player, cartridge).damage;
+  const moves = movesOf(player, cartridge);
+  const attacks: AvailableAction[] =
+    moves.length === 0
+      ? [
+          {
+            type: 'attack',
+            enabled: true,
+            playerId: player.id,
+            need: neededRoll(attackInput(player, fight.data, guarded, cartridge)),
+            damage: weaponDamage,
+          },
+        ]
+      : moves.map((move) => ({
+          type: 'attack',
+          enabled: true,
+          playerId: player.id,
+          moveId: move.id,
+          need: neededRoll(attackInput(player, fight.data, guarded, cartridge, { move })),
+          damage: MOVE_TIERS[move.tier].damage(weaponDamage),
+        }));
   const list: AvailableAction[] = [
-    { type: 'attack', enabled: true, playerId: player.id, need },
+    ...attacks,
     ...skillEntries(state, cartridge, player, fight),
     ...breathEntries(player, cartridge, fight),
     ...pacifyEntries(player, cartridge, fight),

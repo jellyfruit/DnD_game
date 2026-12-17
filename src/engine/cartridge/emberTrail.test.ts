@@ -21,6 +21,9 @@ describe('ember-trail cartridge', () => {
     const c = res.value;
     expect(c.races).toHaveLength(3);
     expect(c.archetypes).toHaveLength(3);
+    for (const a of c.archetypes) {
+      expect(a.moves?.map((m) => m.tier)).toEqual(['light', 'normal', 'heavy']);
+    }
     expect(c.monsters.filter((m) => m.tier === 'boss')).toHaveLength(1);
     expect(c.monsters.find((m) => m.tier === 'boss')?.targeting).toBe('focus');
     expect(c.manifest.map).toMatchObject({ width: 5, height: 5, storyAfterReveals: 6 });

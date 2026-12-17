@@ -22,18 +22,31 @@ const result = (success: boolean): CheckResult => ({
 
 function ctx(diceMode: 'digital' | 'manual' = 'digital'): Ctx {
   const players = [
-    { id: 'a', name: 'Ann', color: '#e6194b', health: 6, maxHealth: 10 },
+    { id: 'a', archetypeId: 'hero', name: 'Ann', color: '#e6194b', health: 6, maxHealth: 10 },
     { id: 'b', name: 'Bo', color: '#3cb44b', health: 10, maxHealth: 10 },
   ];
   return {
     cart: {
-      labels: { health: { name: 'h', icon: '+' } },
-      text: { en: { 'intent.x': 'The thing lunges.', 'msg.fail': 'Whoops.' } },
+      labels: {
+        health: { name: 'h', icon: '+' },
+        stats: [{ name: 'stat.str', icon: 'S' }],
+      },
+      text: {
+        en: {
+          'stat.str': 'Strength',
+          'move.big': 'Big Hit',
+          'intent.x': 'The thing lunges.',
+          'msg.fail': 'Whoops.',
+        },
+      },
       byId: {
         encounters: { e1: { ref: 'm1' } },
         monsters: { m1: { name: 'mon.name', icon: 'M', health: 8 } },
         items: {},
         events: {},
+        archetypes: {
+          hero: { moves: [{ id: 'big', name: 'move.big', icon: 'B', tier: 'heavy' }] },
+        },
       },
     },
     state: {
@@ -48,6 +61,19 @@ function ctx(diceMode: 'digital' | 'manual' = 'digital'): Ctx {
 }
 
 suite('toBeats', () => {
+  it('names the move and the stat on an attack roll beat', () => {
+    const beats = toBeats(
+      [{ type: 'attackRolled', playerId: 'a', result: result(true), damage: 4, moveId: 'big' }],
+      ctx(),
+    );
+    expect(beats[0]).toMatchObject({ kind: 'roll', moveName: 'Big Hit', stats: ['S Strength'] });
+    const plain = toBeats(
+      [{ type: 'attackRolled', playerId: 'a', result: result(true), damage: 2 }],
+      ctx(),
+    );
+    expect(plain[0]).toMatchObject({ moveName: null });
+  });
+
   it('orders a roll before its damage and counts health down', () => {
     const events: GameEvent[] = [
       { type: 'attackRolled', playerId: 'a', result: result(true), damage: 3 },

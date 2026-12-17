@@ -24,7 +24,7 @@ export type Action =
   | { type: 'placeTile' }
   | { type: 'cancelPreview' }
   | { type: 'breach'; dir: Dir; rolls?: number[] }
-  | { type: 'attack'; rolls?: number[] }
+  | { type: 'attack'; moveId?: string; rolls?: number[] }
   | { type: 'pass' }
   | { type: 'retreat' }
   | { type: 'engage' }

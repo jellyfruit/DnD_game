@@ -32,7 +32,9 @@ export function skillEntries(
   if (actor.energy < SKILL_COST) return [{ ...base, enabled: false, reason: 'noEnergy' }];
   if (attackSkill && fight) {
     const guarded = currentIntent(fight.monster, fight.data).type === 'guard';
-    const need = neededRoll(attackInput(actor, fight.data, guarded, cartridge, attackSkill));
+    const need = neededRoll(
+      attackInput(actor, fight.data, guarded, cartridge, { skill: attackSkill }),
+    );
     return [{ ...base, enabled: true, need }];
   }
   if (skill.id === 'heal_ally') {

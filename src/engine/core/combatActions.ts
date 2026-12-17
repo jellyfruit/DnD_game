@@ -98,7 +98,9 @@ export function applyCombatAction(
 ): Outcome | null {
   switch (action.type) {
     case 'attack':
-      return ready(state, cartridge) ? attack(state, cartridge, action.rolls) : reject(NOT_NOW);
+      return ready(state, cartridge)
+        ? attack(state, cartridge, action.rolls, action.moveId)
+        : reject(NOT_NOW);
     case 'pass':
       return pass(state, cartridge);
     case 'retreat':

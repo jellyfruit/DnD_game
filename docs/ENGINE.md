@@ -55,6 +55,15 @@ Round order: show telegraph (intent **and target**) -> player chooses (basic att
 * **To hit:** `1d10 + weapon stat + gear + co-op` vs monster evasion. Melee uses stat slot 1, ranged/finesse slot 2, magic slot 3.
 * **Damage:** basic attack 2; +1 flanking when an ally is on the tile; **natural 10 = +1 damage** (not doubled).
 * **Ranger:** crits on **9 or 10**, and a Ranger crit **doubles** damage. Its skill forces advantage.
+* **Moves:** an archetype may define 0-4 named attack moves (cartridge `moves`), each a tier. The player picks one instead of "Attack"; no energy cost (the risk is the cost). An archetype with no moves keeps the plain attack. A move may name its own stat slot; otherwise the weapon's slot is used. Numbers live in `src/engine/systems/moves.ts`:
+
+  | tier | to-hit DC | damage on hit |
+  |---|---|---|
+  | light | -2 | 1 |
+  | normal | +0 | weapon damage |
+  | heavy | +3 | weapon damage + 2 |
+
+  Nat 10 +1, flank +1 and immunity apply on top as for any basic attack.
 * **Attack skills roll to hit** (Knight 3 fixed damage, Barbarian 4/5). Heal, inspire and breath-type abilities need no roll. Bomb: 3 damage, never misses.
 * **Monster attacks:** the target rolls a dodge check (stat slot 2 + armour bonus) vs the monster's `hitValue`; success avoids all damage. Armour only adds to this check; there is no damage reduction.
 * **Intents:** `attack`, `charge` (heavy hit next round, Knight can interrupt), `guard` (+2 evasion this round), `heal` (self), `special` (cartridge effect).
@@ -96,3 +105,4 @@ From David's six-theories design review. Adopted items override earlier sections
 * **Rejected:** sideline cheer from non-active players, fixed-order tutorial deck, narration length warning.
 
 * 2026-12-17 David: cheer removed (no visible effect in playtest).
+* 2026-12-17 David: archetype attack moves light/normal/heavy (−2/1 dmg, 0/weapon, +3/weapon+2), no energy; higher-level moves later with levelling.

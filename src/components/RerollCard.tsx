@@ -4,6 +4,7 @@ import { t } from '../i18n/t';
 import { ActionButton } from './ActionButton';
 import type { Ctx } from './actions';
 import { RollCard } from './FeedView';
+import { statLabels } from './text';
 
 /** "Try again?": the failed roll plus the reroll sources and "No thanks". */
 export function RerollCard({
@@ -22,7 +23,7 @@ export function RerollCard({
   return (
     <section class="panel reroll">
       <h2>{t('reroll.title')}</h2>
-      <RollCard result={offer.result} who={c.name(offer.playerId)} />
+      <RollCard result={offer.result} who={c.name(offer.playerId)} stats={statLabels(c.cart)} />
       <div class="buttons">
         {avail.map((a) => (
           <ActionButton key={`${a.type}-${a.source ?? ''}`} a={a} c={c} onRun={onRun} />

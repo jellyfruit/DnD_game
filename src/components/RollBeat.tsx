@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { t } from '../i18n/t';
 import type { Beat } from './beats';
 import { play } from './sfx';
-import { srcLabel } from './text';
+import { partLabel } from './text';
 
 type Roll = Extract<Beat, { kind: 'roll' }>;
 
@@ -52,13 +52,17 @@ export function RollBeat({ beat, step }: { beat: Roll; step: number }) {
   const shown = parts.slice(0, Math.max(0, step));
   return (
     <div class="beat-body" style={{ '--pc': beat.color }}>
-      <p class="beat-who">{t('roll.who', { name: beat.name })}</p>
+      <p class="beat-who">
+        {beat.moveName
+          ? t('roll.uses', { name: beat.name, move: beat.moveName })
+          : t('roll.who', { name: beat.name })}
+      </p>
       <Dice beat={beat} tumbling={step === 0 && beat.tumble} />
       <p class="beat-sum" aria-live="polite">
         {shown.map((b, i) => (
           <span key={b.source} class="beat-part">
             {i > 0 ? ' + ' : ''}
-            {b.source === 'die' ? b.value : `${srcLabel(b.source)} ${b.value}`}
+            {b.source === 'die' ? b.value : `${partLabel(b, beat.stats)} ${b.value}`}
           </span>
         ))}
         {step > parts.length && <span class="beat-total"> = {result.total}</span>}
