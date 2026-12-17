@@ -1,0 +1,32 @@
+[
+  {
+    "id": "knight",
+    "name": "archetype.knight",
+    "icon": "🛡️",
+    "stats": [3, 2, 1, 2],
+    "health": 10,
+    "energy": 2,
+    "skill": { "id": "stun_and_damage", "params": { "damage": 3 } },
+    "startingItems": ["iron-sword", "leather-armor"]
+  },
+  {
+    "id": "ranger",
+    "name": "archetype.ranger",
+    "icon": "🏹",
+    "stats": [1, 3, 2, 2],
+    "health": 8,
+    "energy": 2,
+    "skill": { "id": "advantage_crit" },
+    "startingItems": ["short-bow"]
+  },
+  {
+    "id": "cleric",
+    "name": "archetype.cleric",
+    "icon": "✨",
+    "stats": [2, 1, 2, 3],
+    "health": 8,
+    "energy": 3,
+    "skill": { "id": "heal_ally", "params": { "amount": 3 } },
+    "startingItems": ["oak-staff"]
+  }
+]

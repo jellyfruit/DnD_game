@@ -49,3 +49,9 @@ export function readAutosave(store: KeyValueStore, cartridgeId: string): GameSta
   const best = a && b ? (b.seq > a.seq ? b : a) : (a ?? b);
   return best ? best.state : null;
 }
+
+/** Remove both autosave copies for a cartridge ("new game"). */
+export function clearAutosave(store: KeyValueStore, cartridgeId: string): void {
+  store.remove(keyOf(cartridgeId, 'a'));
+  store.remove(keyOf(cartridgeId, 'b'));
+}

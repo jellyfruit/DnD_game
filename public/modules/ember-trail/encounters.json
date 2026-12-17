@@ -1,0 +1,58 @@
+[
+  {
+    "id": "enc-slime",
+    "kind": "minion",
+    "ref": "sleepy-slime",
+    "weight": 3,
+    "narration": ["narration.enc.slime"]
+  },
+  {
+    "id": "enc-scout",
+    "kind": "minion",
+    "ref": "goblin-scout",
+    "weight": 3,
+    "narration": ["narration.enc.scout"]
+  },
+  {
+    "id": "enc-wolf",
+    "kind": "elite",
+    "ref": "grumpy-wolf",
+    "weight": 2,
+    "minDistance": 2,
+    "narration": ["narration.enc.wolf"]
+  },
+  {
+    "id": "enc-trap",
+    "kind": "event",
+    "ref": "loose-boulder",
+    "weight": 2,
+    "narration": ["narration.enc.trap", "narration.enc.trap-alt"]
+  },
+  {
+    "id": "enc-treasure",
+    "kind": "treasure",
+    "ref": "mossy-chest",
+    "weight": 2,
+    "narration": ["narration.enc.treasure"]
+  },
+  {
+    "id": "enc-empty",
+    "kind": "empty",
+    "weight": 3,
+    "narration": ["narration.enc.empty", "narration.enc.empty-alt"]
+  },
+  {
+    "id": "enc-clue",
+    "kind": "event",
+    "ref": "torn-map",
+    "weight": 1,
+    "narration": ["narration.enc.clue"]
+  },
+  {
+    "id": "enc-chief",
+    "kind": "boss",
+    "ref": "goblin-chief",
+    "weight": 1,
+    "narration": ["narration.enc.chief"]
+  }
+]

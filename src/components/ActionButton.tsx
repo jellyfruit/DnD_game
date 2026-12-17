@@ -1,0 +1,25 @@
+import type { AvailableAction } from '../engine/core/available';
+import { type Ctx, labelOf, needText } from './actions';
+import { reasonText } from './text';
+
+type Props = { a: AvailableAction; c: Ctx; onRun: (a: AvailableAction) => void };
+
+/** One big button for an available action; disabled ones show why. */
+export function ActionButton({ a, c, onRun }: Props) {
+  const { icon, label } = labelOf(a, c);
+  return (
+    <button
+      type="button"
+      class={`abtn abtn-${a.type}`}
+      disabled={!a.enabled}
+      onClick={() => onRun(a)}
+    >
+      <span class="abtn-main">
+        <span class="abtn-icon">{icon}</span>
+        <span class="abtn-label">{label}</span>
+      </span>
+      {a.enabled && a.need !== undefined && <span class="need">{needText(a.need)}</span>}
+      {!a.enabled && <span class="reason">{reasonText(a.reason)}</span>}
+    </button>
+  );
+}

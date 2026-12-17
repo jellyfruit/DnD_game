@@ -1,0 +1,103 @@
+[
+  {
+    "id": "sleepy-slime",
+    "name": "monster.sleepy-slime",
+    "icon": "🟢",
+    "tier": "minion",
+    "health": 3,
+    "evasion": 5,
+    "hitValue": 5,
+    "damage": 1,
+    "telegraph": [
+      { "type": "attack", "text": "intent.slime.attack" },
+      { "type": "guard", "text": "intent.slime.guard" }
+    ],
+    "targeting": "rotate",
+    "loot": ["healing-potion"],
+    "gold": 1,
+    "narration": {
+      "intro": ["narration.slime.intro"],
+      "defeat": "narration.slime.defeat",
+      "miss": ["narration.slime.miss", "narration.slime.miss-alt"],
+      "pacified": "narration.slime.pacified",
+      "pacifyFail": ["narration.slime.pacify-fail"]
+    },
+    "pacifyDc": 7
+  },
+  {
+    "id": "goblin-scout",
+    "name": "monster.goblin-scout",
+    "icon": "👺",
+    "tier": "minion",
+    "health": 4,
+    "evasion": 6,
+    "hitValue": 6,
+    "damage": 1,
+    "telegraph": [
+      { "type": "attack", "text": "intent.scout.attack" },
+      { "type": "attack", "text": "intent.scout.attack-alt" },
+      { "type": "guard", "text": "intent.scout.guard" }
+    ],
+    "targeting": "rotate",
+    "gold": 2,
+    "narration": {
+      "intro": ["narration.scout.intro"],
+      "defeat": "narration.scout.defeat",
+      "miss": ["narration.scout.miss", "narration.scout.miss-alt"],
+      "pacified": "narration.scout.pacified",
+      "pacifyFail": ["narration.scout.pacify-fail"]
+    },
+    "pacifyDc": 8
+  },
+  {
+    "id": "grumpy-wolf",
+    "name": "monster.grumpy-wolf",
+    "icon": "🐺",
+    "tier": "elite",
+    "health": 7,
+    "evasion": 6,
+    "hitValue": 6,
+    "damage": 2,
+    "damageType": "sharp",
+    "telegraph": [
+      { "type": "attack", "text": "intent.wolf.attack" },
+      { "type": "guard", "text": "intent.wolf.guard" }
+    ],
+    "targeting": "rotate",
+    "stars": 1,
+    "gold": 2,
+    "loot": ["bomb"],
+    "narration": {
+      "intro": ["narration.wolf.intro"],
+      "defeat": "narration.wolf.defeat",
+      "miss": ["narration.wolf.miss", "narration.wolf.miss-alt"],
+      "pacified": "narration.wolf.pacified",
+      "pacifyFail": ["narration.wolf.pacify-fail"]
+    },
+    "pacifyDc": 9
+  },
+  {
+    "id": "goblin-chief",
+    "name": "monster.goblin-chief",
+    "icon": "👹",
+    "tier": "boss",
+    "health": 9,
+    "evasion": 7,
+    "hitValue": 7,
+    "damage": 2,
+    "telegraph": [
+      { "type": "attack", "text": "intent.chief.attack" },
+      { "type": "charge", "amount": 4, "text": "intent.chief.charge" },
+      { "type": "guard", "text": "intent.chief.guard" }
+    ],
+    "targeting": "focus",
+    "unpacifiable": true,
+    "stars": 3,
+    "narration": {
+      "intro": ["narration.chief.intro", "narration.chief.intro-alt"],
+      "defeat": "narration.chief.defeat",
+      "miss": ["narration.chief.miss", "narration.chief.miss-alt"]
+    },
+    "onDefeat": [{ "type": "winGame" }]
+  }
+]

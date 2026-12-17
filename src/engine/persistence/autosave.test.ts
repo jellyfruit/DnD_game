@@ -3,7 +3,7 @@ import type { Cartridge } from '../cartridge/types';
 import { createGame } from '../core/reduce';
 import type { GameState } from '../core/state';
 import { memoryStore, mini } from '../core/testHelpers';
-import { readAutosave, writeAutosave } from './autosave';
+import { clearAutosave, readAutosave, writeAutosave } from './autosave';
 
 let cart: Cartridge;
 beforeAll(async () => {
@@ -73,5 +73,13 @@ describe('autosave', () => {
     nulls.set(A, 'null');
     nulls.set(B, '42');
     expect(readAutosave(nulls, 'test-mini')).toBeNull();
+  });
+  it('clears both copies', () => {
+    const store = memoryStore();
+    writeAutosave(store, at(1), 1);
+    writeAutosave(store, at(2), 2);
+    clearAutosave(store, 'test-mini');
+    expect(readAutosave(store, 'test-mini')).toBeNull();
+    expect(store.data.size).toBe(0);
   });
 });

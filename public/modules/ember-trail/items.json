@@ -1,0 +1,63 @@
+[
+  {
+    "id": "iron-sword",
+    "name": "item.iron-sword",
+    "icon": "🗡️",
+    "kind": "weapon",
+    "price": 2,
+    "shop": true,
+    "weapon": { "stat": 0, "damage": 2, "damageType": "sharp" }
+  },
+  {
+    "id": "short-bow",
+    "name": "item.short-bow",
+    "icon": "🏹",
+    "kind": "weapon",
+    "price": 2,
+    "shop": true,
+    "weapon": { "stat": 1, "damage": 2, "damageType": "pierce" }
+  },
+  {
+    "id": "oak-staff",
+    "name": "item.oak-staff",
+    "icon": "🪄",
+    "kind": "weapon",
+    "price": 2,
+    "shop": true,
+    "weapon": { "stat": 0, "damage": 2, "damageType": "blunt" }
+  },
+  {
+    "id": "leather-armor",
+    "name": "item.leather-armor",
+    "icon": "🦺",
+    "kind": "armor",
+    "price": 2,
+    "shop": true,
+    "dodgeBonus": 1
+  },
+  {
+    "id": "healing-potion",
+    "name": "item.healing-potion",
+    "icon": "🧪",
+    "kind": "consumable",
+    "price": 1,
+    "shop": true,
+    "use": [{ "type": "modifyHealth", "amount": 4 }]
+  },
+  {
+    "id": "lucky-cookie",
+    "name": "item.lucky-cookie",
+    "icon": "🍪",
+    "kind": "consumable",
+    "reroll": true
+  },
+  {
+    "id": "bomb",
+    "name": "item.bomb",
+    "icon": "💣",
+    "kind": "consumable",
+    "price": 2,
+    "shop": true,
+    "use": [{ "type": "damageMonster", "amount": 3 }]
+  }
+]
