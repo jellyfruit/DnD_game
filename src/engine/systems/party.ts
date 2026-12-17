@@ -34,6 +34,7 @@ export function buildPlayers(setup: SetupSlot[], cartridge: Cartridge): Player[]
       position: campCell(cartridge),
       momentum: 0,
       lastCell: null,
+      inspired: null,
     };
     for (const itemId of arch.startingItems ?? []) {
       const kind = cartridge.byId.items[itemId]?.kind;

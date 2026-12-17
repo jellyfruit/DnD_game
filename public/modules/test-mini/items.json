@@ -6,7 +6,11 @@
     "kind": "weapon",
     "price": 1,
     "shop": true,
-    "weapon": { "stat": 0, "damage": 2, "damageType": "blunt" }
+    "weapon": {
+      "stat": 0,
+      "damage": 2,
+      "damageType": "blunt"
+    }
   },
   {
     "id": "padded-vest",
@@ -24,6 +28,30 @@
     "kind": "consumable",
     "price": 1,
     "shop": true,
-    "use": [{ "type": "modifyHealth", "amount": 3 }]
+    "use": [
+      {
+        "type": "modifyHealth",
+        "amount": 3
+      }
+    ]
+  },
+  {
+    "id": "lucky-cookie",
+    "name": "item.lucky-cookie",
+    "icon": "🍪",
+    "kind": "consumable",
+    "reroll": true
+  },
+  {
+    "id": "bomb",
+    "name": "item.bomb",
+    "icon": "💣",
+    "kind": "consumable",
+    "use": [
+      {
+        "type": "damageMonster",
+        "amount": 3
+      }
+    ]
   }
 ]

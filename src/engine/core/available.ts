@@ -4,9 +4,10 @@ import { firstIncompleteSlot } from '../systems/party';
 import type { Action } from './actions';
 import { combatActions, engageActions } from './availableCombat';
 import { mapExploreActions, previewActionsList } from './availableMap';
+import { cheerEntries, itemEntries, skillEntries } from './availablePlay';
 import { liveBossTile } from './combatContext';
 import { LEGAL_ACTIONS } from './fsm';
-import type { Cell, GameState } from './state';
+import type { Cell, GameState, RerollSource } from './state';
 
 export type AvailableAction = {
   type: Action['type'];
@@ -17,6 +18,8 @@ export type AvailableAction = {
   need?: number;
   targetCell?: Cell;
   dir?: Dir;
+  itemId?: string;
+  source?: RerollSource;
 };
 
 function exploreActions(state: GameState, cartridge: Cartridge): AvailableAction[] {
@@ -46,15 +49,41 @@ function exploreActions(state: GameState, cartridge: Cartridge): AvailableAction
       }),
     );
   const onBoss = liveBossTile(state, cartridge) !== null;
+  const free = active
+    ? [
+        ...skillEntries(state, cartridge, active, null),
+        ...itemEntries(state, cartridge, active, false),
+        ...cheerEntries(state, active),
+      ]
+    : [];
   return [
     { type: 'endTurn', enabled: true },
     ...rescues,
+    ...free,
     ...(onBoss ? engageActions() : mapExploreActions(state, cartridge)),
     ...list,
   ];
 }
 
+/** While a reroll is offered nothing else is legal. */
+function rerollActions(state: GameState): AvailableAction[] {
+  const offer = state.rerollOffer;
+  if (!offer) return [];
+  return [
+    ...offer.sources.map(
+      (source): AvailableAction => ({
+        type: 'reroll',
+        enabled: true,
+        source,
+        playerId: offer.playerId,
+      }),
+    ),
+    { type: 'declineReroll', enabled: true, playerId: offer.playerId },
+  ];
+}
+
 export function getAvailableActions(state: GameState, cartridge: Cartridge): AvailableAction[] {
+  if (state.rerollOffer) return rerollActions(state);
   if (state.phase === 'EXPLORE') return exploreActions(state, cartridge);
   if (state.phase === 'TILE_PREVIEW') {
     return [...previewActionsList(state), { type: 'setDiceMode', enabled: true }];

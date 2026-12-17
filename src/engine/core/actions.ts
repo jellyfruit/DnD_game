@@ -1,5 +1,5 @@
 import type { Dir } from '../systems/grid';
-import type { Cell, DiceMode, Stats } from './state';
+import type { Cell, DiceMode, RerollSource, Stats } from './state';
 
 export type Action =
   | { type: 'setPlayerCount'; count: 1 | 2 | 3 | 4 }
@@ -29,6 +29,14 @@ export type Action =
   | { type: 'retreat' }
   | { type: 'engage' }
   | { type: 'submitRoll'; rolls: number[] }
-  | { type: 'closeSummary' };
+  | { type: 'closeSummary' }
+  | { type: 'useSkill'; targetId?: string; rolls?: number[] }
+  | { type: 'breath' }
+  | { type: 'pacify'; rolls?: number[] }
+  | { type: 'useItem'; itemId: string; targetId?: string }
+  | { type: 'cheer'; targetId: string }
+  | { type: 'resolveEvent'; rolls?: number[] }
+  | { type: 'reroll'; source: RerollSource; rolls?: number[] }
+  | { type: 'declineReroll' };
 
 export type ActionType = Action['type'];

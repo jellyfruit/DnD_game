@@ -25,13 +25,19 @@ export type EffectEvent =
   | { type: 'itemMissing'; item: string }
   | { type: 'flagSet'; flag: string }
   | { type: 'tileCleared' }
+  | { type: 'monsterDamage'; amount: number }
+  | { type: 'noTarget' }
   | { type: 'gameWon' };
 
 export const BAG_SIZE = 6;
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
-function applyOne(e: EffectData, t: EffectTarget): { target: EffectTarget; events: EffectEvent[] } {
+function applyOne(
+  e: EffectData,
+  t: EffectTarget,
+  inFight: boolean,
+): { target: EffectTarget; events: EffectEvent[] } {
   switch (e.type) {
     case 'modifyHealth': {
       const to = clamp(t.health + e.amount, 0, t.maxHealth);
@@ -88,14 +94,21 @@ function applyOne(e: EffectData, t: EffectTarget): { target: EffectTarget; event
         target: { ...t, tileCleared: true },
         events: [{ type: 'tileCleared' }],
       };
+    case 'damageMonster':
+      return {
+        target: t,
+        events: [inFight ? { type: 'monsterDamage', amount: e.amount } : { type: 'noTarget' }],
+      };
     case 'winGame':
       return { target: { ...t, won: true }, events: [{ type: 'gameWon' }] };
   }
 }
 
+/** `inFight`: a monster is there to take `damageMonster`; otherwise that effect reports `noTarget`. */
 export function applyEffects(
   effects: EffectData[],
   target: EffectTarget,
+  inFight = false,
 ): { target: EffectTarget; events: EffectEvent[] } {
   let current: EffectTarget = {
     ...target,
@@ -104,7 +117,7 @@ export function applyEffects(
   };
   const events: EffectEvent[] = [];
   for (const e of effects) {
-    const r = applyOne(e, current);
+    const r = applyOne(e, current, inFight);
     current = r.target;
     events.push(...r.events);
   }

@@ -1,4 +1,5 @@
 import type { ArchetypeData } from '../cartridge/types';
+import type { CheckInput, CheckResult } from '../rules/check';
 import type { RngState } from '../rules/rng';
 import type { Dir, Exits } from '../systems/grid';
 import type { GameEvent } from './events';
@@ -42,6 +43,8 @@ export type Player = {
   position: Cell;
   momentum: number;
   lastCell: Cell | null;
+  /** Advantage (+bonus) on the next check this player rolls, then cleared. */
+  inspired: null | { bonus: number };
 };
 
 export type MonsterState = {
@@ -55,6 +58,16 @@ export type MonsterState = {
   lastAttackerId: string | null;
   focusId: string | null;
   participants: string[];
+  /** Skips its next action. */
+  stunned: boolean;
+  /** This round's action misses (cleared at round end). */
+  negated: boolean;
+  /** What can still be stolen or awarded. */
+  goldLeft: number;
+  lootLeft: string[];
+  pacifyTried: boolean;
+  /** Race breath: once per player per monster. */
+  breathUsedBy: string[];
 };
 
 export type PlacedTile = {
@@ -84,7 +97,7 @@ export type PreviewState = {
   deckEntry: string;
 };
 
-export type CombatOutcome = 'won' | 'lost' | 'retreated' | 'roundOver';
+export type CombatOutcome = 'won' | 'lost' | 'retreated' | 'roundOver' | 'event';
 
 export type CombatSummary = {
   outcome: CombatOutcome;
@@ -99,6 +112,8 @@ export type EncounterState = {
   encounterId: string;
   queue: string[];
   pending: null | { type: 'dodge'; playerId: string };
+  /** Set on event and treasure tiles (non-monster encounters). */
+  event: null | { eventId: string };
   summary: null | CombatSummary;
 };
 
@@ -107,6 +122,25 @@ export type LogEntry = {
   round: number;
   playerId: string | null;
   event: GameEvent;
+};
+
+/** Which consumer rolled a check, with the data its continuation needs. */
+export type CheckContext =
+  | { kind: 'attack' }
+  | { kind: 'skill'; skill: string }
+  | { kind: 'dodge'; playerId: string }
+  | { kind: 'pacify' }
+  | { kind: 'event' }
+  | { kind: 'breach'; dir: Dir };
+
+export type RerollSource = 'skill' | 'item';
+
+export type RerollOffer = {
+  playerId: string;
+  context: CheckContext;
+  input: CheckInput;
+  result: CheckResult;
+  sources: RerollSource[];
 };
 
 export type GameState = {
@@ -128,6 +162,7 @@ export type GameState = {
   map: MapState;
   preview: PreviewState | null;
   encounter: EncounterState | null;
+  rerollOffer: RerollOffer | null;
   campStash: string[];
   flags: string[];
   log: LogEntry[];

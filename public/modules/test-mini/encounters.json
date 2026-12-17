@@ -13,7 +13,12 @@
     "weight": 1,
     "narration": ["narration.enc.puzzle"]
   },
-  { "id": "enc-empty", "kind": "empty", "weight": 2, "narration": ["narration.enc.empty"] },
+  {
+    "id": "enc-empty",
+    "kind": "empty",
+    "weight": 2,
+    "narration": ["narration.enc.empty"]
+  },
   {
     "id": "enc-gate",
     "kind": "event",
@@ -27,5 +32,21 @@
     "ref": "big-blob",
     "weight": 1,
     "narration": ["narration.enc.boss"]
+  },
+  {
+    "id": "enc-trap",
+    "kind": "event",
+    "ref": "pit-trap",
+    "weight": 1,
+    "minDistance": 99,
+    "narration": ["narration.enc.trap"]
+  },
+  {
+    "id": "enc-chest",
+    "kind": "treasure",
+    "ref": "chest",
+    "weight": 1,
+    "minDistance": 99,
+    "narration": ["narration.enc.chest"]
   }
 ]

@@ -8,5 +8,38 @@
       }
     ],
     "narration": ["narration.gate"]
+  },
+  {
+    "id": "pit-trap",
+    "trap": true,
+    "check": {
+      "stat": 1,
+      "dc": 7,
+      "onSuccess": [],
+      "onFail": [
+        {
+          "type": "modifyHealth",
+          "amount": -2
+        }
+      ],
+      "onCrit": [
+        {
+          "type": "modifyGold",
+          "amount": 1
+        }
+      ],
+      "failNarration": ["narration.pit-trap.fail"]
+    },
+    "narration": ["narration.pit-trap"]
+  },
+  {
+    "id": "chest",
+    "effects": [
+      {
+        "type": "modifyGold",
+        "amount": 2
+      }
+    ],
+    "narration": ["narration.chest"]
   }
 ]

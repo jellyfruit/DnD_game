@@ -112,6 +112,7 @@ describe('rotate and place', () => {
       queue: [],
       pending: null,
       summary: null,
+      event: { eventId: 'gate' },
     });
     expect(r.events.map((e) => e.type)).toEqual([
       'tilePlaced',

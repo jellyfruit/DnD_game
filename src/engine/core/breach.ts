@@ -1,13 +1,14 @@
 import type { Cartridge } from '../cartridge/types';
-import { type CheckInput, resolveCheck } from '../rules/check';
-import type { DiceSource } from '../rules/dice';
+import type { CheckResult } from '../rules/check';
+import { buildCheck, rollPlayerCheck } from '../systems/checkPipeline';
 import { cellKey, type Dir, inBounds, opposite, step } from '../systems/grid';
 import { isStuck } from '../systems/map';
-import { afterCheck, momentumModifier } from '../systems/momentum';
-import { traitCheckModifiers } from '../systems/traits';
+import { afterCheck } from '../systems/momentum';
+import { settleCheck } from './checkFlow';
+import type { GameEvent } from './events';
 import { openPreview } from './previewActions';
 import type { Rejection } from './setup';
-import type { GameState, PlacedTile } from './state';
+import type { CheckContext, GameState, PlacedTile } from './state';
 import { passTurn, type TurnOutcome } from './turnActions';
 
 export const BREACH_DC = 7;
@@ -35,29 +36,53 @@ export function breach(
   if (!inBounds(target, cartridge)) return reject('outOfBounds');
   if (tile.exits[dir]) return reject('alreadyOpen');
 
-  const source: DiceSource =
-    state.diceMode === 'digital'
-      ? { kind: 'digital', rng: state.rng }
-      : { kind: 'manual', values: rolls ?? [] };
-  const input: CheckInput = {
-    dc: BREACH_DC,
-    stat: player.stats[BREACH_STAT],
-    modifiers: [...traitCheckModifiers(player, 'breach', cartridge), momentumModifier(player)],
-  };
-  const out = resolveCheck(input, source);
-  if ('error' in out) return reject(out.error);
-  const rng = out.dice.kind === 'digital' ? out.dice.rng : state.rng;
-  const rolled = { type: 'checkRolled', result: out.result } as const;
+  const input = buildCheck(
+    player,
+    {
+      dc: BREACH_DC,
+      stat: player.stats[BREACH_STAT],
+      gear: { slot: BREACH_STAT },
+      trait: 'breach',
+    },
+    cartridge,
+  );
+  const rolled = rollPlayerCheck(state, player.id, input, rolls);
+  if ('error' in rolled) return reject(rolled.error);
+  return settleCheck(
+    rolled.state,
+    cartridge,
+    player.id,
+    { kind: 'breach', dir },
+    input,
+    rolled.result,
+    [],
+    continueBreach,
+  );
+}
+
+/** A breach roll has its final result: a failure ends the turn, a success opens the wall. */
+export function continueBreach(
+  state: GameState,
+  cartridge: Cartridge,
+  playerId: string,
+  context: CheckContext,
+  result: CheckResult,
+  prior: GameEvent[],
+): TurnOutcome {
+  const player = state.players.find((p) => p.id === playerId);
+  const tile = player && state.map.tiles[cellKey(player.position)];
+  if (!player || !tile || context.kind !== 'breach') return reject('notAllowedNow');
+  const dir = context.dir;
+  const rolled: GameEvent = { type: 'checkRolled', result };
   const after: GameState = {
     ...state,
-    rng,
-    players: state.players.map((p) => (p.id === player.id ? afterCheck(p, out.result.success) : p)),
+    players: state.players.map((p) => (p.id === player.id ? afterCheck(p, result.success) : p)),
   };
-
-  if (!out.result.success) {
+  if (!result.success) {
     const next = passTurn(after, cartridge);
-    return 'rejected' in next ? next : { ...next, events: [rolled, ...next.events] };
+    return 'rejected' in next ? next : { ...next, events: [...prior, rolled, ...next.events] };
   }
+  const target = step(player.position, dir);
   const targetKey = cellKey(target);
   const neighbour = state.map.tiles[targetKey];
   const tiles = {
@@ -66,8 +91,8 @@ export function breach(
     ...(neighbour ? { [targetKey]: withExit(neighbour, opposite(dir)) } : {}),
   };
   const opened = { ...after, map: { ...state.map, tiles } };
-  const passage = { type: 'passageOpened', cell: player.position, dir } as const;
-  if (neighbour) return { state: opened, events: [rolled, passage] };
+  const passage: GameEvent = { type: 'passageOpened', cell: player.position, dir };
+  if (neighbour) return { state: opened, events: [...prior, rolled, passage] };
   const preview = openPreview(opened, cartridge, player.position, target);
-  return { state: preview.state, events: [rolled, passage, ...preview.events] };
+  return { state: preview.state, events: [...prior, rolled, passage, ...preview.events] };
 }

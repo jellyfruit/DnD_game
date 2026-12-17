@@ -24,8 +24,11 @@
     "narration": {
       "intro": ["narration.blob.intro"],
       "defeat": "narration.blob.defeat",
-      "miss": ["narration.blob.miss"]
-    }
+      "miss": ["narration.blob.miss"],
+      "pacified": "narration.blob.pacified",
+      "pacifyFail": ["narration.blob.pacify-fail"]
+    },
+    "pacifyDc": 8
   },
   {
     "id": "big-blob",

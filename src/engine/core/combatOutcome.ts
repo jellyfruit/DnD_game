@@ -36,9 +36,9 @@ export function win(state: GameState, fight: Fight): Step {
   const { data } = fight;
   const order = rewardOrder(state, fight.monster.participants);
   const stars = splitEvenly(starsFor(data), order);
-  const gold = splitEvenly(data.gold ?? 0, order);
+  const gold = splitEvenly(fight.monster.goldLeft, order);
   const active = state.players[state.turn.current];
-  const loot = splitLoot(data.loot ?? [], active?.bag.length ?? 0);
+  const loot = splitLoot(fight.monster.lootLeft, active?.bag.length ?? 0);
   let next: GameState = {
     ...state,
     players: state.players.map((p) => ({

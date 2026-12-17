@@ -26,6 +26,12 @@ export function createMonster(data: MonsterData, playerCount: number): MonsterSt
     lastAttackerId: null,
     focusId: null,
     participants: [],
+    stunned: false,
+    negated: false,
+    goldLeft: data.gold ?? 0,
+    lootLeft: data.loot ?? [],
+    pacifyTried: false,
+    breathUsedBy: [],
   };
 }
 
@@ -38,3 +44,13 @@ export function currentIntent(monster: MonsterState, data: MonsterData): Current
 
 export const advanceIntent = (monster: MonsterState, data: MonsterData): number =>
   (monster.intentIndex + 1) % data.telegraph.length;
+
+/** Interrupt a charge (queued or about to be queued) and stun the monster; null when it is not charging. */
+export function interruptCharge(monster: MonsterState, data: MonsterData): MonsterState | null {
+  const type = currentIntent(monster, data).type;
+  if (type === 'heavy') return { ...monster, charging: null, stunned: true };
+  if (type === 'charge') {
+    return { ...monster, charging: null, intentIndex: advanceIntent(monster, data), stunned: true };
+  }
+  return null;
+}
