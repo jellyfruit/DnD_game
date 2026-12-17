@@ -1,0 +1,28 @@
+[
+  {
+    "id": "loose-boulder",
+    "trap": true,
+    "check": {
+      "stat": 1,
+      "dc": 7,
+      "onSuccess": [],
+      "onFail": [{ "type": "modifyHealth", "amount": -2 }],
+      "onCrit": [{ "type": "modifyGold", "amount": 1 }],
+      "failNarration": ["narration.boulder.fail", "narration.boulder.fail-alt"]
+    },
+    "narration": ["narration.boulder"]
+  },
+  {
+    "id": "mossy-chest",
+    "effects": [
+      { "type": "modifyGold", "amount": 2 },
+      { "type": "grantItem", "item": "healing-potion" }
+    ],
+    "narration": ["narration.chest"]
+  },
+  {
+    "id": "torn-map",
+    "effects": [{ "type": "setFlag", "flag": "found-clue" }],
+    "narration": ["narration.clue"]
+  }
+]

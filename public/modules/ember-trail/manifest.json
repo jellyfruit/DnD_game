@@ -1,0 +1,22 @@
+{
+  "id": "ember-trail",
+  "version": "0.1.0",
+  "engine": 1,
+  "title": "title",
+  "theme": { "primary": "#c4572a", "accent": "#ffcc33", "background": "#1e1a16" },
+  "files": {
+    "labels": "labels.json",
+    "races": "races.json",
+    "archetypes": "archetypes.json",
+    "items": "items.json",
+    "monsters": "monsters.json",
+    "tiles": "tiles.json",
+    "encounters": "encounters.json",
+    "events": "events.json",
+    "puzzles": "puzzles.json"
+  },
+  "text": { "en": "text/en.json" },
+  "party": { "startingGold": 3 },
+  "map": { "width": 5, "height": 5, "storyAfterReveals": 6, "campTiles": 2 },
+  "victory": []
+}

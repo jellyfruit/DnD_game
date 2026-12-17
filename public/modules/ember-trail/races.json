@@ -1,0 +1,20 @@
+[
+  {
+    "id": "human",
+    "name": "race.human",
+    "icon": "🧑",
+    "trait": { "id": "extra_energy", "params": { "amount": 1 } }
+  },
+  {
+    "id": "dwarf",
+    "name": "race.dwarf",
+    "icon": "🧔",
+    "trait": { "id": "stone_craft" }
+  },
+  {
+    "id": "halfling",
+    "name": "race.halfling",
+    "icon": "🧒",
+    "trait": { "id": "lucky_step", "params": { "item": "lucky-cookie" } }
+  }
+]
