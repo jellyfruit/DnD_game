@@ -1,0 +1,134 @@
+/* L6 story. 3 columns: a story column, newest line large, the last roll under it, older lines
+   fading. Stacked: one line with the roll beside it, and the Story button for the whole log. */
+.story {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.story-title {
+  margin: 0;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+}
+
+.story-intro,
+.story-new {
+  margin: 0;
+}
+
+.story-new {
+  font-size: 1.25rem;
+  font-weight: 700;
+  animation: story-in 0.35s ease-out;
+}
+
+.story-old {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 4px);
+  font-size: 0.95rem;
+}
+
+.story-old li:nth-child(1) {
+  opacity: 0.75;
+}
+
+.story-old li:nth-child(2) {
+  opacity: 0.6;
+}
+
+.story-old li:nth-child(3) {
+  opacity: 0.45;
+}
+
+.story-old li:nth-child(n + 4) {
+  opacity: 0.3;
+}
+
+@keyframes story-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* the beat card sits over the stage (D3): same grid area, above it; party and tray stay put */
+.area-over {
+  grid-area: stage;
+  z-index: 5;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  background: rgb(18 16 14 / 0.85);
+  border-radius: 18px;
+}
+
+.area-over .beat {
+  min-height: 0;
+}
+
+/* while a beat plays the tray keeps its place but is out of sight and out of reach */
+.tray-wait {
+  visibility: hidden;
+}
+
+/* stacked: one story line (newest, or the fight's opening line) with the die beside it */
+@media not ((orientation: landscape) and (min-width: 1000px)) {
+  .area-story {
+    flex-flow: row wrap;
+    align-items: center;
+  }
+
+  .area-story .story {
+    flex: 1 1 0;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .story-title,
+  .story-old,
+  .story-told .story-intro,
+  .story .roll-line,
+  .story .roll-who {
+    display: none;
+  }
+
+  .story-new,
+  .story-intro {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 1.05rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .story .roll {
+    flex: none;
+    padding: var(--space-1, 4px) var(--space-2);
+  }
+
+  .story .roll-total {
+    font-size: 1.2rem;
+  }
+
+  .area-story .log {
+    flex: none;
+  }
+
+  /* the open log goes on its own row under the story line; the story area scrolls inside */
+  .area-story .log-open {
+    flex-basis: 100%;
+  }
+}

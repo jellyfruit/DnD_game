@@ -31,7 +31,7 @@ export function LogDrawer({ state, c }: { state: GameState; c: Ctx }) {
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        {t(open ? 'log.hide' : 'log.show')}
+        {t(open ? 'log.hide' : 'story.open')}
       </button>
       {open && (
         <ol class="log-list">

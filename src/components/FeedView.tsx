@@ -1,10 +1,8 @@
-import type { GameEvent } from '../engine/core';
 import type { CheckResult } from '../engine/rules/check';
 import { t } from '../i18n/t';
-import type { Ctx } from './actions';
-import { describe, rollOf } from './logText';
 import { sumParts } from './RollBeat';
-import { partLabel, statLabels } from './text';
+import type { Story } from './story';
+import { partLabel } from './text';
 
 /** Dice faces, plus the small breakdown line. */
 export function RollCard({
@@ -39,31 +37,37 @@ export function RollCard({
   );
 }
 
-/** What just happened: roll cards and narration lines, newest on top. */
-export function FeedView({ feed, c }: { feed: GameEvent[]; c: Ctx }) {
-  const stats = statLabels(c.cart);
-  const groups = feed.flatMap((ev, i) => {
-    const roll = rollOf(ev, c);
-    const text = describe(ev, c);
-    const out: preact.JSX.Element[] = [];
-    if (roll)
-      out.push(<RollCard key={`r${i}`} result={roll.result} who={roll.who} stats={stats} />);
-    if (text && ev.type !== 'turnStarted')
-      out.push(
-        <p key={`t${i}`} class="feed-line">
-          {text}
-        </p>,
-      );
-    return out.length > 0 ? [<div key={`g${i}`}>{out}</div>] : [];
-  });
-  if (groups.length === 0) return null;
+/**
+ * The story: newest line large with the last roll under it, a few older lines fading below.
+ * Stacked screens show it as one line with the roll beside it (CSS, layout.css).
+ */
+export function FeedView({
+  story,
+  intro,
+  stats,
+}: {
+  story: Story<{ result: CheckResult; who: string }>;
+  intro: string | null;
+  stats: string[];
+}) {
+  const [newest, ...older] = story.lines;
   return (
-    <div class="feed newest-first">
-      {groups.reverse().map((g, i) => (
-        <div key={g.key} class={i === 0 ? 'feed-new' : 'feed-old'}>
-          {g.props.children}
-        </div>
-      ))}
+    <div class={`story ${newest ? 'story-told' : ''}`}>
+      <h2 class="story-title">{t('story.title')}</h2>
+      {intro && <p class="narration story-intro">{intro}</p>}
+      {newest && (
+        <p key={newest.key} class="story-new">
+          {newest.text}
+        </p>
+      )}
+      {story.roll && <RollCard result={story.roll.result} who={story.roll.who} stats={stats} />}
+      {older.length > 0 && (
+        <ol class="story-old">
+          {older.map((l) => (
+            <li key={l.key}>{l.text}</li>
+          ))}
+        </ol>
+      )}
     </div>
   );
 }
