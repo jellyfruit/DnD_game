@@ -23,7 +23,7 @@ import { intentView, startRound } from './round';
 import type { CheckContext, GameState, MonsterState } from './state';
 
 const MAX_RECENT = 2;
-const DEFAULT_HEAL = 2;
+export const DEFAULT_HEAL = 2;
 
 const isAttack = (type: string): boolean => type === 'attack' || type === 'heavy';
 

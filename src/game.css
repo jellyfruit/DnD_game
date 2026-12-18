@@ -402,27 +402,11 @@ button:disabled {
   width: 100%;
 }
 
-.monster,
-.summary,
-.actor {
+.summary {
   background: var(--panel);
   border-radius: 14px;
   padding: var(--space-3);
   border: 3px solid var(--line);
-}
-
-.monster-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.monster-head .meter {
-  flex: 1;
-}
-
-.monster-icon {
-  font-size: 3rem;
 }
 
 .narration {

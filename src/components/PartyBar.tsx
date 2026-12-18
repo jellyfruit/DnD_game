@@ -54,6 +54,9 @@ function Card({ p, cart, active }: { p: Player; cart: Cartridge; active: boolean
           {initialOf(p.name)}
         </span>
         <strong class="pcard-name">{p.name}</strong>
+        <span class="pcard-life" aria-hidden="true">
+          {health.icon} {p.health}
+        </span>
       </div>
       {active && <span class="pcard-turn">{t('bar.yourTurn')}</span>}
       {p.ko && (

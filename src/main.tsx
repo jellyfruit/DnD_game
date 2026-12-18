@@ -8,6 +8,7 @@ import './phone.css';
 import './layout.css';
 import './tray.css';
 import './party.css';
+import './fight.css';
 
 const root = document.getElementById('app');
 if (root) render(<App />, root);
