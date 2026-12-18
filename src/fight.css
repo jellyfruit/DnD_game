@@ -160,7 +160,7 @@
    so the tile's centre is found from the stage area's size, the cell and the map size */
 .fstage,
 .map-zoom {
-  --zsize: min(100cqw, 100cqh);
+  --zsize: var(--board-fit, min(100cqw, 100cqh));
   transform-origin: calc(
       50cqw +
       (var(--zc, 0) + 0.5 - var(--cols, 1) / 2) *

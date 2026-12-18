@@ -70,8 +70,15 @@
   gap: var(--space-2);
 }
 
-/* the map fills the stage: as big as the area allows, never smaller than touch-size cells */
+/* the map fills the stage: as big as the area allows (less a 16px rim for the glow and the
+   token's ring, which would otherwise make the stage scroll), never smaller than touch-size cells */
+.area-stage {
+  --board-fit: calc(min(100cqw, 100cqh) - 32px);
+}
+
+/* one scroller only: a map bigger than the stage scrolls the stage (useFollow moves it), not the wrap */
 .area-stage .board-wrap {
+  overflow: visible;
   min-height: 100%;
   justify-content: center;
 }
@@ -79,7 +86,7 @@
 .area-stage .board {
   max-width: max(
     calc(var(--cols) * var(--touch-min) + (var(--cols) - 1) * 3px),
-    min(100cqw, 100cqh, calc(var(--cols) * 140px))
+    min(var(--board-fit), calc(var(--cols) * 140px))
   );
 }
 
