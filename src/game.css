@@ -632,3 +632,68 @@ button:disabled {
   gap: var(--space-2);
   min-width: 0;
 }
+
+/* spinning die (tap to stop) */
+.spin-backdrop {
+  align-items: center;
+}
+
+.spin {
+  background: var(--panel);
+  width: min(100%, 460px);
+  border-radius: 16px;
+  padding: var(--space-3);
+  text-align: center;
+  max-height: 100dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.spin-die {
+  width: min(60vw, 220px);
+  height: min(60vw, 220px);
+  min-width: 160px;
+  min-height: 160px;
+  border-radius: 28px;
+  border: 4px solid #fff;
+  background: var(--pc, #fff);
+  font-size: 5.5rem;
+  font-weight: 800;
+  box-shadow: 0 8px 0 #0006;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.spin-hint {
+  font-size: 1.4rem;
+  font-weight: 800;
+  margin: 0;
+}
+
+/* attack moves: tier colour readable without text */
+.abtn-tier {
+  border-width: 3px;
+}
+
+.abtn-tier-light,
+.abtn-tier-light:enabled:hover {
+  border-color: var(--ok);
+}
+
+.abtn-tier-normal,
+.abtn-tier-normal:enabled:hover {
+  border-color: #d9b93b;
+}
+
+.abtn-tier-heavy,
+.abtn-tier-heavy:enabled:hover {
+  border-color: var(--bad);
+}
+
+.dmg {
+  font-size: 1.1rem;
+  font-weight: 700;
+}

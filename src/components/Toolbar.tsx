@@ -1,36 +1,37 @@
-import type { Action, DiceMode } from '../engine/core';
-import type { AvailableAction } from '../engine/core/available';
 import { t } from '../i18n/t';
 import { DiceToggle } from './DiceToggle';
 import { NewGameButton } from './NewGameButton';
+import type { DicePref } from './prefs';
 
 type Props = {
-  mode: DiceMode;
-  avail: AvailableAction[];
-  act: (a: Action) => unknown;
+  dice: DicePref;
+  onDice: (p: DicePref) => void;
   onNew: () => void;
   autoplay: boolean;
   onAutoplay: () => void;
   sound: boolean;
   onSound: () => void;
+  music: boolean;
+  onMusic: () => void;
   extra?: preact.ComponentChildren;
 };
 
-/** Dice mode, new game, auto-play and sound switches. */
+/** Dice style, new game, auto-play, sound and music switches. */
 export function Toolbar({
-  mode,
-  avail,
-  act,
+  dice,
+  onDice,
   onNew,
   autoplay,
   onAutoplay,
   sound,
   onSound,
+  music,
+  onMusic,
   extra,
 }: Props) {
   return (
     <div class="toolbar">
-      <DiceToggle mode={mode} avail={avail} act={act} />
+      <DiceToggle pref={dice} onPref={onDice} />
       <button type="button" class="btn" aria-pressed={autoplay} onClick={onAutoplay}>
         {t(autoplay ? 'toolbar.autoplay.on' : 'toolbar.autoplay.off')}
       </button>
@@ -42,6 +43,15 @@ export function Toolbar({
         onClick={onSound}
       >
         {t(sound ? 'icon.soundOn' : 'icon.soundOff')}
+      </button>
+      <button
+        type="button"
+        class="btn"
+        aria-pressed={music}
+        aria-label={t(music ? 'toolbar.music.on' : 'toolbar.music.off')}
+        onClick={onMusic}
+      >
+        {t(music ? 'icon.musicOn' : 'icon.musicOff')}
       </button>
       <NewGameButton onConfirm={onNew} />
       {extra}

@@ -27,8 +27,9 @@ export function toAction(a: AvailableAction): Action | null {
     case 'breach':
       return a.dir === undefined ? null : { type: 'breach', dir: a.dir };
     case 'rescue':
-    case 'cheer':
       return a.targetId ? { type: a.type, targetId: a.targetId } : null;
+    case 'attack':
+      return a.moveId ? { type: 'attack', moveId: a.moveId } : { type: 'attack' };
     case 'useSkill':
       return a.targetId ? { type: 'useSkill', targetId: a.targetId } : { type: 'useSkill' };
     case 'useItem':
@@ -45,7 +46,6 @@ export function toAction(a: AvailableAction): Action | null {
     case 'rotatePreview':
     case 'redrawPreview':
     case 'placeTile':
-    case 'attack':
     case 'pass':
     case 'retreat':
     case 'engage':
@@ -67,13 +67,25 @@ export function needText(need: number): string {
   return t('need.x', { n: need });
 }
 
-export type Label = { icon: string; label: string };
+export type Label = { icon: string; label: string; tier?: string };
+
+/** The cartridge move a player has, by id (ids are unique per archetype). */
+export function moveOf(c: Ctx, playerId: string | undefined, moveId: string | undefined) {
+  const player = c.state.players.find((p) => p.id === playerId);
+  const moves = player ? c.cart.byId.archetypes[player.archetypeId]?.moves : undefined;
+  return moves?.find((m) => m.id === moveId);
+}
 
 export function labelOf(a: AvailableAction, c: Ctx): Label {
   const target = c.name(a.targetId);
   const actor = c.state.players.find((p) => p.id === a.playerId);
   const item = a.itemId ? c.cart.byId.items[a.itemId] : undefined;
   switch (a.type) {
+    case 'attack': {
+      const move = moveOf(c, a.playerId, a.moveId);
+      if (!move) return { icon: t('icon.attack'), label: t('act.attack') };
+      return { icon: move.icon, label: ct(c.cart, move.name), tier: move.tier };
+    }
     case 'useSkill': {
       const arch = actor ? c.cart.byId.archetypes[actor.archetypeId] : undefined;
       const key = `skill.${arch?.skill.id ?? ''}`;
@@ -106,8 +118,6 @@ export function labelOf(a: AvailableAction, c: Ctx): Label {
       };
     case 'rescue':
       return { icon: t('icon.rescue'), label: t('act.rescue', { name: target }) };
-    case 'cheer':
-      return { icon: t('icon.cheer'), label: t('act.cheer', { name: target }) };
     default:
       return {
         icon: t(`icon.${a.type}`) === `icon.${a.type}` ? '' : t(`icon.${a.type}`),

@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n/t';
+import { play } from './audio/sfx';
 import type { Beat } from './beats';
-import { contrastOn } from './colour';
 import { Meter } from './Meter';
 import { reducedMotion } from './prefs';
 import { RollBeat, rollSteps } from './RollBeat';
-import { play } from './sfx';
 
 const AUTO_MS = 1800;
 
@@ -43,8 +42,12 @@ export function BeatCard({ beat, autoplay, onNext }: Props) {
     }
   }, [finished, autoplay, onNext]);
   useEffect(() => {
-    if (beat.kind === 'damage' && !beat.onMonster) play('hurt');
-    if (beat.kind === 'text' && beat.win) play('victory');
+    if (beat.kind === 'damage') {
+      if (!beat.onMonster) play('hurt');
+      if (beat.amount >= 4) play('heavyHit');
+    }
+    // The long fanfare belongs to the end screen (see useMusic); a won fight gets a chime.
+    if (beat.kind === 'text' && beat.win) play('chime');
   }, [beat]);
   const press = () => (finished ? onNext() : setStep(last));
   return (
@@ -84,22 +87,9 @@ export function BeatCard({ beat, autoplay, onNext }: Props) {
           ))}
         </div>
       )}
-      {beat.kind === 'dodge' ? (
-        <button
-          type="button"
-          class="beat-next beat-dodge-btn"
-          style={{ background: beat.color, color: contrastOn(beat.color) }}
-          onClick={onNext}
-          ref={nextRef}
-        >
-          <span class="beat-dodge-who">{t('beat.dodgePrompt', { name: beat.name })}</span>
-          {t('beat.dodgeButton')}
-        </button>
-      ) : (
-        <button type="button" class="beat-next" onClick={press} ref={nextRef}>
-          {t('beat.next')}
-        </button>
-      )}
+      <button type="button" class="beat-next" onClick={press} ref={nextRef}>
+        {t('beat.next')}
+      </button>
     </section>
   );
 }

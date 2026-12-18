@@ -257,25 +257,6 @@
   font-weight: 800;
 }
 
-.beat-dodge {
-  justify-content: center;
-}
-
-.beat-dodge-btn {
-  align-self: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-width: min(100%, 320px);
-  border-color: #fff;
-}
-
-.beat-dodge-who {
-  font-size: 1rem;
-  font-weight: 700;
-}
-
 /* log and feed: newest on top */
 .log-new,
 .feed-new {

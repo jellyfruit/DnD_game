@@ -12,7 +12,7 @@ import type { CheckContext, GameState, PlacedTile } from './state';
 import { passTurn, type TurnOutcome } from './turnActions';
 
 export const BREACH_DC = 7;
-const BREACH_STAT = 0;
+const BREACH_STAT = 0 as const;
 
 const reject = (code: string): { rejected: Rejection } => ({ rejected: { code } });
 
@@ -41,6 +41,7 @@ export function breach(
     {
       dc: BREACH_DC,
       stat: player.stats[BREACH_STAT],
+      statSlot: BREACH_STAT,
       gear: { slot: BREACH_STAT },
       trait: 'breach',
     },

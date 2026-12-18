@@ -16,6 +16,7 @@ export function eventInput(
     {
       dc: check.dc,
       stat: player.stats[check.stat as 0 | 1 | 2 | 3],
+      statSlot: check.stat as 0 | 1 | 2 | 3,
       gear: { slot: check.stat },
       ...(event.trap ? { trait: 'trap' as const } : {}),
     },

@@ -24,7 +24,7 @@ export type Action =
   | { type: 'placeTile' }
   | { type: 'cancelPreview' }
   | { type: 'breach'; dir: Dir; rolls?: number[] }
-  | { type: 'attack'; rolls?: number[] }
+  | { type: 'attack'; moveId?: string; rolls?: number[] }
   | { type: 'pass' }
   | { type: 'retreat' }
   | { type: 'engage' }
@@ -34,7 +34,6 @@ export type Action =
   | { type: 'breath' }
   | { type: 'pacify'; rolls?: number[] }
   | { type: 'useItem'; itemId: string; targetId?: string }
-  | { type: 'cheer'; targetId: string }
   | { type: 'resolveEvent'; rolls?: number[] }
   | { type: 'reroll'; source: RerollSource; rolls?: number[] }
   | { type: 'declineReroll' };

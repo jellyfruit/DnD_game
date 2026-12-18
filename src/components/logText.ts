@@ -1,7 +1,7 @@
 import type { GameEvent } from '../engine/core';
 import type { CheckResult } from '../engine/rules/check';
 import { t } from '../i18n/t';
-import type { Ctx } from './actions';
+import { type Ctx, moveOf } from './actions';
 import { ct } from './text';
 
 /** A roll carried by an event, with who rolled it. */
@@ -71,10 +71,17 @@ export function describe(ev: GameEvent, c: Ctx): string | null {
       return t('log.placed');
     case 'passageOpened':
       return t('log.passage');
-    case 'attackRolled':
-      return ev.result.success
-        ? t('log.hit', { name: n(ev.playerId), n: ev.damage })
-        : t('log.miss', { name: n(ev.playerId) });
+    case 'attackRolled': {
+      const move = moveOf(c, ev.playerId, ev.moveId);
+      const used = move
+        ? `${t('log.move', { name: n(ev.playerId), move: ct(c.cart, move.name) })} `
+        : '';
+      return `${used}${
+        ev.result.success
+          ? t('log.hit', { name: n(ev.playerId), n: ev.damage })
+          : t('log.miss', { name: n(ev.playerId) })
+      }`;
+    }
     case 'attackMissed':
     case 'pacifyFailed':
     case 'eventFailed':
@@ -99,8 +106,6 @@ export function describe(ev: GameEvent, c: Ctx): string | null {
       return t('log.camp', { name: n(ev.playerId) });
     case 'rescued':
       return t('log.rescued', { name: n(ev.targetId) });
-    case 'cheered':
-      return t('log.cheered', { name: n(ev.targetId) });
     case 'effectsApplied':
       return effectsText(ev, c) || null;
     case 'eventResolved': {

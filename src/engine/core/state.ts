@@ -126,7 +126,7 @@ export type LogEntry = {
 
 /** Which consumer rolled a check, with the data its continuation needs. */
 export type CheckContext =
-  | { kind: 'attack' }
+  | { kind: 'attack'; moveId?: string }
   | { kind: 'skill'; skill: string }
   | { kind: 'dodge'; playerId: string }
   | { kind: 'pacify' }

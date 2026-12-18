@@ -14,7 +14,7 @@ const HANDLED_ELSEWHERE = [
   'cancelPreview',
   'setDiceMode',
 ];
-const ORDER = ['acknowledgeKo', 'engage', 'retreat', 'rescue', 'cheer', 'useSkill', 'useItem'];
+const ORDER = ['acknowledgeKo', 'engage', 'retreat', 'rescue', 'useSkill', 'useItem'];
 
 const rank = (a: AvailableAction): number => {
   const i = ORDER.indexOf(a.type);
@@ -29,7 +29,7 @@ type Props = {
   onRun: (a: AvailableAction) => void;
 };
 
-/** Everything that is not on the map: skills, items, rescue, cheer, end turn. */
+/** Everything that is not on the map: skills, items, rescue, end turn. */
 export function ActionPanel({ state, avail, c, onRun }: Props) {
   const player = state.players[state.turn.current];
   const list = avail

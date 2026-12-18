@@ -1,9 +1,9 @@
 import type { GameEvent } from '../engine/core';
 import type { CheckResult } from '../engine/rules/check';
 import { cellKey } from '../engine/systems';
-import type { Ctx } from './actions';
+import { type Ctx, moveOf } from './actions';
 import { describe } from './logText';
-import { ct } from './text';
+import { ct, statLabels } from './text';
 
 export type RollKind = 'attack' | 'check' | 'dodge';
 
@@ -17,6 +17,8 @@ export type Beat =
       color: string;
       result: CheckResult;
       tumble: boolean;
+      moveName: string | null;
+      stats: string[];
     }
   | {
       kind: 'damage';
@@ -40,8 +42,7 @@ export type Beat =
       targetName: string;
       color: string;
     }
-  | { kind: 'text'; from: number; lines: string[]; win: boolean }
-  | { kind: 'dodge'; from: number; name: string; color: string };
+  | { kind: 'text'; from: number; lines: string[]; win: boolean };
 
 /** Events that read as one narration line. */
 const TEXT_EVENTS = new Set<GameEvent['type']>([
@@ -55,7 +56,6 @@ const TEXT_EVENTS = new Set<GameEvent['type']>([
   'koTurnSkipped',
   'returnedToCamp',
   'rescued',
-  'cheered',
   'effectsApplied',
   'eventResolved',
   'monsterDefeated',
@@ -123,10 +123,15 @@ export function toBeats(events: GameEvent[], c: Ctx): Beat[] {
   const beats: Beat[] = [];
   const { health } = c.cart.labels;
   const monster = monsterInfo(c);
-  const roll = (from: number, rollKind: RollKind, id: string | null, result: CheckResult) => {
-    if (rollKind === 'dodge' && digital && beats[beats.length - 1]?.kind === 'acts') {
-      beats.push({ kind: 'dodge', from, name: c.name(id), color: colorOf(c, id) });
-    }
+  const stats = statLabels(c.cart);
+  const roll = (
+    from: number,
+    rollKind: RollKind,
+    id: string | null,
+    result: CheckResult,
+    moveId?: string,
+  ) => {
+    const move = moveOf(c, id ?? undefined, moveId);
     beats.push({
       kind: 'roll',
       from,
@@ -135,12 +140,14 @@ export function toBeats(events: GameEvent[], c: Ctx): Beat[] {
       color: colorOf(c, id),
       result,
       tumble: digital,
+      moveName: move ? ct(c.cart, move.name) : null,
+      stats,
     });
   };
   for (const [i, ev] of events.entries()) {
     switch (ev.type) {
       case 'attackRolled':
-        roll(i, 'attack', ev.playerId, ev.result);
+        roll(i, 'attack', ev.playerId, ev.result, ev.moveId);
         break;
       case 'rerolled':
         roll(

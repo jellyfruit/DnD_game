@@ -73,7 +73,7 @@ describe('available combat actions', () => {
     let s = fightState(cart, { enc: 'enc-boss', count: 2 });
     s = step(step(s, cart, atk(1)).state, cart, dodge(10)).state;
     s = step(s, cart, { type: 'closeSummary' }).state;
-    expect(kinds(agrees(s))).toEqual(['endTurn', 'cheer', 'engage', 'retreat', 'setDiceMode']);
+    expect(kinds(agrees(s))).toEqual(['endTurn', 'engage', 'retreat', 'setDiceMode']);
   });
   it('need reflects guard, momentum, weapon slot and gear', () => {
     expect(

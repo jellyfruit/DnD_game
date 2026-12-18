@@ -2,10 +2,13 @@ import { useEffect, useMemo } from 'preact/hooks';
 import { t } from '../i18n/t';
 import { ActionPanel } from './ActionPanel';
 import { makeCtx } from './actions';
+import { play, setMuted, unlock } from './audio/sfx';
+import { useMusic } from './audio/useMusic';
 import { BeatCard } from './BeatCard';
 import { BootError } from './BootError';
 import { toBeats } from './beats';
 import { DicePad } from './DicePad';
+import { DiceSpinner } from './DiceSpinner';
 import { EncounterStage } from './EncounterStage';
 import { EndScreen } from './EndScreen';
 import { FeedView } from './FeedView';
@@ -14,10 +17,9 @@ import { MapActions } from './MapActions';
 import { MapBoard } from './MapBoard';
 import { PartyBar } from './PartyBar';
 import { PlaytestTimer } from './PlaytestTimer';
-import { AUTOPLAY_KEY, SOUND_KEY, useFlag } from './prefs';
+import { AUTOPLAY_KEY, MUSIC_KEY, SOUND_KEY, useDicePref, useFlag } from './prefs';
 import { RerollCard } from './RerollCard';
 import { SetupScreen } from './SetupScreen';
-import { setMuted, unlock } from './sfx';
 import { Toolbar } from './Toolbar';
 import { TurnSplash } from './TurnSplash';
 import { useBeats } from './useBeats';
@@ -30,6 +32,8 @@ export function App() {
   const roller = useRoller(state, act);
   const [autoplay, toggleAutoplay] = useFlag(AUTOPLAY_KEY, false);
   const [sound, toggleSound] = useFlag(SOUND_KEY, true);
+  const [music, toggleMusic] = useFlag(MUSIC_KEY, true);
+  const [dice, setDice] = useDicePref();
   const cartridge = boot.status === 'ready' ? boot.cart : null;
   const beats = useMemo(
     () => (cartridge && state ? toBeats(feed, makeCtx(cartridge, state)) : []),
@@ -38,9 +42,22 @@ export function App() {
   const steps = useBeats(feed, beats);
   const { splash, dismiss } = useSplash(feed, state, !steps.done);
   useEffect(() => setMuted(!sound), [sound]);
+  useMusic(state, cartridge, steps.done, music);
+  useEffect(() => {
+    if (feed.some((e) => e.type === 'tilePlaced')) play('reveal');
+  }, [feed]);
+  // Spin and real dice both run the engine in manual mode; digital stays for tests and bots.
+  const canSwitch = avail.some((a) => a.type === 'setDiceMode' && a.enabled);
+  useEffect(() => {
+    if (state?.diceMode === 'digital' && canSwitch) act({ type: 'setDiceMode', mode: 'manual' });
+  }, [state?.diceMode, canSwitch, act]);
   useEffect(() => {
     document.addEventListener('pointerdown', unlock);
-    return () => document.removeEventListener('pointerdown', unlock);
+    document.addEventListener('keydown', unlock);
+    return () => {
+      document.removeEventListener('pointerdown', unlock);
+      document.removeEventListener('keydown', unlock);
+    };
   }, []);
   if (boot.status === 'loading' || !state) {
     return boot.status === 'error' ? (
@@ -59,26 +76,36 @@ export function App() {
     return (
       <>
         {timer}
-        <SetupScreen cart={cart} state={state} avail={avail} act={act} />
+        <SetupScreen
+          cart={cart}
+          state={state}
+          avail={avail}
+          act={act}
+          dice={dice}
+          onDice={setDice}
+        />
       </>
     );
   }
   const encounter = state.phase === 'ENCOUNTER';
   const splashPlayer = splash ? state.players.find((p) => p.id === splash.playerId) : undefined;
   const rolling = state.encounter?.pending?.playerId ?? state.rerollOffer?.playerId;
-  const who = c.name(rolling ?? state.encounter?.queue[0] ?? state.players[state.turn.current]?.id);
+  const rollerId = rolling ?? state.encounter?.queue[0] ?? state.players[state.turn.current]?.id;
+  const who = c.name(rollerId);
+  const rollerColor = state.players.find((p) => p.id === rollerId)?.color ?? '#ffffff';
   return (
     <div class="game">
       <PartyBar state={state} cart={cart} />
       <Toolbar
-        mode={state.diceMode}
-        avail={avail}
-        act={act}
+        dice={dice}
+        onDice={setDice}
         onNew={newGame}
         autoplay={autoplay}
         onAutoplay={toggleAutoplay}
         sound={sound}
         onSound={toggleSound}
+        music={music}
+        onMusic={toggleMusic}
         extra={timer}
       />
       {notice && (
@@ -118,9 +145,20 @@ export function App() {
         )}
       </main>
       <LogDrawer state={state} c={c} />
-      {roller.pad && steps.done && (
-        <DicePad pad={roller.pad} who={who} onPick={roller.pick} onCancel={roller.cancel} />
-      )}
+      {roller.pad &&
+        steps.done &&
+        (dice === 'spin' ? (
+          <DiceSpinner
+            key={roller.pad.rolls.length}
+            pad={roller.pad}
+            who={who}
+            color={rollerColor}
+            onPick={roller.pick}
+            onCancel={roller.cancel}
+          />
+        ) : (
+          <DicePad pad={roller.pad} who={who} onPick={roller.pick} onCancel={roller.cancel} />
+        ))}
       {splash && splashPlayer && (
         <TurnSplash player={splashPlayer} round={splash.round} onDismiss={dismiss} />
       )}

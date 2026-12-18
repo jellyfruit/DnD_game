@@ -55,7 +55,7 @@ describe('elite and boss rounds', () => {
     let s = fightState(cart, { enc: 'enc-boss', count: 2 });
     s = step(step(s, cart, atk(1)).state, cart, dodge(10)).state;
     s = step(s, cart, { type: 'closeSummary' }).state;
-    expect(types(s, cart)).toEqual(['endTurn', 'cheer', 'engage', 'retreat', 'setDiceMode']);
+    expect(types(s, cart)).toEqual(['endTurn', 'engage', 'retreat', 'setDiceMode']);
     expect(reduce(s, { type: 'move', to: cell(3, 3) }, cart).rejected?.code).toBe('notAllowedNow');
     expect(reduce(s, { type: 'revealTile', to: cell(2, 4) }, cart).rejected?.code).toBe(
       'notAllowedNow',

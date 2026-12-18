@@ -4,7 +4,7 @@ import { firstIncompleteSlot } from '../systems/party';
 import type { Action } from './actions';
 import { combatActions, engageActions } from './availableCombat';
 import { mapExploreActions, previewActionsList } from './availableMap';
-import { cheerEntries, itemEntries, skillEntries } from './availablePlay';
+import { itemEntries, skillEntries } from './availablePlay';
 import { liveBossTile } from './combatContext';
 import { LEGAL_ACTIONS } from './fsm';
 import type { Cell, GameState, RerollSource } from './state';
@@ -16,6 +16,9 @@ export type AvailableAction = {
   targetId?: string;
   playerId?: string;
   need?: number;
+  moveId?: string;
+  /** Hit damage before crit, immunity and flanking. */
+  damage?: number;
   targetCell?: Cell;
   dir?: Dir;
   itemId?: string;
@@ -53,7 +56,6 @@ function exploreActions(state: GameState, cartridge: Cartridge): AvailableAction
     ? [
         ...skillEntries(state, cartridge, active, null),
         ...itemEntries(state, cartridge, active, false),
-        ...cheerEntries(state, active),
       ]
     : [];
   return [

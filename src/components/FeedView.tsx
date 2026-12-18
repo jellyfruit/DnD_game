@@ -4,12 +4,20 @@ import { t } from '../i18n/t';
 import type { Ctx } from './actions';
 import { describe, rollOf } from './logText';
 import { sumParts } from './RollBeat';
-import { srcLabel } from './text';
+import { partLabel, statLabels } from './text';
 
 /** Dice faces, plus the small breakdown line. */
-export function RollCard({ result, who }: { result: CheckResult; who: string }) {
+export function RollCard({
+  result,
+  who,
+  stats,
+}: {
+  result: CheckResult;
+  who: string;
+  stats: string[];
+}) {
   const parts = sumParts(result.breakdown)
-    .map((b) => `${srcLabel(b.source)} ${b.value}`)
+    .map((b) => `${partLabel(b, stats)} ${b.value}`)
     .join(' + ');
   return (
     <div class={`roll ${result.success ? 'roll-ok' : 'roll-bad'}`}>
@@ -33,11 +41,13 @@ export function RollCard({ result, who }: { result: CheckResult; who: string }) 
 
 /** What just happened: roll cards and narration lines, newest on top. */
 export function FeedView({ feed, c }: { feed: GameEvent[]; c: Ctx }) {
+  const stats = statLabels(c.cart);
   const groups = feed.flatMap((ev, i) => {
     const roll = rollOf(ev, c);
     const text = describe(ev, c);
     const out: preact.JSX.Element[] = [];
-    if (roll) out.push(<RollCard key={`r${i}`} result={roll.result} who={roll.who} />);
+    if (roll)
+      out.push(<RollCard key={`r${i}`} result={roll.result} who={roll.who} stats={stats} />);
     if (text && ev.type !== 'turnStarted')
       out.push(
         <p key={`t${i}`} class="feed-line">
