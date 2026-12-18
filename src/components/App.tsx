@@ -14,6 +14,7 @@ import { ExploreTray } from './ExploreTray';
 import { FeedView } from './FeedView';
 import { LogDrawer } from './LogDrawer';
 import { MapBoard } from './MapBoard';
+import { fightIntro } from './MonsterCard';
 import { PartyBar } from './PartyBar';
 import { PlaytestTimer } from './PlaytestTimer';
 import { AUTOPLAY_KEY, MUSIC_KEY, SOUND_KEY, useDicePref, useFlag } from './prefs';
@@ -25,6 +26,8 @@ import { useBeats } from './useBeats';
 import { useGame } from './useGame';
 import { useRoller } from './useRoller';
 import { useSplash } from './useSplash';
+import { useZoom } from './useZoom';
+import { zoomVars } from './zoom';
 
 export function App() {
   const { boot, state, avail, feed, notice, debug, act, newGame } = useGame();
@@ -40,6 +43,7 @@ export function App() {
   );
   const steps = useBeats(feed, beats);
   const { splash, dismiss } = useSplash(feed, state, !steps.done);
+  const [zoom, endZoom] = useZoom(state?.encounter?.cell ?? null);
   useEffect(() => setMuted(!sound), [sound]);
   useMusic(state, cartridge, steps.done, music);
   useEffect(() => {
@@ -87,6 +91,7 @@ export function App() {
     );
   }
   const encounter = state.phase === 'ENCOUNTER';
+  const intro = encounter ? fightIntro(cart, state) : null;
   const splashPlayer = splash ? state.players.find((p) => p.id === splash.playerId) : undefined;
   const rolling = state.encounter?.pending?.playerId ?? state.rerollOffer?.playerId;
   const rollerId = rolling ?? state.encounter?.queue[0] ?? state.players[state.turn.current]?.id;
@@ -103,9 +108,17 @@ export function App() {
   ) : state.rerollOffer ? (
     <RerollCard state={state} avail={avail} c={c} onRun={roller.run} />
   ) : encounter ? (
-    <EncounterStage cart={cart} state={state} c={c} />
+    <EncounterStage cart={cart} state={state} c={c} zoom={zoom} onZoomEnd={endZoom} />
   ) : (
-    <MapBoard cart={cart} state={state} avail={avail} onRun={roller.run} />
+    <div
+      class={`map-zoom ${zoom?.dir === 'out' ? 'zoom-out' : ''}`}
+      style={zoomVars(zoom, cart)}
+      onAnimationEnd={(e) => {
+        if (e.animationName === 'zoom-out') endZoom();
+      }}
+    >
+      <MapBoard cart={cart} state={state} avail={avail} onRun={roller.run} />
+    </div>
   );
   const tray =
     steps.beat || ended || state.rerollOffer ? null : encounter ? (
@@ -114,7 +127,7 @@ export function App() {
       <ExploreTray state={state} avail={avail} c={c} onRun={roller.run} />
     );
   return (
-    <div class="game">
+    <div class={`game ${encounter ? 'game-fight' : ''}`}>
       <div class="area-header">
         <Toolbar
           dice={dice}
@@ -137,6 +150,7 @@ export function App() {
       <PartyBar state={state} cart={cart} />
       <main class="area-stage">{stage}</main>
       <section class="area-story">
+        {intro && <p class="narration story-intro">{intro}</p>}
         <FeedView feed={steps.beat ? feed.slice(0, steps.beat.from) : feed} c={c} />
         <LogDrawer state={state} c={c} />
       </section>

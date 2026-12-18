@@ -150,10 +150,7 @@
   "intent.heal": "Healing",
   "intent.special": "Special",
   "intent.heavy": "Big hit",
-  "stage.heavy": "A huge hit for {n}!",
-  "stage.aims": "Aiming at {name}.",
   "stage.stunned": "(Dizzy!)",
-  "stage.yourMove": "{name}, your move!",
   "summary.won": "You won!",
   "summary.lost": "Everyone is down...",
   "summary.retreated": "You ran away.",
@@ -222,5 +219,14 @@
   "icon.itemsBack": "↩️",
   "bar.yourTurn": "Your turn!",
   "bar.koShort": "💤 {n}",
-  "hearts.aria": "{n} of {max} {label}"
+  "hearts.aria": "{n} of {max} {label}",
+  "stage.next": "Next",
+  "stage.hero": "{name}",
+  "icon.intent.attack": "⚔️",
+  "icon.intent.charge": "🌀",
+  "icon.intent.guard": "🛡️",
+  "icon.intent.heal": "💚",
+  "icon.intent.special": "✨",
+  "icon.intent.heavy": "💥",
+  "icon.stunned": "💫"
 }

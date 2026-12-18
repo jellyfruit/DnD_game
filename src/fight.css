@@ -1,0 +1,297 @@
+/* L3 Action Stage (SPEC 9.2): name card top left, monster top right,
+   the player from behind bottom left, their card bottom right. A 2x2 grid, so nothing overlaps. */
+.fstage {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  /* top row as tall as the name card or the monster; the player and their card get the rest */
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    "card foe"
+    "hero hcard";
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: 16px;
+  background: linear-gradient(to bottom, #2e2822 0 58%, #3d342a 58%);
+  overflow: hidden;
+}
+
+.ncard,
+.hcard {
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  background: #1c1915e6;
+  border: 3px solid var(--line);
+  border-radius: 14px;
+  padding: var(--space-2) var(--space-3);
+}
+
+.ncard {
+  grid-area: card;
+  align-self: start;
+  justify-self: start;
+}
+
+.ncard-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.ncard-name {
+  font-size: 1.15rem;
+}
+
+.ncard .hearts,
+.hcard .hearts {
+  font-size: 1rem;
+}
+
+.ncard-next {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.ncard-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.intent-icon {
+  font-size: 1.3rem;
+}
+
+.intent-amount {
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: var(--accent);
+}
+
+.intent-target {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: 700;
+}
+
+.ncard-text {
+  margin: 0;
+  font-style: italic;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+.fstage-foe {
+  grid-area: foe;
+  align-self: center;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.fstage-foe-icon {
+  font-size: clamp(40px, min(20cqw, 30cqh), 170px);
+  line-height: 1;
+}
+
+.fstage-platform {
+  width: clamp(60px, 24cqw, 240px);
+  height: clamp(10px, 3cqh, 26px);
+  margin-top: calc(var(--space-2) * -1);
+  border-radius: 50%;
+  background: #0005;
+}
+
+.fstage-hero {
+  grid-area: hero;
+  align-self: end;
+  justify-self: start;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+}
+
+.hero {
+  height: min(100%, 240px);
+  width: auto;
+  max-width: 100%;
+}
+
+.hcard {
+  grid-area: hcard;
+  align-self: end;
+  justify-self: end;
+  align-items: flex-end;
+  border-color: var(--pc, var(--line));
+  box-shadow: 0 0 14px 2px var(--pc, var(--accent));
+}
+
+.hcard-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+}
+
+.hcard-name {
+  font-size: 1.1rem;
+}
+
+.story-intro {
+  margin: 0;
+}
+
+/* zoom between the fight tile and the stage: the map board is a centred square (layout.css),
+   so the tile's centre is found from the stage area's size, the cell and the map size */
+.fstage,
+.map-zoom {
+  --zsize: min(100cqw, 100cqh);
+  transform-origin: calc(
+      50cqw +
+      (var(--zc, 0) + 0.5 - var(--cols, 1) / 2) *
+      var(--zsize) /
+      var(--cols, 1)
+    )
+    calc(50cqh + (var(--zr, 0) + 0.5 - var(--rows, 1) / 2) * var(--zsize) / var(--rows, 1));
+}
+
+.map-zoom {
+  height: 100%;
+}
+
+.fstage.zoom-in {
+  animation: zoom-in 0.6s ease-out;
+}
+
+.map-zoom.zoom-out {
+  animation: zoom-out 0.6s ease-in-out;
+}
+
+.area-stage:has(.zoom-in, .zoom-out) {
+  overflow: hidden;
+}
+
+@keyframes zoom-in {
+  from {
+    transform: scale(calc(1 / var(--cols, 5)));
+    opacity: 0.4;
+  }
+
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes zoom-out {
+  from {
+    transform: scale(var(--cols, 5));
+    opacity: 0.3;
+  }
+
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* reduced motion: an instant cut (useZoom also never starts one) */
+@media (prefers-reduced-motion: reduce) {
+  .fstage.zoom-in,
+  .map-zoom.zoom-out {
+    animation: none;
+  }
+}
+
+.pcard-life {
+  display: none;
+}
+
+/* phones: smaller cards; in a fight the party shrinks to chips (initial and health) and the turn band
+   goes, so the stage gets the room */
+@media (max-width: 600px) {
+  .fstage {
+    padding: var(--space-2);
+  }
+
+  .ncard,
+  .hcard {
+    padding: var(--space-1) var(--space-2);
+    gap: 2px;
+  }
+
+  .ncard-name,
+  .hcard-name {
+    font-size: 0.95rem;
+  }
+
+  .ncard .hearts,
+  .hcard .hearts {
+    font-size: 0.75rem;
+  }
+
+  .ncard-next {
+    font-size: 0.85rem;
+    column-gap: var(--space-1);
+  }
+
+  .ncard-text {
+    display: none;
+  }
+
+  .game-fight .turn-band {
+    display: none;
+  }
+
+  .game-fight .pcard {
+    flex: 1 1 0;
+    flex-direction: row;
+    justify-content: center;
+    padding: 2px var(--space-1);
+    box-shadow: 0 0 8px 1px var(--pc, var(--accent));
+  }
+
+  .game-fight .pcard:not(.pcard-active) {
+    box-shadow: none;
+  }
+
+  .game-fight .pcard-head {
+    flex-direction: row;
+    gap: var(--space-1);
+  }
+
+  .game-fight .pcard-avatar {
+    width: 26px;
+    height: 26px;
+    font-size: 0.9rem;
+    border-width: 2px;
+  }
+
+  .game-fight .pcard-name,
+  .game-fight .pcard .pcard-turn,
+  .game-fight .pcard .hearts,
+  .game-fight .pcard-extras {
+    display: none;
+  }
+
+  .game-fight .pcard-life {
+    display: inline;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+}
