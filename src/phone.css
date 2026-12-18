@@ -53,4 +53,76 @@
   .actor {
     padding: var(--space-2) var(--space-3);
   }
+
+  /* T3c (option A): the active player keeps a full pill; everyone else is a one-line chip */
+  .party-pills {
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-1);
+  }
+
+  /* chips share one row on top; the active pill sits below them */
+  .pill-active {
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  /* active pill: stars and gold move up onto the name line (same info, one line less) */
+  .pill-active {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-2);
+  }
+
+  .pill-active .pill-head {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .pill-active .pill-loot {
+    grid-row: 1;
+    grid-column: 2;
+    align-self: center;
+  }
+
+  .pill-active .meter {
+    grid-column: 1 / -1;
+  }
+
+  .pill:not(.pill-active) {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    font-size: 0.85rem;
+  }
+
+  .pill:not(.pill-active) .pill-head {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* chip hearts as icon + number only, so the name has room */
+  .pill:not(.pill-active) .meter-health {
+    flex: 0 0 auto;
+    margin-top: 0;
+  }
+
+  .pill:not(.pill-active) .meter-track {
+    display: none;
+  }
+
+  /* the chip's coloured border already says whose it is */
+  .pill:not(.pill-active) .dot,
+  .pill:not(.pill-active) .momentum,
+  .pill:not(.pill-active) .meter-energy,
+  .pill:not(.pill-active) .pill-loot {
+    display: none;
+  }
+
+  .turn-band {
+    min-height: 44px;
+    padding: var(--space-1) var(--space-3);
+  }
 }
