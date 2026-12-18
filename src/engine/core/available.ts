@@ -2,6 +2,7 @@ import type { Cartridge } from '../cartridge/types';
 import { onCamp, type RestKind, restBlock, restCost } from '../systems/camp';
 import type { GearChange, GearSlot } from '../systems/gear';
 import type { Dir } from '../systems/grid';
+import { type LevelPick, levelUpWaits, nextLevelUp, statBlocked } from '../systems/level';
 import { firstIncompleteSlot } from '../systems/party';
 import { buyBlock, shopItems, shopPrice } from '../systems/shop';
 import { kinds } from '../systems/stash';
@@ -33,6 +34,8 @@ export type AvailableAction = {
   slot?: GearSlot;
   /** What wearing this item changes (equip only). */
   gear?: GearChange[];
+  /** Level-up choice (levelUp only). */
+  pick?: LevelPick;
   /** Gold this action costs. */
   cost?: number;
 };
@@ -157,8 +160,21 @@ function rerollActions(state: GameState): AvailableAction[] {
   ];
 }
 
+/** The level-up choice: +2 max health, or +1 to each stat (disabled at 4). */
+function levelActions(state: GameState): AvailableAction[] {
+  const p = nextLevelUp(state);
+  if (!p) return [];
+  return (['health', 0, 1, 2, 3] as const).map(
+    (pick): AvailableAction =>
+      statBlocked(p, pick)
+        ? { type: 'levelUp', enabled: false, playerId: p.id, pick, reason: 'statMax' }
+        : { type: 'levelUp', enabled: true, playerId: p.id, pick },
+  );
+}
+
 export function getAvailableActions(state: GameState, cartridge: Cartridge): AvailableAction[] {
   if (state.rerollOffer) return rerollActions(state);
+  if (levelUpWaits(state)) return levelActions(state);
   if (state.phase === 'EXPLORE') return exploreActions(state, cartridge);
   if (state.phase === 'TILE_PREVIEW') {
     return [...previewActionsList(state), { type: 'setDiceMode', enabled: true }];

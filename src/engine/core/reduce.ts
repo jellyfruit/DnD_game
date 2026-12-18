@@ -1,5 +1,6 @@
 import type { Cartridge } from '../cartridge/types';
 import { createRng } from '../rules/rng';
+import { levelUpWaits } from '../systems/level';
 import { ENGINE_VERSION } from '../version';
 import type { Action } from './actions';
 import { applyBagAction } from './bagActions';
@@ -8,6 +9,7 @@ import { applyCombatAction } from './combatActions';
 import { fightBlocksDice } from './combatContext';
 import type { GameEvent } from './events';
 import { isLegal } from './fsm';
+import { applyLevelAction } from './levelActions';
 import { applyMapAction } from './mapActions';
 import { applyPlayAction } from './playActions';
 import { applySetupAction, newSlot, type Rejection } from './setup';
@@ -60,6 +62,9 @@ export function reduce(state: GameState, action: Action, cartridge: Cartridge): 
   if (state.rerollOffer && action.type !== 'reroll' && action.type !== 'declineReroll') {
     return rejectWith(state, { code: 'notAllowedNow' });
   }
+  if (levelUpWaits(state) && action.type !== 'levelUp' && action.type !== 'setDiceMode') {
+    return rejectWith(state, { code: 'levelUpFirst' });
+  }
   let out: ReturnType<typeof applySetupAction>;
   if (action.type === 'setDiceMode' && fightBlocksDice(state)) {
     return rejectWith(state, { code: 'notAllowedNow' });
@@ -71,6 +76,7 @@ export function reduce(state: GameState, action: Action, cartridge: Cartridge): 
     };
   } else {
     out =
+      applyLevelAction(state, action) ??
       applyCampAction(state, action, cartridge) ??
       applyBagAction(state, action, cartridge) ??
       applyPlayAction(state, action, cartridge) ??

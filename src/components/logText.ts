@@ -117,6 +117,13 @@ export function describe(ev: GameEvent, c: Ctx): string | null {
         item,
       });
     }
+    case 'leveledUp': {
+      const what =
+        ev.pick === 'health'
+          ? t('log.levelHealth', { label: ct(c.cart, c.cart.labels.health.name) })
+          : t('log.levelStat', { label: ct(c.cart, c.cart.labels.stats[ev.pick].name) });
+      return t('log.leveledUp', { name: n(ev.playerId), level: ev.level, what });
+    }
     case 'gave': {
       const what = ev.itemId
         ? ct(c.cart, c.cart.byId.items[ev.itemId]?.name ?? '')
