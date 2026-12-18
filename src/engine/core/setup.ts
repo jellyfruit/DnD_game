@@ -17,9 +17,10 @@ const reject = (code: string, params?: Rejection['params']): Outcome => ({
   rejected: params ? { code, params } : { code },
 });
 
-export const emptySlot = (): SetupSlot => ({
+/** A new slot. It gets the first colour no other slot has, so Start is never blocked by colour alone. */
+export const newSlot = (taken: readonly (string | null)[] = []): SetupSlot => ({
   name: '',
-  color: null,
+  color: PLAYER_COLORS.find((c) => !taken.includes(c)) ?? null,
   raceId: null,
   archetypeId: null,
   stats: null,
@@ -39,7 +40,7 @@ export function applySetupAction(
   switch (action.type) {
     case 'setPlayerCount': {
       const next = setup.slice(0, action.count);
-      while (next.length < action.count) next.push(emptySlot());
+      while (next.length < action.count) next.push(newSlot(next.map((x) => x.color)));
       return changed(state, next);
     }
     case 'setSlot': {

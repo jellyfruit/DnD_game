@@ -360,10 +360,14 @@ button:disabled {
   font-size: 1.5rem;
 }
 
-.abtn:enabled:hover,
-.choice:hover,
-.btn:enabled:hover {
-  border-color: var(--accent);
+/* Hover only where there is a real pointer: on touch screens a tap leaves a sticky
+   :hover on whatever button appears under the finger next (T5). */
+@media (hover: hover) {
+  .abtn:enabled:hover,
+  .choice:hover,
+  .btn:enabled:hover {
+    border-color: var(--accent);
+  }
 }
 
 .need {
