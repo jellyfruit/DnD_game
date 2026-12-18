@@ -8,7 +8,7 @@ import type { GameEvent } from './events';
 import { isLegal } from './fsm';
 import { applyMapAction } from './mapActions';
 import { applyPlayAction } from './playActions';
-import { applySetupAction, emptySlot, type Rejection } from './setup';
+import { applySetupAction, newSlot, type Rejection } from './setup';
 import { type DiceMode, type GameState, LOG_CAP } from './state';
 import { applyTurnAction } from './turnActions';
 import { withVictory } from './victory';
@@ -32,7 +32,7 @@ export function createGame(
     phase: 'PARTY_SETUP',
     rng: createRng(opts.seed),
     diceMode: opts.diceMode ?? 'digital',
-    setup: [emptySlot()],
+    setup: [newSlot()],
     players: [],
     turn: { current: 0, round: 1, movesLeft: 0, koNotice: false },
     map: { tiles: {}, deck: [], reveals: 0, nextStory: 0 },

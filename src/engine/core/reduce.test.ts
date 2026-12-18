@@ -14,11 +14,11 @@ beforeAll(async () => {
 const code = (s: ReturnType<typeof createGame>, a: Action) => reduce(s, a, cart).rejected?.code;
 
 describe('createGame', () => {
-  it('starts in PARTY_SETUP with one empty slot and the seed', () => {
+  it('starts in PARTY_SETUP with one slot (first colour picked) and the seed', () => {
     const s = createGame(cart, { seed: 42 });
     expect(s.phase).toBe('PARTY_SETUP');
     expect(s.setup).toEqual([
-      { name: '', color: null, raceId: null, archetypeId: null, stats: null },
+      { name: '', color: PLAYER_COLORS[0], raceId: null, archetypeId: null, stats: null },
     ]);
     expect(s.rng.seed).toBe(42);
     expect(s.diceMode).toBe('digital');
@@ -70,6 +70,40 @@ describe('rejections', () => {
     const two = run(s, cart, { type: 'setPlayerCount', count: 2 });
     expect(code(two, { type: 'setSlot', index: 1, color: '#e6194b' })).toBe('colorTaken');
     expect(code(two, { type: 'setSlot', index: 0, color: '#e6194b' })).toBeUndefined();
+  });
+  it('new slots get the first free colour, all different (T5)', () => {
+    const g = createGame(cart, { seed: 1 });
+    const four = run(
+      g,
+      cart,
+      { type: 'setSlot', index: 0, color: PLAYER_COLORS[2] as string },
+      {
+        type: 'setPlayerCount',
+        count: 4,
+      },
+    );
+    const colors = four.setup?.map((x) => x.color);
+    expect(colors).toEqual([
+      PLAYER_COLORS[2],
+      PLAYER_COLORS[0],
+      PLAYER_COLORS[1],
+      PLAYER_COLORS[3],
+    ]);
+    expect(new Set(colors).size).toBe(4);
+  });
+  it('shrinking then growing keeps kept slots and refills colours (T5)', () => {
+    const g = createGame(cart, { seed: 1 });
+    const back = run(
+      g,
+      cart,
+      { type: 'setPlayerCount', count: 3 },
+      { type: 'setPlayerCount', count: 1 },
+      {
+        type: 'setPlayerCount',
+        count: 2,
+      },
+    );
+    expect(back.setup?.map((x) => x.color)).toEqual([PLAYER_COLORS[0], PLAYER_COLORS[1]]);
   });
   it('PLAYER_COLORS are 8 unique hex colours', () => {
     expect(PLAYER_COLORS).toHaveLength(8);
