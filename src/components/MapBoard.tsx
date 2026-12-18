@@ -83,7 +83,7 @@ export function MapBoard({ cart, state, avail, onRun }: Props) {
         class="board"
         style={{
           gridTemplateColumns: `repeat(${width}, minmax(var(--touch-min), 1fr))`,
-          maxWidth: `min(calc(${width} * 140px), max(calc(${width} * var(--touch-min)), calc(100dvh - 330px)))`,
+          '--cols': width,
         }}
       >
         {cells}
