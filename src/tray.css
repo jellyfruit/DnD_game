@@ -1,0 +1,112 @@
+/* L4 action tray: one frame in the active player's colour, for exploring and fights. */
+.tray {
+  background: var(--panel);
+  border: 3px solid var(--pc, var(--line));
+  border-radius: 14px;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.tray-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-3);
+  row-gap: 0;
+}
+
+.tray-title {
+  margin: 0;
+  font-size: 1.2rem;
+  color: var(--pc, inherit);
+}
+
+.tray-hint {
+  margin: 0;
+  flex: 1 1 12ch;
+  opacity: 0.85;
+}
+
+.tray-steps {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-self: center;
+}
+
+.step-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--pc, var(--accent));
+}
+
+.step-dot-on {
+  background: var(--pc, var(--accent));
+}
+
+.abtn-items {
+  position: relative;
+}
+
+.items-count {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  min-width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  background: var(--accent);
+  color: #000;
+  font-size: 0.8rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* stacked, wider than a phone (iPad portrait): 3 columns */
+@media (min-width: 601px) {
+  .tray .buttons {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* 3-column screens: one row of cards, a bit tighter so "Need 5+" stays on one line */
+@media (orientation: landscape) and (min-width: 1000px) {
+  .tray .buttons {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .tray .abtn {
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .tray .need {
+    font-size: 1.5rem;
+    white-space: nowrap;
+  }
+}
+
+/* phones: thinner frame, and need and damage share one line under the name */
+@media (max-width: 600px) {
+  .tray {
+    padding: var(--space-1) var(--space-2) var(--space-2);
+    gap: var(--space-1);
+  }
+
+  .tray .abtn {
+    flex-flow: row wrap;
+    align-content: center;
+    column-gap: var(--space-2);
+  }
+
+  .tray .abtn-main,
+  .tray .abtn .reason {
+    flex-basis: 100%;
+    justify-content: center;
+  }
+}

@@ -1,18 +1,19 @@
 import type { AvailableAction } from '../engine/core/available';
 import { t } from '../i18n/t';
-import { type Ctx, labelOf, needText } from './actions';
+import { type Ctx, labelOf, needText, riskOf } from './actions';
 import { play } from './audio/sfx';
 import { reasonText } from './text';
 
 type Props = { a: AvailableAction; c: Ctx; onRun: (a: AvailableAction) => void };
 
-/** One big button for an available action; disabled ones show why. */
+/** One big action card: icon, name, need and a note; the border shows the risk. Disabled ones show why. */
 export function ActionButton({ a, c, onRun }: Props) {
-  const { icon, label, tier } = labelOf(a, c);
+  const { icon, label } = labelOf(a, c);
+  const risk = a.enabled && a.need !== undefined ? ` abtn-risk abtn-risk-${riskOf(a.need)}` : '';
   return (
     <button
       type="button"
-      class={`abtn abtn-${a.type}${tier ? ` abtn-tier abtn-tier-${tier}` : ''}`}
+      class={`abtn abtn-${a.type}${risk}`}
       disabled={!a.enabled}
       onClick={() => {
         play('select');

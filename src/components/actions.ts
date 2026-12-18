@@ -68,6 +68,12 @@ export function needText(need: number): string {
   return t('need.x', { n: need });
 }
 
+/** Border colour of an action card: green, yellow or red. */
+export type Risk = 'safe' | 'medium' | 'hard';
+
+/** Risk of a check by the die face it needs on a d10 (ENGINE.md 7, L4): 1-3 safe (80% or better), 4-6 medium, 7+ hard (40% or worse). */
+export const riskOf = (need: number): Risk => (need <= 3 ? 'safe' : need <= 6 ? 'medium' : 'hard');
+
 /** Die face a finished roll needed: the same number the button showed before it (`dc - bonus`). */
 export const needOfResult = (r: CheckResult): number => r.dc - r.bonus;
 
@@ -86,7 +92,7 @@ export const actionKey = (a: AvailableAction): string =>
     .map((v) => v ?? '')
     .join('|');
 
-export type Label = { icon: string; label: string; tier?: string };
+export type Label = { icon: string; label: string };
 
 /** The cartridge move a player has, by id (ids are unique per archetype). */
 export function moveOf(c: Ctx, playerId: string | undefined, moveId: string | undefined) {
@@ -103,7 +109,7 @@ export function labelOf(a: AvailableAction, c: Ctx): Label {
     case 'attack': {
       const move = moveOf(c, a.playerId, a.moveId);
       if (!move) return { icon: t('icon.attack'), label: t('act.attack') };
-      return { icon: move.icon, label: ct(c.cart, move.name), tier: move.tier };
+      return { icon: move.icon, label: ct(c.cart, move.name) };
     }
     case 'useSkill': {
       const arch = actor ? c.cart.byId.archetypes[actor.archetypeId] : undefined;
