@@ -3,10 +3,11 @@ import type { GameState } from '../engine/core';
 import type { AvailableAction } from '../engine/core/available';
 import { cellKey } from '../engine/systems';
 import { t } from '../i18n/t';
-import { ActionButton } from './ActionButton';
-import { actionKey, type Ctx } from './actions';
+import { ActionTray } from './ActionTray';
+import type { Ctx } from './actions';
 import { MonsterCard } from './MonsterCard';
 import { SummaryCard } from './SummaryCard';
+import { trayActions } from './tray';
 
 type Props = {
   cart: Cartridge;
@@ -14,7 +15,7 @@ type Props = {
   c: Ctx;
 };
 
-/** What the fight is about: summary, event narration, or the monster and whose move it is. The buttons live in the tray (FightButtons). */
+/** What the fight is about: summary, event narration, or the monster and whose move it is. The buttons live in the tray (FightTray). */
 export function EncounterStage({ cart, state, c }: Props) {
   const enc = state.encounter;
   if (!enc) return null;
@@ -46,22 +47,31 @@ export function EncounterStage({ cart, state, c }: Props) {
   );
 }
 
-/** The encounter's action buttons, shown in the tray. */
-export function FightButtons({
+/** The fight tray: the acting player's buttons, items behind one Items button. */
+export function FightTray({
+  state,
   avail,
   c,
   onRun,
 }: {
+  state: GameState;
   avail: AvailableAction[];
   c: Ctx;
   onRun: (a: AvailableAction) => void;
 }) {
-  const buttons = avail.filter((a) => a.type !== 'setDiceMode' && a.type !== 'submitRoll');
+  const enc = state.encounter;
+  const actor = state.players.find(
+    (p) => p.id === (enc?.queue[0] ?? state.players[state.turn.current]?.id),
+  );
+  const { main, items } = trayActions(avail, 'fight');
   return (
-    <div class="buttons">
-      {buttons.map((a) => (
-        <ActionButton key={actionKey(a)} a={a} c={c} onRun={onRun} />
-      ))}
-    </div>
+    <ActionTray
+      player={actor}
+      hint={enc?.summary ? undefined : t('tray.hint.fight')}
+      main={main}
+      items={items}
+      c={c}
+      onRun={onRun}
+    />
   );
 }

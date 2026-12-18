@@ -647,23 +647,23 @@ button:disabled {
   margin: 0;
 }
 
-/* attack moves: tier colour readable without text */
-.abtn-tier {
+/* risk of a check, readable without text (riskOf, ENGINE.md 7) */
+.abtn-risk {
   border-width: 3px;
 }
 
-.abtn-tier-light,
-.abtn-tier-light:enabled:hover {
+.abtn-risk-safe,
+.abtn-risk-safe:enabled:hover {
   border-color: var(--ok);
 }
 
-.abtn-tier-normal,
-.abtn-tier-normal:enabled:hover {
+.abtn-risk-medium,
+.abtn-risk-medium:enabled:hover {
   border-color: #d9b93b;
 }
 
-.abtn-tier-heavy,
-.abtn-tier-heavy:enabled:hover {
+.abtn-risk-hard,
+.abtn-risk-hard:enabled:hover {
   border-color: var(--bad);
 }
 

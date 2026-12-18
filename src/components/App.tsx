@@ -1,6 +1,5 @@
 import { useEffect, useMemo } from 'preact/hooks';
 import { t } from '../i18n/t';
-import { ActionPanel } from './ActionPanel';
 import { makeCtx } from './actions';
 import { play, setMuted, unlock } from './audio/sfx';
 import { useMusic } from './audio/useMusic';
@@ -9,11 +8,11 @@ import { BootError } from './BootError';
 import { toBeats } from './beats';
 import { DicePad } from './DicePad';
 import { DiceSpinner } from './DiceSpinner';
-import { EncounterStage, FightButtons } from './EncounterStage';
+import { EncounterStage, FightTray } from './EncounterStage';
 import { EndScreen } from './EndScreen';
+import { ExploreTray } from './ExploreTray';
 import { FeedView } from './FeedView';
 import { LogDrawer } from './LogDrawer';
-import { MapActions } from './MapActions';
 import { MapBoard } from './MapBoard';
 import { PartyBar } from './PartyBar';
 import { PlaytestTimer } from './PlaytestTimer';
@@ -110,14 +109,9 @@ export function App() {
   );
   const tray =
     steps.beat || ended || state.rerollOffer ? null : encounter ? (
-      <FightButtons avail={avail} c={c} onRun={roller.run} />
+      <FightTray state={state} avail={avail} c={c} onRun={roller.run} />
     ) : (
-      <>
-        <MapActions state={state} avail={avail} c={c} onRun={roller.run} />
-        {state.phase === 'EXPLORE' && (
-          <ActionPanel state={state} avail={avail} c={c} onRun={roller.run} />
-        )}
-      </>
+      <ExploreTray state={state} avail={avail} c={c} onRun={roller.run} />
     );
   return (
     <div class="game">
