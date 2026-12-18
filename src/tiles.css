@@ -126,3 +126,37 @@
     opacity: 0;
   }
 }
+
+/* L5 where can I go: reachable tiles glow, openable fog shows a glowing "?", the active token glows */
+.cell-go {
+  box-shadow:
+    inset 0 0 0 3px var(--ok),
+    0 0 12px 2px var(--ok);
+  animation: go-glow 1.6s ease-in-out infinite;
+}
+
+.fog-go {
+  border-style: solid;
+  box-shadow: 0 0 12px 2px var(--accent);
+  color: var(--accent);
+  font-weight: 800;
+  text-shadow: 0 0 10px var(--accent);
+  animation: go-glow 1.6s ease-in-out infinite;
+}
+
+.token-active {
+  box-shadow: 0 0 10px 3px var(--pc, var(--accent));
+}
+
+@keyframes go-glow {
+  50% {
+    filter: brightness(1.18);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell-go,
+  .fog-go {
+    animation: none;
+  }
+}
