@@ -106,3 +106,4 @@ From David's six-theories design review. Adopted items override earlier sections
 
 * 2026-12-17 David: cheer removed (no visible effect in playtest).
 * 2026-12-17 David: archetype attack moves light/normal/heavy (−2/1 dmg, 0/weapon, +3/weapon+2), no energy; higher-level moves later with levelling.
+* 2026-12-17 David: one need number per roll. After the roll, the result shows the same die-face need as before the roll (`dc - bonus`, with the same "always" / "only a 10" wording), not the total DC. The sum (die + stat + bonuses = total) stays as small secondary text.
