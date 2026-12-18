@@ -152,10 +152,6 @@
   font-size: 1.1rem;
 }
 
-.story-intro {
-  margin: 0;
-}
-
 /* zoom between the fight tile and the stage: the map board is a centred square (layout.css),
    so the tile's centre is found from the stage area's size, the cell and the map size */
 .fstage,

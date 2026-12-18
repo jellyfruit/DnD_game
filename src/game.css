@@ -423,16 +423,6 @@ button:disabled {
   color: var(--accent);
 }
 
-.feed {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.feed-line {
-  margin: 0;
-}
-
 .roll {
   background: #0004;
   border-radius: 10px;

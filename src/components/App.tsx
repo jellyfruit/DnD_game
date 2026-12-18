@@ -13,6 +13,7 @@ import { EndScreen } from './EndScreen';
 import { ExploreTray } from './ExploreTray';
 import { FeedView } from './FeedView';
 import { LogDrawer } from './LogDrawer';
+import { describe, rollOf } from './logText';
 import { MapBoard } from './MapBoard';
 import { fightIntro } from './MonsterCard';
 import { PartyBar } from './PartyBar';
@@ -20,8 +21,10 @@ import { PlaytestTimer } from './PlaytestTimer';
 import { AUTOPLAY_KEY, MUSIC_KEY, SOUND_KEY, useDicePref, useFlag } from './prefs';
 import { RerollCard } from './RerollCard';
 import { SetupScreen } from './SetupScreen';
+import { storyEvents, storyOf } from './story';
 import { Toolbar } from './Toolbar';
 import { TurnSplash } from './TurnSplash';
+import { statLabels } from './text';
 import { useBeats } from './useBeats';
 import { useGame } from './useGame';
 import { useRoller } from './useRoller';
@@ -99,20 +102,18 @@ export function App() {
   const rollerColor = state.players.find((p) => p.id === rollerId)?.color ?? '#ffffff';
   const ended = state.phase === 'VICTORY' || state.phase === 'DEFEAT';
   // Stage area: one thing at a time. Tray: the buttons for it, if they are not on a card.
-  const stage = steps.beat ? (
-    <section class="stage">
-      <BeatCard key={steps.index} beat={steps.beat} autoplay={autoplay} onNext={steps.next} />
-    </section>
-  ) : ended ? (
+  // A beat card sits over the stage (D3), so the party and the tray stay put; the zoom waits for it.
+  const stageZoom = steps.beat ? null : zoom;
+  const stage = ended ? (
     <EndScreen cart={cart} state={state} onNew={newGame} />
   ) : state.rerollOffer ? (
     <RerollCard state={state} avail={avail} c={c} onRun={roller.run} />
   ) : encounter ? (
-    <EncounterStage cart={cart} state={state} c={c} zoom={zoom} onZoomEnd={endZoom} />
+    <EncounterStage cart={cart} state={state} c={c} zoom={stageZoom} onZoomEnd={endZoom} />
   ) : (
     <div
-      class={`map-zoom ${zoom?.dir === 'out' ? 'zoom-out' : ''}`}
-      style={zoomVars(zoom, cart)}
+      class={`map-zoom ${stageZoom?.dir === 'out' ? 'zoom-out' : ''}`}
+      style={zoomVars(stageZoom, cart)}
       onAnimationEnd={(e) => {
         if (e.animationName === 'zoom-out') endZoom();
       }}
@@ -121,7 +122,7 @@ export function App() {
     </div>
   );
   const tray =
-    steps.beat || ended || state.rerollOffer ? null : encounter ? (
+    ended || state.rerollOffer ? null : encounter ? (
       <FightTray state={state} avail={avail} c={c} onRun={roller.run} />
     ) : (
       <ExploreTray state={state} avail={avail} c={c} onRun={roller.run} />
@@ -148,13 +149,39 @@ export function App() {
         )}
       </div>
       <PartyBar state={state} cart={cart} />
-      <main class="area-stage">{stage}</main>
+      <main class="area-stage" inert={!!steps.beat}>
+        {stage}
+      </main>
+      {steps.beat && (
+        <div class="area-over">
+          <section class="stage">
+            <BeatCard key={steps.index} beat={steps.beat} autoplay={autoplay} onNext={steps.next} />
+          </section>
+        </div>
+      )}
       <section class="area-story">
-        {intro && <p class="narration story-intro">{intro}</p>}
-        <FeedView feed={steps.beat ? feed.slice(0, steps.beat.from) : feed} c={c} />
+        <FeedView
+          story={storyOf(
+            storyEvents(
+              state.log,
+              state.seq,
+              steps.beat ? steps.beat.from : Number.POSITIVE_INFINITY,
+            ),
+            (ev) => ({
+              roll: rollOf(ev, c),
+              text: ev.type === 'turnStarted' ? null : describe(ev, c),
+            }),
+          )}
+          intro={intro}
+          stats={statLabels(cart)}
+        />
         <LogDrawer state={state} c={c} />
       </section>
-      {tray && <div class="area-tray">{tray}</div>}
+      {tray && (
+        <div class={`area-tray ${steps.beat ? 'tray-wait' : ''}`} inert={!!steps.beat}>
+          {tray}
+        </div>
+      )}
       {roller.pad &&
         steps.done &&
         (dice === 'spin' ? (
