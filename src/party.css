@@ -1,0 +1,259 @@
+/* L2 party portrait cards. Stacked screens: one row, the active card twice as wide.
+   3-column screens: one card per row in the party column. */
+.party-cards {
+  flex: 1 1 100%;
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-1);
+}
+
+.pcard {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-2) var(--space-1);
+  background: var(--panel);
+  border: 3px solid var(--pc, var(--line));
+  border-radius: 14px;
+  opacity: 0.8;
+  text-align: center;
+}
+
+/* stands out by size and glow, not only by colour */
+.pcard-active {
+  flex-grow: 2;
+  opacity: 1;
+  box-shadow: 0 0 16px 3px var(--pc, var(--accent));
+}
+
+.pcard-ko {
+  filter: grayscale(0.8);
+}
+
+.pcard-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pcard-avatar {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+.pcard-active .pcard-avatar {
+  width: 44px;
+  height: 44px;
+  font-size: 1.4rem;
+  border-width: 3px;
+}
+
+.pcard-name {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.85rem;
+}
+
+.pcard-active .pcard-name {
+  font-size: 1.05rem;
+}
+
+.pcard-turn {
+  font-weight: 800;
+  color: var(--pc, var(--accent));
+  font-size: 0.95rem;
+}
+
+/* hearts wrap after 5, so 10 hearts are two short rows */
+.hearts {
+  display: inline-grid;
+  grid-template-columns: repeat(5, auto);
+  justify-content: center;
+  gap: 0 2px;
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+.pcard-active .hearts {
+  font-size: 1rem;
+}
+
+.heart-empty {
+  filter: grayscale(1);
+  opacity: 0.3;
+}
+
+.hearts-count {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.hearts-num {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.pcard-extras {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 2px var(--space-2);
+  font-size: 0.85rem;
+}
+
+.pcard-energy {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.edot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid #4aa3ff;
+}
+
+.edot-on {
+  background: #4aa3ff;
+}
+
+.pcard-loot {
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+/* phones: small cards are narrow (about 70px), the active card puts circle and name on one line */
+@media (max-width: 600px) {
+  .party-cards {
+    gap: var(--space-1);
+  }
+
+  .pcard {
+    padding: var(--space-1) 2px;
+  }
+
+  .hearts {
+    font-size: 0.55rem;
+    gap: 0 1px;
+  }
+
+  .pcard-name {
+    font-size: 0.75rem;
+  }
+
+  .pcard-active .pcard-head {
+    flex-direction: row;
+    gap: var(--space-1);
+  }
+
+  .pcard-active .pcard-avatar {
+    width: 30px;
+    height: 30px;
+    font-size: 1rem;
+    border-width: 2px;
+  }
+
+  .pcard-active .pcard-name,
+  .pcard-turn {
+    font-size: 0.85rem;
+  }
+
+  .pcard-active .hearts {
+    font-size: 0.8rem;
+  }
+
+  .pcard-extras {
+    font-size: 0.75rem;
+    column-gap: var(--space-1);
+  }
+}
+
+/* 3-column screens: cards stacked in the party column; small cards put the circle beside the name */
+@media (orientation: landscape) and (min-width: 1000px) {
+  .party-cards {
+    flex-direction: column;
+  }
+
+  .party {
+    overflow-x: hidden;
+    align-content: flex-start;
+  }
+
+  /* the band shares a narrow column here: name, then the round in small print */
+  .turn-band {
+    min-height: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0;
+    padding: var(--space-1) var(--space-3);
+    font-size: 1.2rem;
+  }
+
+  .turn-band-round {
+    font-size: 0.8rem;
+  }
+
+  .pcard {
+    flex: 0 0 auto;
+    padding: var(--space-2);
+  }
+
+  /* small cards: circle on the left, name and hearts on the right */
+  .pcard:not(.pcard-active) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-2);
+    align-items: center;
+    justify-items: start;
+    text-align: left;
+  }
+
+  .pcard:not(.pcard-active) .pcard-head {
+    display: contents;
+  }
+
+  .pcard:not(.pcard-active) .pcard-avatar {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+  }
+
+  .pcard:not(.pcard-active) > :not(.pcard-head),
+  .pcard:not(.pcard-active) .pcard-name {
+    grid-column: 2;
+  }
+
+  .pcard-active {
+    align-items: center;
+    text-align: center;
+  }
+
+  .pcard-active .pcard-head {
+    flex-direction: column;
+  }
+
+  .pcard-active .hearts {
+    font-size: 1.05rem;
+  }
+}

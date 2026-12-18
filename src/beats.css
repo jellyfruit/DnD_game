@@ -1,4 +1,4 @@
-/* whose turn: band, pills, splash */
+/* whose turn: band, splash */
 .turn-band {
   flex: 1 1 100%;
   display: flex;
@@ -15,16 +15,6 @@
   font-size: 1rem;
   font-weight: 700;
   opacity: 0.85;
-}
-
-/* No scale: a scaled full-width pill grew past the window (T4). Lift + outline stay inside the bar's padding. */
-.pill-active {
-  opacity: 1;
-  transform: translateY(-3px);
-  z-index: 1;
-  outline: 3px solid var(--pc, var(--accent));
-  outline-offset: 2px;
-  box-shadow: 0 0 18px 4px var(--pc, var(--accent));
 }
 
 .splash {

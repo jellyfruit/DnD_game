@@ -219,5 +219,8 @@
   "act.items": "Items",
   "act.itemsBack": "Back",
   "icon.items": "🎒",
-  "icon.itemsBack": "↩️"
+  "icon.itemsBack": "↩️",
+  "bar.yourTurn": "Your turn!",
+  "bar.koShort": "💤 {n}",
+  "hearts.aria": "{n} of {max} {label}"
 }
