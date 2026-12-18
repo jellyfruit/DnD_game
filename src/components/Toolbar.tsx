@@ -32,8 +32,17 @@ export function Toolbar({
   return (
     <div class="toolbar">
       <DiceToggle pref={dice} onPref={onDice} />
-      <button type="button" class="btn" aria-pressed={autoplay} onClick={onAutoplay}>
-        {t(autoplay ? 'toolbar.autoplay.on' : 'toolbar.autoplay.off')}
+      <button
+        type="button"
+        class="btn tb"
+        aria-pressed={autoplay}
+        aria-label={t(autoplay ? 'toolbar.autoplay.on' : 'toolbar.autoplay.off')}
+        onClick={onAutoplay}
+      >
+        <span class="tb-icon" aria-hidden="true">
+          {t('icon.autoplay')}
+        </span>
+        <span class="tb-label">{t(autoplay ? 'toolbar.autoplay.on' : 'toolbar.autoplay.off')}</span>
       </button>
       <button
         type="button"

@@ -6,8 +6,16 @@ export function NewGameButton({ onConfirm }: { onConfirm: () => void }) {
   const [asking, setAsking] = useState(false);
   if (!asking) {
     return (
-      <button type="button" class="btn" onClick={() => setAsking(true)}>
-        {t('menu.newGame')}
+      <button
+        type="button"
+        class="btn tb"
+        aria-label={t('menu.newGame')}
+        onClick={() => setAsking(true)}
+      >
+        <span class="tb-icon" aria-hidden="true">
+          {t('icon.newGame')}
+        </span>
+        <span class="tb-label">{t('menu.newGame')}</span>
       </button>
     );
   }
