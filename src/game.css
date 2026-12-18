@@ -166,44 +166,6 @@ button:disabled {
   align-items: stretch;
 }
 
-.party-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-5);
-  flex: 1 1 100%;
-  padding: var(--space-3) var(--space-5);
-}
-
-.pill {
-  flex: 1 1 200px;
-  min-width: 170px;
-  background: var(--panel);
-  border: 3px solid;
-  border-radius: 12px;
-  padding: var(--space-2);
-  opacity: 0.6;
-  transition:
-    transform 0.2s,
-    opacity 0.2s;
-}
-
-.pill-ko {
-  filter: grayscale(0.8);
-}
-
-.pill-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.pill-name {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .dot,
 .token {
   display: inline-flex;
@@ -268,10 +230,6 @@ button:disabled {
   font-size: 0.8rem;
   min-width: 4ch;
   text-align: right;
-}
-
-.pill-loot {
-  opacity: 0.85;
 }
 
 .toolbar {
