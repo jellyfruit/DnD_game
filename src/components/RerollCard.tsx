@@ -2,7 +2,7 @@ import type { GameState } from '../engine/core';
 import type { AvailableAction } from '../engine/core/available';
 import { t } from '../i18n/t';
 import { ActionButton } from './ActionButton';
-import type { Ctx } from './actions';
+import { actionKey, type Ctx } from './actions';
 import { RollCard } from './FeedView';
 import { statLabels } from './text';
 
@@ -26,7 +26,7 @@ export function RerollCard({
       <RollCard result={offer.result} who={c.name(offer.playerId)} stats={statLabels(c.cart)} />
       <div class="buttons">
         {avail.map((a) => (
-          <ActionButton key={`${a.type}-${a.source ?? ''}`} a={a} c={c} onRun={onRun} />
+          <ActionButton key={actionKey(a)} a={a} c={c} onRun={onRun} />
         ))}
       </div>
     </section>

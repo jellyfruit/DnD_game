@@ -4,7 +4,7 @@ import type { AvailableAction } from '../engine/core/available';
 import { cellKey } from '../engine/systems';
 import { t } from '../i18n/t';
 import { ActionButton } from './ActionButton';
-import type { Ctx } from './actions';
+import { actionKey, type Ctx } from './actions';
 import { FeedView } from './FeedView';
 import { MonsterCard } from './MonsterCard';
 import { SummaryCard } from './SummaryCard';
@@ -26,12 +26,7 @@ export function EncounterStage({ cart, state, avail, feed, c, onRun }: Props) {
   const list = (
     <div class="buttons">
       {buttons.map((a) => (
-        <ActionButton
-          key={`${a.type}-${a.targetId ?? ''}-${a.itemId ?? ''}`}
-          a={a}
-          c={c}
-          onRun={onRun}
-        />
+        <ActionButton key={actionKey(a)} a={a} c={c} onRun={onRun} />
       ))}
     </div>
   );

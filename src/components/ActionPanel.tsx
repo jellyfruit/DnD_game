@@ -2,7 +2,7 @@ import type { GameState } from '../engine/core';
 import type { AvailableAction } from '../engine/core/available';
 import { t } from '../i18n/t';
 import { ActionButton } from './ActionButton';
-import type { Ctx } from './actions';
+import { actionKey, type Ctx } from './actions';
 
 const HANDLED_ELSEWHERE = [
   'move',
@@ -47,12 +47,7 @@ export function ActionPanel({ state, avail, c, onRun }: Props) {
       {!ko && <p class="hint">{t('panel.moves', { n: state.turn.movesLeft })}</p>}
       <div class="buttons">
         {list.map((a) => (
-          <ActionButton
-            key={`${a.type}-${a.targetId ?? ''}-${a.itemId ?? ''}-${a.source ?? ''}`}
-            a={a}
-            c={c}
-            onRun={onRun}
-          />
+          <ActionButton key={actionKey(a)} a={a} c={c} onRun={onRun} />
         ))}
       </div>
     </section>
