@@ -3,7 +3,7 @@ import type { GameState } from '../engine/core';
 import type { AvailableAction } from '../engine/core/available';
 import { t } from '../i18n/t';
 import { ActionButton } from './ActionButton';
-import type { Ctx } from './actions';
+import { actionKey, type Ctx } from './actions';
 
 const PREVIEW_TYPES = ['rotatePreview', 'placeTile', 'redrawPreview'];
 
@@ -30,7 +30,7 @@ export function MapActions({ state, avail, c, onRun }: Props) {
       <p>{t(previewing ? 'map.previewHint' : 'map.stuck')}</p>
       <div class="buttons">
         {list.map((a) => (
-          <ActionButton key={`${a.type}-${a.dir ?? ''}`} a={a} c={c} onRun={onRun} />
+          <ActionButton key={actionKey(a)} a={a} c={c} onRun={onRun} />
         ))}
       </div>
     </div>

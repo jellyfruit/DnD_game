@@ -71,6 +71,21 @@ export function needText(need: number): string {
 /** Die face a finished roll needed: the same number the button showed before it (`dc - bonus`). */
 export const needOfResult = (r: CheckResult): number => r.dc - r.bonus;
 
+/** A key that is unique per button: every field that tells two offers of the same action apart. */
+export const actionKey = (a: AvailableAction): string =>
+  [
+    a.type,
+    a.targetId,
+    a.playerId,
+    a.moveId,
+    a.itemId,
+    a.source,
+    a.dir,
+    a.targetCell && `${a.targetCell.row},${a.targetCell.col}`,
+  ]
+    .map((v) => v ?? '')
+    .join('|');
+
 export type Label = { icon: string; label: string; tier?: string };
 
 /** The cartridge move a player has, by id (ids are unique per archetype). */
