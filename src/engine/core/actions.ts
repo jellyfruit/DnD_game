@@ -46,6 +46,8 @@ export type Action =
   | { type: 'toStash'; itemId: string }
   | { type: 'fromStash'; itemId: string }
   | { type: 'equip'; itemId: string }
-  | { type: 'unequip'; slot: GearSlot };
+  | { type: 'unequip'; slot: GearSlot }
+  /** One item from the bag, or one gold when `itemId` is left out. */
+  | { type: 'give'; targetId: string; itemId?: string };
 
 export type ActionType = Action['type'];

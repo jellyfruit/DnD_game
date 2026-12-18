@@ -182,7 +182,9 @@ describe('available actions', () => {
               ? { type: 'revealTile', to: av.targetCell as Cell }
               : av.type === 'unequip'
                 ? { type: 'unequip', slot: av.slot ?? 'weapon' }
-                : ({ type: av.type } as Action);
+                : av.type === 'give'
+                  ? { type: 'give', targetId: av.targetId ?? '' }
+                  : ({ type: av.type } as Action);
       const rej = reduce(s, a, cart).rejected;
       if (av.enabled) expect(rej).toBeUndefined();
       else expect(rej?.code).toBe(av.reason);
@@ -196,6 +198,7 @@ describe('available actions', () => {
       'openCamp',
       'rescue',
       'unequip',
+      'give',
       'revealTile',
       'revealTile',
       'revealTile',

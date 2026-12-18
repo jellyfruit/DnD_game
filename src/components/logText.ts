@@ -117,6 +117,12 @@ export function describe(ev: GameEvent, c: Ctx): string | null {
         item,
       });
     }
+    case 'gave': {
+      const what = ev.itemId
+        ? ct(c.cart, c.cart.byId.items[ev.itemId]?.name ?? '')
+        : t('log.oneGold', { gold: ct(c.cart, c.cart.labels.gold.name) });
+      return t('log.gave', { name: n(ev.playerId), item: what, target: n(ev.targetId) });
+    }
     case 'equipped':
     case 'unequipped': {
       const item = ct(c.cart, c.cart.byId.items[ev.itemId]?.name ?? '');

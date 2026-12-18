@@ -29,6 +29,8 @@ export type GameEvent =
   | { type: 'stashed'; playerId: string; itemId: string; into: 'stash' | 'bag' }
   | { type: 'equipped'; playerId: string; itemId: string }
   | { type: 'unequipped'; playerId: string; itemId: string }
+  /** `itemId` is left out for one gold. */
+  | { type: 'gave'; playerId: string; targetId: string; itemId?: string }
   | { type: 'tileRevealed'; cell: Cell }
   | { type: 'tileRotated'; rotation: Dir }
   | { type: 'tileRedrawn' }
