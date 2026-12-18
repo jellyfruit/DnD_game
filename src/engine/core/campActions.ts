@@ -1,6 +1,8 @@
 import type { Cartridge } from '../cartridge/types';
 import { onCamp, restBlock, restCost, restedHealth } from '../systems/camp';
 import { buyBlock, shopItems, shopPrice } from '../systems/shop';
+import { withoutOne } from '../systems/stash';
+import { BAG_MAX } from '../systems/traits';
 import type { Action } from './actions';
 import type { Outcome } from './combatContext';
 import type { GameState } from './state';
@@ -8,7 +10,7 @@ import { passTurn } from './turnActions';
 
 const reject = (code: string): Outcome => ({ rejected: { code } });
 
-/** Camp (ENGINE section 7, C1/C2/C8): open the camp screen on a camp tile, rest, shop, go back. Null when not one. */
+/** Camp (ENGINE section 7, C1/C2/C5/C8): open the camp screen on a camp tile, rest, shop, stash, go back. Null when not one. */
 export function applyCampAction(
   state: GameState,
   action: Action,
@@ -73,6 +75,29 @@ export function applyCampAction(
           players: state.players.map((p, i) => (i === state.turn.current ? bought : p)),
         },
         events: [{ type: 'bought', playerId: player.id, itemId: item.id, gold }],
+      };
+    }
+    case 'toStash':
+    case 'fromStash': {
+      if (!player) return reject('notAllowedNow');
+      const into = action.type === 'toStash' ? 'stash' : 'bag';
+      const from = into === 'stash' ? player.bag : state.campStash;
+      if (!from.includes(action.itemId))
+        return reject(into === 'stash' ? 'notInBag' : 'notInStash');
+      if (into === 'bag' && player.bag.length >= BAG_MAX) return reject('bagFull');
+      const bag =
+        into === 'stash' ? withoutOne(player.bag, action.itemId) : [...player.bag, action.itemId];
+      const campStash =
+        into === 'stash'
+          ? [...state.campStash, action.itemId]
+          : withoutOne(state.campStash, action.itemId);
+      return {
+        state: {
+          ...state,
+          campStash,
+          players: state.players.map((p, i) => (i === state.turn.current ? { ...p, bag } : p)),
+        },
+        events: [{ type: 'stashed', playerId: player.id, itemId: action.itemId, into }],
       };
     }
     default:

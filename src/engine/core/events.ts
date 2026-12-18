@@ -26,6 +26,7 @@ export type GameEvent =
       gold: number;
     }
   | { type: 'bought'; playerId: string; itemId: string; gold: number }
+  | { type: 'stashed'; playerId: string; itemId: string; into: 'stash' | 'bag' }
   | { type: 'tileRevealed'; cell: Cell }
   | { type: 'tileRotated'; rotation: Dir }
   | { type: 'tileRedrawn' }
