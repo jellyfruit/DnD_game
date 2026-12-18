@@ -1,0 +1,56 @@
+/* Toolbar: text on bigger screens, icon only on phones (aria-label keeps the words). */
+.tb-icon {
+  display: none;
+}
+
+/* Phones (ENGINE.md 7, 2026-12-17): fight buttons must fit without scrolling. */
+@media (max-width: 600px) {
+  /* B. one row of icon buttons */
+  .toolbar {
+    flex-wrap: nowrap;
+    gap: var(--space-1);
+  }
+
+  /* the "start over?" confirm has words, so let it wrap while it is open */
+  .toolbar:has(.confirm) {
+    flex-wrap: wrap;
+  }
+
+  .tb {
+    padding: 0;
+    font-size: 1.4rem;
+  }
+
+  .tb .tb-icon {
+    display: inline;
+  }
+
+  .tb .tb-label {
+    display: none;
+  }
+
+  /* A. two columns of compact fight buttons, still at least the touch minimum */
+  .buttons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-1);
+  }
+
+  .abtn {
+    padding: var(--space-1);
+    gap: 0;
+    font-size: 0.95rem;
+  }
+
+  .abtn .need {
+    font-size: 1.3rem;
+  }
+
+  /* tighter stage so the last row of buttons clears the bottom edge */
+  .stage {
+    gap: var(--space-2);
+  }
+
+  .actor {
+    padding: var(--space-2) var(--space-3);
+  }
+}

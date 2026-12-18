@@ -5,8 +5,16 @@ import type { DicePref } from './prefs';
 export function DiceToggle({ pref, onPref }: { pref: DicePref; onPref: (p: DicePref) => void }) {
   const next: DicePref = pref === 'spin' ? 'real' : 'spin';
   return (
-    <button type="button" class="btn" onClick={() => onPref(next)}>
-      {t(`dice.${pref}`)}
+    <button
+      type="button"
+      class="btn tb"
+      aria-label={t(`dice.${pref}`)}
+      onClick={() => onPref(next)}
+    >
+      <span class="tb-icon" aria-hidden="true">
+        {t(pref === 'spin' ? 'icon.diceSpin' : 'icon.diceReal')}
+      </span>
+      <span class="tb-label">{t(`dice.${pref}`)}</span>
     </button>
   );
 }
