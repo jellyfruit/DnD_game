@@ -15,7 +15,7 @@ type Props = {
 /** The tray while exploring: tile preview, dead-end breaches, skills, items and end turn in one place. */
 export function ExploreTray({ state, avail, c, onRun }: Props) {
   const player = state.players[state.turn.current];
-  const { main, items } = trayActions(avail, 'explore');
+  const { main, items, gear } = trayActions(avail, 'explore');
   const ko = state.turn.koNotice && player?.ko;
   const hint = ko
     ? t('ko.notice', { name: player.name, n: player.ko?.turnsRemaining ?? 0 })
@@ -32,6 +32,7 @@ export function ExploreTray({ state, avail, c, onRun }: Props) {
       steps={steps}
       main={main}
       items={items}
+      gear={gear}
       c={c}
       onRun={onRun}
     />

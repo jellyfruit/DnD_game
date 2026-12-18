@@ -180,7 +180,9 @@ describe('available actions', () => {
             ? { type: 'setDiceMode', mode: 'manual' }
             : av.type === 'revealTile'
               ? { type: 'revealTile', to: av.targetCell as Cell }
-              : ({ type: av.type } as Action);
+              : av.type === 'unequip'
+                ? { type: 'unequip', slot: av.slot ?? 'weapon' }
+                : ({ type: av.type } as Action);
       const rej = reduce(s, a, cart).rejected;
       if (av.enabled) expect(rej).toBeUndefined();
       else expect(rej?.code).toBe(av.reason);
@@ -193,6 +195,7 @@ describe('available actions', () => {
       'endTurn',
       'openCamp',
       'rescue',
+      'unequip',
       'revealTile',
       'revealTile',
       'revealTile',

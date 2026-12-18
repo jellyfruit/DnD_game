@@ -1,4 +1,5 @@
 import type { RestKind } from '../systems/camp';
+import type { GearSlot } from '../systems/gear';
 import type { Dir } from '../systems/grid';
 import type { Cell, DiceMode, RerollSource, Stats } from './state';
 
@@ -43,6 +44,8 @@ export type Action =
   | { type: 'rest'; kind: RestKind }
   | { type: 'buy'; itemId: string }
   | { type: 'toStash'; itemId: string }
-  | { type: 'fromStash'; itemId: string };
+  | { type: 'fromStash'; itemId: string }
+  | { type: 'equip'; itemId: string }
+  | { type: 'unequip'; slot: GearSlot };
 
 export type ActionType = Action['type'];

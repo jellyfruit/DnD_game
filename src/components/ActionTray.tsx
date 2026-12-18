@@ -5,6 +5,7 @@ import { MOVES_PER_TURN } from '../engine/systems/turns';
 import { t } from '../i18n/t';
 import { ActionButton } from './ActionButton';
 import { actionKey, type Ctx } from './actions';
+import { BagView } from './BagView';
 
 type Props = {
   player: Player | undefined;
@@ -17,14 +18,16 @@ type Props = {
   shop?: AvailableAction[];
   /** Camp stash moves (put away, take); behind their own button. */
   stash?: AvailableAction[];
+  /** Wearing and taking off gear; behind the Gear button, with the bag shown above. */
+  gear?: AvailableAction[];
   c: Ctx;
   onRun: (a: AvailableAction) => void;
 };
 
-type Picker = 'items' | 'shop' | 'stash';
+type Picker = 'items' | 'gear' | 'shop' | 'stash';
 
 /** Actions that keep their picker open, so the player can do more of them. */
-const STAY_OPEN: string[] = ['buy', 'toStash', 'fromStash'];
+const STAY_OPEN: string[] = ['buy', 'toStash', 'fromStash', 'equip', 'unequip'];
 
 const LEAVE: string[] = ['endTurn', 'closeCamp'];
 
@@ -40,11 +43,12 @@ export function ActionTray({
   items,
   shop = [],
   stash = [],
+  gear = [],
   c,
   onRun,
 }: Props) {
   const [picking, setPicking] = useState<Picker | null>(null);
-  const lists: Record<Picker, AvailableAction[]> = { items, shop, stash };
+  const lists: Record<Picker, AvailableAction[]> = { items, gear, shop, stash };
   const open = picking && lists[picking].length > 0 ? picking : null;
   // buying and stash moves keep their picker open (to do more); anything else closes it
   const run = (a: AvailableAction) => {
@@ -74,6 +78,7 @@ export function ActionTray({
           </span>
         )}
       </div>
+      {open === 'gear' && player && <BagView player={player} c={c} />}
       <div class="buttons">
         {first.map(button)}
         {toggles.map((id) => (

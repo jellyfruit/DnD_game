@@ -26,6 +26,8 @@ function toAction(av: AvailableAction): Action {
       return { type: 'rescue', targetId: av.targetId ?? '' };
     case 'setDiceMode':
       return { type: 'setDiceMode', mode: 'manual' };
+    case 'unequip':
+      return { type: 'unequip', slot: av.slot ?? 'weapon' };
     default:
       return { type: av.type } as Action;
   }
