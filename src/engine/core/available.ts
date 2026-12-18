@@ -1,4 +1,5 @@
 import type { Cartridge } from '../cartridge/types';
+import { onCamp, type RestKind, restBlock, restCost } from '../systems/camp';
 import type { Dir } from '../systems/grid';
 import { firstIncompleteSlot } from '../systems/party';
 import type { Action } from './actions';
@@ -23,6 +24,9 @@ export type AvailableAction = {
   dir?: Dir;
   itemId?: string;
   source?: RerollSource;
+  restKind?: RestKind;
+  /** Gold this action costs. */
+  cost?: number;
 };
 
 function exploreActions(state: GameState, cartridge: Cartridge): AvailableAction[] {
@@ -58,13 +62,35 @@ function exploreActions(state: GameState, cartridge: Cartridge): AvailableAction
         ...itemEntries(state, cartridge, active, false),
       ]
     : [];
+  const camp: AvailableAction[] =
+    active && !active.ko && onCamp(state, active) ? [{ type: 'openCamp', enabled: true }] : [];
   return [
     { type: 'endTurn', enabled: true },
+    ...camp,
     ...rescues,
     ...free,
     ...(onBoss ? engageActions() : mapExploreActions(state, cartridge)),
     ...list,
   ];
+}
+
+/** In the camp screen: the two rests (with their gold cost) and Back. */
+function campActions(state: GameState, cartridge: Cartridge): AvailableAction[] {
+  const active = state.players[state.turn.current];
+  const rests = active
+    ? (['nap', 'feast'] as const).map((restKind): AvailableAction => {
+        const reason = restBlock(restKind, active, cartridge);
+        const cost = restCost(restKind, active, cartridge);
+        return {
+          type: 'rest',
+          enabled: reason === null,
+          restKind,
+          ...(cost > 0 ? { cost } : {}),
+          ...(reason ? { reason } : {}),
+        };
+      })
+    : [];
+  return [...rests, { type: 'closeCamp', enabled: true }, { type: 'setDiceMode', enabled: true }];
 }
 
 /** While a reroll is offered nothing else is legal. */
@@ -91,6 +117,7 @@ export function getAvailableActions(state: GameState, cartridge: Cartridge): Ava
     return [...previewActionsList(state), { type: 'setDiceMode', enabled: true }];
   }
   if (state.phase === 'ENCOUNTER') return combatActions(state, cartridge);
+  if (state.phase === 'CAMP') return campActions(state, cartridge);
   return LEGAL_ACTIONS[state.phase].map((type): AvailableAction => {
     if (type === 'startAdventure' && firstIncompleteSlot(state.setup ?? []) >= 0) {
       return { type, enabled: false, reason: 'setupIncomplete' };

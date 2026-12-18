@@ -5,6 +5,7 @@ const NOT_IN_TRAY = ['move', 'revealTile', 'setDiceMode', 'submitRoll', 'cancelP
 
 const EXPLORE_ORDER = [
   'acknowledgeKo',
+  'openCamp',
   'rotatePreview',
   'placeTile',
   'redrawPreview',

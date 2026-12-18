@@ -6,6 +6,7 @@ import { useMusic } from './audio/useMusic';
 import { BeatCard } from './BeatCard';
 import { BootError } from './BootError';
 import { toBeats } from './beats';
+import { CampStage, CampTray } from './CampStage';
 import { DicePad } from './DicePad';
 import { DiceSpinner } from './DiceSpinner';
 import { EncounterStage, FightTray } from './EncounterStage';
@@ -108,6 +109,8 @@ export function App() {
     <EndScreen cart={cart} state={state} onNew={newGame} />
   ) : state.rerollOffer ? (
     <RerollCard state={state} avail={avail} c={c} onRun={roller.run} />
+  ) : state.phase === 'CAMP' ? (
+    <CampStage cart={cart} state={state} />
   ) : encounter ? (
     <EncounterStage cart={cart} state={state} c={c} zoom={stageZoom} onZoomEnd={endZoom} />
   ) : (
@@ -122,7 +125,9 @@ export function App() {
     </div>
   );
   const tray =
-    ended || state.rerollOffer ? null : encounter ? (
+    ended || state.rerollOffer ? null : state.phase === 'CAMP' ? (
+      <CampTray state={state} avail={avail} c={c} onRun={roller.run} />
+    ) : encounter ? (
       <FightTray state={state} avail={avail} c={c} onRun={roller.run} />
     ) : (
       <ExploreTray state={state} avail={avail} c={c} onRun={roller.run} />

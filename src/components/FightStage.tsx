@@ -18,7 +18,7 @@ type Props = {
 };
 
 /** The active player's card on the stage: name, "Your turn!", hearts and energy. */
-function HeroCard({ p, cart }: { p: Player; cart: Cartridge }) {
+export function HeroCard({ p, cart }: { p: Player; cart: Cartridge }) {
   const { health, energy } = cart.labels;
   return (
     <div class="hcard" style={{ '--pc': p.color }}>

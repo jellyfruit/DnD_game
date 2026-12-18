@@ -55,7 +55,11 @@ export function toAction(a: AvailableAction): Action | null {
     case 'pacify':
     case 'resolveEvent':
     case 'declineReroll':
+    case 'openCamp':
+    case 'closeCamp':
       return { type: a.type };
+    case 'rest':
+      return a.restKind ? { type: 'rest', kind: a.restKind } : null;
     default:
       return null;
   }
@@ -86,6 +90,7 @@ export const actionKey = (a: AvailableAction): string =>
     a.moveId,
     a.itemId,
     a.source,
+    a.restKind,
     a.dir,
     a.targetCell && `${a.targetCell.row},${a.targetCell.col}`,
   ]
@@ -143,6 +148,10 @@ export function labelOf(a: AvailableAction, c: Ctx): Label {
       };
     case 'rescue':
       return { icon: t('icon.rescue'), label: t('act.rescue', { name: target }) };
+    case 'rest': {
+      const rest = c.cart.labels.rest[a.restKind ?? 'nap'];
+      return { icon: rest.icon, label: ct(c.cart, rest.name) };
+    }
     default:
       return {
         icon: t(`icon.${a.type}`) === `icon.${a.type}` ? '' : t(`icon.${a.type}`),

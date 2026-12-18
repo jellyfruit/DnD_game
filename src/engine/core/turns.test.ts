@@ -191,6 +191,7 @@ describe('available actions', () => {
     const list = getAvailableActions(s, cart);
     expect(list.map((a) => a.type)).toEqual([
       'endTurn',
+      'openCamp',
       'rescue',
       'revealTile',
       'revealTile',
@@ -198,7 +199,7 @@ describe('available actions', () => {
       'revealTile',
       'setDiceMode',
     ]);
-    expect(list[1]).toEqual({ type: 'rescue', enabled: true, targetId: 'p3' });
+    expect(list[2]).toEqual({ type: 'rescue', enabled: true, targetId: 'p3' });
     same(s);
   });
   it('no rescue entry for allies on another cell', () => {

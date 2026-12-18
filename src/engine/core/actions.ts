@@ -1,3 +1,4 @@
+import type { RestKind } from '../systems/camp';
 import type { Dir } from '../systems/grid';
 import type { Cell, DiceMode, RerollSource, Stats } from './state';
 
@@ -36,6 +37,9 @@ export type Action =
   | { type: 'useItem'; itemId: string; targetId?: string }
   | { type: 'resolveEvent'; rolls?: number[] }
   | { type: 'reroll'; source: RerollSource; rolls?: number[] }
-  | { type: 'declineReroll' };
+  | { type: 'declineReroll' }
+  | { type: 'openCamp' }
+  | { type: 'closeCamp' }
+  | { type: 'rest'; kind: RestKind };
 
 export type ActionType = Action['type'];

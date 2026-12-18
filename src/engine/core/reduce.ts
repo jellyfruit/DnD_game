@@ -2,6 +2,7 @@ import type { Cartridge } from '../cartridge/types';
 import { createRng } from '../rules/rng';
 import { ENGINE_VERSION } from '../version';
 import type { Action } from './actions';
+import { applyCampAction } from './campActions';
 import { applyCombatAction } from './combatActions';
 import { fightBlocksDice } from './combatContext';
 import type { GameEvent } from './events';
@@ -69,6 +70,7 @@ export function reduce(state: GameState, action: Action, cartridge: Cartridge): 
     };
   } else {
     out =
+      applyCampAction(state, action, cartridge) ??
       applyPlayAction(state, action, cartridge) ??
       applyCombatAction(state, action, cartridge) ??
       applyTurnAction(state, action, cartridge) ??
