@@ -1,41 +1,27 @@
 import type { Cartridge } from '../engine/cartridge';
-import type { GameEvent, GameState } from '../engine/core';
+import type { GameState } from '../engine/core';
 import type { AvailableAction } from '../engine/core/available';
 import { cellKey } from '../engine/systems';
 import { t } from '../i18n/t';
 import { ActionButton } from './ActionButton';
 import { actionKey, type Ctx } from './actions';
-import { FeedView } from './FeedView';
 import { MonsterCard } from './MonsterCard';
 import { SummaryCard } from './SummaryCard';
 
 type Props = {
   cart: Cartridge;
   state: GameState;
-  avail: AvailableAction[];
-  feed: GameEvent[];
   c: Ctx;
-  onRun: (a: AvailableAction) => void;
 };
 
-/** Monster on top, then the acting player and their buttons, then the feed: the feed grows, so it goes last to keep the buttons in view. */
-export function EncounterStage({ cart, state, avail, feed, c, onRun }: Props) {
+/** What the fight is about: summary, event narration, or the monster and whose move it is. The buttons live in the tray (FightButtons). */
+export function EncounterStage({ cart, state, c }: Props) {
   const enc = state.encounter;
   if (!enc) return null;
-  const buttons = avail.filter((a) => a.type !== 'setDiceMode' && a.type !== 'submitRoll');
-  const list = (
-    <div class="buttons">
-      {buttons.map((a) => (
-        <ActionButton key={actionKey(a)} a={a} c={c} onRun={onRun} />
-      ))}
-    </div>
-  );
   if (enc.summary) {
     return (
       <section class="stage">
         <SummaryCard summary={enc.summary} cart={cart} c={c} />
-        {list}
-        <FeedView feed={feed} c={c} />
       </section>
     );
   }
@@ -47,8 +33,6 @@ export function EncounterStage({ cart, state, avail, feed, c, onRun }: Props) {
     return (
       <section class="stage">
         <p class="narration big">{tile?.narration ? (cart.text.en?.[tile.narration] ?? '') : ''}</p>
-        {list}
-        <FeedView feed={feed} c={c} />
       </section>
     );
   }
@@ -58,8 +42,26 @@ export function EncounterStage({ cart, state, avail, feed, c, onRun }: Props) {
       <div class="actor" style={{ borderColor: actor?.color }}>
         <strong>{t('stage.yourMove', { name: actor?.name ?? '' })}</strong>
       </div>
-      {list}
-      <FeedView feed={feed} c={c} />
     </section>
+  );
+}
+
+/** The encounter's action buttons, shown in the tray. */
+export function FightButtons({
+  avail,
+  c,
+  onRun,
+}: {
+  avail: AvailableAction[];
+  c: Ctx;
+  onRun: (a: AvailableAction) => void;
+}) {
+  const buttons = avail.filter((a) => a.type !== 'setDiceMode' && a.type !== 'submitRoll');
+  return (
+    <div class="buttons">
+      {buttons.map((a) => (
+        <ActionButton key={actionKey(a)} a={a} c={c} onRun={onRun} />
+      ))}
+    </div>
   );
 }

@@ -159,16 +159,6 @@ button:disabled {
   min-width: 260px;
 }
 
-/* game layout */
-.game {
-  max-width: 1500px;
-  margin: 0 auto;
-  padding: var(--space-2);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
 .party {
   display: flex;
   flex-wrap: wrap;
@@ -308,19 +298,6 @@ button:disabled {
   background: #7a5a10;
   border-radius: 8px;
   padding: var(--space-2) var(--space-3);
-}
-
-.play {
-  display: grid;
-  gap: var(--space-3);
-  align-items: start;
-  grid-template-columns: 1fr;
-}
-
-@media (min-width: 900px) and (orientation: landscape) {
-  .play:not(.play-stage) {
-    grid-template-columns: minmax(0, 1.3fr) minmax(320px, 1fr);
-  }
 }
 
 .panel {
@@ -628,13 +605,6 @@ button:disabled {
   text-align: center;
   max-width: 600px;
   margin: 0 auto;
-}
-
-.side {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  min-width: 0;
 }
 
 /* spinning die (tap to stop) */

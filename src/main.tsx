@@ -5,6 +5,7 @@ import './game.css';
 import './tiles.css';
 import './beats.css';
 import './phone.css';
+import './layout.css';
 
 const root = document.getElementById('app');
 if (root) render(<App />, root);

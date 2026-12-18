@@ -9,7 +9,7 @@ import { BootError } from './BootError';
 import { toBeats } from './beats';
 import { DicePad } from './DicePad';
 import { DiceSpinner } from './DiceSpinner';
-import { EncounterStage } from './EncounterStage';
+import { EncounterStage, FightButtons } from './EncounterStage';
 import { EndScreen } from './EndScreen';
 import { FeedView } from './FeedView';
 import { LogDrawer } from './LogDrawer';
@@ -93,58 +93,60 @@ export function App() {
   const rollerId = rolling ?? state.encounter?.queue[0] ?? state.players[state.turn.current]?.id;
   const who = c.name(rollerId);
   const rollerColor = state.players.find((p) => p.id === rollerId)?.color ?? '#ffffff';
+  const ended = state.phase === 'VICTORY' || state.phase === 'DEFEAT';
+  // Stage area: one thing at a time. Tray: the buttons for it, if they are not on a card.
+  const stage = steps.beat ? (
+    <section class="stage">
+      <BeatCard key={steps.index} beat={steps.beat} autoplay={autoplay} onNext={steps.next} />
+    </section>
+  ) : ended ? (
+    <EndScreen cart={cart} state={state} onNew={newGame} />
+  ) : state.rerollOffer ? (
+    <RerollCard state={state} avail={avail} c={c} onRun={roller.run} />
+  ) : encounter ? (
+    <EncounterStage cart={cart} state={state} c={c} />
+  ) : (
+    <MapBoard cart={cart} state={state} avail={avail} onRun={roller.run} />
+  );
+  const tray =
+    steps.beat || ended || state.rerollOffer ? null : encounter ? (
+      <FightButtons avail={avail} c={c} onRun={roller.run} />
+    ) : (
+      <>
+        <MapActions state={state} avail={avail} c={c} onRun={roller.run} />
+        {state.phase === 'EXPLORE' && (
+          <ActionPanel state={state} avail={avail} c={c} onRun={roller.run} />
+        )}
+      </>
+    );
   return (
     <div class="game">
-      <PartyBar state={state} cart={cart} />
-      <Toolbar
-        dice={dice}
-        onDice={setDice}
-        onNew={newGame}
-        autoplay={autoplay}
-        onAutoplay={toggleAutoplay}
-        sound={sound}
-        onSound={toggleSound}
-        music={music}
-        onMusic={toggleMusic}
-        extra={timer}
-      />
-      {notice && (
-        <p class="notice" role="alert">
-          {notice}
-        </p>
-      )}
-      <main class={`play ${encounter || steps.beat ? 'play-stage' : ''}`}>
-        {steps.beat ? (
-          <section class="stage">
-            <BeatCard key={steps.index} beat={steps.beat} autoplay={autoplay} onNext={steps.next} />
-            <FeedView feed={feed.slice(0, steps.beat.from)} c={c} />
-          </section>
-        ) : state.phase === 'VICTORY' || state.phase === 'DEFEAT' ? (
-          <EndScreen cart={cart} state={state} onNew={newGame} />
-        ) : state.rerollOffer ? (
-          <RerollCard state={state} avail={avail} c={c} onRun={roller.run} />
-        ) : encounter ? (
-          <EncounterStage
-            cart={cart}
-            state={state}
-            avail={avail}
-            feed={feed}
-            c={c}
-            onRun={roller.run}
-          />
-        ) : (
-          <>
-            <MapBoard cart={cart} state={state} avail={avail} onRun={roller.run} />
-            <div class="side">
-              <MapActions state={state} avail={avail} c={c} onRun={roller.run} />
-              {state.phase === 'EXPLORE' && (
-                <ActionPanel state={state} avail={avail} c={c} onRun={roller.run} />
-              )}
-            </div>
-          </>
+      <div class="area-header">
+        <Toolbar
+          dice={dice}
+          onDice={setDice}
+          onNew={newGame}
+          autoplay={autoplay}
+          onAutoplay={toggleAutoplay}
+          sound={sound}
+          onSound={toggleSound}
+          music={music}
+          onMusic={toggleMusic}
+          extra={timer}
+        />
+        {notice && (
+          <p class="notice" role="alert">
+            {notice}
+          </p>
         )}
-      </main>
-      <LogDrawer state={state} c={c} />
+      </div>
+      <PartyBar state={state} cart={cart} />
+      <main class="area-stage">{stage}</main>
+      <section class="area-story">
+        <FeedView feed={steps.beat ? feed.slice(0, steps.beat.from) : feed} c={c} />
+        <LogDrawer state={state} c={c} />
+      </section>
+      {tray && <div class="area-tray">{tray}</div>}
       {roller.pad &&
         steps.done &&
         (dice === 'spin' ? (
