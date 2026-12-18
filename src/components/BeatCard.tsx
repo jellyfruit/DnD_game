@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n/t';
 import { play } from './audio/sfx';
-import type { Beat } from './beats';
+import { autoAdvanceMs, type Beat } from './beats';
 import { Meter } from './Meter';
 import { reducedMotion } from './prefs';
 import { RollBeat, rollSteps } from './RollBeat';
-
-const AUTO_MS = 1800;
 
 const lastStep = (beat: Beat): number =>
   beat.kind === 'roll' ? rollSteps(beat) : beat.kind === 'damage' ? 1 : 0;
@@ -18,7 +16,7 @@ const firstStep = (beat: Beat, reduced: boolean): number => {
 
 type Props = { beat: Beat; autoplay: boolean; onNext: () => void };
 
-/** One step on the stage. Tap Next (or wait, in auto-play) to see the following one. */
+/** One step on the stage. Tap Next to see the following one; narration (and everything, in auto-play) moves on by itself. */
 export function BeatCard({ beat, autoplay, onNext }: Props) {
   const reduced = reducedMotion();
   const last = lastStep(beat);
@@ -35,12 +33,13 @@ export function BeatCard({ beat, autoplay, onNext }: Props) {
     const id = setTimeout(() => setStep(step + 1), wait);
     return () => clearTimeout(id);
   }, [step, finished, beat.kind]);
+  const autoMs = autoAdvanceMs(beat, autoplay);
   useEffect(() => {
-    if (finished && autoplay) {
-      const id = setTimeout(onNext, AUTO_MS);
+    if (finished && autoMs !== null) {
+      const id = setTimeout(onNext, autoMs);
       return () => clearTimeout(id);
     }
-  }, [finished, autoplay, onNext]);
+  }, [finished, autoMs, onNext]);
   useEffect(() => {
     if (beat.kind === 'damage') {
       if (!beat.onMonster) play('hurt');

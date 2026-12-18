@@ -44,6 +44,17 @@ export type Beat =
     }
   | { kind: 'text'; from: number; lines: string[]; win: boolean };
 
+/** Auto-play pace for every beat. */
+export const AUTO_MS = 1800;
+/** Narration-only beats move on by themselves after this long; a tap skips (ENGINE.md 7). */
+export const NARRATION_MS = 1500;
+
+/** How long a finished beat waits before moving on by itself, or null to wait for a tap. */
+export function autoAdvanceMs(beat: Beat, autoplay: boolean): number | null {
+  if (beat.kind === 'text' && !beat.win) return NARRATION_MS;
+  return autoplay ? AUTO_MS : null;
+}
+
 /** Events that read as one narration line. */
 const TEXT_EVENTS = new Set<GameEvent['type']>([
   'attackMissed',
