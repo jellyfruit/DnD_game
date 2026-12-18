@@ -2,6 +2,7 @@ import type { Cartridge } from '../cartridge/types';
 import { onCamp, type RestKind, restBlock, restCost } from '../systems/camp';
 import type { Dir } from '../systems/grid';
 import { firstIncompleteSlot } from '../systems/party';
+import { buyBlock, shopItems, shopPrice } from '../systems/shop';
 import type { Action } from './actions';
 import { combatActions, engageActions } from './availableCombat';
 import { mapExploreActions, previewActionsList } from './availableMap';
@@ -74,7 +75,7 @@ function exploreActions(state: GameState, cartridge: Cartridge): AvailableAction
   ];
 }
 
-/** In the camp screen: the two rests (with their gold cost) and Back. */
+/** In the camp screen: the two rests and the shop (with their gold cost), and Back. */
 function campActions(state: GameState, cartridge: Cartridge): AvailableAction[] {
   const active = state.players[state.turn.current];
   const rests = active
@@ -90,7 +91,24 @@ function campActions(state: GameState, cartridge: Cartridge): AvailableAction[] 
         };
       })
     : [];
-  return [...rests, { type: 'closeCamp', enabled: true }, { type: 'setDiceMode', enabled: true }];
+  const shop = active
+    ? shopItems(cartridge).map((item): AvailableAction => {
+        const reason = buyBlock(item, active);
+        return {
+          type: 'buy',
+          enabled: reason === null,
+          itemId: item.id,
+          cost: shopPrice(item, active),
+          ...(reason ? { reason } : {}),
+        };
+      })
+    : [];
+  return [
+    ...rests,
+    ...shop,
+    { type: 'closeCamp', enabled: true },
+    { type: 'setDiceMode', enabled: true },
+  ];
 }
 
 /** While a reroll is offered nothing else is legal. */

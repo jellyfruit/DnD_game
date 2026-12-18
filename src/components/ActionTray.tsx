@@ -13,18 +13,39 @@ type Props = {
   steps?: number | undefined;
   main: AvailableAction[];
   items: AvailableAction[];
+  /** What the camp shop sells; behind its own button like the items. */
+  shop?: AvailableAction[];
   c: Ctx;
   onRun: (a: AvailableAction) => void;
 };
 
-/** The one action tray for exploring and fights: framed in the player's colour, item uses behind one Items button (D4). */
-export function ActionTray({ player, hint, steps, main, items, c, onRun }: Props) {
-  const [picking, setPicking] = useState(false);
-  const showItems = picking && items.length > 0;
+type Picker = 'items' | 'shop';
+
+const LEAVE: string[] = ['endTurn', 'closeCamp'];
+
+/**
+ * The one action tray for exploring, fights and the camp: framed in the player's colour, item uses
+ * behind one Items button (D4), the shop behind one Shop button.
+ */
+export function ActionTray({ player, hint, steps, main, items, shop = [], c, onRun }: Props) {
+  const [picking, setPicking] = useState<Picker | null>(null);
+  const lists: Record<Picker, AvailableAction[]> = { items, shop };
+  const open = picking && lists[picking].length > 0 ? picking : null;
+  // buying keeps the shop open (to buy more); anything else closes the picker
   const run = (a: AvailableAction) => {
-    setPicking(false);
+    if (a.type !== 'buy') setPicking(null);
     onRun(a);
   };
+  const toggles = (Object.keys(lists) as Picker[]).filter(
+    (id) => lists[id].length > 0 && (open === null || open === id),
+  );
+  // leaving (End turn, Back to the map) stays the last button, after Items and Shop
+  const shown = open ? lists[open] : main;
+  const leave = open ? [] : shown.filter((a) => LEAVE.includes(a.type));
+  const first = shown.filter((a) => !leave.includes(a));
+  const button = (a: AvailableAction) => (
+    <ActionButton key={actionKey(a)} a={a} c={c} onRun={run} />
+  );
   return (
     <section class="tray" style={{ '--pc': player?.color }}>
       <div class="tray-head">
@@ -39,24 +60,23 @@ export function ActionTray({ player, hint, steps, main, items, c, onRun }: Props
         )}
       </div>
       <div class="buttons">
-        {(showItems ? items : main).map((a) => (
-          <ActionButton key={actionKey(a)} a={a} c={c} onRun={run} />
-        ))}
-        {items.length > 0 && (
+        {first.map(button)}
+        {toggles.map((id) => (
           <button
             type="button"
-            key={showItems ? 'items-back' : 'items'}
-            class="abtn abtn-items"
-            aria-expanded={showItems}
-            onClick={() => setPicking(!showItems)}
+            key={open ? `${id}-back` : id}
+            class={`abtn abtn-items abtn-${id}`}
+            aria-expanded={open === id}
+            onClick={() => setPicking(open ? null : id)}
           >
             <span class="abtn-main">
-              <span class="abtn-icon">{t(showItems ? 'icon.itemsBack' : 'icon.items')}</span>
-              <span class="abtn-label">{t(showItems ? 'act.itemsBack' : 'act.items')}</span>
+              <span class="abtn-icon">{t(open ? 'icon.itemsBack' : `icon.${id}`)}</span>
+              <span class="abtn-label">{t(open ? 'act.itemsBack' : `act.${id}`)}</span>
             </span>
-            {!showItems && <span class="items-count">{items.length}</span>}
+            {!open && id === 'items' && <span class="items-count">{items.length}</span>}
           </button>
-        )}
+        ))}
+        {leave.map(button)}
       </div>
     </section>
   );

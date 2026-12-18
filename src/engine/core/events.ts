@@ -25,6 +25,7 @@ export type GameEvent =
       energy: number;
       gold: number;
     }
+  | { type: 'bought'; playerId: string; itemId: string; gold: number }
   | { type: 'tileRevealed'; cell: Cell }
   | { type: 'tileRotated'; rotation: Dir }
   | { type: 'tileRedrawn' }

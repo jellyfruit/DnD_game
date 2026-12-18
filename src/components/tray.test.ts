@@ -56,6 +56,21 @@ describe('trayActions', () => {
     expect(items.map((x) => x.targetId)).toEqual(['a', 'b']);
   });
 
+  it('puts everything for sale behind the Shop button, in shop order', () => {
+    const { main, items, shop } = trayActions(
+      [
+        a('rest', { restKind: 'nap' }),
+        a('buy', { itemId: 'x' }),
+        a('buy', { itemId: 'y' }),
+        a('closeCamp'),
+      ],
+      'explore',
+    );
+    expect(main.map((x) => x.type)).toEqual(['rest', 'closeCamp']);
+    expect(items).toEqual([]);
+    expect(shop.map((x) => x.itemId)).toEqual(['x', 'y']);
+  });
+
   it('keeps the engine order in a fight', () => {
     const { main } = trayActions(
       [a('retreat'), a('attack', { moveId: 'x' }), a('pacify')],

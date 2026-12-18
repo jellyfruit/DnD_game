@@ -1,5 +1,6 @@
 import type { Cartridge } from '../cartridge/types';
 import { onCamp, restBlock, restCost, restedHealth } from '../systems/camp';
+import { buyBlock, shopItems, shopPrice } from '../systems/shop';
 import type { Action } from './actions';
 import type { Outcome } from './combatContext';
 import type { GameState } from './state';
@@ -7,7 +8,7 @@ import { passTurn } from './turnActions';
 
 const reject = (code: string): Outcome => ({ rejected: { code } });
 
-/** Camp (ENGINE section 7, C1/C8): open the camp screen on a camp tile, rest, go back. Null when not one. */
+/** Camp (ENGINE section 7, C1/C2/C8): open the camp screen on a camp tile, rest, shop, go back. Null when not one. */
 export function applyCampAction(
   state: GameState,
   action: Action,
@@ -57,6 +58,22 @@ export function applyCampAction(
       const passed = passTurn({ ...next, phase: 'EXPLORE' }, cartridge);
       if ('rejected' in passed) return passed;
       return { state: passed.state, events: [...events, ...passed.events] };
+    }
+    case 'buy': {
+      const item = cartridge.byId.items[action.itemId];
+      if (!player) return reject('notAllowedNow');
+      if (!item || !shopItems(cartridge).includes(item)) return reject('notForSale');
+      const block = buyBlock(item, player);
+      if (block) return reject(block);
+      const gold = shopPrice(item, player);
+      const bought = { ...player, gold: player.gold - gold, bag: [...player.bag, item.id] };
+      return {
+        state: {
+          ...state,
+          players: state.players.map((p, i) => (i === state.turn.current ? bought : p)),
+        },
+        events: [{ type: 'bought', playerId: player.id, itemId: item.id, gold }],
+      };
     }
     default:
       return null;
