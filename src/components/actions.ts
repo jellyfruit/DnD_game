@@ -1,6 +1,7 @@
 import type { Cartridge } from '../engine/cartridge';
 import type { Action, GameState } from '../engine/core';
 import type { AvailableAction } from '../engine/core/available';
+import type { CheckResult } from '../engine/rules/check';
 import { t } from '../i18n/t';
 import { ct } from './text';
 
@@ -66,6 +67,9 @@ export function needText(need: number): string {
   if (need >= 10) return t('need.only10');
   return t('need.x', { n: need });
 }
+
+/** Die face a finished roll needed: the same number the button showed before it (`dc - bonus`). */
+export const needOfResult = (r: CheckResult): number => r.dc - r.bonus;
 
 export type Label = { icon: string; label: string; tier?: string };
 

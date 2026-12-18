@@ -201,7 +201,6 @@
   "toolbar.music.on": "Music on",
   "toolbar.music.off": "Music off",
   "beat.next": "Next ▶",
-  "beat.need": "Need {n}",
   "beat.damage": "−{n} {icon}",
   "beat.acts": "→ {name}!",
   "beat.crit": "Critical! ⭐",

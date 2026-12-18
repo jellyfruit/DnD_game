@@ -151,11 +151,13 @@
   }
 }
 
+/* the formula is secondary; the die and the need are the big numbers (ENGINE.md 7) */
 .beat-sum {
   margin: 0;
-  min-height: 2.2rem;
-  font-size: 1.6rem;
-  font-weight: 700;
+  min-height: 1.6rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  opacity: 0.75;
 }
 
 .beat-part {
@@ -168,7 +170,8 @@
 
 .beat-need {
   margin: 0;
-  font-size: 1.4rem;
+  font-size: 2rem;
+  font-weight: 800;
   color: var(--accent);
 }
 

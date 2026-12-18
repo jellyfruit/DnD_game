@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '../i18n/t';
+import { needOfResult, needText } from './actions';
 import { play } from './audio/sfx';
 import type { Beat } from './beats';
 import { partLabel } from './text';
@@ -31,7 +32,7 @@ function Dice({ beat, tumbling }: { beat: Roll; tumbling: boolean }) {
   );
 }
 
-/** step 0 tumble, 1..n each part of the sum, n+1 "need", n+2 verdict. */
+/** step 0 tumble, 1..n each part of the sum (small), n+1 the die face needed (same as the button), n+2 verdict. */
 export function RollBeat({ beat, step }: { beat: Roll; step: number }) {
   const { result } = beat;
   const parts = sumParts(result.breakdown);
@@ -67,7 +68,7 @@ export function RollBeat({ beat, step }: { beat: Roll; step: number }) {
         ))}
         {step > parts.length && <span class="beat-total"> = {result.total}</span>}
       </p>
-      {step > parts.length && <p class="beat-need">{t('beat.need', { n: result.dc })}</p>}
+      {step > parts.length && <p class="beat-need">{needText(needOfResult(result))}</p>}
       {step >= last && (
         <p class={`beat-verdict ${ok ? 'verdict-ok' : 'verdict-bad'}`}>
           {t(`beat.${beat.rollKind}.${ok ? 'ok' : 'bad'}`)}
