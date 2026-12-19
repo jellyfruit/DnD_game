@@ -73,7 +73,8 @@ export type MonsterState = {
 
 export type PlacedTile = {
   cell: Cell;
-  kind: 'camp' | 'corridor' | 'room' | 'story';
+  /** Tile map: camp/corridor/room/story. Room map: the thing's kind (M4). */
+  kind: 'camp' | 'corridor' | 'room' | 'story' | ThingKind;
   exits: Exits;
   shapeId: string | null;
   encounterId: string | null;
@@ -81,13 +82,20 @@ export type PlacedTile = {
   resolved: boolean;
   narration: string | null;
   monster: null | MonsterState;
+  /** Room map: the id of the thing from `map.json`. */
+  thingId?: string;
 };
 
+export type ThingKind = 'monster' | 'chest' | 'event' | 'puzzle' | 'note' | 'door' | 'random';
+
 export type MapState = {
+  /** Tile map: the placed tiles. Room map: the things, keyed by their cell. */
   tiles: Record<string, PlacedTile>;
   deck: string[];
   reveals: number;
   nextStory: number;
+  /** Room map: every cell the party has seen (M2), as cell keys. */
+  seen?: string[];
 };
 
 export type PreviewState = {

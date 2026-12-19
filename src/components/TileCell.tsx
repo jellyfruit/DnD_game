@@ -52,7 +52,7 @@ export function TileCell({ tile, exits, cart, here, activeId, activeColor, mode,
   const fight = tile.monster && !tile.resolved ? tile.monster : null;
   const content = (
     <>
-      <TileArt kind={tile.kind} exits={exits} />
+      <TileArt kind={tileArtKind(tile.kind)} exits={exits} />
       <span class={`tile-icon ${tile.resolved && tile.encounterId ? 'tile-icon-done' : ''}`}>
         {tileIcon(tile, cart)}
       </span>
@@ -89,4 +89,12 @@ export function TileCell({ tile, exits, cart, here, activeId, activeColor, mode,
       {content}
     </div>
   );
+}
+
+const ART_KINDS = ['camp', 'corridor', 'room', 'story'] as const;
+/** Tile map art only knows its four kinds; room-map things draw as rooms. */
+function tileArtKind(kind: PlacedTile['kind']): (typeof ART_KINDS)[number] {
+  return (ART_KINDS as readonly string[]).includes(kind)
+    ? (kind as (typeof ART_KINDS)[number])
+    : 'room';
 }
