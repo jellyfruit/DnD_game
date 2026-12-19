@@ -7,6 +7,7 @@ import { chebyshev } from '../engine/systems/room/cells';
 import { FIGHT_RANGE } from '../engine/systems/room/near';
 import { visibleCells } from '../engine/systems/room/sight';
 import { t } from '../i18n/t';
+import type { Reaction, ReactionKind } from './reactions';
 import { tileIcon } from './TileCell';
 import { useFollow } from './useFollow';
 
@@ -17,7 +18,35 @@ type Props = {
   onRun: (a: AvailableAction) => void;
   /** A fight's cell: cells farther than the fight range are shaded (the spotlight, M6). */
   focus?: Cell | null;
+  /** Reactions of the last action by cell (M15); `seq` changes with each action so they replay. */
+  reactions?: Record<string, Reaction[]>;
+  seq?: number;
 };
+
+const REACT_ICON: Partial<Record<ReactionKind, string>> = {
+  defeat: 'icon.react.defeat',
+  loot: 'icon.react.loot',
+  door: 'icon.react.door',
+  reveal: 'icon.react.reveal',
+  note: 'icon.react.note',
+  miss: 'icon.react.miss',
+};
+
+/** Floating numbers and pops over a cell; they never take taps. */
+function Reactions({ list, seq }: { list: Reaction[]; seq: number }) {
+  return (
+    <span class="react-layer" aria-hidden="true">
+      {list.map((r, i) => {
+        const icon = REACT_ICON[r.kind];
+        return (
+          <span key={`${seq}-${i}`} class={`react react-${r.kind}`} style={{ '--i': i }}>
+            {r.text || (icon ? t(icon) : '')}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
 
 const GROUND: Record<string, string> = { '#': 'wall', '.': 'floor', '+': 'door' };
 
@@ -49,7 +78,15 @@ function Tokens({ here, activeId }: { here: Player[]; activeId: string | undefin
 }
 
 /** The room map (M1, M2, M12): seen cells drawn, cells seen now bright, things, players, walk and use taps. */
-export function RoomBoard({ cart, state, avail, onRun, focus = null }: Props) {
+export function RoomBoard({
+  cart,
+  state,
+  avail,
+  onRun,
+  focus = null,
+  reactions = {},
+  seq = 0,
+}: Props) {
   const rows = cart.map?.rows ?? [];
   const width = rows[0]?.length ?? 0;
   const seen = useMemo(() => new Set(state.map.seen ?? []), [state.map.seen]);
@@ -87,6 +124,8 @@ export function RoomBoard({ cart, state, avail, onRun, focus = null }: Props) {
       const here = state.players.filter((p) => cellKey(p.position) === key);
       const tap = uses[key] ?? moves[key];
       const fight = thing?.monster && !thing.resolved ? thing.monster : null;
+      const reacts = reactions[key] ?? [];
+      const jolt = reacts.find((r) => ['hit', 'crit', 'hurt', 'miss'].includes(r.kind))?.kind;
       const cls = [
         'rcell',
         `rcell-${ground}`,
@@ -96,6 +135,7 @@ export function RoomBoard({ cart, state, avail, onRun, focus = null }: Props) {
         moves[key] ? 'cell-go' : '',
         uses[key] ? 'rcell-use' : '',
         here.some((p) => p.id === active?.id) ? 'tile-here' : '',
+        jolt ? `rcell-${jolt}` : '',
       ].join(' ');
       const content = (
         <>
@@ -109,13 +149,14 @@ export function RoomBoard({ cart, state, avail, onRun, focus = null }: Props) {
             </span>
           )}
           <Tokens here={here} activeId={active?.id} />
+          {reacts.length > 0 && <Reactions list={reacts} seq={seq} />}
         </>
       );
       cells.push(
         tap?.enabled ? (
           <button
             type="button"
-            key={key}
+            key={jolt ? `${key}-${seq}` : key}
             class={cls}
             style={{ '--pc': active?.color }}
             aria-label={t(uses[key] ? `act.use.${uses[key]?.thing ?? 'chest'}` : 'map.moveHere')}
@@ -124,7 +165,7 @@ export function RoomBoard({ cart, state, avail, onRun, focus = null }: Props) {
             {content}
           </button>
         ) : (
-          <div key={key} class={cls} style={{ '--pc': active?.color }}>
+          <div key={jolt ? `${key}-${seq}` : key} class={cls} style={{ '--pc': active?.color }}>
             {content}
           </div>
         ),
