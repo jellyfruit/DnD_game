@@ -26,7 +26,6 @@ export function BagView({ player, c }: { player: Player; c: Ctx }) {
       </div>
       <div class="bag-row">
         {Array.from({ length: BAG_MAX }, (_, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: bag slots are positions
           <Slot key={i} id={player.bag[i]} c={c} label={t('bag.slot.bag', { n: i + 1 })} />
         ))}
       </div>

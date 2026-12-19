@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'preact/hooks';
+import { levelUpWaits } from '../engine/systems/level';
 import { t } from '../i18n/t';
 import { makeCtx } from './actions';
 import { play, setMuted, unlock } from './audio/sfx';
@@ -13,6 +14,7 @@ import { EncounterStage, FightTray } from './EncounterStage';
 import { EndScreen } from './EndScreen';
 import { ExploreTray } from './ExploreTray';
 import { FeedView } from './FeedView';
+import { LevelUpCard } from './LevelUpCard';
 import { LogDrawer } from './LogDrawer';
 import { describe, rollOf } from './logText';
 import { MapBoard } from './MapBoard';
@@ -109,6 +111,8 @@ export function App() {
     <EndScreen cart={cart} state={state} onNew={newGame} />
   ) : state.rerollOffer ? (
     <RerollCard state={state} avail={avail} c={c} onRun={roller.run} />
+  ) : levelUpWaits(state) ? (
+    <LevelUpCard state={state} avail={avail} c={c} onRun={roller.run} />
   ) : state.phase === 'CAMP' ? (
     <CampStage cart={cart} state={state} />
   ) : encounter ? (
@@ -125,7 +129,7 @@ export function App() {
     </div>
   );
   const tray =
-    ended || state.rerollOffer ? null : state.phase === 'CAMP' ? (
+    ended || state.rerollOffer || levelUpWaits(state) ? null : state.phase === 'CAMP' ? (
       <CampTray state={state} avail={avail} c={c} onRun={roller.run} />
     ) : encounter ? (
       <FightTray state={state} avail={avail} c={c} onRun={roller.run} />

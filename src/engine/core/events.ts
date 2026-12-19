@@ -2,6 +2,7 @@ import type { CheckResult } from '../rules/check';
 import type { EffectEvent } from '../rules/effects';
 import type { RestKind } from '../systems/camp';
 import type { Dir } from '../systems/grid';
+import type { LevelPick } from '../systems/level';
 import type { Cell, CombatOutcome, DiceMode, Phase, RerollSource } from './state';
 
 export type IntentView = { type: string; amount?: number; text?: string };
@@ -31,6 +32,7 @@ export type GameEvent =
   | { type: 'unequipped'; playerId: string; itemId: string }
   /** `itemId` is left out for one gold. */
   | { type: 'gave'; playerId: string; targetId: string; itemId?: string }
+  | { type: 'leveledUp'; playerId: string; level: number; pick: LevelPick }
   | { type: 'tileRevealed'; cell: Cell }
   | { type: 'tileRotated'; rotation: Dir }
   | { type: 'tileRedrawn' }

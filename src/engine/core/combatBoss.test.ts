@@ -83,6 +83,8 @@ describe('elite and boss rounds', () => {
     let s = step(fightState(c, { enc: 'enc-boss' }), c, atk(10)).state;
     expect(s.encounter?.summary).toMatchObject({ outcome: 'won', stars: { p1: 3 } });
     expect(s.phase).toBe('ENCOUNTER');
+    // the 3 stars earn a level-up, chosen before the summary closes (C6)
+    s = step(s, c, { type: 'levelUp', playerId: 'p1', pick: 'health' }).state;
     s = step(s, c, { type: 'closeSummary' }).state;
     expect(s.phase).toBe('VICTORY');
   });

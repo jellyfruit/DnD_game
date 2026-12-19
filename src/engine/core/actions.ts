@@ -1,5 +1,9 @@
 import type { RestKind } from '../systems/camp';
 import type { GearSlot } from '../systems/gear';
+import type { LevelPick } from '../systems/level';
+
+export type { LevelPick };
+
 import type { Dir } from '../systems/grid';
 import type { Cell, DiceMode, RerollSource, Stats } from './state';
 
@@ -48,6 +52,7 @@ export type Action =
   | { type: 'equip'; itemId: string }
   | { type: 'unequip'; slot: GearSlot }
   /** One item from the bag, or one gold when `itemId` is left out. */
-  | { type: 'give'; targetId: string; itemId?: string };
+  | { type: 'give'; targetId: string; itemId?: string }
+  | { type: 'levelUp'; playerId: string; pick: LevelPick };
 
 export type ActionType = Action['type'];

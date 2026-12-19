@@ -3,6 +3,7 @@ import type { Action, GameState } from '../engine/core';
 import type { AvailableAction } from '../engine/core/available';
 import type { CheckResult } from '../engine/rules/check';
 import type { GearChange } from '../engine/systems/gear';
+import { STAT_CAP } from '../engine/systems/level';
 import { t } from '../i18n/t';
 import { ct } from './text';
 
@@ -30,6 +31,10 @@ export function toAction(a: AvailableAction): Action | null {
       return a.dir === undefined ? null : { type: 'breach', dir: a.dir };
     case 'rescue':
       return a.targetId ? { type: a.type, targetId: a.targetId } : null;
+    case 'levelUp':
+      return a.playerId && a.pick !== undefined
+        ? { type: 'levelUp', playerId: a.playerId, pick: a.pick }
+        : null;
     case 'give':
       if (!a.targetId) return null;
       return a.itemId
@@ -105,6 +110,7 @@ export const actionKey = (a: AvailableAction): string =>
     a.source,
     a.restKind,
     a.slot,
+    a.pick,
     a.dir,
     a.targetCell && `${a.targetCell.row},${a.targetCell.col}`,
   ]
@@ -164,6 +170,22 @@ export function labelOf(a: AvailableAction, c: Ctx): Label {
       return { icon: t('icon.rescue'), label: t('act.rescue', { name: target }) };
     case 'buy':
       return { icon: item?.icon ?? '', label: ct(c.cart, item?.name ?? '') };
+    case 'levelUp': {
+      const p = c.state.players.find((x) => x.id === a.playerId);
+      if (a.pick === 'health' || a.pick === undefined) {
+        const h = c.cart.labels.health;
+        return { icon: h.icon, label: t('act.levelHealth', { label: ct(c.cart, h.name) }) };
+      }
+      const s = c.cart.labels.stats[a.pick];
+      const now = p?.stats[a.pick] ?? 0;
+      return {
+        icon: s.icon,
+        label:
+          now >= STAT_CAP
+            ? t('act.levelStatTop', { label: ct(c.cart, s.name), from: now })
+            : t('act.levelStat', { label: ct(c.cart, s.name), from: now, to: now + 1 }),
+      };
+    }
     case 'give':
       return a.itemId
         ? {

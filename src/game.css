@@ -604,3 +604,12 @@ button:disabled {
   font-size: 1.1rem;
   font-weight: 700;
 }
+
+/* K5 level-up card: framed in the levelling player's colour */
+.levelup {
+  border: 3px solid var(--pc, var(--line));
+}
+
+.levelup-hint {
+  margin: 0 0 var(--space-2);
+}

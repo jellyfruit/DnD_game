@@ -23,6 +23,7 @@ export const LEGAL_ACTIONS: Record<Phase, readonly ActionType[]> = {
     'equip',
     'unequip',
     'give',
+    'levelUp',
   ],
   TILE_PREVIEW: ['rotatePreview', 'redrawPreview', 'placeTile', 'cancelPreview', 'setDiceMode'],
   ENCOUNTER: [
@@ -39,6 +40,7 @@ export const LEGAL_ACTIONS: Record<Phase, readonly ActionType[]> = {
     'resolveEvent',
     'reroll',
     'declineReroll',
+    'levelUp',
   ],
   CAMP: [
     'setDiceMode',
