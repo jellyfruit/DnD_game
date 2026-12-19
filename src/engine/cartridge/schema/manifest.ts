@@ -24,6 +24,7 @@ export const Manifest = v.strictObject({
     encounters: Path,
     events: Path,
     puzzles: Path,
+    map: v.optional(Path),
   }),
   text: v.pipe(
     v.record(v.string(), Path),
@@ -56,3 +57,6 @@ export const FILE_KEYS = [
   'events',
   'puzzles',
 ] as const;
+
+/** Files a cartridge may leave out. */
+export const OPTIONAL_FILE_KEYS = ['map'] as const;
