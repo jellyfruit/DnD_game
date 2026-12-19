@@ -80,6 +80,15 @@ describe('trayActions', () => {
     expect(stash.map((x) => `${x.type}:${x.itemId}`)).toEqual(['toStash:x', 'fromStash:y']);
   });
 
+  it('puts wearing and taking off gear behind the Gear button', () => {
+    const { main, gear } = trayActions(
+      [a('equip', { itemId: 'x' }), a('unequip', { slot: 'weapon' }), a('endTurn')],
+      'explore',
+    );
+    expect(main.map((x) => x.type)).toEqual(['endTurn']);
+    expect(gear.map((x) => x.type)).toEqual(['equip', 'unequip']);
+  });
+
   it('keeps the engine order in a fight', () => {
     const { main } = trayActions(
       [a('retreat'), a('attack', { moveId: 'x' }), a('pacify')],

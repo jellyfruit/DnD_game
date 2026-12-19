@@ -2,6 +2,7 @@ import type { Cartridge } from '../engine/cartridge';
 import type { Action, GameState } from '../engine/core';
 import type { AvailableAction } from '../engine/core/available';
 import type { CheckResult } from '../engine/rules/check';
+import type { GearChange } from '../engine/systems/gear';
 import { t } from '../i18n/t';
 import { ct } from './text';
 
@@ -63,7 +64,10 @@ export function toAction(a: AvailableAction): Action | null {
     case 'buy':
     case 'toStash':
     case 'fromStash':
+    case 'equip':
       return a.itemId ? { type: a.type, itemId: a.itemId } : null;
+    case 'unequip':
+      return a.slot ? { type: 'unequip', slot: a.slot } : null;
     default:
       return null;
   }
@@ -95,6 +99,7 @@ export const actionKey = (a: AvailableAction): string =>
     a.itemId,
     a.source,
     a.restKind,
+    a.slot,
     a.dir,
     a.targetCell && `${a.targetCell.row},${a.targetCell.col}`,
   ]
@@ -154,6 +159,12 @@ export function labelOf(a: AvailableAction, c: Ctx): Label {
       return { icon: t('icon.rescue'), label: t('act.rescue', { name: target }) };
     case 'buy':
       return { icon: item?.icon ?? '', label: ct(c.cart, item?.name ?? '') };
+    case 'equip':
+    case 'unequip':
+      return {
+        icon: item?.icon ?? '',
+        label: t(`act.${a.type}`, { item: ct(c.cart, item?.name ?? '') }),
+      };
     case 'toStash':
     case 'fromStash': {
       const here =
@@ -182,3 +193,16 @@ export function labelOf(a: AvailableAction, c: Ctx): Label {
 }
 
 export const energyName = (c: Ctx): string => ct(c.cart, c.cart.labels.energy.name);
+
+/** What wearing an item changes, for its card: "+1 to hit, -1 damage"; "no change" when nothing does. */
+export function gearText(changes: GearChange[], c: Ctx): string {
+  if (changes.length === 0) return t('gear.same');
+  return changes
+    .map((g) => {
+      const n = g.by > 0 ? `+${g.by}` : `${g.by}`;
+      if (g.what !== 'stat') return t(`gear.${g.what}`, { n });
+      const label = c.cart.labels.stats[g.stat as 0 | 1 | 2 | 3];
+      return t('gear.stat', { n, stat: label ? ct(c.cart, label.name) : '' });
+    })
+    .join(t('gear.join'));
+}

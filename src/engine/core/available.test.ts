@@ -38,6 +38,7 @@ describe('getAvailableActions', () => {
     expect(types).toEqual([
       'endTurn',
       'openCamp',
+      'unequip',
       'revealTile',
       'revealTile',
       'revealTile',

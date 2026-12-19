@@ -117,6 +117,11 @@ export function describe(ev: GameEvent, c: Ctx): string | null {
         item,
       });
     }
+    case 'equipped':
+    case 'unequipped': {
+      const item = ct(c.cart, c.cart.byId.items[ev.itemId]?.name ?? '');
+      return t(`log.${ev.type}`, { name: n(ev.playerId), item });
+    }
     case 'rested':
       return t('log.rested', {
         name: n(ev.playerId),

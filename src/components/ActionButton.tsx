@@ -1,6 +1,6 @@
 import type { AvailableAction } from '../engine/core/available';
 import { t } from '../i18n/t';
-import { type Ctx, labelOf, needText, riskOf } from './actions';
+import { type Ctx, gearText, labelOf, needText, riskOf } from './actions';
 import { play } from './audio/sfx';
 import { reasonText } from './text';
 
@@ -30,6 +30,7 @@ export function ActionButton({ a, c, onRun }: Props) {
           {t('icon.damage')} {a.damage}
         </span>
       )}
+      {a.enabled && a.gear && <span class="gear-change">{gearText(a.gear, c)}</span>}
       {a.enabled && a.cost !== undefined && (
         <span class="cost">
           {c.cart.labels.gold.icon} {a.cost}
