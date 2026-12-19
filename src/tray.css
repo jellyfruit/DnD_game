@@ -150,3 +150,8 @@
   font-weight: 700;
   color: var(--accent);
 }
+
+/* K6 Give: the receiver buttons wear the receiver's colour */
+.abtn-to {
+  border-color: var(--to, var(--line));
+}

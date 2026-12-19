@@ -24,7 +24,7 @@ const rank = (a: AvailableAction): number => {
 
 /**
  * The tray's buttons, the item uses that go behind the one Items button (D4), the gear
- * (behind one Gear button), and the camp's shop and stash (each behind one button). Fights keep the engine order.
+ * and giving (each behind one button), and the camp's shop and stash (each behind one button). Fights keep the engine order.
  */
 export function trayActions(
   avail: AvailableAction[],
@@ -35,14 +35,16 @@ export function trayActions(
   shop: AvailableAction[];
   stash: AvailableAction[];
   gear: AvailableAction[];
+  give: AvailableAction[];
 } {
   const shown = avail.filter((a) => !NOT_IN_TRAY.includes(a.type));
   const items = shown.filter((a) => a.type === 'useItem');
   const shop = shown.filter((a) => a.type === 'buy');
   const stash = shown.filter((a) => a.type === 'toStash' || a.type === 'fromStash');
   const gear = shown.filter((a) => a.type === 'equip' || a.type === 'unequip');
-  const picked = [...items, ...shop, ...stash, ...gear];
+  const give = shown.filter((a) => a.type === 'give');
+  const picked = [...items, ...shop, ...stash, ...gear, ...give];
   const rest = shown.filter((a) => !picked.includes(a));
   const main = mode === 'explore' ? [...rest].sort((x, y) => rank(x) - rank(y)) : rest;
-  return { main, items, shop, stash, gear };
+  return { main, items, shop, stash, gear, give };
 }

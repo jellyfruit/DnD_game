@@ -1,12 +1,13 @@
 import type { Cartridge } from '../cartridge/types';
 import { onCamp, type RestKind, restBlock, restCost } from '../systems/camp';
-import { GEAR_SLOTS, type GearChange, type GearSlot, gearChange, slotOf } from '../systems/gear';
+import type { GearChange, GearSlot } from '../systems/gear';
 import type { Dir } from '../systems/grid';
 import { firstIncompleteSlot } from '../systems/party';
 import { buyBlock, shopItems, shopPrice } from '../systems/shop';
 import { kinds } from '../systems/stash';
 import { BAG_MAX } from '../systems/traits';
 import type { Action } from './actions';
+import { bagActions } from './availableBag';
 import { combatActions, engageActions } from './availableCombat';
 import { mapExploreActions, previewActionsList } from './availableMap';
 import { itemEntries, skillEntries } from './availablePlay';
@@ -70,7 +71,7 @@ function exploreActions(state: GameState, cartridge: Cartridge): AvailableAction
       ]
     : [];
   // on a live boss tile only fighting, retreat and rendezvous actions (ENGINE section 2)
-  const gear = onBoss ? [] : gearActions(state, cartridge);
+  const gear = onBoss ? [] : bagActions(state, cartridge);
   const camp: AvailableAction[] =
     active && !active.ko && onCamp(state, active) ? [{ type: 'openCamp', enabled: true }] : [];
   return [
@@ -82,25 +83,6 @@ function exploreActions(state: GameState, cartridge: Cartridge): AvailableAction
     ...(onBoss ? engageActions() : mapExploreActions(state, cartridge)),
     ...list,
   ];
-}
-
-/** Wear gear from the bag (one entry per kind) or take off what is worn (C4); outside fights. */
-function gearActions(state: GameState, cartridge: Cartridge): AvailableAction[] {
-  const p = state.players[state.turn.current];
-  if (!p || p.ko) return [];
-  const wear = kinds(p.bag).flatMap((itemId): AvailableAction[] => {
-    const item = cartridge.byId.items[itemId];
-    if (!item || !slotOf(item)) return [];
-    return [{ type: 'equip', enabled: true, itemId, gear: gearChange(p, item, cartridge) }];
-  });
-  const off = GEAR_SLOTS.flatMap((slot): AvailableAction[] => {
-    const itemId = p.equipment[slot];
-    if (!itemId) return [];
-    return p.bag.length >= BAG_MAX
-      ? [{ type: 'unequip', enabled: false, slot, itemId, reason: 'bagFull' }]
-      : [{ type: 'unequip', enabled: true, slot, itemId }];
-  });
-  return [...wear, ...off];
 }
 
 /** In the camp screen: the two rests and the shop (with their gold cost), the stash moves, and Back. */
@@ -152,7 +134,7 @@ function campActions(state: GameState, cartridge: Cartridge): AvailableAction[] 
     ...rests,
     ...shop,
     ...stash,
-    ...gearActions(state, cartridge),
+    ...bagActions(state, cartridge),
     { type: 'closeCamp', enabled: true },
     { type: 'setDiceMode', enabled: true },
   ];

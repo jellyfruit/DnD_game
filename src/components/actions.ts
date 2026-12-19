@@ -30,6 +30,11 @@ export function toAction(a: AvailableAction): Action | null {
       return a.dir === undefined ? null : { type: 'breach', dir: a.dir };
     case 'rescue':
       return a.targetId ? { type: a.type, targetId: a.targetId } : null;
+    case 'give':
+      if (!a.targetId) return null;
+      return a.itemId
+        ? { type: 'give', targetId: a.targetId, itemId: a.itemId }
+        : { type: 'give', targetId: a.targetId };
     case 'attack':
       return a.moveId ? { type: 'attack', moveId: a.moveId } : { type: 'attack' };
     case 'useSkill':
@@ -159,6 +164,16 @@ export function labelOf(a: AvailableAction, c: Ctx): Label {
       return { icon: t('icon.rescue'), label: t('act.rescue', { name: target }) };
     case 'buy':
       return { icon: item?.icon ?? '', label: ct(c.cart, item?.name ?? '') };
+    case 'give':
+      return a.itemId
+        ? {
+            icon: item?.icon ?? '',
+            label: t('act.giveItem', { item: ct(c.cart, item?.name ?? ''), name: target }),
+          }
+        : {
+            icon: c.cart.labels.gold.icon,
+            label: t('act.giveGold', { gold: ct(c.cart, c.cart.labels.gold.name), name: target }),
+          };
     case 'equip':
     case 'unequip':
       return {

@@ -3,22 +3,48 @@ import { slotOf } from '../systems/gear';
 import { withoutOne } from '../systems/stash';
 import { BAG_MAX } from '../systems/traits';
 import type { Action } from './actions';
+import { isRejected, patchPlayer, tileTarget } from './actor';
 import { liveBossTile, type Outcome } from './combatContext';
-import type { GameState } from './state';
+import type { GameState, Player } from './state';
 
 const reject = (code: string): Outcome => ({ rejected: { code } });
 
-/** Wear gear from the bag or take it off (C4): free, outside fights. Null when not one. */
-export function applyGearAction(
+/** Give one item or one gold to a conscious player on the tile (C7). */
+function give(
+  state: GameState,
+  player: Player,
+  targetId: string,
+  itemId: string | undefined,
+): Outcome {
+  const target = tileTarget(state, player, targetId, false);
+  if (isRejected(target)) return target;
+  let s: GameState;
+  if (itemId === undefined) {
+    if (player.gold < 1) return reject('notEnoughGold');
+    s = patchPlayer(state, player.id, (p) => ({ ...p, gold: p.gold - 1 }));
+    s = patchPlayer(s, target.id, (p) => ({ ...p, gold: p.gold + 1 }));
+  } else {
+    if (!player.bag.includes(itemId)) return reject('notInBag');
+    if (target.bag.length >= BAG_MAX) return reject('bagFull');
+    s = patchPlayer(state, player.id, (p) => ({ ...p, bag: withoutOne(p.bag, itemId) }));
+    s = patchPlayer(s, target.id, (p) => ({ ...p, bag: [...p.bag, itemId] }));
+  }
+  const event = { type: 'gave' as const, playerId: player.id, targetId: target.id };
+  return { state: s, events: [itemId === undefined ? event : { ...event, itemId }] };
+}
+
+/** Wear gear, take it off, or give (C4, C7): free, outside fights. Null when not one. */
+export function applyBagAction(
   state: GameState,
   action: Action,
   cartridge: Cartridge,
 ): Outcome | null {
-  if (action.type !== 'equip' && action.type !== 'unequip') return null;
+  if (action.type !== 'equip' && action.type !== 'unequip' && action.type !== 'give') return null;
   if (state.turn.koNotice) return reject('acknowledgeFirst');
   const player = state.players[state.turn.current];
   if (!player || player.ko) return reject('notAllowedNow');
   if (liveBossTile(state, cartridge)) return reject('notAllowedNow');
+  if (action.type === 'give') return give(state, player, action.targetId, action.itemId);
   let next = player;
   if (action.type === 'equip') {
     const item = cartridge.byId.items[action.itemId];

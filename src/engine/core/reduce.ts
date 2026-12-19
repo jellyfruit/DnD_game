@@ -2,12 +2,12 @@ import type { Cartridge } from '../cartridge/types';
 import { createRng } from '../rules/rng';
 import { ENGINE_VERSION } from '../version';
 import type { Action } from './actions';
+import { applyBagAction } from './bagActions';
 import { applyCampAction } from './campActions';
 import { applyCombatAction } from './combatActions';
 import { fightBlocksDice } from './combatContext';
 import type { GameEvent } from './events';
 import { isLegal } from './fsm';
-import { applyGearAction } from './gearActions';
 import { applyMapAction } from './mapActions';
 import { applyPlayAction } from './playActions';
 import { applySetupAction, newSlot, type Rejection } from './setup';
@@ -72,7 +72,7 @@ export function reduce(state: GameState, action: Action, cartridge: Cartridge): 
   } else {
     out =
       applyCampAction(state, action, cartridge) ??
-      applyGearAction(state, action, cartridge) ??
+      applyBagAction(state, action, cartridge) ??
       applyPlayAction(state, action, cartridge) ??
       applyCombatAction(state, action, cartridge) ??
       applyTurnAction(state, action, cartridge) ??

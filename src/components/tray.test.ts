@@ -89,6 +89,15 @@ describe('trayActions', () => {
     expect(gear.map((x) => x.type)).toEqual(['equip', 'unequip']);
   });
 
+  it('puts giving behind the Give button', () => {
+    const { main, give } = trayActions(
+      [a('give', { targetId: 'p2', itemId: 'x' }), a('give', { targetId: 'p2' }), a('endTurn')],
+      'explore',
+    );
+    expect(main.map((x) => x.type)).toEqual(['endTurn']);
+    expect(give.length).toBe(2);
+  });
+
   it('keeps the engine order in a fight', () => {
     const { main } = trayActions(
       [a('retreat'), a('attack', { moveId: 'x' }), a('pacify')],
