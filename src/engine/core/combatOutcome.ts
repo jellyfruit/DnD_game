@@ -2,9 +2,11 @@ import type { Cartridge } from '../cartridge/types';
 import { campCell } from '../systems/map';
 import { applyPlayerEffects } from '../systems/playerEffects';
 import { rewardOrder, splitEvenly, splitLoot, starsFor } from '../systems/rewards';
+import { isRoomState } from '../systems/room/near';
+import { stepAway } from '../systems/room/walk';
 import { type Fight, withEncounter, withTile } from './combatContext';
 import type { GameEvent } from './events';
-import type { CombatOutcome, CombatSummary, EncounterState, GameState } from './state';
+import type { CombatOutcome, CombatSummary, EncounterState, GameState, Player } from './state';
 
 type Step = { state: GameState; events: GameEvent[] };
 
@@ -81,8 +83,10 @@ export function retreat(
   ids: string[],
 ): Step {
   const camp = campCell(cartridge);
+  const back = (p: Player) =>
+    isRoomState(state) ? stepAway(state, cartridge, p.position, p.lastCell) : (p.lastCell ?? camp);
   const players = state.players.map((p) =>
-    ids.includes(p.id) ? { ...p, position: p.lastCell ?? camp, lastCell: p.position } : p,
+    ids.includes(p.id) ? { ...p, position: back(p), lastCell: p.position } : p,
   );
   const moved: GameState = { ...state, players };
   const ended = endWith(moved, enc, emptySummary('retreated'));

@@ -1,11 +1,12 @@
 import type { Cell, GameState, MonsterState, Player } from '../core/state';
 import { nextInt, type RngState } from '../rules/rng';
+import { FIGHT_RANGE, within } from './room/near';
 
 export const MERCY_LIMIT = 2;
 
-/** Conscious players standing on `cell`, in player order. */
+/** Conscious players in the fight at `cell`: on it (tile map) or within 2 steps (room map, M6). */
 export const candidatesOn = (state: GameState, cell: Cell): Player[] =>
-  state.players.filter((p) => !p.ko && p.position.row === cell.row && p.position.col === cell.col);
+  state.players.filter((p) => !p.ko && within(state, p.position, cell, FIGHT_RANGE));
 
 /** First candidate after `lastId` in player order, wrapping; the first candidate if none. */
 function rotateAfter(state: GameState, cands: Player[], lastId: string | undefined): Player {

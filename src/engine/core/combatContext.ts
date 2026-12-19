@@ -1,5 +1,7 @@
 import type { Cartridge, MonsterData } from '../cartridge/types';
 import { cellKey } from '../systems/grid';
+import { isRoomState } from '../systems/room/near';
+import { monstersNear } from '../systems/room/walk';
 import type { EncounterState, GameState, MonsterState, PlacedTile } from './state';
 
 export type Fight = {
@@ -64,6 +66,14 @@ export const withEncounter = (state: GameState, enc: EncounterState): GameState 
 /** A live elite or boss tile the active player stands on (outside a fight). */
 export function liveBossTile(state: GameState, cartridge: Cartridge): PlacedTile | null {
   const player = state.players[state.turn.current];
+  if (player && isRoomState(state)) {
+    // Room map: a live elite or boss next to the player (M5).
+    const near = monstersNear(state, player.position).filter((t) => {
+      const kind = t.encounterId ? monsterKind(t.encounterId, cartridge) : null;
+      return kind === 'elite' || kind === 'boss';
+    });
+    return near[0] ?? null;
+  }
   const tile = player && state.map.tiles[cellKey(player.position)];
   if (!tile || tile.resolved || !tile.encounterId) return null;
   const kind = monsterKind(tile.encounterId, cartridge);
