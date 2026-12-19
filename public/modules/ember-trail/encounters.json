@@ -49,6 +49,20 @@
     "narration": ["narration.enc.clue"]
   },
   {
+    "id": "enc-stones",
+    "kind": "puzzle",
+    "ref": "glow-stones",
+    "weight": 1,
+    "narration": ["narration.enc.stones"]
+  },
+  {
+    "id": "enc-scale",
+    "kind": "puzzle",
+    "ref": "old-scale",
+    "weight": 1,
+    "narration": ["narration.enc.scale"]
+  },
+  {
     "id": "enc-chief",
     "kind": "boss",
     "ref": "goblin-chief",

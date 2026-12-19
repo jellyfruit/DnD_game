@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { createRng } from '../rules/rng';
+import { drawEncounter } from '../systems/encounters';
+import { PUZZLE_TYPES } from '../systems/puzzle';
 import { loadCartridge } from './load';
 import { ENGINE_MAJOR } from './testFixture';
 
@@ -30,5 +33,24 @@ describe('ember-trail cartridge', () => {
     expect(c.tiles.story).toHaveLength(2);
     const cards = c.tiles.shapes.reduce((n, s) => n + s.count, 0);
     expect(cards).toBeGreaterThanOrEqual(9);
+  });
+
+  it('has one puzzle of each type in its deck, with its own symbols (P9)', async () => {
+    const res = await loadCartridge('ember-trail', fetchFromDisk, ENGINE_MAJOR);
+    if (!res.ok) throw new Error('did not load');
+    const c = res.value;
+    expect(c.puzzles.map((p) => p.type).sort()).toEqual(['balance_scale', 'sequence_match']);
+    for (const p of c.puzzles) expect(PUZZLE_TYPES[p.type]).toBeDefined();
+    expect(c.labels.puzzleSymbols).toHaveLength(4);
+    const puzzleEncounters = c.encounters.filter((e) => e.kind === 'puzzle').map((e) => e.id);
+    expect(puzzleEncounters).toHaveLength(2);
+    const drawn = new Set<string>();
+    let rng = createRng(1);
+    for (let i = 0; i < 400 && drawn.size < 2; i++) {
+      const d = drawEncounter(c, { row: 0, col: 0 }, rng);
+      rng = d.rng;
+      if (d.encounterId && puzzleEncounters.includes(d.encounterId)) drawn.add(d.encounterId);
+    }
+    expect([...drawn].sort()).toEqual([...puzzleEncounters].sort());
   });
 });
