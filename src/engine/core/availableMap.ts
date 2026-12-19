@@ -1,12 +1,16 @@
 import type { Cartridge } from '../cartridge/types';
 import { cellKey, DIRS, inBounds, step } from '../systems/grid';
 import { isStuck, reachable, visibleFog } from '../systems/map';
+import { isRoomMode } from '../systems/room/cells';
+import { roomTargets } from '../systems/room/walk';
 import type { AvailableAction } from './available';
 import { connects } from './previewActions';
+import { roomMoveActions } from './roomMoveAction';
 import type { GameState } from './state';
 
 /** Move, reveal and breach entries for the active player in EXPLORE. */
 export function mapExploreActions(state: GameState, cartridge: Cartridge): AvailableAction[] {
+  if (isRoomMode(cartridge)) return roomMoveActions(roomTargets(state, cartridge));
   const player = state.players[state.turn.current];
   const here = player && state.map.tiles[cellKey(player.position)];
   if (!player || !here) return [];

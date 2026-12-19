@@ -2,8 +2,14 @@ import type { Cartridge } from '../cartridge/types';
 import type { GameEvent } from '../core/events';
 import type { GameState, Player } from '../core/state';
 import { campCell } from './map';
+import { isRoomMode } from './room/cells';
+import { ROOM_MOVES_PER_TURN } from './room/walk';
 
 export const MOVES_PER_TURN = 3;
+
+/** Steps per turn: 3 on the tile map, 4 on the room map (M3). */
+export const movesPerTurn = (cartridge: Cartridge): number =>
+  isRoomMode(cartridge) ? ROOM_MOVES_PER_TURN : MOVES_PER_TURN;
 export const KO_TURNS = 2;
 export const KO_RETURN_HEALTH = 6;
 export const RESCUE_HEALTH = 4;
@@ -25,7 +31,7 @@ export function startTurn(state: GameState, index: number, cartridge: Cartridge)
   const turn = {
     ...state.turn,
     current: index,
-    movesLeft: MOVES_PER_TURN,
+    movesLeft: movesPerTurn(cartridge),
     koNotice: false,
   };
   if (player.ko && player.ko.turnsRemaining > 1) {
