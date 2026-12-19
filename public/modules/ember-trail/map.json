@@ -1,0 +1,195 @@
+{
+  "rows": [
+    "#.......#####+###",
+    "#.....#.....#...#",
+    "#.....+.....#...#",
+    "#.....#.....+...#",
+    "###+#####+###...#",
+    "#.....#.....#####",
+    "#.....+.....#...#",
+    "#.....#.....+...#",
+    "###+#########...#",
+    "#.......#####+###",
+    "#.......#.......#",
+    "#.......#.......#",
+    "#################"
+  ],
+  "rooms": [
+    {
+      "id": "clearing",
+      "name": "room.clearing",
+      "x": 1,
+      "y": 1,
+      "w": 5,
+      "h": 3
+    },
+    {
+      "id": "mossy-hall",
+      "name": "room.mossyHall",
+      "x": 7,
+      "y": 1,
+      "w": 5,
+      "h": 3
+    },
+    {
+      "id": "lookout",
+      "name": "room.lookout",
+      "x": 13,
+      "y": 1,
+      "w": 3,
+      "h": 4
+    },
+    {
+      "id": "ferns",
+      "name": "room.ferns",
+      "x": 1,
+      "y": 5,
+      "w": 5,
+      "h": 3
+    },
+    {
+      "id": "glow-cave",
+      "name": "room.glowCave",
+      "x": 7,
+      "y": 5,
+      "w": 5,
+      "h": 3
+    },
+    {
+      "id": "wolf-den",
+      "name": "room.wolfDen",
+      "x": 13,
+      "y": 6,
+      "w": 3,
+      "h": 3
+    },
+    {
+      "id": "hollow",
+      "name": "room.hollow",
+      "x": 1,
+      "y": 9,
+      "w": 7,
+      "h": 3
+    },
+    {
+      "id": "chief-hall",
+      "name": "room.chiefHall",
+      "x": 9,
+      "y": 10,
+      "w": 7,
+      "h": 2
+    }
+  ],
+  "things": [
+    {
+      "id": "camp",
+      "kind": "camp",
+      "x": 2,
+      "y": 2
+    },
+    {
+      "id": "sign",
+      "kind": "note",
+      "x": 4,
+      "y": 1,
+      "text": "note.sign"
+    },
+    {
+      "id": "slime",
+      "kind": "monster",
+      "x": 9,
+      "y": 2,
+      "encounter": "enc-slime"
+    },
+    {
+      "id": "hall-mark",
+      "kind": "random",
+      "x": 11,
+      "y": 1
+    },
+    {
+      "id": "chest",
+      "kind": "chest",
+      "x": 14,
+      "y": 2,
+      "encounter": "enc-treasure"
+    },
+    {
+      "id": "scout",
+      "kind": "monster",
+      "x": 14,
+      "y": 4,
+      "encounter": "enc-scout"
+    },
+    {
+      "id": "boulder",
+      "kind": "event",
+      "x": 2,
+      "y": 6,
+      "encounter": "enc-trap"
+    },
+    {
+      "id": "stones",
+      "kind": "puzzle",
+      "x": 10,
+      "y": 6,
+      "encounter": "enc-stones"
+    },
+    {
+      "id": "cave-mark",
+      "kind": "random",
+      "x": 8,
+      "y": 7
+    },
+    {
+      "id": "wolf",
+      "kind": "monster",
+      "x": 14,
+      "y": 7,
+      "encounter": "enc-wolf"
+    },
+    {
+      "id": "torn-map",
+      "kind": "event",
+      "x": 14,
+      "y": 8,
+      "encounter": "enc-clue"
+    },
+    {
+      "id": "camp-2",
+      "kind": "camp",
+      "x": 2,
+      "y": 10
+    },
+    {
+      "id": "hollow-mark",
+      "kind": "random",
+      "x": 5,
+      "y": 9
+    },
+    {
+      "id": "scale",
+      "kind": "puzzle",
+      "x": 6,
+      "y": 11,
+      "encounter": "enc-scale"
+    },
+    {
+      "id": "chief-door",
+      "kind": "door",
+      "x": 13,
+      "y": 9,
+      "opensWhen": {
+        "type": "hasFlag",
+        "flag": "found-clue"
+      }
+    },
+    {
+      "id": "chief",
+      "kind": "monster",
+      "x": 14,
+      "y": 10,
+      "encounter": "enc-chief"
+    }
+  ]
+}

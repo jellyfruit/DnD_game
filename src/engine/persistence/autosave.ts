@@ -42,6 +42,14 @@ export function writeAutosave(store: KeyValueStore, state: GameState, now: numbe
   store.set(keyOf(id, slot), JSON.stringify(env));
 }
 
+/**
+ * A save from the other map kind (tile map vs room map) does not fit the cartridge:
+ * it is not loaded and stays untouched (ENGINE.md section on migration).
+ */
+export function fitsCartridge(state: GameState, roomMap: boolean): boolean {
+  return (state.map.seen !== undefined) === roomMap;
+}
+
 /** Newest valid autosave, or null. Never throws. */
 export function readAutosave(store: KeyValueStore, cartridgeId: string): GameState | null {
   const a = parse(store, keyOf(cartridgeId, 'a'), cartridgeId);

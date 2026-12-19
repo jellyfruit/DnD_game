@@ -83,3 +83,17 @@ describe('autosave', () => {
     expect(store.data.size).toBe(0);
   });
 });
+
+describe('fitsCartridge (W13)', () => {
+  it('refuses a tile-map save on a room-map cartridge and the other way round', async () => {
+    const { fitsCartridge } = await import('./autosave');
+    const { mini, miniRoom } = await import('../core/testHelpers');
+    const { started } = await import('../core/mapTestHelpers');
+    const room = started(await miniRoom());
+    const tile = started(await mini());
+    expect(fitsCartridge(room, true)).toBe(true);
+    expect(fitsCartridge(tile, false)).toBe(true);
+    expect(fitsCartridge(tile, true)).toBe(false);
+    expect(fitsCartridge(room, false)).toBe(false);
+  });
+});

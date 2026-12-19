@@ -94,5 +94,14 @@
   "narration.boulder.fail": "Bonk! The rock lands on your toe.",
   "narration.boulder.fail-alt": "The rock rolls over you like a very slow pancake.",
   "narration.chest": "Inside the chest: coins and a healing potion. Lucky you!",
+  "room.clearing": "Camp Clearing",
+  "room.mossyHall": "Mossy Hall",
+  "room.lookout": "Lookout",
+  "room.ferns": "Fern Room",
+  "room.glowCave": "Glow Cave",
+  "room.wolfDen": "Wolf Den",
+  "room.hollow": "Quiet Hollow",
+  "room.chiefHall": "Chief's Hall",
+  "note.sign": "A wooden sign: \"The chief's door opens only for those who found the lost map. Ask the wolf!\"",
   "narration.clue": "The paper is a map with a big X marked: the chief's den!"
 }
