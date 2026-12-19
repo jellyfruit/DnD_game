@@ -1,5 +1,5 @@
 import { parseFile } from './issues';
-import { FILE_KEYS, Manifest } from './schema/manifest';
+import { FILE_KEYS, Manifest, OPTIONAL_FILE_KEYS } from './schema/manifest';
 import type { Cartridge, CartridgeError, RawCartridge, Result } from './types';
 import { validateCartridge } from './validate';
 
@@ -38,6 +38,10 @@ export async function loadCartridge(
       key,
       file: manifest.files[key],
     })),
+    ...OPTIONAL_FILE_KEYS.flatMap((key) => {
+      const file = manifest.files[key];
+      return file === undefined ? [] : [{ kind: 'files' as const, key, file }];
+    }),
     ...Object.entries(manifest.text).map(([key, file]) => ({
       kind: 'text' as const,
       key,

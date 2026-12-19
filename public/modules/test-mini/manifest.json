@@ -13,7 +13,8 @@
     "tiles": "tiles.json",
     "encounters": "encounters.json",
     "events": "events.json",
-    "puzzles": "puzzles.json"
+    "puzzles": "puzzles.json",
+    "map": "map.json"
   },
   "text": { "en": "text/en.json" },
   "party": { "startingGold": 3 },

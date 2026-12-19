@@ -1,5 +1,6 @@
 import { INTENT_IDS, PUZZLE_TYPE_IDS, SKILL_IDS, TARGETING_IDS, TRAIT_IDS } from './knownIds';
 import { RefCheck } from './refContext';
+import { checkRoomMap } from './roomMapCheck';
 import type { Cartridge, CartridgeError } from './types';
 
 function checkManifest(c: Cartridge, f: string): CartridgeError[] {
@@ -251,5 +252,6 @@ export function checkReferences(c: Cartridge): CartridgeError[] {
     ...checkEncounters(c, f.encounters),
     ...checkEvents(c, f.events),
     ...checkPuzzles(c, f.puzzles),
+    ...checkRoomMap(c, f.map ?? 'map.json'),
   ];
 }

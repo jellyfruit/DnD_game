@@ -46,5 +46,9 @@
   "narration.pit-trap.fail": "You stumble into the pit.",
   "narration.chest": "A small chest sits here.",
   "narration.enc.trap": "Something is off about the floor.",
-  "narration.enc.chest": "A chest glints."
+  "narration.enc.chest": "A chest glints.",
+  "room.west": "West room",
+  "room.east": "East room",
+  "room.hall": "Long hall",
+  "note.first": "A note: the east door opens once you have read this."
 }

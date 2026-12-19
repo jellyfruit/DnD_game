@@ -10,6 +10,7 @@ import { FILE_KEYS, Manifest } from './schema/manifest';
 import { Monsters } from './schema/monsters';
 import { Puzzles } from './schema/puzzles';
 import { Races } from './schema/races';
+import { RoomMap } from './schema/roomMap';
 import { TextFile } from './schema/text';
 import { Tiles } from './schema/tiles';
 import type { Cartridge, CartridgeError, RawCartridge, Result } from './types';
@@ -60,6 +61,12 @@ export function validateCartridge(raw: RawCartridge, engineMajor: number): Resul
       arrayName,
     );
     if (res.ok) parsed[key] = res.value;
+    else errors.push(...res.errors);
+  }
+  const mapFile = manifest.files.map;
+  if (mapFile !== undefined) {
+    const res = parseFile(RoomMap, mapFile, raw.files.map);
+    if (res.ok) parsed.map = res.value;
     else errors.push(...res.errors);
   }
   const text: Cartridge['text'] = {};

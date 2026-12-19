@@ -10,6 +10,7 @@ import type { Manifest } from './schema/manifest';
 import type { Intent, Monster } from './schema/monsters';
 import type { Puzzle } from './schema/puzzles';
 import type { Race } from './schema/races';
+import type { RoomMap } from './schema/roomMap';
 import type { TextFile } from './schema/text';
 import type { Tiles } from './schema/tiles';
 
@@ -27,6 +28,7 @@ export type EventData = v.InferOutput<typeof GameEvent>;
 export type PuzzleData = v.InferOutput<typeof Puzzle>;
 export type ConditionData = v.InferOutput<typeof Condition>;
 export type EffectData = v.InferOutput<typeof Effect>;
+export type RoomMapData = v.InferOutput<typeof RoomMap>;
 export type TextData = v.InferOutput<typeof TextFile>;
 
 export type CartridgeError = { file: string; path: string; message: string };
@@ -51,6 +53,8 @@ export type Cartridge = {
   encounters: EncounterData[];
   events: EventData[];
   puzzles: PuzzleData[];
+  /** The room map (`map.json`), when the cartridge has one. */
+  map?: RoomMapData;
   text: Record<string, TextData>;
   byId: {
     races: ById<RaceData>;

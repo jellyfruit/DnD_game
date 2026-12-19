@@ -1,0 +1,40 @@
+{
+  "rows": [
+    "#########",
+    "#...#...#",
+    "#...+...#",
+    "#...#...#",
+    "##+###+##",
+    "#.......#",
+    "#########"
+  ],
+  "rooms": [
+    { "id": "west", "name": "room.west", "x": 1, "y": 1, "w": 3, "h": 3 },
+    { "id": "east", "name": "room.east", "x": 5, "y": 1, "w": 3, "h": 3 },
+    { "id": "hall", "name": "room.hall", "x": 1, "y": 5, "w": 7, "h": 1 }
+  ],
+  "things": [
+    { "id": "camp", "kind": "camp", "x": 2, "y": 2 },
+    {
+      "id": "note",
+      "kind": "note",
+      "x": 1,
+      "y": 1,
+      "text": "note.first",
+      "effects": [{ "type": "setFlag", "flag": "read-note" }]
+    },
+    {
+      "id": "east-door",
+      "kind": "door",
+      "x": 4,
+      "y": 2,
+      "opensWhen": { "type": "hasFlag", "flag": "read-note" }
+    },
+    { "id": "blob", "kind": "monster", "x": 6, "y": 1, "encounter": "enc-blob" },
+    { "id": "chest", "kind": "chest", "x": 7, "y": 3, "encounter": "enc-chest" },
+    { "id": "boss", "kind": "monster", "x": 7, "y": 5, "encounter": "enc-boss" },
+    { "id": "scales", "kind": "puzzle", "x": 1, "y": 5, "encounter": "enc-puzzle" },
+    { "id": "trap", "kind": "event", "x": 3, "y": 5, "encounter": "enc-trap" },
+    { "id": "surprise", "kind": "random", "x": 5, "y": 5 }
+  ]
+}
