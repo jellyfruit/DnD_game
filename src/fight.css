@@ -301,3 +301,20 @@
   font-size: 1.3rem;
   font-weight: 800;
 }
+
+/* Z1 puzzle card: the puzzle's text, tries left and the clue */
+.pcard-row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.pcard-tries {
+  display: flex;
+  gap: 4px;
+}
+
+.pcard-clue {
+  font-weight: 700;
+}

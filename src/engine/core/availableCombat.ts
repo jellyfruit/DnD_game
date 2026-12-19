@@ -5,6 +5,7 @@ import { eventInput } from '../systems/eventChecks';
 import { weaponStats } from '../systems/gear';
 import { currentIntent } from '../systems/monster';
 import { MOVE_TIERS, movesOf } from '../systems/moves';
+import { clueInput } from '../systems/puzzle/check';
 import type { AvailableAction } from './available';
 import { breathEntries, itemEntries, pacifyEntries, skillEntries } from './availablePlay';
 import { fightOf } from './combatContext';
@@ -16,6 +17,18 @@ export const engageActions = (): AvailableAction[] => [
   { type: 'engage', enabled: true },
   { type: 'retreat', enabled: true },
 ];
+
+/** A puzzle: the clue roll first, then answers (the type's own screen sends them). */
+function puzzleActions(state: GameState, cartridge: Cartridge): AvailableAction[] | null {
+  const run = state.encounter?.puzzle;
+  const player = state.players[state.turn.current];
+  const puzzle = run ? cartridge.byId.puzzles[run.puzzleId] : undefined;
+  if (!run || !player || !puzzle) return null;
+  const dice: AvailableAction = { type: 'setDiceMode', enabled: true };
+  if (run.clueRolled) return [{ type: 'submitAnswer', enabled: true, playerId: player.id }, dice];
+  const need = neededRoll(clueInput(state, player, puzzle, cartridge));
+  return [{ type: 'rollClue', enabled: true, playerId: player.id, need }, dice];
+}
 
 /** An event tile waiting to be resolved by the active player. */
 function eventActions(state: GameState, cartridge: Cartridge): AvailableAction[] {
@@ -34,7 +47,7 @@ export function combatActions(state: GameState, cartridge: Cartridge): Available
   const dice: AvailableAction = { type: 'setDiceMode', enabled: true };
   if (state.encounter?.summary) return [{ type: 'closeSummary', enabled: true }];
   const fight = fightOf(state, cartridge);
-  if (!fight) return eventActions(state, cartridge);
+  if (!fight) return puzzleActions(state, cartridge) ?? eventActions(state, cartridge);
   if (fight.enc.pending) {
     return [{ type: 'submitRoll', enabled: true, playerId: fight.enc.pending.playerId }];
   }

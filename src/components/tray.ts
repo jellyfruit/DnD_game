@@ -1,7 +1,15 @@
 import type { AvailableAction } from '../engine/core/available';
 
-/** Map taps and dice mode are not tray buttons; cancelPreview is never enabled (a drawn tile must be placed). */
-const NOT_IN_TRAY = ['move', 'revealTile', 'setDiceMode', 'submitRoll', 'cancelPreview'];
+/** Map taps, dice mode and puzzle answers are not tray buttons; cancelPreview is never enabled (a drawn tile must be placed). */
+const NOT_IN_TRAY = [
+  'move',
+  'revealTile',
+  'setDiceMode',
+  'submitRoll',
+  'cancelPreview',
+  // a puzzle answer comes from the puzzle's own screen
+  'submitAnswer',
+];
 
 const EXPLORE_ORDER = [
   'acknowledgeKo',

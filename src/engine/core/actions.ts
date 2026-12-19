@@ -41,6 +41,8 @@ export type Action =
   | { type: 'pacify'; rolls?: number[] }
   | { type: 'useItem'; itemId: string; targetId?: string }
   | { type: 'resolveEvent'; rolls?: number[] }
+  | { type: 'rollClue'; rolls?: number[] }
+  | { type: 'submitAnswer'; answer: number[] }
   | { type: 'reroll'; source: RerollSource; rolls?: number[] }
   | { type: 'declineReroll' }
   | { type: 'openCamp' }

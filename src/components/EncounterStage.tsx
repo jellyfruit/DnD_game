@@ -51,7 +51,7 @@ export function FightTray({
   return (
     <ActionTray
       player={actor}
-      hint={enc?.summary ? undefined : t('tray.hint.fight')}
+      hint={enc?.summary ? undefined : t(enc?.puzzle ? 'tray.hint.puzzle' : 'tray.hint.fight')}
       main={main}
       items={items}
       c={c}

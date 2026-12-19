@@ -33,6 +33,10 @@ export type GameEvent =
   /** `itemId` is left out for one gold. */
   | { type: 'gave'; playerId: string; targetId: string; itemId?: string }
   | { type: 'leveledUp'; playerId: string; level: number; pick: LevelPick }
+  | { type: 'puzzleClue'; playerId: string; success: boolean }
+  | { type: 'puzzleMissed'; playerId: string; triesLeft: number }
+  | { type: 'puzzleSolved'; playerId: string; puzzleId: string }
+  | { type: 'puzzleFailed'; playerId: string; puzzleId: string }
   | { type: 'tileRevealed'; cell: Cell }
   | { type: 'tileRotated'; rotation: Dir }
   | { type: 'tileRedrawn' }

@@ -6,6 +6,7 @@ import type { Ctx } from './actions';
 import { Hearts } from './Hearts';
 import { HeroFigure } from './HeroFigure';
 import { fightOf, MonsterCard } from './MonsterCard';
+import { PuzzleCard } from './PuzzleCard';
 import { ct } from './text';
 import type { Zoom } from './zoom';
 
@@ -72,6 +73,8 @@ export function FightStage({ cart, state, c, zoom, onZoomEnd }: Props) {
     >
       {fight ? (
         <MonsterCard cart={cart} state={state} c={c} />
+      ) : enc.puzzle ? (
+        <PuzzleCard state={state} c={c} />
       ) : (
         <div class="ncard">
           <p class="narration">{tile?.narration ? (cart.text.en?.[tile.narration] ?? '') : ''}</p>
