@@ -6,10 +6,17 @@ import type { Action } from './actions';
 import { createGame, reduce } from './reduce';
 import type { GameState } from './state';
 
-export async function mini(): Promise<Cartridge> {
+/** test-mini on its room map (`map.json`). */
+export async function miniRoom(): Promise<Cartridge> {
   const res = await loadCartridge('test-mini', fetchFromDisk, ENGINE_MAJOR);
   if (!res.ok) throw new Error('test-mini failed to load');
   return res.value;
+}
+
+/** test-mini on the tile map: its room map left out. */
+export async function mini(): Promise<Cartridge> {
+  const { map: _room, ...tiles } = await miniRoom();
+  return tiles;
 }
 
 export function memoryStore(): KeyValueStore & { data: Map<string, string> } {

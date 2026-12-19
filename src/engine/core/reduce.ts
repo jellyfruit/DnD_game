@@ -12,6 +12,7 @@ import { isLegal } from './fsm';
 import { applyLevelAction } from './levelActions';
 import { applyMapAction } from './mapActions';
 import { applyPlayAction } from './playActions';
+import { withRoom } from './roomRefresh';
 import { applySetupAction, newSlot, type Rejection } from './setup';
 import { type DiceMode, type GameState, LOG_CAP } from './state';
 import { applyTurnAction } from './turnActions';
@@ -87,7 +88,7 @@ export function reduce(state: GameState, action: Action, cartridge: Cartridge): 
   }
   if (!out) return rejectWith(state, { code: 'notAllowedNow' });
   if ('rejected' in out) return rejectWith(state, out.rejected);
-  out = withVictory(out, cartridge);
+  out = withVictory(withRoom(out, cartridge), cartridge);
 
   const seq = state.seq + 1;
   const playerId = out.state.players[out.state.turn.current]?.id ?? null;

@@ -13,8 +13,10 @@ const DELTAS: readonly (readonly [number, number])[] = [
   [0, -1],
 ];
 
-/** The camp cell: the middle of the map grid. */
+/** The camp cell: the middle of the tile map grid, or the first camp on the room map. */
 export function campCell(cartridge: Cartridge): Cell {
+  const camp = cartridge.map?.things.find((t) => t.kind === 'camp');
+  if (camp) return { row: camp.y, col: camp.x };
   const { width, height } = cartridge.manifest.map;
   return { row: Math.floor(height / 2), col: Math.floor(width / 2) };
 }

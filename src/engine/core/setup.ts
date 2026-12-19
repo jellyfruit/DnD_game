@@ -1,6 +1,8 @@
 import type { Cartridge } from '../cartridge/types';
 import { initMap } from '../systems/deck';
 import { buildPlayers, firstIncompleteSlot } from '../systems/party';
+import { isRoomMode } from '../systems/room/cells';
+import { initRoomMap } from '../systems/room/init';
 import { startTurn } from '../systems/turns';
 import type { Action } from './actions';
 import { PLAYER_COLORS } from './colors';
@@ -86,7 +88,9 @@ export function applySetupAction(
       if (bad >= 0) return reject('setupIncomplete', { index: bad });
       const players = buildPlayers(setup, cartridge);
       if (players.length === 0) return reject('setupIncomplete', { index: 0 });
-      const { map, rng } = initMap(cartridge, state.rng);
+      const { map, rng } = isRoomMode(cartridge)
+        ? initRoomMap(cartridge, state.rng)
+        : initMap(cartridge, state.rng);
       const begun: GameState = {
         ...state,
         setup: null,

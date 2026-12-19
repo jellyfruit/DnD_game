@@ -10,6 +10,8 @@ export type IntentView = { type: string; amount?: number; text?: string };
 export type GameEvent =
   | { type: 'phaseChanged'; from: Phase; to: Phase }
   | { type: 'setupChanged' }
+  /** Room map: the party saw `count` new cells. */
+  | { type: 'cellsSeen'; count: number }
   | { type: 'diceModeChanged'; mode: DiceMode }
   | { type: 'adventureStarted'; playerIds: string[] }
   | { type: 'turnStarted'; playerId: string; round: number }
