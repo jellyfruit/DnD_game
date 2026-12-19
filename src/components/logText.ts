@@ -106,6 +106,11 @@ export function describe(ev: GameEvent, c: Ctx): string | null {
       return t('log.camp', { name: n(ev.playerId) });
     case 'rescued':
       return t('log.rescued', { name: n(ev.targetId) });
+    case 'rested':
+      return t('log.rested', {
+        name: n(ev.playerId),
+        rest: ct(c.cart, c.cart.labels.rest[ev.kind].name),
+      });
     case 'effectsApplied':
       return effectsText(ev, c) || null;
     case 'eventResolved': {

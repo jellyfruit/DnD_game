@@ -23,6 +23,7 @@ function checkLabels(c: Cartridge, f: string): CartridgeError[] {
     r.text(`stats[${i}].name`, s.name);
   });
   for (const k of ['health', 'energy', 'gold', 'stars'] as const) r.text(`${k}.name`, l[k].name);
+  for (const k of ['nap', 'feast'] as const) r.text(`rest.${k}.name`, l.rest[k].name);
   for (const [id, d] of Object.entries(l.damageTypes)) r.text(`damageTypes.${id}.name`, d.name);
   return r.errors;
 }

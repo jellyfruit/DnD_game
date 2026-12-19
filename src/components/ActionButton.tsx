@@ -30,6 +30,11 @@ export function ActionButton({ a, c, onRun }: Props) {
           {t('icon.damage')} {a.damage}
         </span>
       )}
+      {a.enabled && a.cost !== undefined && (
+        <span class="cost">
+          {c.cart.labels.gold.icon} {a.cost}
+        </span>
+      )}
       {!a.enabled && <span class="reason">{reasonText(a.reason)}</span>}
     </button>
   );

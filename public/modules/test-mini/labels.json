@@ -9,6 +9,10 @@
   "energy": { "name": "label.energy", "icon": "⚡" },
   "gold": { "name": "label.gold", "icon": "🪙" },
   "stars": { "name": "label.stars", "icon": "⭐" },
+  "rest": {
+    "nap": { "name": "label.rest.nap", "icon": "😴" },
+    "feast": { "name": "label.rest.feast", "icon": "🍲" }
+  },
   "damageTypes": {
     "blunt": { "name": "label.damage.blunt", "icon": "🔨" }
   }

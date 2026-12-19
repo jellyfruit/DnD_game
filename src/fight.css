@@ -291,3 +291,13 @@
     font-weight: 700;
   }
 }
+
+/* K1 camp screen: same frame as the fight stage, the camp in the monster's place */
+.cstage-card {
+  gap: var(--space-1, 4px);
+}
+
+.cstage-gold {
+  font-size: 1.3rem;
+  font-weight: 800;
+}

@@ -37,6 +37,7 @@ describe('getAvailableActions', () => {
     const types = getAvailableActions(s, cart).map((a) => a.type);
     expect(types).toEqual([
       'endTurn',
+      'openCamp',
       'revealTile',
       'revealTile',
       'revealTile',
