@@ -1,8 +1,10 @@
 import type { Cartridge } from '../cartridge/types';
 import type { GameEvent } from '../core/events';
 import type { GameState, Player } from '../core/state';
+import { nearestCamp } from './camp';
 import { campCell } from './map';
 import { isRoomMode } from './room/cells';
+import { isRoomState } from './room/near';
 import { ROOM_MOVES_PER_TURN } from './room/walk';
 
 export const MOVES_PER_TURN = 3;
@@ -51,7 +53,8 @@ export function startTurn(state: GameState, index: number, cartridge: Cartridge)
       ...player,
       ko: null,
       health: Math.min(KO_RETURN_HEALTH, player.maxHealth),
-      position: campCell(cartridge),
+      // Room map: wake at the camp nearest to where they fell (M8).
+      position: (isRoomState(state) && nearestCamp(state, player.position)) || campCell(cartridge),
     };
     return { state: withPlayer({ ...state, turn }, index, back), events };
   }

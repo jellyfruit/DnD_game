@@ -1,15 +1,31 @@
 import type { Cartridge } from '../cartridge/types';
-import type { GameState, Player } from '../core/state';
+import type { Cell, GameState, Player } from '../core/state';
 import { cellKey } from './grid';
+import { chebyshev } from './room/cells';
+import { isRoomState } from './room/near';
 
 export type RestKind = 'nap' | 'feast';
 
 /** Gold a feast costs unless the player's race trait sets `feastCost`. */
 export const FEAST_COST = 2;
 
-/** True when the player stands on a camp tile (the start camp or one from the deck). */
-export const onCamp = (state: GameState, player: Player): boolean =>
-  state.map.tiles[cellKey(player.position)]?.kind === 'camp';
+/** True when the player stands on a camp tile, or on or next to a camp on the room map (M8). */
+export function onCamp(state: GameState, player: Player): boolean {
+  if (!isRoomState(state)) return state.map.tiles[cellKey(player.position)]?.kind === 'camp';
+  return Object.values(state.map.tiles).some(
+    (t) => t.kind === 'camp' && chebyshev(t.cell, player.position) <= 1,
+  );
+}
+
+/** Room map: the camp nearest to `from` (8-direction steps, the first listed on a tie). */
+export function nearestCamp(state: GameState, from: Cell): Cell | null {
+  let best: Cell | null = null;
+  for (const t of Object.values(state.map.tiles)) {
+    if (t.kind !== 'camp') continue;
+    if (!best || chebyshev(t.cell, from) < chebyshev(best, from)) best = t.cell;
+  }
+  return best;
+}
 
 export function restCost(kind: RestKind, player: Player, cartridge: Cartridge): number {
   if (kind === 'nap') return 0;
