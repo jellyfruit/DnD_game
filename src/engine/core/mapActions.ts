@@ -10,6 +10,7 @@ import { applyPreviewAction } from './previewActions';
 import { roomMove } from './roomMoveAction';
 import type { Rejection } from './setup';
 import type { Cell, GameState } from './state';
+import { useThing } from './thingActions';
 import type { TurnOutcome } from './turnActions';
 
 const reject = (code: string): { rejected: Rejection } => ({ rejected: { code } });
@@ -45,6 +46,7 @@ export function applyMapAction(
   action: Action,
   cartridge: Cartridge,
 ): TurnOutcome | null {
+  if (action.type === 'useThing') return useThing(state, cartridge, action.at);
   switch (action.type) {
     case 'move':
     case 'revealTile':

@@ -46,6 +46,7 @@ export type GameEvent =
   | { type: 'tileRedrawn' }
   | { type: 'tilePlaced'; cell: Cell }
   | { type: 'moved'; playerId: string; path: Cell[] }
+  | { type: 'noteRead'; playerId: string; thingId: string; text: string }
   | { type: 'encounterStarted'; cell: Cell; encounterId: string }
   | { type: 'checkRolled'; result: CheckResult }
   | { type: 'passageOpened'; cell: Cell; dir: Dir }

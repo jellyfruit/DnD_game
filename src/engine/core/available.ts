@@ -14,7 +14,7 @@ import { mapExploreActions, previewActionsList } from './availableMap';
 import { itemEntries, skillEntries } from './availablePlay';
 import { liveBossTile } from './combatContext';
 import { LEGAL_ACTIONS } from './fsm';
-import type { Cell, GameState, RerollSource } from './state';
+import type { Cell, GameState, RerollSource, ThingKind } from './state';
 
 export type AvailableAction = {
   type: Action['type'];
@@ -27,6 +27,8 @@ export type AvailableAction = {
   /** Hit damage before crit, immunity and flanking. */
   damage?: number;
   targetCell?: Cell;
+  /** Room map: the kind of thing `useThing` uses. */
+  thing?: ThingKind;
   dir?: Dir;
   itemId?: string;
   source?: RerollSource;
