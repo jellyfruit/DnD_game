@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { Player } from '../engine/core';
 import type { AvailableAction } from '../engine/core/available';
-import { MOVES_PER_TURN } from '../engine/systems/turns';
+import { movesPerTurn } from '../engine/systems/turns';
 import { t } from '../i18n/t';
 import { ActionButton } from './ActionButton';
 import { actionKey, type Ctx } from './actions';
@@ -81,7 +81,7 @@ export function ActionTray({
         {hint && <p class="tray-hint">{hint}</p>}
         {steps !== undefined && (
           <span class="tray-steps" role="img" aria-label={t('tray.steps', { n: steps })}>
-            {Array.from({ length: MOVES_PER_TURN }, (_, i) => (
+            {Array.from({ length: movesPerTurn(c.cart) }, (_, i) => (
               <span key={i} class={`step-dot ${i < steps ? 'step-dot-on' : ''}`} />
             ))}
           </span>

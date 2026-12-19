@@ -1,11 +1,13 @@
 import type { Cartridge } from '../cartridge/types';
 import { cellKey } from '../systems/grid';
 import { explore, pathTo } from '../systems/path';
+import { isRoomMode } from '../systems/room/cells';
 import type { Action } from './actions';
 import { breach } from './breach';
 import { liveBossTile } from './combatContext';
 import { enterTile } from './entry';
 import { applyPreviewAction } from './previewActions';
+import { roomMove } from './roomMoveAction';
 import type { Rejection } from './setup';
 import type { Cell, GameState } from './state';
 import type { TurnOutcome } from './turnActions';
@@ -49,6 +51,11 @@ export function applyMapAction(
     case 'breach': {
       if (state.turn.koNotice) return reject('acknowledgeFirst');
       if (liveBossTile(state, cartridge)) return reject('notAllowedNow');
+      if (isRoomMode(cartridge)) {
+        return action.type === 'move'
+          ? roomMove(state, cartridge, action.to)
+          : reject('notAllowedNow');
+      }
       if (action.type === 'move') return move(state, cartridge, action.to);
       if (action.type === 'breach') return breach(state, cartridge, action.dir, action.rolls);
       return applyPreviewAction(state, action, cartridge);
