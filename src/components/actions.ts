@@ -60,6 +60,8 @@ export function toAction(a: AvailableAction): Action | null {
       return { type: a.type };
     case 'rest':
       return a.restKind ? { type: 'rest', kind: a.restKind } : null;
+    case 'buy':
+      return a.itemId ? { type: 'buy', itemId: a.itemId } : null;
     default:
       return null;
   }
@@ -148,6 +150,8 @@ export function labelOf(a: AvailableAction, c: Ctx): Label {
       };
     case 'rescue':
       return { icon: t('icon.rescue'), label: t('act.rescue', { name: target }) };
+    case 'buy':
+      return { icon: item?.icon ?? '', label: ct(c.cart, item?.name ?? '') };
     case 'rest': {
       const rest = c.cart.labels.rest[a.restKind ?? 'nap'];
       return { icon: rest.icon, label: ct(c.cart, rest.name) };

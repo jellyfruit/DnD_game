@@ -51,15 +51,16 @@ type TrayProps = {
   onRun: (a: AvailableAction) => void;
 };
 
-/** The tray in the camp: the two rests (with their gold cost) and Back to the map. */
+/** The tray in the camp: the two rests, the Shop (with their gold cost) and Back to the map. */
 export function CampTray({ state, avail, c, onRun }: TrayProps) {
-  const { main, items } = trayActions(avail, 'explore');
+  const { main, items, shop } = trayActions(avail, 'explore');
   return (
     <ActionTray
       player={state.players[state.turn.current]}
       hint={t('tray.hint.camp')}
       main={main}
       items={items}
+      shop={shop}
       c={c}
       onRun={onRun}
     />

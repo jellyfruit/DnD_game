@@ -40,6 +40,7 @@ export type Action =
   | { type: 'declineReroll' }
   | { type: 'openCamp' }
   | { type: 'closeCamp' }
-  | { type: 'rest'; kind: RestKind };
+  | { type: 'rest'; kind: RestKind }
+  | { type: 'buy'; itemId: string };
 
 export type ActionType = Action['type'];

@@ -22,14 +22,18 @@ const rank = (a: AvailableAction): number => {
   return i < 0 ? 50 : i;
 };
 
-/** The tray's buttons, and the item uses that go behind the one Items button (D4). Fights keep the engine order. */
+/**
+ * The tray's buttons, the item uses that go behind the one Items button (D4) and what the camp
+ * shop sells (behind one Shop button). Fights keep the engine order.
+ */
 export function trayActions(
   avail: AvailableAction[],
   mode: 'explore' | 'fight',
-): { main: AvailableAction[]; items: AvailableAction[] } {
+): { main: AvailableAction[]; items: AvailableAction[]; shop: AvailableAction[] } {
   const shown = avail.filter((a) => !NOT_IN_TRAY.includes(a.type));
   const items = shown.filter((a) => a.type === 'useItem');
-  const rest = shown.filter((a) => a.type !== 'useItem');
+  const shop = shown.filter((a) => a.type === 'buy');
+  const rest = shown.filter((a) => a.type !== 'useItem' && a.type !== 'buy');
   const main = mode === 'explore' ? [...rest].sort((x, y) => rank(x) - rank(y)) : rest;
-  return { main, items };
+  return { main, items, shop };
 }
