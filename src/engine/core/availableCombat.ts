@@ -10,6 +10,7 @@ import type { AvailableAction } from './available';
 import { breathEntries, itemEntries, pacifyEntries, skillEntries } from './availablePlay';
 import { fightOf } from './combatContext';
 import { eventOf } from './eventContext';
+import { hintBlocked } from './puzzleActions';
 import type { GameState } from './state';
 
 /** EXPLORE on a live elite/boss tile: fight one round or run. */
@@ -28,7 +29,11 @@ function puzzleActions(state: GameState, cartridge: Cartridge): AvailableAction[
   if (run.clueRolled) {
     const again: AvailableAction[] =
       run.replaysLeft > 0 ? [{ type: 'replayPuzzle', enabled: true, playerId: player.id }] : [];
-    return [{ type: 'submitAnswer', enabled: true, playerId: player.id }, ...again, dice];
+    const hint: AvailableAction[] =
+      hintBlocked(state, cartridge) === null
+        ? [{ type: 'usePuzzleHint', enabled: true, playerId: player.id }]
+        : [];
+    return [{ type: 'submitAnswer', enabled: true, playerId: player.id }, ...again, ...hint, dice];
   }
   const need = neededRoll(clueInput(state, player, puzzle, cartridge));
   return [{ type: 'rollClue', enabled: true, playerId: player.id, need }, dice];

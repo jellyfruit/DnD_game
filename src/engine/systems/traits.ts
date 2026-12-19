@@ -32,7 +32,7 @@ export const TRAITS: Record<TraitId, TraitHooks> = {
       };
     },
   },
-  puzzle_instinct: {},
+  puzzle_instinct: { checkModifiers: advantageOn('puzzle_instinct', 'puzzle') },
   stone_craft: { checkModifiers: advantageOn('stone_craft', 'breach') },
   lucky_step: {
     onCreate: (p, params) => {
@@ -58,6 +58,10 @@ export function traitCheckModifiers(
   const hook = trait ? TRAITS[trait.id as TraitId]?.checkModifiers : undefined;
   return hook && trait ? hook(context, trait.params ?? {}) : [];
 }
+
+/** `puzzle_instinct`: one free clue on entering a puzzle (P7). */
+export const freeClues = (player: Player, cartridge: Cartridge): number =>
+  traitOf(player, cartridge)?.id === 'puzzle_instinct' ? 1 : 0;
 
 /** `stone_craft` on a trap: every negative health change is 1 smaller. */
 export function trapEffects(

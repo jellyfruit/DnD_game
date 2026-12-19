@@ -133,6 +133,8 @@ export type PuzzleRun = {
   input: number[];
   /** Times the board can still be shown again. */
   replaysLeft: number;
+  /** `reroll_or_hint` bought its one clue for this puzzle (P7). */
+  hintUsed: boolean;
 };
 
 export type LogEntry = {

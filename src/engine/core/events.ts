@@ -36,6 +36,7 @@ export type GameEvent =
   | { type: 'puzzleClue'; playerId: string; success: boolean }
   | { type: 'puzzleMissed'; playerId: string; triesLeft: number }
   | { type: 'puzzleReplayed'; playerId: string }
+  | { type: 'puzzleHinted'; playerId: string }
   | { type: 'puzzleSolved'; playerId: string; puzzleId: string }
   | { type: 'puzzleFailed'; playerId: string; puzzleId: string }
   | { type: 'tileRevealed'; cell: Cell }

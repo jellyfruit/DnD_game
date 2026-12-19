@@ -28,6 +28,7 @@ export function clueInput(
       stat: puzzleStat(state, player, slot),
       statSlot: slot,
       gear: { slot },
+      trait: 'puzzle',
     },
     cartridge,
   );

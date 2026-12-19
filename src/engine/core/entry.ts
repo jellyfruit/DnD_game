@@ -37,7 +37,7 @@ export function enterTile(
     return { state: { ...emptied, phase: 'EXPLORE' }, events: fromEvents(from) };
   }
   const puzzle = tile.resolved ? null : puzzleOf(tile.encounterId, cartridge);
-  const fresh = puzzle ? newPuzzle(base, puzzle) : null;
+  const fresh = puzzle ? newPuzzle(base, puzzle, cartridge) : null;
   if (puzzle && !fresh) {
     // A puzzle type this engine does not know: the tile counts as empty.
     const emptied = withTile(base, { ...tile, resolved: true });

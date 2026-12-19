@@ -69,6 +69,7 @@ export function toAction(a: AvailableAction): Action | null {
     case 'resolveEvent':
     case 'rollClue':
     case 'replayPuzzle':
+    case 'usePuzzleHint':
     case 'declineReroll':
     case 'openCamp':
     case 'closeCamp':
@@ -169,6 +170,8 @@ export function labelOf(a: AvailableAction, c: Ctx): Label {
       return { icon: t('icon.rollClue'), label: t('act.rollClue') };
     case 'replayPuzzle':
       return { icon: t('icon.replayPuzzle'), label: t('act.replayPuzzle') };
+    case 'usePuzzleHint':
+      return { icon: t('icon.puzzleHint'), label: t('act.puzzleHint', { energy: energyName(c) }) };
     case 'resolveEvent':
       return {
         icon: t('icon.resolveEvent'),

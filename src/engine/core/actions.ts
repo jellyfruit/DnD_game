@@ -44,6 +44,7 @@ export type Action =
   | { type: 'rollClue'; rolls?: number[] }
   | { type: 'submitAnswer'; answer: number[] }
   | { type: 'replayPuzzle' }
+  | { type: 'usePuzzleHint' }
   | { type: 'reroll'; source: RerollSource; rolls?: number[] }
   | { type: 'declineReroll' }
   | { type: 'openCamp' }

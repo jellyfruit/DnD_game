@@ -29,4 +29,5 @@ export const sequenceMatch: PuzzleModule = {
     return answer.length === seq.length ? 'solved' : 'more';
   },
   replays: 1,
+  maxClues: (board) => Math.max(0, (Array.isArray(board.seq) ? board.seq.length : 0) - 1),
 };

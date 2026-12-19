@@ -19,6 +19,8 @@ export type PuzzleCheck = 'solved' | 'wrong' | 'more';
 export type PuzzleModule = {
   create: (rng: RngState, params: PuzzleParams) => [PuzzleBoard, RngState];
   check: (board: PuzzleBoard, answer: number[]) => PuzzleCheck;
+  /** The most clues this board can take: clues never give the whole answer (P7). */
+  maxClues: (board: PuzzleBoard) => number;
   /** How many times the board can be shown again (P5). */
   replays?: number;
 };
