@@ -85,7 +85,7 @@ describe('move', () => {
     expect(code(resolved, { type: 'move', to: cell(3, 5) }, cart)).toBeUndefined();
     const event = withTiles(
       started(cart),
-      tile(3, 4, [...EW], { encounterId: 'enc-puzzle', resolved: false }),
+      tile(3, 4, [...EW], { encounterId: 'enc-gate', resolved: false }),
       tile(3, 5, [...EW]),
     );
     expect(code(event, { type: 'move', to: cell(3, 5) }, cart)).toBeUndefined();

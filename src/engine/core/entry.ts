@@ -2,6 +2,7 @@ import type { Cartridge } from '../cartridge/types';
 import { monsterKind, withTile } from './combatContext';
 import { eventOf, eventOpen } from './eventContext';
 import type { GameEvent } from './events';
+import { newPuzzle, puzzleOf } from './puzzleActions';
 import { openFight } from './round';
 import type { Cell, GameState, Phase, PlacedTile } from './state';
 
@@ -35,12 +36,20 @@ export function enterTile(
     const emptied = withTile(base, { ...tile, resolved: true });
     return { state: { ...emptied, phase: 'EXPLORE' }, events: fromEvents(from) };
   }
+  const puzzle = tile.resolved ? null : puzzleOf(tile.encounterId, cartridge);
+  const fresh = puzzle ? newPuzzle(base, puzzle) : null;
+  if (puzzle && !fresh) {
+    // A puzzle type this engine does not know: the tile counts as empty.
+    const emptied = withTile(base, { ...tile, resolved: true });
+    return { state: { ...emptied, phase: 'EXPLORE' }, events: fromEvents(from) };
+  }
   if (tile.encounterId && !tile.resolved) {
+    const [run, ready] = fresh ?? [null, base];
     return {
       state: {
-        ...base,
+        ...ready,
         phase: 'ENCOUNTER',
-        turn: { ...base.turn, movesLeft: 0 },
+        turn: { ...ready.turn, movesLeft: 0 },
         encounter: {
           cell: tile.cell,
           encounterId: tile.encounterId,
@@ -48,6 +57,7 @@ export function enterTile(
           pending: null,
           summary: null,
           event: event ? { eventId: event.id } : null,
+          ...(run ? { puzzle: run } : {}),
         },
       },
       events: [

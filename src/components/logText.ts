@@ -135,6 +135,14 @@ export function describe(ev: GameEvent, c: Ctx): string | null {
       const item = ct(c.cart, c.cart.byId.items[ev.itemId]?.name ?? '');
       return t(`log.${ev.type}`, { name: n(ev.playerId), item });
     }
+    case 'puzzleClue':
+      return t(ev.success ? 'log.puzzleClue' : 'log.puzzleNoClue', { name: n(ev.playerId) });
+    case 'puzzleMissed':
+      return t(ev.triesLeft > 0 ? 'log.puzzleMissed' : 'log.puzzleOut', { n: ev.triesLeft });
+    case 'puzzleSolved':
+      return t('log.puzzleSolved', { name: n(ev.playerId) });
+    case 'puzzleFailed':
+      return null;
     case 'rested':
       return t('log.rested', {
         name: n(ev.playerId),

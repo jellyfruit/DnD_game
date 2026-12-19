@@ -7,6 +7,7 @@ import { continueEvent } from './eventActions';
 import type { GameEvent } from './events';
 import { continueDodge } from './monsterTurn';
 import { continuePacify } from './pacify';
+import { continueClue } from './puzzleActions';
 import type { CheckContext, GameState } from './state';
 
 /** Resume the consumer that rolled a check, now that its result is final. */
@@ -28,6 +29,8 @@ export function continueCheck(
       return continuePacify(state, cartridge, playerId, context, result, events);
     case 'event':
       return continueEvent(state, cartridge, playerId, context, result, events);
+    case 'puzzleClue':
+      return continueClue(state, cartridge, playerId, context, result, events);
     case 'breach':
       return continueBreach(state, cartridge, playerId, context, result, events);
   }

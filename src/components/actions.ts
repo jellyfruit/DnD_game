@@ -65,6 +65,7 @@ export function toAction(a: AvailableAction): Action | null {
     case 'breath':
     case 'pacify':
     case 'resolveEvent':
+    case 'rollClue':
     case 'declineReroll':
     case 'openCamp':
     case 'closeCamp':
@@ -161,6 +162,8 @@ export function labelOf(a: AvailableAction, c: Ctx): Label {
     }
     case 'breach':
       return { icon: t('icon.breach'), label: t('act.breach', { dir: t(`dir.${a.dir ?? 0}`) }) };
+    case 'rollClue':
+      return { icon: t('icon.rollClue'), label: t('act.rollClue') };
     case 'resolveEvent':
       return {
         icon: t('icon.resolveEvent'),

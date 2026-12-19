@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { Cartridge } from '../cartridge/types';
+import type { Cartridge, PuzzleData } from '../cartridge/types';
 import type { Action } from './actions';
 import { type AvailableAction, getAvailableActions } from './available';
 import { cell, F, started, T, tile, withDeck, withMoves, withTiles } from './mapTestHelpers';
@@ -106,15 +106,21 @@ describe('available map actions', () => {
       reason: 'redrawUsed',
     });
   });
-  it('a non-monster ENCOUNTER lists only setDiceMode', () => {
+  it('a puzzle of a type the engine does not know counts as an empty tile (no dead end)', () => {
     const s = withTiles(
       started(cart),
       tile(3, 4, [F, T, F, T], { encounterId: 'enc-puzzle', resolved: false }),
     );
-    const e = run(s, cart, { type: 'move', to: cell(3, 4) });
-    expect(e.phase).toBe('ENCOUNTER');
-    expect(agrees(e)).toEqual([{ type: 'setDiceMode', enabled: true }]);
-    expect(reduce(e, { type: 'endTurn' }, cart).rejected?.code).toBe('notAllowedNow');
+    const c = {
+      ...cart,
+      byId: {
+        ...cart.byId,
+        puzzles: { scales: { ...(cart.byId.puzzles.scales as PuzzleData), type: 'unknown_type' } },
+      },
+    };
+    const e = run(s, c, { type: 'move', to: cell(3, 4) });
+    expect(e.phase).toBe('EXPLORE');
+    expect(e.map.tiles['3,4']?.resolved).toBe(true);
   });
 });
 

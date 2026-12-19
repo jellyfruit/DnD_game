@@ -5,6 +5,7 @@ import type { Outcome } from './combatContext';
 import { resolveEvent } from './eventActions';
 import { useItem } from './itemActions';
 import { pacify } from './pacify';
+import { rollClue, submitAnswer } from './puzzleActions';
 import { declineReroll, reroll } from './rerollActions';
 import { useSkill } from './skillActions';
 import type { GameState } from './state';
@@ -26,6 +27,10 @@ export function applyPlayAction(
       return useItem(state, cartridge, action.itemId, action.targetId);
     case 'resolveEvent':
       return resolveEvent(state, cartridge, action.rolls);
+    case 'rollClue':
+      return rollClue(state, cartridge, action.rolls);
+    case 'submitAnswer':
+      return submitAnswer(state, cartridge, action.answer);
     case 'reroll':
       return reroll(state, cartridge, action.source, action.rolls);
     case 'declineReroll':

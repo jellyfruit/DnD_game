@@ -2,6 +2,7 @@ import type { ArchetypeData } from '../cartridge/types';
 import type { CheckInput, CheckResult } from '../rules/check';
 import type { RngState } from '../rules/rng';
 import type { Dir, Exits } from '../systems/grid';
+import type { PuzzleBoard } from '../systems/puzzle';
 import type { GameEvent } from './events';
 
 export type Phase =
@@ -97,7 +98,8 @@ export type PreviewState = {
   deckEntry: string;
 };
 
-export type CombatOutcome = 'won' | 'lost' | 'retreated' | 'roundOver' | 'event';
+export type CombatOutcome =
+  'won' | 'lost' | 'retreated' | 'roundOver' | 'event' | 'solved' | 'unsolved';
 
 export type CombatSummary = {
   outcome: CombatOutcome;
@@ -114,7 +116,19 @@ export type EncounterState = {
   pending: null | { type: 'dodge'; playerId: string };
   /** Set on event and treasure tiles (non-monster encounters). */
   event: null | { eventId: string };
+  /** Set on puzzle tiles. */
+  puzzle?: PuzzleRun;
   summary: null | CombatSummary;
+};
+
+/** A puzzle in progress (ENGINE section 4, puzzles). */
+export type PuzzleRun = {
+  puzzleId: string;
+  board: PuzzleBoard;
+  triesLeft: number;
+  clues: number;
+  /** The clue check comes first, once. */
+  clueRolled: boolean;
 };
 
 export type LogEntry = {
@@ -131,6 +145,7 @@ export type CheckContext =
   | { kind: 'dodge'; playerId: string }
   | { kind: 'pacify' }
   | { kind: 'event' }
+  | { kind: 'puzzleClue' }
   | { kind: 'breach'; dir: Dir };
 
 export type RerollSource = 'skill' | 'item';
