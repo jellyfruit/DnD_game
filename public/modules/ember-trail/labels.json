@@ -13,6 +13,12 @@
     "nap": { "name": "label.rest.nap", "icon": "😴" },
     "feast": { "name": "label.rest.feast", "icon": "🍲" }
   },
+  "puzzleSymbols": [
+    { "name": "label.symbol.ember", "icon": "🔥" },
+    { "name": "label.symbol.leaf", "icon": "🍃" },
+    { "name": "label.symbol.drop", "icon": "💧" },
+    { "name": "label.symbol.stone", "icon": "🪨" }
+  ],
   "damageTypes": {
     "sharp": { "name": "label.damage.sharp", "icon": "🗡️" },
     "pierce": { "name": "label.damage.pierce", "icon": "🏹" },

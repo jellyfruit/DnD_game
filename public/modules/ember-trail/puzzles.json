@@ -1,1 +1,20 @@
-[]
+[
+  {
+    "id": "glow-stones",
+    "type": "sequence_match",
+    "stat": 2,
+    "params": { "length": 4 },
+    "onSolve": [{ "type": "grantStars", "amount": 1 }, { "type": "modifyGold", "amount": 1 }],
+    "onFail": [{ "type": "modifyHealth", "amount": -1 }],
+    "narration": ["narration.puzzle.stones"]
+  },
+  {
+    "id": "old-scale",
+    "type": "balance_scale",
+    "stat": 2,
+    "params": { "weights": 4 },
+    "onSolve": [{ "type": "grantStars", "amount": 1 }, { "type": "modifyGold", "amount": 1 }],
+    "onFail": [{ "type": "modifyHealth", "amount": -1 }],
+    "narration": ["narration.puzzle.scale"]
+  }
+]
