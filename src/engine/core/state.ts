@@ -129,6 +129,10 @@ export type PuzzleRun = {
   clues: number;
   /** The clue check comes first, once. */
   clueRolled: boolean;
+  /** The answer so far (taps that were right so far). */
+  input: number[];
+  /** Times the board can still be shown again. */
+  replaysLeft: number;
 };
 
 export type LogEntry = {

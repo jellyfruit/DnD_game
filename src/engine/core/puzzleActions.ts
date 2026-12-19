@@ -24,7 +24,15 @@ export function newPuzzle(state: GameState, puzzle: PuzzleData): [PuzzleRun, Gam
   const type = PUZZLE_TYPES[puzzle.type];
   if (!type) return null;
   const [board, rng] = type.create(state.rng, puzzle.params);
-  const run = { puzzleId: puzzle.id, board, triesLeft: PUZZLE_TRIES, clues: 0, clueRolled: false };
+  const run: PuzzleRun = {
+    puzzleId: puzzle.id,
+    board,
+    triesLeft: PUZZLE_TRIES,
+    clues: 0,
+    clueRolled: false,
+    input: [],
+    replaysLeft: type.replays ?? 0,
+  };
   return [run, { ...state, rng }];
 }
 
@@ -94,15 +102,22 @@ export function submitAnswer(state: GameState, cartridge: Cartridge, answer: num
   const type = PUZZLE_TYPES[open.puzzle.type];
   if (!type) return reject('notAllowedNow');
   const { enc, run, player, puzzle } = open;
-  if (type.solves(run.board, answer)) {
+  const result = type.check(run.board, answer);
+  if (result === 'solved') {
     return finish(state, puzzle, true, [
       { type: 'puzzleSolved', playerId: player.id, puzzleId: puzzle.id },
     ]);
   }
+  if (result === 'more') {
+    return {
+      state: withEncounter(state, { ...enc, puzzle: { ...run, input: answer } }),
+      events: [],
+    };
+  }
   const triesLeft = run.triesLeft - 1;
   if (triesLeft > 0) {
     return {
-      state: withEncounter(state, { ...enc, puzzle: { ...run, triesLeft } }),
+      state: withEncounter(state, { ...enc, puzzle: { ...run, triesLeft, input: [] } }),
       events: [{ type: 'puzzleMissed', playerId: player.id, triesLeft }],
     };
   }
@@ -135,4 +150,16 @@ function finish(
   const { puzzle: _done, ...rest } = enc;
   const ended = endWith(marked, rest, summary);
   return { state: ended.state, events: [...events, ...ended.events] };
+}
+
+/** Show the board again (P5): only for types that allow it, and only as often as they allow. */
+export function replayPuzzle(state: GameState, cartridge: Cartridge): Outcome {
+  const open = openPuzzle(state, cartridge);
+  if (!open?.run.clueRolled) return reject('notAllowedNow');
+  if (open.run.replaysLeft < 1) return reject('noReplaysLeft');
+  const run = { ...open.run, replaysLeft: open.run.replaysLeft - 1 };
+  return {
+    state: withEncounter(state, { ...open.enc, puzzle: run }),
+    events: [{ type: 'puzzleReplayed', playerId: open.player.id }],
+  };
 }

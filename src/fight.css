@@ -302,19 +302,100 @@
   font-weight: 800;
 }
 
-/* Z1 puzzle card: the puzzle's text, tries left and the clue */
-.pcard-row {
+/* Z1 puzzle card (puz-*): the puzzle's text, tries left and the clue */
+.puz-row {
   display: flex;
   gap: var(--space-3);
   align-items: center;
   flex-wrap: wrap;
 }
 
-.pcard-tries {
+.puz-tries {
   display: flex;
   gap: 4px;
 }
 
-.pcard-clue {
+.puz-clue {
   font-weight: 700;
+}
+
+/* Z2 puzzle stage: the whole stage area; tries as dots, the symbol buttons in one row */
+.pstage {
+  justify-content: center;
+  height: 100%;
+}
+
+.puz-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: center;
+  text-align: center;
+}
+
+.puz-card .narration {
+  margin: 0;
+}
+
+.try-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+}
+
+.try-dot-on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.seq {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.seq-hint {
+  margin: 0;
+  font-weight: 700;
+}
+
+.seq-symbols {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.seq-sym {
+  width: 72px;
+  height: 72px;
+  font-size: 2.2rem;
+  border-radius: 16px;
+  border: 3px solid var(--line);
+  background: #0004;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+
+.seq-sym:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.seq-lit {
+  transform: scale(1.15);
+  border-color: #fff;
+  box-shadow: 0 0 18px 6px #fff8;
+  background: #fff3;
+}
+
+.seq-clue {
+  border-color: var(--accent);
+  box-shadow: 0 0 10px 2px var(--accent);
+}
+
+.seq-progress {
+  display: flex;
+  gap: 4px;
 }

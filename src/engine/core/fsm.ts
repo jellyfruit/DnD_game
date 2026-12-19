@@ -40,6 +40,7 @@ export const LEGAL_ACTIONS: Record<Phase, readonly ActionType[]> = {
     'resolveEvent',
     'rollClue',
     'submitAnswer',
+    'replayPuzzle',
     'reroll',
     'declineReroll',
     'levelUp',
