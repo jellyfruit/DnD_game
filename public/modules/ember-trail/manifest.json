@@ -1,6 +1,6 @@
 {
   "id": "ember-trail",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "engine": 1,
   "title": "title",
   "theme": { "primary": "#c4572a", "accent": "#ffcc33", "background": "#1e1a16" },
@@ -13,7 +13,8 @@
     "tiles": "tiles.json",
     "encounters": "encounters.json",
     "events": "events.json",
-    "puzzles": "puzzles.json"
+    "puzzles": "puzzles.json",
+    "map": "map.json"
   },
   "text": { "en": "text/en.json" },
   "party": { "startingGold": 3 },

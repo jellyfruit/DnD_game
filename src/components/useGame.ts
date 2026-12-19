@@ -10,7 +10,8 @@ import {
   getAvailableActions,
   type ReduceResult,
 } from '../engine/core';
-import { clearAutosave, readAutosave } from '../engine/persistence';
+import { clearAutosave, fitsCartridge, readAutosave } from '../engine/persistence';
+import { isRoomMode } from '../engine/systems/room/cells';
 import { hasQueryParam, localStore, newSeed, queryParam } from './store';
 import { rejectText } from './text';
 
@@ -59,7 +60,8 @@ export function useGame(): Game {
         return;
       }
       const cart = res.value;
-      const saved = readAutosave(store, id);
+      const read = readAutosave(store, id);
+      const saved = read && fitsCartridge(read, isRoomMode(cart)) ? read : null;
       const initial = saved ?? createGame(cart, { seed: newSeed() });
       engine.current = createEngine(cart, initial, { store, now: () => Date.now() });
       setState(initial);
