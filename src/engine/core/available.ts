@@ -3,6 +3,8 @@ import { onCamp, type RestKind, restBlock, restCost } from '../systems/camp';
 import type { Dir } from '../systems/grid';
 import { firstIncompleteSlot } from '../systems/party';
 import { buyBlock, shopItems, shopPrice } from '../systems/shop';
+import { kinds } from '../systems/stash';
+import { BAG_MAX } from '../systems/traits';
 import type { Action } from './actions';
 import { combatActions, engageActions } from './availableCombat';
 import { mapExploreActions, previewActionsList } from './availableMap';
@@ -75,7 +77,7 @@ function exploreActions(state: GameState, cartridge: Cartridge): AvailableAction
   ];
 }
 
-/** In the camp screen: the two rests and the shop (with their gold cost), and Back. */
+/** In the camp screen: the two rests and the shop (with their gold cost), the stash moves, and Back. */
 function campActions(state: GameState, cartridge: Cartridge): AvailableAction[] {
   const active = state.players[state.turn.current];
   const rests = active
@@ -103,9 +105,27 @@ function campActions(state: GameState, cartridge: Cartridge): AvailableAction[] 
         };
       })
     : [];
+  const stash: AvailableAction[] = active
+    ? [
+        ...kinds(active.bag).map(
+          (itemId): AvailableAction => ({
+            type: 'toStash',
+            enabled: true,
+            itemId,
+          }),
+        ),
+        ...kinds(state.campStash).map(
+          (itemId): AvailableAction =>
+            active.bag.length >= BAG_MAX
+              ? { type: 'fromStash', enabled: false, itemId, reason: 'bagFull' }
+              : { type: 'fromStash', enabled: true, itemId },
+        ),
+      ]
+    : [];
   return [
     ...rests,
     ...shop,
+    ...stash,
     { type: 'closeCamp', enabled: true },
     { type: 'setDiceMode', enabled: true },
   ];

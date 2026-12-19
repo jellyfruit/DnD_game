@@ -110,6 +110,13 @@ export function describe(ev: GameEvent, c: Ctx): string | null {
       const item = c.cart.byId.items[ev.itemId];
       return t('log.bought', { name: n(ev.playerId), item: ct(c.cart, item?.name ?? '') });
     }
+    case 'stashed': {
+      const item = ct(c.cart, c.cart.byId.items[ev.itemId]?.name ?? '');
+      return t(ev.into === 'stash' ? 'log.toStash' : 'log.fromStash', {
+        name: n(ev.playerId),
+        item,
+      });
+    }
     case 'rested':
       return t('log.rested', {
         name: n(ev.playerId),

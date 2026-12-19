@@ -71,6 +71,15 @@ describe('trayActions', () => {
     expect(shop.map((x) => x.itemId)).toEqual(['x', 'y']);
   });
 
+  it('puts the stash moves behind the Stash button', () => {
+    const { main, stash } = trayActions(
+      [a('toStash', { itemId: 'x' }), a('fromStash', { itemId: 'y' }), a('closeCamp')],
+      'explore',
+    );
+    expect(main.map((x) => x.type)).toEqual(['closeCamp']);
+    expect(stash.map((x) => `${x.type}:${x.itemId}`)).toEqual(['toStash:x', 'fromStash:y']);
+  });
+
   it('keeps the engine order in a fight', () => {
     const { main } = trayActions(
       [a('retreat'), a('attack', { moveId: 'x' }), a('pacify')],

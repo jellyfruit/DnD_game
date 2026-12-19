@@ -15,25 +15,40 @@ type Props = {
   items: AvailableAction[];
   /** What the camp shop sells; behind its own button like the items. */
   shop?: AvailableAction[];
+  /** Camp stash moves (put away, take); behind their own button. */
+  stash?: AvailableAction[];
   c: Ctx;
   onRun: (a: AvailableAction) => void;
 };
 
-type Picker = 'items' | 'shop';
+type Picker = 'items' | 'shop' | 'stash';
+
+/** Actions that keep their picker open, so the player can do more of them. */
+const STAY_OPEN: string[] = ['buy', 'toStash', 'fromStash'];
 
 const LEAVE: string[] = ['endTurn', 'closeCamp'];
 
 /**
  * The one action tray for exploring, fights and the camp: framed in the player's colour, item uses
- * behind one Items button (D4), the shop behind one Shop button.
+ * behind one Items button (D4), the camp shop and stash each behind one button.
  */
-export function ActionTray({ player, hint, steps, main, items, shop = [], c, onRun }: Props) {
+export function ActionTray({
+  player,
+  hint,
+  steps,
+  main,
+  items,
+  shop = [],
+  stash = [],
+  c,
+  onRun,
+}: Props) {
   const [picking, setPicking] = useState<Picker | null>(null);
-  const lists: Record<Picker, AvailableAction[]> = { items, shop };
+  const lists: Record<Picker, AvailableAction[]> = { items, shop, stash };
   const open = picking && lists[picking].length > 0 ? picking : null;
-  // buying keeps the shop open (to buy more); anything else closes the picker
+  // buying and stash moves keep their picker open (to do more); anything else closes it
   const run = (a: AvailableAction) => {
-    if (a.type !== 'buy') setPicking(null);
+    if (!STAY_OPEN.includes(a.type)) setPicking(null);
     onRun(a);
   };
   const toggles = (Object.keys(lists) as Picker[]).filter(

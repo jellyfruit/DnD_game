@@ -37,7 +37,7 @@ export const LEGAL_ACTIONS: Record<Phase, readonly ActionType[]> = {
     'reroll',
     'declineReroll',
   ],
-  CAMP: ['setDiceMode', 'closeCamp', 'rest', 'buy'],
+  CAMP: ['setDiceMode', 'closeCamp', 'rest', 'buy', 'toStash', 'fromStash'],
   VICTORY: ['setDiceMode'],
   DEFEAT: ['setDiceMode'],
 };

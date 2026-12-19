@@ -61,7 +61,9 @@ export function toAction(a: AvailableAction): Action | null {
     case 'rest':
       return a.restKind ? { type: 'rest', kind: a.restKind } : null;
     case 'buy':
-      return a.itemId ? { type: 'buy', itemId: a.itemId } : null;
+    case 'toStash':
+    case 'fromStash':
+      return a.itemId ? { type: a.type, itemId: a.itemId } : null;
     default:
       return null;
   }
@@ -152,6 +154,21 @@ export function labelOf(a: AvailableAction, c: Ctx): Label {
       return { icon: t('icon.rescue'), label: t('act.rescue', { name: target }) };
     case 'buy':
       return { icon: item?.icon ?? '', label: ct(c.cart, item?.name ?? '') };
+    case 'toStash':
+    case 'fromStash': {
+      const here =
+        a.type === 'toStash'
+          ? (c.state.players[c.state.turn.current]?.bag ?? [])
+          : c.state.campStash;
+      const n = here.filter((id) => id === a.itemId).length;
+      const name = ct(c.cart, item?.name ?? '');
+      return {
+        icon: item?.icon ?? '',
+        label: t(a.type === 'toStash' ? 'act.toStash' : 'act.fromStash', {
+          item: n > 1 ? t('act.many', { item: name, n }) : name,
+        }),
+      };
+    }
     case 'rest': {
       const rest = c.cart.labels.rest[a.restKind ?? 'nap'];
       return { icon: rest.icon, label: ct(c.cart, rest.name) };

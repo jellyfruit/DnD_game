@@ -41,6 +41,8 @@ export type Action =
   | { type: 'openCamp' }
   | { type: 'closeCamp' }
   | { type: 'rest'; kind: RestKind }
-  | { type: 'buy'; itemId: string };
+  | { type: 'buy'; itemId: string }
+  | { type: 'toStash'; itemId: string }
+  | { type: 'fromStash'; itemId: string };
 
 export type ActionType = Action['type'];
