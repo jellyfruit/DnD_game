@@ -124,6 +124,7 @@ export function App() {
       c={c}
       onRun={roller.run}
       waiting={!!steps.beat}
+      feed={feed}
     />
   ) : state.phase === 'CAMP' ? (
     <CampStage cart={cart} state={state} />

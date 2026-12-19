@@ -130,3 +130,131 @@
   justify-content: center;
   overflow: auto;
 }
+
+/* Reactions (M15): each 0.4-0.8 s; reduced motion keeps the numbers and flashes */
+.react-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.react {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  transform: translate(-50%, 0);
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: #fff;
+  text-shadow:
+    0 2px 0 #000,
+    0 0 8px #000;
+  animation: react-float 0.8s ease-out both;
+  animation-delay: calc(var(--i, 0) * 0.15s);
+}
+
+.react-hit,
+.react-hurt {
+  color: #ffd84a;
+}
+
+.react-hurt {
+  color: #ff6b6b;
+}
+
+.react-crit {
+  color: #fff27a;
+  font-size: 2.2rem;
+}
+
+.react-defeat,
+.react-loot,
+.react-door,
+.react-reveal,
+.react-note {
+  animation-name: react-pop;
+}
+
+@keyframes react-float {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.7);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-50%, -6px) scale(1.15);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -36px) scale(1);
+  }
+}
+
+@keyframes react-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.3);
+  }
+  40% {
+    opacity: 1;
+    transform: translate(-50%, -8px) scale(1.4);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -20px) scale(1);
+  }
+}
+
+.rcell-hit,
+.rcell-crit {
+  animation: react-hop 0.45s ease-out;
+}
+
+.rcell-hurt {
+  animation: react-flash 0.5s ease-out;
+}
+
+.rcell-miss {
+  animation: react-side 0.45s ease-out;
+}
+
+@keyframes react-hop {
+  30% {
+    transform: translateY(-8px);
+    filter: brightness(2);
+  }
+}
+
+@keyframes react-flash {
+  30% {
+    filter: brightness(2) sepia(1) hue-rotate(-40deg) saturate(4);
+  }
+}
+
+@keyframes react-side {
+  40% {
+    transform: translateX(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .react {
+    animation: react-still 0.8s linear both;
+  }
+  .rcell-hit,
+  .rcell-crit,
+  .rcell-miss {
+    animation: react-flash 0.5s linear;
+  }
+}
+
+@keyframes react-still {
+  from,
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
