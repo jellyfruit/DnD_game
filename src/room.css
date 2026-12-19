@@ -87,3 +87,46 @@
     animation: none;
   }
 }
+
+/* Fights and cards over the map (M6) */
+.room-stage {
+  position: relative;
+  min-height: 0;
+}
+
+.rcell-shade {
+  filter: brightness(0.3) saturate(0.4);
+}
+
+.rcell-foe {
+  box-shadow:
+    0 0 0 4px var(--bad, #e6194b) inset,
+    0 0 24px 6px rgb(255 220 140 / 0.55);
+  z-index: 1;
+}
+
+.room-stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* The card stays at the top of the stage while the map scrolls under it. */
+.room-card {
+  position: sticky;
+  top: 0;
+  align-self: center;
+  width: min(26rem, 100%);
+  z-index: 3;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.55);
+}
+
+.room-over {
+  position: absolute;
+  inset: var(--space-2);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+}

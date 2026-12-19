@@ -1,8 +1,10 @@
 import { useMemo, useRef, useState } from 'preact/hooks';
 import type { Cartridge } from '../engine/cartridge';
-import type { GameState, PlacedTile, Player } from '../engine/core';
+import type { Cell, GameState, PlacedTile, Player } from '../engine/core';
 import type { AvailableAction } from '../engine/core/available';
 import { cellKey } from '../engine/systems';
+import { chebyshev } from '../engine/systems/room/cells';
+import { FIGHT_RANGE } from '../engine/systems/room/near';
 import { visibleCells } from '../engine/systems/room/sight';
 import { t } from '../i18n/t';
 import { tileIcon } from './TileCell';
@@ -13,6 +15,8 @@ type Props = {
   state: GameState;
   avail: AvailableAction[];
   onRun: (a: AvailableAction) => void;
+  /** A fight's cell: cells farther than the fight range are shaded (the spotlight, M6). */
+  focus?: Cell | null;
 };
 
 const GROUND: Record<string, string> = { '#': 'wall', '.': 'floor', '+': 'door' };
@@ -45,7 +49,7 @@ function Tokens({ here, activeId }: { here: Player[]; activeId: string | undefin
 }
 
 /** The room map (M1, M2, M12): seen cells drawn, cells seen now bright, things, players, walk and use taps. */
-export function RoomBoard({ cart, state, avail, onRun }: Props) {
+export function RoomBoard({ cart, state, avail, onRun, focus = null }: Props) {
   const rows = cart.map?.rows ?? [];
   const width = rows[0]?.length ?? 0;
   const seen = useMemo(() => new Set(state.map.seen ?? []), [state.map.seen]);
@@ -62,9 +66,13 @@ export function RoomBoard({ cart, state, avail, onRun }: Props) {
   const [recenter, setRecenter] = useState(0);
   useFollow(
     ref,
-    [active?.id, active && cellKey(active.position), Object.keys(moves).join(' '), recenter].join(
-      '|',
-    ),
+    [
+      active?.id,
+      active && cellKey(active.position),
+      Object.keys(moves).join(' '),
+      recenter,
+      focus && cellKey(focus),
+    ].join('|'),
   );
   const cells = [];
   for (let row = 0; row < rows.length; row++) {
@@ -83,6 +91,8 @@ export function RoomBoard({ cart, state, avail, onRun }: Props) {
         'rcell',
         `rcell-${ground}`,
         lit.has(key) ? '' : 'rcell-dim',
+        focus && chebyshev(focus, { row, col }) > FIGHT_RANGE ? 'rcell-shade' : '',
+        focus && cellKey(focus) === key ? 'rcell-foe' : '',
         moves[key] ? 'cell-go' : '',
         uses[key] ? 'rcell-use' : '',
         here.some((p) => p.id === active?.id) ? 'tile-here' : '',
