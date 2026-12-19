@@ -29,6 +29,8 @@ export function toAction(a: AvailableAction): Action | null {
       return a.targetCell ? { type: a.type, to: a.targetCell } : null;
     case 'breach':
       return a.dir === undefined ? null : { type: 'breach', dir: a.dir };
+    case 'useThing':
+      return a.targetCell ? { type: 'useThing', at: a.targetCell } : null;
     case 'rescue':
       return a.targetId ? { type: a.type, targetId: a.targetId } : null;
     case 'submitAnswer':
@@ -168,6 +170,11 @@ export function labelOf(a: AvailableAction, c: Ctx): Label {
       return { icon: t('icon.breach'), label: t('act.breach', { dir: t(`dir.${a.dir ?? 0}`) }) };
     case 'rollClue':
       return { icon: t('icon.rollClue'), label: t('act.rollClue') };
+    case 'useThing':
+      return {
+        icon: t(`icon.use.${a.thing ?? 'chest'}`),
+        label: t(`act.use.${a.thing ?? 'chest'}`),
+      };
     case 'replayPuzzle':
       return { icon: t('icon.replayPuzzle'), label: t('act.replayPuzzle') };
     case 'usePuzzleHint':

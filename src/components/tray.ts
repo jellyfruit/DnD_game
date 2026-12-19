@@ -13,6 +13,7 @@ const NOT_IN_TRAY = [
 
 const EXPLORE_ORDER = [
   'acknowledgeKo',
+  'useThing',
   'openCamp',
   'rotatePreview',
   'placeTile',
