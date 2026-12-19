@@ -4,6 +4,7 @@ import type { GearChange, GearSlot } from '../systems/gear';
 import type { Dir } from '../systems/grid';
 import { type LevelPick, levelUpWaits, nextLevelUp, statBlocked } from '../systems/level';
 import { firstIncompleteSlot } from '../systems/party';
+import { together } from '../systems/room/near';
 import { buyBlock, shopItems, shopPrice } from '../systems/shop';
 import { kinds } from '../systems/stash';
 import { BAG_MAX } from '../systems/traits';
@@ -55,14 +56,7 @@ function exploreActions(state: GameState, cartridge: Cartridge): AvailableAction
     ];
   }
   const rescues = state.players
-    .filter(
-      (p) =>
-        active &&
-        p.id !== active.id &&
-        p.ko &&
-        p.position.row === active.position.row &&
-        p.position.col === active.position.col,
-    )
+    .filter((p) => active && p.id !== active.id && p.ko && together(state, p, active))
     .map(
       (p): AvailableAction => ({
         type: 'rescue',

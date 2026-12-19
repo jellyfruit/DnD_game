@@ -13,3 +13,7 @@ export const isRoomState = (state: GameState): boolean => state.map.seen !== und
 export function within(state: GameState, a: Cell, b: Cell, range: number): boolean {
   return chebyshev(a, b) <= (isRoomState(state) ? range : 0);
 }
+
+/** Next to each other (room map) or on the same cell (tile map): trade, give, rescue, cheer, joint puzzles (M7). */
+export const together = (state: GameState, a: { position: Cell }, b: { position: Cell }): boolean =>
+  within(state, a.position, b.position, TOGETHER_RANGE);

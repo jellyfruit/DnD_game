@@ -1,4 +1,5 @@
 import type { Cartridge } from '../cartridge/types';
+import { together } from '../systems/room/near';
 import { advanceQueue } from './attack';
 import {
   type Fight,
@@ -42,7 +43,7 @@ export function tileTarget(
   const target = state.players.find((p) => p.id === (targetId ?? (allowSelf ? actor.id : '')));
   if (!target || (!allowSelf && target.id === actor.id)) return reject('targetNotFound');
   if (target.ko) return reject('targetKnockedOut');
-  if (target.position.row !== actor.position.row || target.position.col !== actor.position.col) {
+  if (!together(state, target, actor)) {
     return reject('notSameCell');
   }
   return target;

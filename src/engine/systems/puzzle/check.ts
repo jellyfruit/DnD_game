@@ -2,14 +2,12 @@ import type { Cartridge, PuzzleData } from '../../cartridge/types';
 import type { GameState, Player } from '../../core/state';
 import type { CheckInput } from '../../rules/check';
 import { buildCheck } from '../checkPipeline';
+import { together } from '../room/near';
 import { DEFAULT_PUZZLE_DC } from '.';
 
 /** The puzzle stat: the highest among conscious players on the active player's tile (joint puzzle). */
 export function puzzleStat(state: GameState, player: Player, slot: 0 | 1 | 2 | 3): number {
-  const here = state.players.filter(
-    (p) =>
-      !p.ko && p.position.row === player.position.row && p.position.col === player.position.col,
-  );
+  const here = state.players.filter((p) => !p.ko && together(state, p, player));
   return Math.max(player.stats[slot], ...here.map((p) => p.stats[slot]));
 }
 

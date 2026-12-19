@@ -2,6 +2,7 @@ import type { Cartridge } from '../cartridge/types';
 import { neededRoll } from '../rules/check';
 import { attackInput, pacifyInput } from '../systems/combatChecks';
 import { currentIntent } from '../systems/monster';
+import { together } from '../systems/room/near';
 import { ATTACK_SKILLS, PASSIVE_SKILLS, SKILL_COST, skillOf } from '../systems/skills';
 import { breathOf } from '../systems/traits';
 import type { AvailableAction } from './available';
@@ -9,12 +10,9 @@ import type { Fight } from './combatContext';
 import { isUsableConsumable } from './itemActions';
 import type { GameState, Player } from './state';
 
-const sameTile = (a: Player, b: Player) =>
-  a.position.row === b.position.row && a.position.col === b.position.col;
-
-/** Conscious players on the actor's tile (the actor included). */
+/** Conscious players together with the actor (the actor included, M7). */
 const companions = (state: GameState, actor: Player): Player[] =>
-  state.players.filter((p) => !p.ko && sameTile(p, actor));
+  state.players.filter((p) => !p.ko && together(state, p, actor));
 
 /** The actor's skill: attack skills in fights only; heal and inspire in fights and EXPLORE. */
 export function skillEntries(
