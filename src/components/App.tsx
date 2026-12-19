@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'preact/hooks';
 import { levelUpWaits } from '../engine/systems/level';
+import { isRoomMode } from '../engine/systems/room/cells';
 import { t } from '../i18n/t';
 import { makeCtx } from './actions';
 import { play, setMuted, unlock } from './audio/sfx';
@@ -23,6 +24,7 @@ import { PartyBar } from './PartyBar';
 import { PlaytestTimer } from './PlaytestTimer';
 import { AUTOPLAY_KEY, MUSIC_KEY, SOUND_KEY, useDicePref, useFlag } from './prefs';
 import { RerollCard } from './RerollCard';
+import { RoomBoard } from './RoomBoard';
 import { SetupScreen } from './SetupScreen';
 import { storyEvents, storyOf } from './story';
 import { Toolbar } from './Toolbar';
@@ -133,7 +135,11 @@ export function App() {
         if (e.animationName === 'zoom-out') endZoom();
       }}
     >
-      <MapBoard cart={cart} state={state} avail={avail} onRun={roller.run} />
+      {isRoomMode(cart) ? (
+        <RoomBoard cart={cart} state={state} avail={avail} onRun={roller.run} />
+      ) : (
+        <MapBoard cart={cart} state={state} avail={avail} onRun={roller.run} />
+      )}
     </div>
   );
   const tray =

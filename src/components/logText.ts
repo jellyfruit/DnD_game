@@ -69,6 +69,10 @@ export function describe(ev: GameEvent, c: Ctx): string | null {
       return t('log.moved', { name: n(ev.playerId) });
     case 'tilePlaced':
       return t('log.placed');
+    case 'noteRead':
+      return t('log.noteRead', { name: n(ev.playerId), text: ct(c.cart, ev.text) });
+    case 'doorOpened':
+      return t('log.doorOpened');
     case 'passageOpened':
       return t('log.passage');
     case 'attackRolled': {

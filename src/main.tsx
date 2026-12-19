@@ -10,6 +10,7 @@ import './tray.css';
 import './party.css';
 import './fight.css';
 import './story.css';
+import './room.css';
 
 const root = document.getElementById('app');
 if (root) render(<App />, root);
