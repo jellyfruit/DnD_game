@@ -399,3 +399,104 @@
   display: flex;
   gap: 4px;
 }
+
+/* Z3 balance scale: two pans on a beam that tilts after a weigh, weight buttons below */
+.scale {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: center;
+  width: 100%;
+}
+
+.scale-beam {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--space-2);
+  transition: transform 0.4s;
+}
+
+.scale-left {
+  transform: rotate(-8deg);
+}
+
+.scale-pan-right {
+  flex-wrap: wrap;
+}
+
+.scale-beam.scale-right {
+  transform: rotate(8deg);
+}
+
+.scale-pan {
+  min-width: 96px;
+  min-height: 52px;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  border-bottom: 4px solid var(--line);
+  border-radius: 0 0 40px 40px;
+  background: #0003;
+}
+
+.scale-thing {
+  font-size: 1.8rem;
+}
+
+.scale-weight {
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.scale-pivot {
+  color: var(--line);
+  font-size: 1.4rem;
+}
+
+.scale-chip {
+  min-width: 28px;
+  padding: 2px 6px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #000;
+  font-weight: 800;
+}
+
+.scale-hint {
+  margin: 0;
+  font-weight: 700;
+}
+
+.scale-weights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: center;
+}
+
+.scale-btn {
+  min-width: 64px;
+  height: 64px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  border-radius: 14px;
+  border: 3px solid var(--line);
+  background: #0004;
+}
+
+.scale-on {
+  border-color: var(--accent);
+  background: #fff2;
+}
+
+.scale-fixed {
+  box-shadow: 0 0 10px 2px var(--accent);
+}
+
+.scale-go {
+  padding: 0 var(--space-3);
+  font-size: 1.1rem;
+}
