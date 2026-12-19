@@ -1,4 +1,5 @@
 import type { RngState } from '../../rules/rng';
+import { balanceScale } from './balanceScale';
 import { sequenceMatch } from './sequenceMatch';
 
 /** Puzzle params from the cartridge. */
@@ -25,6 +26,7 @@ export type PuzzleModule = {
 /** The registered types, by puzzle type id. Each type is one file. */
 export const PUZZLE_TYPES: Record<string, PuzzleModule> = {
   sequence_match: sequenceMatch,
+  balance_scale: balanceScale,
 };
 
 export const PUZZLE_TRIES = 3;
