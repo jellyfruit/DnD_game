@@ -25,6 +25,7 @@ import { PlaytestTimer } from './PlaytestTimer';
 import { AUTOPLAY_KEY, MUSIC_KEY, SOUND_KEY, useDicePref, useFlag } from './prefs';
 import { RerollCard } from './RerollCard';
 import { RoomBoard } from './RoomBoard';
+import { RoomStage } from './RoomStage';
 import { SetupScreen } from './SetupScreen';
 import { storyEvents, storyOf } from './story';
 import { Toolbar } from './Toolbar';
@@ -115,6 +116,15 @@ export function App() {
     <RerollCard state={state} avail={avail} c={c} onRun={roller.run} />
   ) : levelUpWaits(state) ? (
     <LevelUpCard state={state} avail={avail} c={c} onRun={roller.run} />
+  ) : isRoomMode(cart) ? (
+    <RoomStage
+      cart={cart}
+      state={state}
+      avail={avail}
+      c={c}
+      onRun={roller.run}
+      waiting={!!steps.beat}
+    />
   ) : state.phase === 'CAMP' ? (
     <CampStage cart={cart} state={state} />
   ) : encounter ? (
