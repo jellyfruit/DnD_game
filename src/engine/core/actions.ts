@@ -24,6 +24,8 @@ export type Action =
   | { type: 'acknowledgeKo' }
   | { type: 'rescue'; targetId: string }
   | { type: 'move'; to: Cell }
+  /** Room map: use the thing on `at`, standing next to it (M4). */
+  | { type: 'useThing'; at: Cell }
   | { type: 'revealTile'; to: Cell }
   | { type: 'rotatePreview' }
   | { type: 'redrawPreview' }

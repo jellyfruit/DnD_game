@@ -11,6 +11,7 @@ export const LEGAL_ACTIONS: Record<Phase, readonly ActionType[]> = {
     'acknowledgeKo',
     'rescue',
     'move',
+    'useThing',
     'revealTile',
     'breach',
     'engage',

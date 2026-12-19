@@ -6,6 +6,8 @@ import { newPuzzle, puzzleOf } from './puzzleActions';
 import { openFight } from './round';
 import type { Cell, GameState, Phase, PlacedTile } from './state';
 
+type Step = { state: GameState; events: GameEvent[] };
+
 const fromEvents = (from: Phase): GameEvent[] =>
   from === 'EXPLORE' ? [] : [{ type: 'phaseChanged', from, to: 'EXPLORE' }];
 
@@ -17,15 +19,15 @@ export function enterTile(
   lastCell: Cell,
   movesLeft: number,
   cartridge: Cartridge,
-): { state: GameState; events: GameEvent[] } {
+): Step {
   const players = state.players.map((p, i) =>
     i === state.turn.current ? { ...p, position: tile.cell, lastCell } : p,
   );
-  const base: GameState = {
-    ...state,
-    players,
-    turn: { ...state.turn, movesLeft },
-  };
+  return openAt({ ...state, players, turn: { ...state.turn, movesLeft } }, from, tile, cartridge);
+}
+
+/** Start the encounter waiting on `tile`, if any; the players stay where they are. */
+export function openAt(base: GameState, from: Phase, tile: PlacedTile, cartridge: Cartridge): Step {
   if (tile.encounterId && !tile.resolved && monsterKind(tile.encounterId, cartridge)) {
     return openFight(base, cartridge, tile, from, tile.encounterId);
   }
