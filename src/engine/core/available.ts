@@ -34,6 +34,8 @@ export type AvailableAction = {
   slot?: GearSlot;
   /** What wearing this item changes (equip only). */
   gear?: GearChange[];
+  /** A puzzle answer, filled in by the puzzle's screen (submitAnswer only). */
+  answer?: number[];
   /** Level-up choice (levelUp only). */
   pick?: LevelPick;
   /** Gold this action costs. */

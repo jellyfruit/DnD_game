@@ -43,6 +43,7 @@ export type Action =
   | { type: 'resolveEvent'; rolls?: number[] }
   | { type: 'rollClue'; rolls?: number[] }
   | { type: 'submitAnswer'; answer: number[] }
+  | { type: 'replayPuzzle' }
   | { type: 'reroll'; source: RerollSource; rolls?: number[] }
   | { type: 'declineReroll' }
   | { type: 'openCamp' }

@@ -116,7 +116,15 @@ export function App() {
   ) : state.phase === 'CAMP' ? (
     <CampStage cart={cart} state={state} />
   ) : encounter ? (
-    <EncounterStage cart={cart} state={state} c={c} zoom={stageZoom} onZoomEnd={endZoom} />
+    <EncounterStage
+      cart={cart}
+      state={state}
+      c={c}
+      zoom={stageZoom}
+      onZoomEnd={endZoom}
+      onRun={roller.run}
+      waiting={!!steps.beat}
+    />
   ) : (
     <div
       class={`map-zoom ${stageZoom?.dir === 'out' ? 'zoom-out' : ''}`}

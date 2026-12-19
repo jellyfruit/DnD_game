@@ -5,6 +5,7 @@ import { t } from '../i18n/t';
 import { ActionTray } from './ActionTray';
 import type { Ctx } from './actions';
 import { FightStage } from './FightStage';
+import { PuzzleCard } from './PuzzleCard';
 import { SummaryCard } from './SummaryCard';
 import { trayActions } from './tray';
 import type { Zoom } from './zoom';
@@ -15,10 +16,13 @@ type Props = {
   c: Ctx;
   zoom: Zoom;
   onZoomEnd: () => void;
+  onRun: (a: AvailableAction) => void;
+  /** A beat card covers the stage: a puzzle waits before it shows anything. */
+  waiting: boolean;
 };
 
-/** The stage area in an encounter: the summary when it is over, otherwise the Action Stage. The buttons live in the tray (FightTray). */
-export function EncounterStage({ cart, state, c, zoom, onZoomEnd }: Props) {
+/** The stage area in an encounter: the summary when it is over, the puzzle screen, otherwise the Action Stage. The buttons live in the tray (FightTray). */
+export function EncounterStage({ cart, state, c, zoom, onZoomEnd, onRun, waiting }: Props) {
   const enc = state.encounter;
   if (!enc) return null;
   if (enc.summary) {
@@ -28,6 +32,7 @@ export function EncounterStage({ cart, state, c, zoom, onZoomEnd }: Props) {
       </section>
     );
   }
+  if (enc.puzzle) return <PuzzleCard state={state} c={c} onRun={onRun} waiting={waiting} />;
   return <FightStage cart={cart} state={state} c={c} zoom={zoom} onZoomEnd={onZoomEnd} />;
 }
 

@@ -24,6 +24,9 @@ function checkLabels(c: Cartridge, f: string): CartridgeError[] {
   });
   for (const k of ['health', 'energy', 'gold', 'stars'] as const) r.text(`${k}.name`, l[k].name);
   for (const k of ['nap', 'feast'] as const) r.text(`rest.${k}.name`, l.rest[k].name);
+  l.puzzleSymbols?.forEach((s, i) => {
+    r.text(`puzzleSymbols[${i}].name`, s.name);
+  });
   for (const [id, d] of Object.entries(l.damageTypes)) r.text(`damageTypes.${id}.name`, d.name);
   return r.errors;
 }

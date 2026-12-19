@@ -19,7 +19,7 @@ beforeAll(async () => {
       const [target, next] = nextInt(rng, 0, 3);
       return [{ target }, next];
     },
-    solves: (board, answer) => answer[0] === board.target,
+    check: (board, answer) => (answer[0] === board.target ? 'solved' : 'wrong'),
   };
   const base = await mini();
   const scales = base.byId.puzzles.scales;

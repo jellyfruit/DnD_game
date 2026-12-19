@@ -25,7 +25,11 @@ function puzzleActions(state: GameState, cartridge: Cartridge): AvailableAction[
   const puzzle = run ? cartridge.byId.puzzles[run.puzzleId] : undefined;
   if (!run || !player || !puzzle) return null;
   const dice: AvailableAction = { type: 'setDiceMode', enabled: true };
-  if (run.clueRolled) return [{ type: 'submitAnswer', enabled: true, playerId: player.id }, dice];
+  if (run.clueRolled) {
+    const again: AvailableAction[] =
+      run.replaysLeft > 0 ? [{ type: 'replayPuzzle', enabled: true, playerId: player.id }] : [];
+    return [{ type: 'submitAnswer', enabled: true, playerId: player.id }, ...again, dice];
+  }
   const need = neededRoll(clueInput(state, player, puzzle, cartridge));
   return [{ type: 'rollClue', enabled: true, playerId: player.id, need }, dice];
 }
