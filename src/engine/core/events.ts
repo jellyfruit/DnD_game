@@ -3,7 +3,7 @@ import type { EffectEvent } from '../rules/effects';
 import type { RestKind } from '../systems/camp';
 import type { Dir } from '../systems/grid';
 import type { LevelPick } from '../systems/level';
-import type { Cell, CombatOutcome, DiceMode, Phase, RerollSource } from './state';
+import type { Cell, CombatOutcome, DiceMode, Phase, RerollSource, ThingKind } from './state';
 
 export type IntentView = { type: string; amount?: number; text?: string };
 
@@ -12,6 +12,10 @@ export type GameEvent =
   | { type: 'setupChanged' }
   /** Room map: the party saw `count` new cells. */
   | { type: 'cellsSeen'; count: number }
+  /** Room map: a locked door opened (M10). */
+  | { type: 'doorOpened'; cell: Cell }
+  /** Room map: a random mark was drawn; `kind` is null when it was empty (M9). */
+  | { type: 'randomRevealed'; cell: Cell; kind: ThingKind | null }
   | { type: 'diceModeChanged'; mode: DiceMode }
   | { type: 'adventureStarted'; playerIds: string[] }
   | { type: 'turnStarted'; playerId: string; round: number }
