@@ -84,9 +84,9 @@ describe('room map: moving (W3, M3)', () => {
     expect(r.state.turn.movesLeft).toBe(0);
   });
 
-  it('can walk away from a monster it starts next to', async () => {
+  it('can walk away from a minion it starts next to', async () => {
     const cart = await miniRoom();
-    const s = used(at(started(cart), 5, 6), '5,3', '5,5');
-    expect(targets(s, cart)).toContain('5,4');
+    const s = at(started(cart), 2, 6);
+    expect(targets(s, cart)).toContain('3,5');
   });
 });

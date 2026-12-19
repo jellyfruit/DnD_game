@@ -3,8 +3,10 @@ import { cellKey } from '../systems/grid';
 import { pathTo } from '../systems/path';
 import { monstersNear, roomReach } from '../systems/room/walk';
 import type { AvailableAction } from './available';
+import { openAt } from './entry';
+import type { GameEvent } from './events';
 import type { Rejection } from './setup';
-import type { Cell, GameState } from './state';
+import type { Cell, GameState, PlacedTile } from './state';
 import type { TurnOutcome } from './turnActions';
 
 const reject = (code: string): { rejected: Rejection } => ({ rejected: { code } });
@@ -28,8 +30,16 @@ export function roomMove(state: GameState, cartridge: Cartridge, to: Cell): Turn
     ),
     turn: { ...state.turn, movesLeft: stopped ? 0 : state.turn.movesLeft - steps },
   };
-  return { state: moved, events: [{ type: 'moved', playerId: player.id, path }] };
+  const walked: GameEvent = { type: 'moved', playerId: player.id, path };
+  const monster = monstersNear(state, to).sort(byCell)[0];
+  if (!monster) return { state: moved, events: [walked] };
+  // Next to a live monster: the walk ends and the fight starts (M5).
+  const fight = openAt(moved, 'EXPLORE', monster, cartridge);
+  return { state: fight.state, events: [walked, ...fight.events] };
 }
+
+const byCell = (a: PlacedTile, b: PlacedTile): number =>
+  a.cell.row - b.cell.row || a.cell.col - b.cell.col;
 
 /** One `move` entry per cell the active player can walk to this turn. */
 export function roomMoveActions(targets: Record<string, number>): AvailableAction[] {

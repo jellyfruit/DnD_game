@@ -48,6 +48,29 @@ export function roomReach(state: GameState, cartridge: Cartridge, from: Cell): R
   return { dist, prev, order };
 }
 
+/** Where a retreating player goes: their last cell if no live monster is next to it, else the nearest such cell. */
+export function stepAway(
+  state: GameState,
+  cartridge: Cartridge,
+  from: Cell,
+  last: Cell | null,
+): Cell {
+  const free = (c: Cell) => monstersNear(state, c).length === 0;
+  if (last && free(last) && walkable(state, cartridge, last)) return last;
+  const seen = new Set([cellKey(from)]);
+  const queue: Cell[] = [from];
+  for (let c = queue.shift(); c !== undefined; c = queue.shift()) {
+    if (free(c)) return c;
+    for (const d of DIRS) {
+      const next = step(c, d);
+      if (seen.has(cellKey(next)) || !walkable(state, cartridge, next)) continue;
+      seen.add(cellKey(next));
+      queue.push(next);
+    }
+  }
+  return from;
+}
+
 /** Cells the active player can walk to this turn, with their step count. */
 export function roomTargets(state: GameState, cartridge: Cartridge): Record<string, number> {
   const p = state.players[state.turn.current];
