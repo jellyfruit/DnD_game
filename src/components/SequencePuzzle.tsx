@@ -9,7 +9,8 @@ const GAP_MS = 250;
 /**
  * `sequence_match` (P2): the 4 symbols light up in order, then the player taps them back.
  * It plays once no beat card covers the stage, and after "Show again"; taps wait until it is done.
- * With a clue the first symbol stays lit.
+ * Clues guide the first steps: while the player is on one of the first `clues` steps, the
+ * symbol for that step glows.
  */
 export function SequencePuzzle({ run, c, onAnswer, waiting }: PuzzleScreenProps) {
   const seq = Array.isArray(run.board.seq) ? run.board.seq : [];
@@ -28,7 +29,7 @@ export function SequencePuzzle({ run, c, onAnswer, waiting }: PuzzleScreenProps)
       for (const id of timers) window.clearTimeout(id);
     };
   }, [run.replaysLeft, seq.join(','), waiting]);
-  const clue = run.clues > 0 ? seq[0] : undefined;
+  const clue = run.input.length < run.clues ? seq[run.input.length] : undefined;
   return (
     <div class="seq">
       <p class="seq-hint" aria-live="polite">

@@ -20,6 +20,7 @@ beforeAll(async () => {
       return [{ target }, next];
     },
     check: (board, answer) => (answer[0] === board.target ? 'solved' : 'wrong'),
+    maxClues: () => 1,
   };
   const base = await mini();
   const scales = base.byId.puzzles.scales;

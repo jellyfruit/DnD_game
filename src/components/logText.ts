@@ -141,6 +141,8 @@ export function describe(ev: GameEvent, c: Ctx): string | null {
       return t(ev.triesLeft > 0 ? 'log.puzzleMissed' : 'log.puzzleOut', { n: ev.triesLeft });
     case 'puzzleSolved':
       return t('log.puzzleSolved', { name: n(ev.playerId) });
+    case 'puzzleHinted':
+      return t('log.puzzleHinted', { name: n(ev.playerId) });
     case 'puzzleFailed':
       return null;
     case 'rested':

@@ -46,6 +46,7 @@ export const balanceScale: PuzzleModule = {
     const s = scaleOf(board);
     return total(s, answer) === s.target ? 'solved' : 'wrong';
   },
+  maxClues: (board) => Math.max(0, scaleOf(board).solution.length - 1),
 };
 
 /** Which pan goes down with these weights on the right (shown after a weigh). */
