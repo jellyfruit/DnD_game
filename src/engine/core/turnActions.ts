@@ -1,4 +1,5 @@
 import type { Cartridge } from '../cartridge/types';
+import { together } from '../systems/room/near';
 import { RESCUE_HEALTH, startTurn } from '../systems/turns';
 import type { Action } from './actions';
 import type { GameEvent } from './events';
@@ -40,11 +41,7 @@ export function applyTurnAction(
       if (!active || !target || target.id === active.id)
         return { rejected: { code: 'targetNotFound' } };
       if (!target.ko) return { rejected: { code: 'targetNotKnockedOut' } };
-      if (
-        target.position.row !== active.position.row ||
-        target.position.col !== active.position.col
-      )
-        return { rejected: { code: 'notSameCell' } };
+      if (!together(state, target, active)) return { rejected: { code: 'notSameCell' } };
       const revived = {
         ...target,
         ko: null,

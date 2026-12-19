@@ -1,5 +1,6 @@
 import type { Cartridge } from '../cartridge/types';
 import { GEAR_SLOTS, gearChange, slotOf } from '../systems/gear';
+import { together } from '../systems/room/near';
 import { kinds } from '../systems/stash';
 import { BAG_MAX } from '../systems/traits';
 import type { AvailableAction } from './available';
@@ -24,13 +25,7 @@ function gearActions(p: Player, cartridge: Cartridge): AvailableAction[] {
 
 /** Give one item (one entry per kind) or one gold to each conscious player on the tile (C7). */
 function giveActions(state: GameState, p: Player): AvailableAction[] {
-  const others = state.players.filter(
-    (o) =>
-      o.id !== p.id &&
-      !o.ko &&
-      o.position.row === p.position.row &&
-      o.position.col === p.position.col,
-  );
+  const others = state.players.filter((o) => o.id !== p.id && !o.ko && together(state, o, p));
   return others.flatMap((o): AvailableAction[] => [
     ...kinds(p.bag).map(
       (itemId): AvailableAction =>
